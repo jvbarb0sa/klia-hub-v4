@@ -1,6 +1,5 @@
-import { useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, ReferenceLine } from 'recharts';
+import { useMemo, useState } from 'react';
+import { cn } from '@/lib/utils';
 import type { TeamMember } from '@/types';
 
 interface Stage {
@@ -19,82 +18,93 @@ interface TeamWorkloadChartProps {
   overloadThreshold?: number;
 }
 
+/**
+ * Carga da equipe — lista densa decisória.
+ * Sem gráfico decorativo: cada linha mostra membro, ativas/total e barra inline.
+ * Quem tem zero é agrupado em rodapé discreto.
+ */
 export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: TeamWorkloadChartProps) {
-  const data = useMemo(() => {
+  const [expanded, setExpanded] = useState(false);
+
+  const rows = useMemo(() => {
     return members
       .map(m => {
         const memberStages = stages.filter(s => s.leaderId === m.id || s.memberIds.includes(m.id));
         const active = memberStages.filter(s => s.status === 'in_progress').length;
         const total = memberStages.length;
-        const firstName = m.name.split(' ')[0];
-        return { name: firstName, active, total, id: m.id };
+        return { id: m.id, name: m.name, active, total };
       })
-      .sort((a, b) => b.active - a.active)
-      .slice(0, 12);
+      .sort((a, b) => b.active - a.active || b.total - a.total);
   }, [members, stages]);
 
-  if (data.length === 0) return null;
+  if (rows.length === 0) return null;
+
+  const withLoad = rows.filter(r => r.total > 0);
+  const idle = rows.filter(r => r.total === 0);
+  const maxActive = Math.max(overloadThreshold, ...withLoad.map(r => r.active), 1);
+  const visible = expanded ? withLoad : withLoad.slice(0, 6);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.28, delay: 0.1 }}
-      className="bg-card border border-border rounded-[6px] p-5"
-    >
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h3 className="text-[13px] font-bold text-foreground">Distribuição de Carga</h3>
-          <p className="text-[11px] text-muted-foreground">Etapas ativas por membro (top 12)</p>
+    <div className="bg-card border border-border rounded-[6px]">
+      <div className="flex items-center justify-between px-4 h-9 border-b border-border">
+        <div className="flex items-baseline gap-2">
+          <h3 className="text-[12px] font-semibold text-foreground">Carga da equipe</h3>
+          <span className="text-[11px] text-muted-foreground">Etapas por membro</span>
         </div>
-        <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-primary inline-block" /> Ativas</span>
-          <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm bg-muted-foreground/20 inline-block" /> Demais</span>
-        </div>
+        <span className="text-[10px] text-muted-foreground/70">
+          Limite recomendado: {overloadThreshold} ativas
+        </span>
       </div>
-      <div className="h-[200px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} barGap={2} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
-            <XAxis
-              dataKey="name"
-              tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <YAxis
-              allowDecimals={false}
-              tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))' }}
-              axisLine={false}
-              tickLine={false}
-            />
-            <Tooltip
-              contentStyle={{
-                background: 'hsl(var(--card))',
-                border: '1px solid hsl(var(--border))',
-                borderRadius: 6,
-                fontSize: 12,
-              }}
-              formatter={(value: number, name: string) => [value, name === 'active' ? 'Ativas' : 'Outras']}
-              labelStyle={{ fontWeight: 700, fontSize: 12 }}
-            />
-            <ReferenceLine
-              y={overloadThreshold}
-              stroke="hsl(var(--destructive))"
-              strokeDasharray="4 4"
-              strokeOpacity={0.5}
-            />
-            <Bar dataKey="active" stackId="a" radius={[0, 0, 0, 0]} maxBarSize={28}>
-              {data.map((entry) => (
-                <Cell
-                  key={entry.id}
-                  fill={entry.active >= overloadThreshold ? 'hsl(var(--chart-3))' : 'hsl(var(--primary))'}
+
+      <div className="divide-y divide-border">
+        {visible.map(r => {
+          const isOver = r.active >= overloadThreshold;
+          const pct = Math.min(100, (r.active / maxActive) * 100);
+          return (
+            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_120px_minmax(120px,1fr)] items-center gap-3 px-4 h-8">
+              <span className="truncate text-[12px] text-foreground" title={r.name}>{r.name}</span>
+              <span className="text-[11px] font-mono-data tabular-nums text-muted-foreground">
+                <span className={cn(isOver ? "text-status-warning font-semibold" : "text-foreground")}>{r.active}</span>
+                <span className="text-muted-foreground/50"> ativas · </span>
+                <span className="text-foreground">{r.total}</span>
+                <span className="text-muted-foreground/50"> totais</span>
+              </span>
+              <div className="relative h-1.5 w-full bg-muted/60 rounded-sm overflow-hidden">
+                <div
+                  className={cn("h-full rounded-sm", isOver ? "bg-status-warning" : "bg-foreground/70")}
+                  style={{ width: `${pct}%` }}
                 />
-              ))}
-            </Bar>
-            <Bar dataKey="total" stackId="a" radius={[3, 3, 0, 0]} maxBarSize={28} fill="hsl(var(--muted))" />
-          </BarChart>
-        </ResponsiveContainer>
+                <div
+                  className="absolute top-0 bottom-0 w-px bg-border"
+                  style={{ left: `${(overloadThreshold / maxActive) * 100}%` }}
+                  title={`Limite ${overloadThreshold}`}
+                />
+              </div>
+            </div>
+          );
+        })}
+
+        {withLoad.length > 6 && (
+          <button
+            onClick={() => setExpanded(e => !e)}
+            className="w-full h-8 px-4 text-left text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+          >
+            {expanded ? 'Mostrar menos' : `Mostrar mais ${withLoad.length - 6}`}
+          </button>
+        )}
+
+        {idle.length > 0 && (
+          <div className="px-4 h-8 flex items-center text-[11px] text-muted-foreground/80">
+            <span className="tabular-nums text-muted-foreground">{idle.length}</span>
+            <span className="ml-1">sem etapas</span>
+            <span className="mx-2 text-muted-foreground/40">·</span>
+            <span className="truncate" title={idle.map(i => i.name).join(', ')}>
+              {idle.slice(0, 4).map(i => i.name.split(' ')[0]).join(', ')}
+              {idle.length > 4 ? `, +${idle.length - 4}` : ''}
+            </span>
+          </div>
+        )}
       </div>
-    </motion.div>
+    </div>
   );
 }
