@@ -159,8 +159,8 @@ const InternalTeam = () => {
             )}
           </p>
         </div>
-        <Button size="sm" onClick={() => setOpen(true)} className="h-8 gap-1.5">
-          <Plus className="h-3.5 w-3.5" /> Novo membro
+        <Button size="sm" onClick={() => setOpen(true)} className="h-7 gap-1.5 rounded-[6px] text-[12px]">
+          <Plus className="h-3.5 w-3.5" /> Adicionar membro
         </Button>
       </motion.div>
 
@@ -192,7 +192,7 @@ const InternalTeam = () => {
                     <SelectItem value="__all__">
                       <span className="flex items-center justify-between gap-6 w-full">
                         <span>Todos os cargos</span>
-                        <span className="text-[10px] tabular-nums text-muted-foreground">{teamMembers.length}</span>
+                        <span className="text-[10px] tabular-nums text-muted-foreground/70">({teamMembers.length})</span>
                       </span>
                     </SelectItem>
                     {uniqueRoles.map((r) => {
@@ -201,7 +201,7 @@ const InternalTeam = () => {
                         <SelectItem key={r} value={r}>
                           <span className="flex items-center justify-between gap-6 w-full">
                             <span className="truncate">{r}</span>
-                            <span className="text-[10px] tabular-nums text-muted-foreground">{count}</span>
+                            <span className="text-[10px] tabular-nums text-muted-foreground/70">({count})</span>
                           </span>
                         </SelectItem>
                       );
@@ -272,16 +272,12 @@ const InternalTeam = () => {
           ) : (
             <div className="rounded-[6px] border border-border bg-background overflow-hidden">
               {/* Header de colunas */}
-              <div className="grid grid-cols-[auto_minmax(0,2fr)_minmax(0,1.8fr)_minmax(220px,1.2fr)_28px] items-center gap-3 px-3 h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span className="w-7" aria-hidden />
                 <span>Membro</span>
                 <span>Contato</span>
-                <div className="grid grid-cols-3 gap-2 text-right">
-                  <span>Ativas</span>
-                  <span>Feitas</span>
-                  <span>Projetos</span>
-                </div>
-                <span className="w-7" aria-hidden />
+                <span className="text-right">Indicadores</span>
+                <span className="w-7 text-right">Ações</span>
               </div>
               {filteredMembers.map((member) => (
                 <TeamMemberRow
