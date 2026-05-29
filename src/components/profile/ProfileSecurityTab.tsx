@@ -14,10 +14,10 @@ const sessions = [
 ];
 
 interface ProfileSecurityTabProps {
-  profileEmail: string;
+  profileEmail?: string;
 }
 
-export function ProfileSecurityTab({ profileEmail }: ProfileSecurityTabProps) {
+export function ProfileSecurityTab(_props: ProfileSecurityTabProps) {
   const { toast } = useToast();
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
