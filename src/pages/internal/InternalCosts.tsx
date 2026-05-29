@@ -3,7 +3,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { EmptyState } from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { format } from 'date-fns';
+import { format, differenceInDays, parseISO } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { EditCostDialog } from '@/components/EditCostDialog';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,8 @@ import type { Cost, CostCategory, CostStatus } from '@/types';
 import { CostHeroPanel } from '@/components/costs/CostHeroPanel';
 import { ProjectCostAccordion } from '@/components/costs/ProjectCostAccordion';
 import { exportCostsPdf } from '@/components/costs/CostPdfExport';
+import { CostInsightsBar } from '@/components/costs/CostInsightsBar';
+import { useCostInsights } from '@/hooks/useCostInsights';
 import { DollarSign, Search, X, Download, ChevronDown } from 'lucide-react';
 
 const statusOptions: { value: CostStatus; label: string }[] = [
@@ -48,11 +50,35 @@ const InternalCosts = () => {
   const [projectFilter, setProjectFilter] = useState<string | null>(null);
   const [vendorFilter, setVendorFilter] = useState<string | null>(null);
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
+  const [executive, setExecutive] = useState(false);
+  const [stalePendingOnly, setStalePendingOnly] = useState(false);
+  const [overBudgetOnly, setOverBudgetOnly] = useState(false);
 
-  const hasFilters = statusFilter !== null || categoryFilter !== null || search.length > 0 || projectFilter !== null || vendorFilter !== null;
+  const hasFilters =
+    statusFilter !== null ||
+    categoryFilter !== null ||
+    search.length > 0 ||
+    projectFilter !== null ||
+    vendorFilter !== null ||
+    stalePendingOnly ||
+    overBudgetOnly ||
+    executive;
+
+  const insights = useCostInsights(costs, projects);
+
+  const overBudgetProjectIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const p of projects) {
+      if (!p.budget || p.budget <= 0) continue;
+      const spent = costs.filter(c => c.projectId === p.id).reduce((s, c) => s + c.amount, 0);
+      if (spent / p.budget >= 0.8) ids.add(p.id);
+    }
+    return ids;
+  }, [projects, costs]);
 
   const filteredCosts = useMemo(() => {
     const q = search.toLowerCase();
+    const now = new Date();
     return costs.filter((c) => {
       if (statusFilter && c.status !== statusFilter) return false;
       if (categoryFilter && c.category !== categoryFilter) return false;
@@ -62,9 +88,19 @@ const InternalCosts = () => {
         if (vendorFilter !== '' && vendor !== vendorFilter) return false;
       }
       if (q && !c.description.toLowerCase().includes(q) && !(c.vendor || '').toLowerCase().includes(q)) return false;
+      if (stalePendingOnly) {
+        if (c.status !== 'pending') return false;
+        if (differenceInDays(now, parseISO(c.date)) < insights.staleThresholdDays) return false;
+      }
+      if (overBudgetOnly && !overBudgetProjectIds.has(c.projectId)) return false;
+      if (executive) {
+        const isPending = c.status === 'pending';
+        const isOver = overBudgetProjectIds.has(c.projectId);
+        if (!isPending && !isOver) return false;
+      }
       return true;
     });
-  }, [costs, statusFilter, categoryFilter, search, vendorFilter]);
+  }, [costs, statusFilter, categoryFilter, search, vendorFilter, stalePendingOnly, overBudgetOnly, executive, overBudgetProjectIds, insights.staleThresholdDays]);
 
   const projectsWithCosts = useMemo(() => {
     let base = projects;
@@ -120,6 +156,9 @@ const InternalCosts = () => {
     setSearch('');
     setProjectFilter(null);
     setVendorFilter(null);
+    setStalePendingOnly(false);
+    setOverBudgetOnly(false);
+    setExecutive(false);
   }
 
   function exportCSV() {
@@ -143,17 +182,12 @@ const InternalCosts = () => {
     setExpandedProjects(new Set(projects.map(p => p.id)));
   }, [projects]);
 
-  // Decisional summary for the header subtitle
-  const headerSummary = useMemo(() => {
-    const pending = costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
-    const approved = costs.filter(c => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
-    const overBudget = projects.filter(p => {
-      if (!p.budget || p.budget <= 0) return false;
-      const spent = costs.filter(c => c.projectId === p.id).reduce((s, c) => s + c.amount, 0);
-      return spent / p.budget >= 0.8;
-    }).length;
-    return { pending, approved, overBudget };
-  }, [costs, projects]);
+  // Header summary derived from insights
+  const headerSummary = useMemo(() => ({
+    pending: insights.pendingAmount,
+    approved: costs.filter(c => c.status === 'approved').reduce((s, c) => s + c.amount, 0),
+    overBudget: insights.overBudgetProjects,
+  }), [insights.pendingAmount, insights.overBudgetProjects, costs]);
 
   return (
     <div className="p-5 md:p-7 space-y-5">
@@ -197,6 +231,24 @@ const InternalCosts = () => {
           </DropdownMenu>
         )}
       </div>
+
+      {/* Insights — agregação operacional clicável */}
+      {costs.length > 0 && (
+        <CostInsightsBar
+          insights={insights}
+          executive={executive}
+          onToggleExecutive={() => setExecutive(v => !v)}
+          onFocusStalePending={() => {
+            setStalePendingOnly(true);
+            setExpandedProjects(new Set(projects.map(p => p.id)));
+          }}
+          onFocusOverBudget={() => {
+            setOverBudgetOnly(true);
+            setExpandedProjects(new Set(overBudgetProjectIds));
+          }}
+          onFocusTopVendor={(vendor) => handleVendorDrillDown(vendor)}
+        />
+      )}
 
       {/* Hero Panel */}
       {costs.length > 0 && (
