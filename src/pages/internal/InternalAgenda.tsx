@@ -5,9 +5,10 @@ import { motion } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, Plus, SlidersHorizontal,
   Calendar as CalendarIcon, CalendarDays, List,
-  ChevronDown, PanelLeftClose, PanelLeftOpen,
+  ChevronDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import {
