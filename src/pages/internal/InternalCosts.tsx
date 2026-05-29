@@ -224,21 +224,6 @@ const InternalCosts = () => {
         )}
       </div>
 
-      {/* Insights — agregação operacional clicável */}
-      {costs.length > 0 && (
-        <CostInsightsBar
-          insights={insights}
-          onFocusStalePending={() => {
-            setStalePendingOnly(true);
-            setExpandedProjects(new Set(projects.map(p => p.id)));
-          }}
-          onFocusOverBudget={() => {
-            setOverBudgetOnly(true);
-            setExpandedProjects(new Set(overBudgetProjectIds));
-          }}
-          onFocusTopVendor={(vendor) => handleVendorDrillDown(vendor)}
-        />
-      )}
 
       {/* Hero Panel */}
       {costs.length > 0 && (
