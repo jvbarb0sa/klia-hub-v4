@@ -183,14 +183,17 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log('handleSubmit called', { email, password });
 
     const emailErr = validateEmail(email);
     const passwordErr = validatePassword(password);
+    console.log('validation results', { emailErr, passwordErr });
 
     setEmailError(emailErr);
     setPasswordError(passwordErr);
 
     if (emailErr || passwordErr) {
+      console.log('validation failed, returning');
       return;
     }
 
