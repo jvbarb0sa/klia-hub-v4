@@ -45,7 +45,10 @@ export function CostInsightsBar({
         )}
 
         {insights.pendingCount > 0 && (
-          <Stat label="Pendentes" value={formatCurrency(insights.pendingAmount)} mono />
+          <>
+            {delta !== null && <Sep />}
+            <Stat label="Pendentes" value={formatCurrency(insights.pendingAmount)} mono />
+          </>
         )}
 
         {insights.stalePendingCount > 0 && (
