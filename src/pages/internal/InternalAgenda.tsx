@@ -30,6 +30,10 @@ import { AgendaDiagnosticsPanel } from '@/components/agenda/AgendaDiagnosticsPan
 import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
+  EVENT_CATEGORIES,
+  TYPE_TO_CATEGORY,
+  CATEGORY_ORDER,
+  type EventCategory,
 } from '@/components/agenda/types';
 
 interface QuickCreateState {
