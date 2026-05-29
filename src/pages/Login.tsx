@@ -326,7 +326,7 @@ const Login = () => {
             <h2 className="font-display text-[20px] lg:text-[22px] font-semibold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
-            <p data-gsap="login-subheading" className="text-[13px] text-muted-foreground mt-1">
+            <p data-gsap="login-subheading" className="text-[13px] text-muted-foreground mt-1 pb-[20px]">
               Entre para acompanhar seu projeto
             </p>
           </div>
