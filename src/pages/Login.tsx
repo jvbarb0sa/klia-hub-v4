@@ -109,6 +109,7 @@ const Login = () => {
   const { user, portalRoles, loading } = useAuth();
   const previousTheme = useRef(theme);
   const formScopeRef = useRef<HTMLDivElement>(null);
+  const rootScopeRef = useRef<HTMLDivElement>(null);
 
   const [selectedPortal, setSelectedPortal] = useState<PortalTab>('client');
   const [email, setEmail] = useState('');
@@ -123,15 +124,22 @@ const Login = () => {
 
   const busy = loginState !== 'idle';
 
-  // Splash timeline: brand → heading → portal switch → form fields.
+  // Entry sequence: splash → brand → heading → subheading → portal switch → hint → fields (stagger) → CTA → footer.
+  // Subtle, polished (not performative). Reduced-motion handled inside useGsapContext.
   useGsapContext(() => {
-    const tl = gsap.timeline();
-    tl.from('[data-gsap="login-brand"]', { opacity: 0, y: -8, duration: 0.45 })
-      .from('[data-gsap="login-heading"]', { opacity: 0, y: 12, duration: 0.4 }, '-=0.2')
-      .from('[data-gsap="login-portal"]', { opacity: 0, y: 10, duration: 0.35 }, '-=0.2')
-      .from('[data-gsap="login-field"]', { opacity: 0, y: 8, duration: 0.3, stagger: 0.08 }, '-=0.15')
-      .from('[data-gsap="login-cta"]', { opacity: 0, scale: 0.97, duration: 0.35 }, '-=0.1');
-  }, formScopeRef, []);
+    const ease = 'power2.out';
+    const step = 0.08; // 80ms stagger between successive elements
+    const tl = gsap.timeline({ defaults: { ease, duration: 0.4, opacity: 0, y: 8 } });
+    tl.from('[data-gsap="login-splash"]', { duration: 0.5 }, 0)
+      .from('[data-gsap="login-brand"]', {}, 0)
+      .from('[data-gsap="login-heading"]', {}, step * 1)
+      .from('[data-gsap="login-subheading"]', {}, step * 2)
+      .from('[data-gsap="login-portal"]', {}, step * 3)
+      .from('[data-gsap="login-hint"]', { duration: 0.35 }, step * 4)
+      .from('[data-gsap="login-field"]', { stagger: step }, step * 5)
+      .from('[data-gsap="login-cta"]', { duration: 0.45 }, step * 7)
+      .from('[data-gsap="login-footer"]', {}, step * 8);
+  }, rootScopeRef, []);
 
   // Redirect when auth context provides user + roles
   useEffect(() => {
@@ -260,7 +268,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div ref={rootScopeRef} className="min-h-screen bg-background flex">
       {/* Left: branding (desktop) */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#020202] items-center justify-center p-16 relative overflow-hidden">
         <div
@@ -289,7 +297,7 @@ const Login = () => {
             transparent
           />
         </div>
-        <div className="max-w-md relative z-10">
+        <div data-gsap="login-splash" className="max-w-md relative z-10">
           <div className="flex items-center gap-3 mb-8">
             <img src={logoWhite} alt="KLIA Hub" className="h-9" />
           </div>
@@ -318,7 +326,7 @@ const Login = () => {
             <h2 className="font-display text-[20px] lg:text-[22px] font-semibold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
-            <p className="text-[13px] text-muted-foreground mt-1">
+            <p data-gsap="login-subheading" className="text-[13px] text-muted-foreground mt-1">
               Entre para acompanhar seu projeto
             </p>
           </div>
@@ -356,7 +364,7 @@ const Login = () => {
                 Equipe
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground/80 mt-1.5 transition-all duration-300">{portalHint}</p>
+            <p data-gsap="login-hint" className="text-[11px] text-muted-foreground/80 mt-1.5 transition-all duration-300">{portalHint}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 lg:space-y-5">
@@ -455,7 +463,7 @@ const Login = () => {
             </div>
           </form>
 
-          <div className="mt-6 lg:mt-8 text-center">
+          <div data-gsap="login-footer" className="mt-6 lg:mt-8 text-center">
             <button className="text-[12px] text-muted-foreground transition-colors" onClick={handleForgotPassword}>
               Problemas para acessar?{' '}
               <span className="font-semibold text-primary hover:opacity-80 transition-opacity">Recuperar acesso</span>
