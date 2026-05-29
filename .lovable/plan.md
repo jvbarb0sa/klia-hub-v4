@@ -1,118 +1,126 @@
 ## Diagnóstico
 
-Hoje o sistema tem 10 `EventType` (meeting, site_visit, internal_task, focus_block, training, time_off, other, deadline, call, approval), cada um com sua própria cor via `EVENT_TYPE_TOKENS`. Resultado: 10 cores diferentes na tela, todas com peso parecido — o olho não tem âncora. "Bate o olho, não entende o que importa."
+Hoje cada evento mostra apenas **título + hora + ícone de tipo**. Para um sistema de operação isso é pobre: o usuário precisa abrir o popover para descobrir o básico (de qual projeto é? de quem é? está em que status?). Resultado: a agenda parece um Google Calendar genérico.
 
-Solução: introduzir uma **camada de categoria** acima do tipo. A cor passa a vir da categoria (poucas, fortes, semânticas). O tipo continua existindo como **rótulo de sub-classificação**, mas perde a função de cor primária.
+A camada de categoria da Fase 2 deu cor e hierarquia. Agora a Fase 3 dá **conteúdo operacional inline**: o usuário lê o card e já sabe o que é, de quem é, de qual obra é e como está — sem clicar.
 
 ---
 
-## Sistema de categorias
+## Modelo de enriquecimento
 
-6 categorias. Cor, ícone, peso semântico.
+Cada `CalendarEvent` ganha (opcionalmente) um sub-objeto `enrichment` com 4 campos:
 
-| Categoria | Cor (token) | Ícone | Comportamento | Tipos mapeados |
-|-----------|-------------|-------|---------------|----------------|
-| **Prazo** | `--status-error` (vermelho) | `AlertTriangle` | Vencido = saturado + chip "atrasado" | `deadline` |
-| **Cliente** | `--chart-1` (azul) | `Users` | Aprovação pendente = ring | `approval`, `call` |
-| **Reunião** | `--chart-3` (roxo) | `Calendar` | Em andamento = "Ao vivo" | `meeting` |
-| **Operação** | `--primary` (laranja KL) | `HardHat` | Foco/bloqueio com hachura sutil | `site_visit`, `internal_task`, `focus_block`, `training` |
-| **Entrega** | `--chart-2` (verde) | `Package` | Reservado p/ projeções futuras de marcos de entrega | `—` (placeholder) |
-| **Ausência** | `--muted-foreground` (cinza) | `Palmtree` | Sem peso visual, fundo neutro | `time_off`, `other` |
+```ts
+event.enrichment = {
+  projectName?: string;      // "UFV Brasília"
+  ownerName?: string;        // "João"
+  statusLabel?: string;      // "Em andamento" / "Hoje" / "Atrasado"
+  priority?: 'critical' | 'high' | 'medium' | 'normal';
+}
+```
 
-Decisão: "Financeiro" sai da lista — no KL Control eventos financeiros são **Prazos** (parcela vencendo = deadline). Não duplicar.
+Fonte por tipo de evento:
+
+| Tipo | projectName | ownerName | statusLabel |
+|------|-------------|-----------|-------------|
+| `meeting` / `site_visit` / `internal_task` / `focus_block` / `training` | via `relatedEntity` (projeto/stage) se existir | dono do evento (perfil do `userId`) ou 1º attendee | derivado de tempo (Hoje / Em andamento / Concluído / Agendado) |
+| `deadline` projetado (stage) | nome do projeto da stage | líder da stage | "Atrasado" se vencido, "Hoje", "Pendente" |
+| `deadline` projetado (installment) | nome do projeto | líder do projeto (current_stage) | "Atrasado", "Hoje", "Pendente" |
+| `call` / `approval` projetado | nome do projeto | requester / contact | derivado |
+| `time_off` / `other` | — | dono do evento | derivado de tempo |
+
+`priority` é derivada (não persistida):
+- `critical`: deadline vencido (`isOverdueDeadline`)
+- `high`: acontecendo agora **ou** prazo no dia
+- `medium`: nas próximas 24h
+- `normal`: demais
 
 ---
 
 ## Mudanças
 
-### 1. `src/components/agenda/types.ts` — sistema de categorias
-
-Adicionar:
+### 1. `src/components/agenda/types.ts`
+Adicionar a interface opcional:
 ```ts
-export type EventCategory =
-  | 'prazo' | 'cliente' | 'reuniao' | 'operacao' | 'entrega' | 'ausencia';
-
-export interface EventCategoryToken {
-  label: string;
-  icon: LucideIcon;
-  bgClass: string;       // fundo do card
-  borderClass: string;   // barra lateral
-  textClass: string;     // ícone + texto colorido
-  badgeClass: string;    // chip de categoria
-  dotClass: string;      // dot/glyph
-}
-
-export const EVENT_CATEGORIES: Record<EventCategory, EventCategoryToken> = { ... };
-
-export const TYPE_TO_CATEGORY: Record<EventType, EventCategory> = {
-  deadline: 'prazo',
-  approval: 'cliente',
-  call: 'cliente',
-  meeting: 'reuniao',
-  site_visit: 'operacao',
-  internal_task: 'operacao',
-  focus_block: 'operacao',
-  training: 'operacao',
-  time_off: 'ausencia',
-  other: 'ausencia',
-};
-
-export function getCategoryFor(event: CalendarEvent): EventCategoryToken {
-  return EVENT_CATEGORIES[TYPE_TO_CATEGORY[event.eventType]];
+export interface EventEnrichment {
+  projectName?: string;
+  ownerName?: string;
+  statusLabel?: string;
+  priority?: 'critical' | 'high' | 'medium' | 'normal';
 }
 ```
+Estender `CalendarEvent` com `enrichment?: EventEnrichment`.
+Adicionar helper `derivePriority(event)` e `deriveStatusLabel(event)` (tempo → texto humano em pt-BR, alinhado com a Core rule de "human-centric status language").
 
-`EVENT_TYPE_TOKENS` permanece (continua exportado, label/icon usados nos filtros) mas suas classes de cor ficam **deprecadas para uso visual**. Componentes passam a ler de `EVENT_CATEGORIES` via `getCategoryFor`.
+### 2. `src/hooks/useAgendaEnrichment.ts` (novo, ~80 linhas)
+Hook puro que recebe `events: CalendarEvent[]` e retorna `events` decorados com `enrichment`. Lê de queries já existentes:
+- `useProjectsQuery()` — projeto por id
+- `useStagesQuery()` — stage por id (leader_id, project_id)
+- `useTeamMembersQuery()` — membro por id (nome)
+- Pequeno `useQuery` interno para `installments` (apenas id → project_id), evita acoplar a um hook financeiro.
 
-### 2. `EventBlock.tsx` — semana
-- Substitui `EVENT_TYPE_TOKENS[event.eventType]` por `getCategoryFor(event)`.
-- Ícone do canto = ícone da **categoria** (Users/HardHat/Calendar/AlertTriangle).
-- Adiciona, abaixo do título, em `text-[9px] uppercase tracking-wider opacity-60`, o **rótulo do tipo específico** (Visita de obra, Treinamento, etc.) — só quando `!compact`.
-- Mantém overdue deadline override.
+Para `manual` events sem `relatedEntity`, usa `event.userId` consultado no map de profiles via `team_members.email` quando possível; caso contrário usa `attendees[0].name`.
 
-### 3. `MonthView.tsx` — pill mensal
-- Pill usa cor da categoria.
-- Ícone = categoria.
-- Mix de dots no header do dia usa **categorias** em vez de tipos (resultado: máximo 6 cores ao invés de 10, lê mais limpo).
+### 3. `src/pages/internal/InternalAgenda.tsx`
+Após `useQuery` do calendário, passa `rawEvents` por `useAgendaEnrichment` e usa o resultado como `rawEvents` nas views. Sem mexer em RPC, RLS ou migration.
 
-### 4. `AgendaListView.tsx` — lista
-- `border-l-[3px]` do card vem da categoria.
-- Badge à direita = **categoria** (Prazo / Cliente / Operação / Reunião / Ausência), não o tipo.
-- O nome do tipo específico vira sub-info na meta-row (`Visita de obra · 14h00`), em `text-muted-foreground`.
-- Hoje o número 32px na col 1 ganha um chip discreto "HOJE" quando `isToday` (reforço de ESTOU AQUI).
+### 4. `src/components/agenda/EventBlock.tsx` — view Semana
+Layout passa a ter **duas linhas operacionais** (quando `!compact` e altura suficiente):
+```
+[●] Entrega Projeto Solar                    [Ao vivo]
+    UFV Brasília · João · Em andamento
+    14:00 – 16:00  ·  Sala de reuniões
+```
+- Linha 1: ícone categoria + título (igual ao atual).
+- Linha 2 (nova, `text-[10.5px]`): `projectName · ownerName · statusLabel`. Cada segmento separado por `·` em `text-muted-foreground/70`. Se `enrichment` ausente, omite a linha.
+- Linha 3 (já existente): hora + location.
+- Tipo (sub-label) só aparece quando categoria ≠ tipo, em 9px no rodapé do card — mantido da Fase 2.
 
-### 5. `InternalAgenda.tsx` — Popover de filtros
-- Grupos `AGENDA` e `OUTROS MÓDULOS` são substituídos por grupos por **categoria** (`Prazo`, `Cliente`, `Reunião`, `Operação`, `Ausência`).
-- Cada grupo lista os tipos que pertencem a ele.
-- Hidden state continua sendo por `EventType` (não quebra dados/queries), apenas a apresentação muda.
+Indicador de prioridade: borda lateral 4px ganha **width 5px** quando `priority === 'critical'`, e um dot pulsante no topo direito quando `priority === 'high'`. Sem chip de prioridade — só sinal visual.
 
-### 6. Reforço "ESTOU AQUI"
-- **Week:** já tem coluna quente + label HOJE no header (Fase 1). OK.
-- **Month:** dia atual já tem barra vermelha + bg quente. Adicionar `ring-1 ring-primary/20` na célula de hoje para fechar.
-- **List:** chip "HOJE" no número 32px da col 1.
+### 5. `src/components/agenda/MonthView.tsx` — pill mensal
+Continua em uma linha (espaço apertado). Mudanças mínimas:
+- Pill ganha **2ª linha condicional** com `projectName` (se houver) em `text-[10px] truncate opacity-75`, quando a célula tem ≤2 eventos visíveis. Quando houver 3 eventos, só hora+título (mantém densidade).
+- Quando `priority === 'critical'`, espessar barra lateral para `border-l-[4px]`.
+
+### 6. `src/components/agenda/AgendaListView.tsx` — view Lista
+Substituir a meta-row atual por **chips operacionais** com hierarquia clara:
+```
+[ícone] Entrega Projeto Solar                       [Prazo]
+        UFV Brasília  ·  João  ·  Em andamento
+        14:00 (1h)   📍 Sala 3   👥 4
+```
+- Linha 1: igual.
+- Nova linha 2 (operacional): `projectName · ownerName · statusLabel` em 12px, `font-medium`. Esta é a linha que o usuário lê primeiro depois do título.
+- Linha 3 (existente): location/attendees/origem em 11px `muted-foreground/80`.
+- Chip de status à direita do badge de categoria, quando `statusLabel` ∈ {"Em andamento", "Atrasado", "Hoje"} — usa cor da categoria. Demais status omitidos (reduz ruído).
+
+### 7. Sem alteração em
+`EventDetailPopover`, `NewEventDialog`, hooks de mutation, RPC `get_user_calendar`, RLS, migration. Só leitura/derivação.
 
 ---
 
 ## Arquivos
 
 ```
-src/components/agenda/types.ts             — EVENT_CATEGORIES + TYPE_TO_CATEGORY + getCategoryFor
-src/components/agenda/EventBlock.tsx       — usa categoria + sub-label do tipo
-src/components/agenda/MonthView.tsx        — pill + dots por categoria + ring hoje
-src/components/agenda/AgendaListView.tsx   — borda/badge por categoria + chip HOJE
-src/pages/internal/InternalAgenda.tsx      — popover de filtros agrupado por categoria
+src/components/agenda/types.ts              — EventEnrichment, derivePriority, deriveStatusLabel
+src/hooks/useAgendaEnrichment.ts            — novo, decorador puro
+src/pages/internal/InternalAgenda.tsx       — usar enrichment antes de passar p/ views
+src/components/agenda/EventBlock.tsx        — linha operacional (projeto/dono/status)
+src/components/agenda/MonthView.tsx         — pill 2ª linha condicional + reforço critical
+src/components/agenda/AgendaListView.tsx    — meta-row operacional + chip status
 ```
 
-Sem migration. Sem mudança no schema, em queries, em RLS ou em dados. 100% camada de apresentação.
+Sem migration. Sem mexer em queries do servidor. Sem novos endpoints. Toda enriquecimento é client-side a partir de hooks que já existem.
 
 ---
 
-## Rubrica
+## Rubrica (mínimo 4/5)
 
-- **Subtração**: de 10 cores semi-aleatórias para 6 categorias semânticas. ✓
-- **Hierarquia**: vermelho = bloqueia, azul = decisão de cliente, laranja = produção, cinza = informativo. ✓
-- **Anti-AI**: chips sólidos, sem gradiente; ícones já existentes na biblioteca; "HOJE" em 9px, não chip inflado. ✓
-- **Arquitetura preservada**: tipos, queries, RLS, popover e hidden state intactos. Camada nova só lê. ✓
-- **DS tokens**: usa `--status-error`, `--chart-1/2/3`, `--primary`, `--muted-foreground`. Zero cor hardcoded. ✓
+- **Subtração antes da adição**: o popover de detalhe deixa de ser obrigatório para informações básicas → reduz cliques, reduz dependência. ✓
+- **Anti-AI UI**: zero chip colorido genérico, zero "badge gratuita". Texto em `·` separado, peso semântico via `font-medium` e cor da categoria. ✓
+- **Densidade**: a linha operacional ocupa 1 linha de texto a mais por evento; cabe nos slots da semana e da lista. Month preserva densidade atual. ✓
+- **Arquitetura preservada**: nenhum hook ou RPC alterado; tudo é decoração client-side opcional (`enrichment?:`). Se enrichment não chega, layout cai pra Fase 2 sem quebrar. ✓
+- **DS tokens & padrão de linguagem**: usa "Em andamento / Atrasado / Hoje / Agendado" conforme regra Core de Human-Centric Status Language. ✓
 
-Resultado esperado: 7/10 → 8.5/10. O olho lê a tela em ordem (vermelho > azul > laranja > cinza), o usuário identifica HOJE em 0.5s, e os filtros ficam por categoria — alinhados à mesma linguagem visual.
+Resultado esperado: 8.5/10 → 9/10. O usuário lê o card e já sabe: **de qual obra, de quem, em que status, com que urgência** — sem nunca clicar.

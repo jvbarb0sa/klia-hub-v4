@@ -27,6 +27,7 @@ import { QuickCreatePopover } from '@/components/agenda/QuickCreatePopover';
 import { EventDetailPopover } from '@/components/agenda/EventDetailPopover';
 import { NewEventDialog, NewEventPayload } from '@/components/agenda/NewEventDialog';
 import { AgendaDiagnosticsPanel } from '@/components/agenda/AgendaDiagnosticsPanel';
+import { useAgendaEnrichment } from '@/hooks/useAgendaEnrichment';
 import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
@@ -122,7 +123,7 @@ export default function InternalAgenda() {
     return { rangeStart: anchorDate, rangeEnd: addWeeks(anchorDate, 4) };
   }, [anchorDate, viewMode]);
 
-  const { data: rawEvents = [], isLoading } = useQuery({
+  const { data: serverEvents = [], isLoading } = useQuery({
     queryKey: ['calendar', user?.id, rangeStart.toISOString(), rangeEnd.toISOString()],
     queryFn: async () => {
       if (!user?.id) return [];
@@ -136,6 +137,9 @@ export default function InternalAgenda() {
     },
     enabled: !!user?.id,
   });
+
+  // Fase 3 — decora cada evento com projectName/ownerName/statusLabel/priority
+  const rawEvents = useAgendaEnrichment(serverEvents);
 
   const visibleEvents = useMemo(() => {
     return rawEvents.filter((ev) => !hiddenTypes.has(ev.eventType));

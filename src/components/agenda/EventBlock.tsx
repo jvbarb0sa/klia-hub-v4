@@ -42,6 +42,14 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
       start: event.startsAt,
       end: event.endsAt,
     });
+    const enr = event.enrichment;
+    const isCritical = enr?.priority === 'critical';
+    const isHighPriority = enr?.priority === 'high';
+
+    // Linha operacional: projeto · responsável · status. Filtra vazios.
+    const opSegments = !compact
+      ? [enr?.projectName, enr?.ownerName, enr?.statusLabel].filter(Boolean) as string[]
+      : [];
 
     const startStr = format(event.startsAt, 'HH:mm');
     const endStr = format(event.endsAt, 'HH:mm');
@@ -93,7 +101,7 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
           'bg-foreground/[0.03]',
           token.bgClass,
           'border border-border/40',
-          'border-l-[4px]',
+          isCritical ? 'border-l-[5px]' : 'border-l-[4px]',
           token.borderLClass,
           // Hover: subtle brightness lift
           'hover:brightness-[0.96] dark:hover:brightness-110',
@@ -107,6 +115,12 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
         )}
         aria-label={`${token.label}: ${event.title}, ${startStr} até ${endStr}`}
       >
+        {isHighPriority && !isCritical && (
+          <span
+            aria-hidden="true"
+            className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-[hsl(var(--status-error))] shadow-[0_0_0_2px_hsl(var(--card))]"
+          />
+        )}
         <div className={cn('px-2', compact ? 'py-[3px]' : 'py-1.5')}>
           {/* Title row */}
           <div className="flex items-center gap-1.5 min-w-0">
@@ -170,6 +184,16 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
               {event.location && (
                 <span className="opacity-75"> · {event.location}</span>
               )}
+            </div>
+          )}
+          {opSegments.length > 0 && (
+            <div className="mt-0.5 text-[10.5px] leading-tight truncate text-muted-foreground/85">
+              {opSegments.map((s, i) => (
+                <span key={i}>
+                  {i > 0 && <span className="text-muted-foreground/40"> · </span>}
+                  <span className={cn(i === 0 && 'font-semibold text-foreground/80')}>{s}</span>
+                </span>
+              ))}
             </div>
           )}
           {!compact && typeLabel !== token.label && (

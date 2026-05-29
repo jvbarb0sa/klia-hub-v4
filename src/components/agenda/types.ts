@@ -16,6 +16,7 @@ import {
   Calendar as CalendarIcon,
   Package,
 } from 'lucide-react';
+import { isPast, isToday as dfIsToday, differenceInHours, isWithinInterval } from 'date-fns';
 
 export type ManualEventType =
   | 'meeting'
@@ -67,6 +68,58 @@ export interface CalendarEvent {
   }>;
   createdAt: Date;
   updatedAt: Date;
+  /** Camada operacional derivada client-side (Fase 3). Opcional. */
+  enrichment?: EventEnrichment;
+}
+
+// ─────────────────────────────────────────────────────────────
+// ENRICHMENT — informações operacionais inline (Fase 3)
+// ─────────────────────────────────────────────────────────────
+
+export type EventPriority = 'critical' | 'high' | 'medium' | 'normal';
+
+export interface EventEnrichment {
+  projectName?: string;
+  ownerName?: string;
+  statusLabel?: string;
+  priority?: EventPriority;
+}
+
+/** Status humano derivado de tempo + tipo. */
+export function deriveStatusLabel(event: CalendarEvent): string {
+  const now = new Date();
+  const isOverdueDeadline =
+    event.eventType === 'deadline' && isPast(event.endsAt);
+  if (isOverdueDeadline) return 'Atrasado';
+
+  if (event.eventType === 'deadline') {
+    if (dfIsToday(event.startsAt)) return 'Hoje';
+    return 'Pendente';
+  }
+
+  if (!event.allDay && isWithinInterval(now, { start: event.startsAt, end: event.endsAt })) {
+    return 'Em andamento';
+  }
+  if (event.endsAt.getTime() < now.getTime()) return 'Concluído';
+  if (dfIsToday(event.startsAt)) return 'Hoje';
+  return 'Agendado';
+}
+
+/** Prioridade visual derivada (não persistida). */
+export function derivePriority(event: CalendarEvent): EventPriority {
+  const now = new Date();
+  const isOverdueDeadline =
+    event.eventType === 'deadline' && isPast(event.endsAt);
+  if (isOverdueDeadline) return 'critical';
+
+  if (!event.allDay && isWithinInterval(now, { start: event.startsAt, end: event.endsAt })) {
+    return 'high';
+  }
+  if (event.eventType === 'deadline' && dfIsToday(event.startsAt)) return 'high';
+
+  const hoursUntil = differenceInHours(event.startsAt, now);
+  if (hoursUntil >= 0 && hoursUntil <= 24) return 'medium';
+  return 'normal';
 }
 
 export interface EventTypeToken {
