@@ -314,7 +314,7 @@ const Login = () => {
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-8 md:py-10 bg-card relative min-h-dvh">
         <div ref={formScopeRef} className="w-full max-w-[400px]">
           <div data-gsap="login-brand" className="lg:hidden mb-6">
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2.5 py-0 pb-[50px]">
               <img src={logoDark} alt="KL Engenharia" className="h-8 dark:hidden" />
               <img src={logoWhite} alt="KL Engenharia" className="h-8 hidden dark:block" />
               <span className="text-border text-sm">|</span>
