@@ -625,13 +625,14 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
 }
 
 function FilterSection({
-  id, label, total, collapsed, onToggle, children,
+  id, label, total, collapsed, onToggle, accentDotClass, children,
 }: {
   id: string;
   label: string;
   total: number;
   collapsed: boolean;
   onToggle: () => void;
+  accentDotClass?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -649,6 +650,9 @@ function FilterSection({
             collapsed && '-rotate-90'
           )}
         />
+        {accentDotClass && (
+          <span className={cn('h-1.5 w-1.5 rounded-full', accentDotClass)} aria-hidden="true" />
+        )}
         <span className="text-[10px] uppercase tracking-[0.12em] font-semibold">
           {label}
         </span>
