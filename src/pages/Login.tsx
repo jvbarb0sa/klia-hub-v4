@@ -303,9 +303,9 @@ const Login = () => {
       </div>
 
       {/* Right: form */}
-      <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 md:px-10 bg-card relative min-h-screen">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-8 md:py-10 bg-card relative min-h-dvh">
         <div ref={formScopeRef} className="w-full max-w-[400px]">
-          <div data-gsap="login-brand" className="lg:hidden mb-8">
+          <div data-gsap="login-brand" className="lg:hidden mb-6">
             <div className="flex items-center gap-2.5">
               <img src={logoDark} alt="KL Engenharia" className="h-8 dark:hidden" />
               <img src={logoWhite} alt="KL Engenharia" className="h-8 hidden dark:block" />
@@ -314,16 +314,16 @@ const Login = () => {
             </div>
           </div>
 
-          <div data-gsap="login-heading" className="mb-6">
-            <h2 className="font-display text-[22px] font-semibold text-foreground tracking-tight">
+          <div data-gsap="login-heading" className="mb-4 lg:mb-6">
+            <h2 className="font-display text-[20px] lg:text-[22px] font-semibold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
-            <p className="text-[13px] text-muted-foreground mt-1.5">
+            <p className="text-[13px] text-muted-foreground mt-1">
               Entre para acompanhar seu projeto
             </p>
           </div>
 
-          <div data-gsap="login-portal" className="mb-7">
+          <div data-gsap="login-portal" className="mb-5 lg:mb-7">
             <div className="relative flex rounded-[6px] bg-muted/50 p-1 gap-0.5">
               <div
                 className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
@@ -333,7 +333,7 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-2.5 sm:py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 min-h-[44px] ${
                   selectedPortal === 'client'
                     ? 'text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground/80'
@@ -346,7 +346,7 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-2.5 sm:py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 min-h-[44px] ${
                   selectedPortal === 'internal'
                     ? 'text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground/80'
@@ -359,7 +359,7 @@ const Login = () => {
             <p className="text-[11px] text-muted-foreground/80 mt-1.5 transition-all duration-300">{portalHint}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4 lg:space-y-5">
             <div data-gsap="login-field" className="space-y-1.5">
               <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
               <Input
@@ -411,7 +411,7 @@ const Login = () => {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                   aria-pressed={showPassword}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -444,7 +444,7 @@ const Login = () => {
               </div>
             )}
 
-            <div data-gsap="login-cta" className="pt-2">
+            <div data-gsap="login-cta" className="pt-1 lg:pt-2">
               <Button
                 type="submit"
                 className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-[6px] bg-primary text-primary-foreground shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)] hover:bg-primary active:scale-[0.97] active:bg-primary transition-all duration-200"
@@ -455,7 +455,7 @@ const Login = () => {
             </div>
           </form>
 
-          <div className="mt-8 text-center">
+          <div className="mt-6 lg:mt-8 text-center">
             <button className="text-[12px] text-muted-foreground transition-colors" onClick={handleForgotPassword}>
               Problemas para acessar?{' '}
               <span className="font-semibold text-primary hover:opacity-80 transition-opacity">Recuperar acesso</span>
@@ -463,7 +463,7 @@ const Login = () => {
           </div>
         </div>
 
-        <p className="absolute bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] select-none z-0 pointer-events-none">
+        <p className="absolute bottom-4 sm:bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] select-none z-0 pointer-events-none">
           <span className="text-muted-foreground/75 font-normal">Desenvolvido por </span>
           <span className="text-muted-foreground font-semibold">FCS-STUDIO</span>
         </p>
