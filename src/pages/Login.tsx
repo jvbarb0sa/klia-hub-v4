@@ -385,7 +385,7 @@ const Login = () => {
                     ? 'border-destructive bg-destructive/5'
                     : email
                       ? 'border-[hsl(214_11%_55%)] bg-card'
-                      : 'border-[hsl(214_11%_65%)] hover:border-[hsl(214_11%_50%)]'
+                      : 'border-[hsl(214_11%_65%/0.35)] hover:border-[hsl(214_11%_50%/0.35)]'
                 } focus:bg-card focus:ring-2 focus:ring-primary/25 focus:border-primary`}
               />
               {emailError && (
@@ -410,7 +410,7 @@ const Login = () => {
                       ? 'border-destructive bg-destructive/5'
                       : password
                         ? 'border-[hsl(214_11%_55%)] bg-card'
-                        : 'border-[hsl(214_11%_65%)] hover:border-[hsl(214_11%_50%)]'
+                        : 'border-[hsl(214_11%_65%/0.35)] hover:border-[hsl(214_11%_50%/0.35)]'
                   } focus:bg-card focus:ring-2 focus:ring-primary/25 focus:border-primary`}
                 />
                 <button
