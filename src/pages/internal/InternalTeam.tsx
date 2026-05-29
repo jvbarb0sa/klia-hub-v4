@@ -252,7 +252,7 @@ const InternalTeam = () => {
       )}
 
       {/* Spotlight Drawer */}
-      <TeamSpotlightDrawer
+      <TeamSpotlightDialog
         member={spotlightMember}
         stages={spotlightStages}
         projectNames={projectNames}
@@ -299,19 +299,54 @@ const InternalTeam = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
-      <AlertDialog open={!!deleteMember} onOpenChange={(v) => !v && setDeleteMember(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remover membro?</AlertDialogTitle>
-            <AlertDialogDescription>{deleteMember?.name} será removido da equipe. Essa ação não pode ser desfeita.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Remover</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {/* Delete Confirmation — exige digitar o nome */}
+      <Dialog
+        open={!!deleteMember}
+        onOpenChange={(v) => {
+          if (!v) {
+            setDeleteMember(null);
+            setDeleteConfirmText('');
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Remover membro</DialogTitle>
+            <DialogDescription>
+              Esta ação é permanente. {deleteMember?.name} será removido da equipe e desvinculado das etapas.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label className="text-[12px] text-muted-foreground">
+              Digite <span className="font-mono-data text-foreground">{deleteMember?.name}</span> para confirmar
+            </Label>
+            <Input
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder={deleteMember?.name}
+              autoComplete="off"
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDeleteMember(null);
+                setDeleteConfirmText('');
+              }}
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleDelete}
+              disabled={deleteConfirmText.trim() !== deleteMember?.name}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Remover
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
