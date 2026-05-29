@@ -13,7 +13,7 @@ interface Stage {
   projectId: string;
 }
 
-interface TeamSpotlightDrawerProps {
+interface TeamSpotlightDialogProps {
   member: TeamMember | null;
   stages: Stage[];
   projectNames: Record<string, string>;
@@ -29,7 +29,7 @@ const statusConfig: Record<StageStatus, { label: string; color: string; bg: stri
   blocked: { label: 'Bloqueada', color: 'text-destructive', bg: 'bg-destructive/10' },
 };
 
-export function TeamSpotlightDrawer({ member, stages, projectNames, isOnline, open, onClose }: TeamSpotlightDrawerProps) {
+export function TeamSpotlightDialog({ member, stages, projectNames, isOnline, open, onClose }: TeamSpotlightDialogProps) {
   if (!member) return null;
 
   const initials = member.name.split(' ').filter(Boolean).map(n => n[0]).join('').slice(0, 2).toUpperCase();
