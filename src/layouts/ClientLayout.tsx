@@ -13,6 +13,8 @@ import { useAuth } from '@/components/AuthProvider';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import { useProjectStore } from '@/stores/projectStore';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
+import { SelectClientGate } from '@/components/client/SelectClientGate';
+import { SimulationBanner } from '@/components/client/SimulationBanner';
 import {
   Sidebar,
   SidebarContent,
@@ -297,9 +299,16 @@ function ClientSidebar() {
 }
 
 export default function ClientLayout() {
-  const { profile } = useAuth();
+  const { profile, activePortal, activeClientId } = useAuth();
   const location = useLocation();
   const currentSectionTitle = getCurrentSectionTitle(location.pathname);
+
+  // Blindagem: /client/* nunca carrega sem activeClientId.
+  // Cliente real com 1 vínculo já tem isso setado no login.
+  // Internal que entrou na URL /client/* direto cai aqui e precisa escolher.
+  if (activePortal === 'client' && !activeClientId) {
+    return <SelectClientGate />;
+  }
 
   return (
     <SidebarProvider>
@@ -307,6 +316,7 @@ export default function ClientLayout() {
         <ClientSidebar />
 
         <div className="flex min-w-0 max-w-full flex-1 flex-col">
+          <SimulationBanner />
           <MobileHeader>
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="flex min-w-0 items-center gap-2.5">

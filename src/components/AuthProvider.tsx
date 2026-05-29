@@ -19,6 +19,11 @@ interface AuthContextType {
   portalRoles: PortalRole[];
   activePortal: PortalRole | null;
   setActivePortal: (role: PortalRole) => void;
+  /** Cliente atualmente ativo no Portal do Cliente. Obrigatório quando activePortal === 'client'. */
+  activeClientId: string | null;
+  /** IDs de cliente aos quais o usuário tem vínculo real (via client_users). Vazio para internal puro. */
+  linkedClientIds: string[];
+  setActiveClientId: (clientId: string | null) => void;
   loading: boolean;
   signOut: () => Promise<void>;
   /** @deprecated use activePortal */
@@ -32,6 +37,9 @@ const AuthContext = createContext<AuthContextType>({
   portalRoles: [],
   activePortal: null,
   setActivePortal: () => {},
+  activeClientId: null,
+  linkedClientIds: [],
+  setActiveClientId: () => {},
   loading: true,
   signOut: async () => {},
   portalRole: null,
@@ -46,6 +54,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [portalRoles, setPortalRoles] = useState<PortalRole[]>([]);
   const [activePortal, setActivePortalState] = useState<PortalRole | null>(null);
+  const [activeClientId, setActiveClientIdState] = useState<string | null>(null);
+  const [linkedClientIds, setLinkedClientIds] = useState<string[]>([]);
   const [sessionReady, setSessionReady] = useState(false);
   const [rolesLoaded, setRolesLoaded] = useState(false);
 
@@ -54,6 +64,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const setActivePortal = (role: PortalRole) => {
     setActivePortalState(role);
     sessionStorage.setItem('active-portal', role);
+    // Ao voltar para portal interno, limpa o cliente simulado.
+    if (role === 'internal') {
+      setActiveClientIdState(null);
+      sessionStorage.removeItem('active-client-id');
+    }
+  };
+
+  const setActiveClientId = (clientId: string | null) => {
+    setActiveClientIdState(clientId);
+    if (clientId) {
+      sessionStorage.setItem('active-client-id', clientId);
+    } else {
+      sessionStorage.removeItem('active-client-id');
+    }
   };
 
   const refreshProfile = useCallback(async () => {
@@ -75,8 +99,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setPortalRoles([]);
           setProfile(null);
           setActivePortalState(null);
+          setActiveClientIdState(null);
+          setLinkedClientIds([]);
           setRolesLoaded(false);
           sessionStorage.removeItem('active-portal');
+          sessionStorage.removeItem('active-client-id');
         }
         setSessionReady(true);
       }
@@ -107,9 +134,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     async function fetchRolesAndProfile(attempt = 0): Promise<void> {
       try {
-        const [{ data: roleData, error: roleErr }, { data: profileData }] = await Promise.all([
+        const [
+          { data: roleData, error: roleErr },
+          { data: profileData },
+          { data: clientLinks },
+        ] = await Promise.all([
           supabase.from('user_roles').select('role').eq('user_id', user!.id),
           supabase.from('profiles').select('*').eq('id', user!.id).maybeSingle(),
+          supabase.from('client_users').select('client_id').eq('user_id', user!.id),
         ]);
 
         if (cancelled) return;
@@ -133,9 +165,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setPortalRoles(roles);
         setProfile(profileData as Profile | null);
 
+        const linkedIds = (clientLinks ?? []).map((c: any) => c.client_id as string);
+        setLinkedClientIds(linkedIds);
+
         const saved = sessionStorage.getItem('active-portal') as PortalRole | null;
         const active = saved && roles.includes(saved) ? saved : roles[0] ?? null;
         setActivePortalState(active);
+
+        // Definir activeClientId inicial:
+        // - Cliente real: usa o (único) vínculo. Se >1, mantém o salvo se ainda válido.
+        // - Internal: respeita o que estava no sessionStorage (pode estar simulando algum cliente).
+        const savedClientId = sessionStorage.getItem('active-client-id');
+        const isInternal = roles.includes('internal');
+        if (!isInternal && linkedIds.length > 0) {
+          if (linkedIds.length === 1) {
+            setActiveClientIdState(linkedIds[0]);
+            sessionStorage.setItem('active-client-id', linkedIds[0]);
+          } else if (savedClientId && linkedIds.includes(savedClientId)) {
+            setActiveClientIdState(savedClientId);
+          } else {
+            setActiveClientIdState(linkedIds[0]);
+            sessionStorage.setItem('active-client-id', linkedIds[0]);
+          }
+        } else if (isInternal) {
+          // Só restaura se ainda estiver em portal cliente.
+          if (active === 'client' && savedClientId) {
+            setActiveClientIdState(savedClientId);
+          } else {
+            setActiveClientIdState(null);
+            sessionStorage.removeItem('active-client-id');
+          }
+        }
       } catch {
         // Network-level failure, retry once, then give up gracefully
         if (!cancelled && attempt < 2) {
@@ -171,6 +231,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       portalRoles,
       activePortal,
       setActivePortal,
+      activeClientId,
+      linkedClientIds,
+      setActiveClientId,
       loading,
       signOut,
       portalRole: activePortal,
