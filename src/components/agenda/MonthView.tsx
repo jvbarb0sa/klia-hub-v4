@@ -263,6 +263,7 @@ export function MonthView({
                         'hover:brightness-95 dark:hover:brightness-110',
                         'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
                         ev.id === selectedEventId && 'ring-1 ring-primary',
+                        !inMonth && 'opacity-50 saturate-50',
                       )}
                       aria-label={`${token.label}: ${ev.title} às ${startStr}`}
                     >

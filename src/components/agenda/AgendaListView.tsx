@@ -119,7 +119,7 @@ export function AgendaListView({
                 key={group.date.toISOString()}
                 className={cn(
                   'grid grid-cols-[160px_1fr_120px] gap-6 py-5',
-                  gi > 0 && 'border-t border-border',
+                  'border-b border-border',
                 )}
               >
                 {/* Col 1 — date marker (sticky) */}

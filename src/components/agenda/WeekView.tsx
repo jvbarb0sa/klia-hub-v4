@@ -157,6 +157,11 @@ export function WeekView({
               >
                 {format(day, 'd')}
               </span>
+              {today && (
+                <span className="text-[9px] uppercase tracking-[0.14em] font-semibold text-primary mt-0.5">
+                  Hoje
+                </span>
+              )}
             </div>
           );
         })}
