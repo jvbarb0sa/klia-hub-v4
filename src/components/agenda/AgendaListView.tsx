@@ -102,7 +102,7 @@ export function AgendaListView({
   return (
     <div className="flex flex-col h-full overflow-hidden rounded-lg border border-border bg-card">
       <ScrollArea className="flex-1">
-        <div className="max-w-[880px] mx-auto px-4 py-2">
+        <div className="max-w-[1280px] mx-auto px-8 py-6">
           {groups.map((group, gi) => {
             const today = isToday(group.date);
             const isPastDay = group.date.getTime() < new Date().setHours(0, 0, 0, 0);
@@ -115,73 +115,38 @@ export function AgendaListView({
             const typeOrder = Array.from(typeCounts.keys()).slice(0, 5);
 
             return (
-              <section key={group.date.toISOString()} className={cn(gi > 0 && 'mt-1')}>
-                {/* Day header — sticky marker on the timeline rail */}
-                <header
-                  className={cn(
-                    'sticky top-0 z-10 grid grid-cols-[88px_1fr] items-center gap-4',
-                    'py-2 pl-3 pr-2',
-                    'bg-card/95 backdrop-blur-sm border-b border-border/60',
-                  )}
-                >
-                  <div className="flex flex-col leading-tight">
-                    <span
-                      className={cn(
-                        'text-[10px] uppercase tracking-[0.12em] font-semibold',
-                        today ? 'text-primary' : isPastDay ? 'text-muted-foreground/50' : 'text-muted-foreground/70',
-                      )}
-                    >
-                      {format(group.date, 'EEE', { locale: ptBR })}
-                    </span>
-                    <span
-                      className={cn(
-                        'text-[18px] font-semibold tabular-nums tracking-tight -mt-0.5',
-                        today ? 'text-primary' : isPastDay ? 'text-muted-foreground/60' : 'text-foreground',
-                      )}
-                    >
-                      {format(group.date, 'd')}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className={cn(
-                        'text-[12px] font-semibold tracking-tight truncate',
-                        today ? 'text-primary' : 'text-foreground',
-                      )}
-                    >
-                      {today ? 'Hoje' : group.label.charAt(0).toUpperCase() + group.label.slice(1)}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground/55 capitalize truncate">
-                      · {format(group.date, "MMMM yyyy", { locale: ptBR })}
-                    </span>
-                    <div className="ml-auto flex items-center gap-2">
-                      <div className="flex items-center gap-[2px]" aria-hidden="true">
-                        {typeOrder.map((t) => {
-                          const tok = EVENT_TYPE_TOKENS[t as keyof typeof EVENT_TYPE_TOKENS];
-                          return (
-                            <span
-                              key={t}
-                              className={cn('h-1.5 w-1.5 rounded-full', tok.textClass.replace('text-', 'bg-'))}
-                            />
-                          );
-                        })}
-                      </div>
-                      <span className="text-[11px] tabular-nums text-muted-foreground/70 font-semibold">
-                        {group.events.length}
-                      </span>
-                    </div>
-                  </div>
-                </header>
-
-                {/* Rail + events */}
-                <div className="relative grid grid-cols-[88px_1fr] gap-4 pl-3 pr-2 py-1">
-                  {/* vertical rail */}
+              <section
+                key={group.date.toISOString()}
+                className={cn(
+                  'grid grid-cols-[160px_1fr_120px] gap-6 py-5',
+                  gi > 0 && 'border-t border-border',
+                )}
+              >
+                {/* Col 1 — date marker (sticky) */}
+                <div className="sticky top-4 self-start">
                   <div
-                    aria-hidden="true"
-                    className="absolute left-[120px] top-0 bottom-0 w-px bg-border/60"
-                  />
+                    className={cn(
+                      'text-[12px] uppercase tracking-[0.12em] font-semibold',
+                      today ? 'text-primary' : isPastDay ? 'text-muted-foreground/55' : 'text-muted-foreground',
+                    )}
+                  >
+                    {format(group.date, 'EEEE', { locale: ptBR })}
+                  </div>
+                  <div
+                    className={cn(
+                      'mt-1 text-[32px] font-semibold tabular-nums leading-none tracking-tight',
+                      today ? 'text-primary' : isPastDay ? 'text-muted-foreground/70' : 'text-foreground',
+                    )}
+                  >
+                    {format(group.date, 'd')}
+                  </div>
+                  <div className="mt-1 text-[11px] text-muted-foreground/60 capitalize">
+                    {format(group.date, "MMMM yyyy", { locale: ptBR })}
+                  </div>
+                </div>
 
+                {/* Col 2 — event rows */}
+                <div className="flex flex-col gap-2 min-w-0">
                   {group.events.map((ev) => {
                     const token = EVENT_TYPE_TOKENS[ev.eventType];
                     const Icon = token.icon;
@@ -199,53 +164,47 @@ export function AgendaListView({
                     const eventIsPast = ev.endsAt.getTime() < Date.now();
 
                     return (
-                      <div key={ev.id} className="contents">
-                        {/* time + rail dot */}
-                        <div className="relative flex items-start justify-end pr-3 pt-2 text-right">
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={(e) => onEventClick(ev, e.currentTarget)}
+                        className={cn(
+                          'group grid grid-cols-[88px_1fr_auto] items-center gap-4',
+                          'min-h-[56px] px-4 py-3 rounded-[6px] text-left',
+                          'bg-muted/30 border-l-[3px]',
+                          token.borderClass.replace('border-', 'border-l-'),
+                          'transition-colors hover:bg-muted/55',
+                          isSelected && 'ring-1 ring-primary bg-primary/[0.04]',
+                          hasConflict && !isSelected && 'bg-[hsl(var(--status-warning)/0.06)]',
+                          eventIsPast && !isSelected && !hasConflict && 'opacity-70',
+                        )}
+                      >
+                        {/* Time col */}
+                        <div className="leading-tight">
                           {ev.allDay ? (
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                              Dia inteiro
-                            </span>
+                            <div className="text-[13px] font-semibold tabular-nums text-muted-foreground">
+                              —
+                            </div>
                           ) : (
-                            <div className="leading-tight">
+                            <>
                               <div className={cn(
-                                'text-[12.5px] font-semibold tabular-nums',
-                                eventIsPast && !isHappeningNow ? 'text-muted-foreground/60' : 'text-foreground',
+                                'text-[13px] font-semibold tabular-nums',
+                                eventIsPast && !isHappeningNow ? 'text-muted-foreground/70' : 'text-foreground',
                               )}>
                                 {format(ev.startsAt, 'HH:mm')}
                               </div>
-                              <div className="text-[10px] tabular-nums text-muted-foreground/55">
-                                {format(ev.endsAt, 'HH:mm')}
+                              <div className="text-[10px] tabular-nums text-muted-foreground/70 mt-0.5">
+                                {durationStr}
                               </div>
-                            </div>
+                            </>
                           )}
-                          {/* dot on rail */}
-                          <span
-                            aria-hidden="true"
-                            className={cn(
-                              'absolute top-[10px] -right-[5px] h-2 w-2 rounded-full ring-2 ring-card',
-                              token.accentClass,
-                              isHappeningNow && 'ring-[hsl(var(--status-error)/0.25)]',
-                            )}
-                          />
                         </div>
 
-                        {/* card */}
-                        <button
-                          type="button"
-                          onClick={(e) => onEventClick(ev, e.currentTarget)}
-                          className={cn(
-                            'group text-left rounded-[6px] px-3 py-2 border transition-colors',
-                            'border-transparent hover:bg-muted/40 hover:border-border/60',
-                            isSelected && 'bg-primary/[0.04] border-primary/30',
-                            hasConflict && !isSelected && 'border-[hsl(var(--status-warning)/0.45)] bg-[hsl(var(--status-warning)/0.04)]',
-                            eventIsPast && !isSelected && !hasConflict && 'opacity-75',
-                          )}
-                        >
-                          {/* Title row */}
+                        {/* Content col */}
+                        <div className="min-w-0">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <Icon className={cn('h-3 w-3 shrink-0', token.textClass)} />
-                            <span className="text-[13px] font-semibold text-foreground truncate">
+                            <Icon className={cn('h-3.5 w-3.5 shrink-0', token.textClass)} />
+                            <span className="text-[13.5px] font-semibold text-foreground truncate">
                               {ev.title}
                             </span>
                             <EventStateBadges event={ev} hasConflict={hasConflict} size="sm" />
@@ -261,33 +220,17 @@ export function AgendaListView({
                                 Ao vivo
                               </span>
                             )}
-                            <span className={cn(
-                              'ml-auto shrink-0 text-[10px] uppercase tracking-wider font-semibold',
-                              token.textClass, 'opacity-70',
-                            )}>
-                              {token.label}
-                            </span>
                           </div>
-
-                          {/* Metadata row */}
                           <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground/80 min-w-0">
-                            {!ev.allDay && (
-                              <span className="tabular-nums font-medium text-muted-foreground">
-                                {durationStr}
-                              </span>
-                            )}
                             {ev.location && (
-                              <>
-                                <span className="text-muted-foreground/30">·</span>
-                                <span className="inline-flex items-center gap-1 truncate max-w-[220px]">
-                                  <MapPin className="h-2.5 w-2.5 shrink-0 text-muted-foreground/50" />
-                                  {ev.location}
-                                </span>
-                              </>
+                              <span className="inline-flex items-center gap-1 truncate max-w-[260px]">
+                                <MapPin className="h-2.5 w-2.5 shrink-0 text-muted-foreground/50" />
+                                {ev.location}
+                              </span>
                             )}
                             {ev.attendees && ev.attendees.length > 0 && (
                               <>
-                                <span className="text-muted-foreground/30">·</span>
+                                {ev.location && <span className="text-muted-foreground/30">·</span>}
                                 <span className="inline-flex items-center gap-1 tabular-nums">
                                   <Users className="h-2.5 w-2.5 text-muted-foreground/50" />
                                   {ev.attendees.length}
@@ -296,8 +239,8 @@ export function AgendaListView({
                             )}
                             {originLabel && (
                               <>
-                                <span className="text-muted-foreground/30">·</span>
-                                <span className="truncate max-w-[200px] text-muted-foreground">
+                                {(ev.location || ev.attendees?.length) && <span className="text-muted-foreground/30">·</span>}
+                                <span className="truncate max-w-[240px] text-muted-foreground">
                                   {originLabel}
                                 </span>
                               </>
@@ -309,15 +252,44 @@ export function AgendaListView({
                               </>
                             )}
                             {hasConflict && (
-                              <span className="ml-auto inline-flex items-center gap-1 px-1.5 py-px rounded-[3px] bg-[hsl(var(--status-warning)/0.15)] text-[10px] font-semibold text-[hsl(var(--status-warning))]">
+                              <span className="inline-flex items-center gap-1 px-1.5 py-px rounded-[3px] bg-[hsl(var(--status-warning)/0.15)] text-[10px] font-semibold text-[hsl(var(--status-warning))]">
                                 Conflito
                               </span>
                             )}
                           </div>
-                        </button>
-                      </div>
+                        </div>
+
+                        {/* Badge col */}
+                        <span className={cn(
+                          'shrink-0 inline-flex items-center px-2 py-0.5 rounded-full border',
+                          'text-[10px] uppercase tracking-[0.08em] font-semibold',
+                          token.borderClass,
+                          token.textClass,
+                          token.bgClass,
+                        )}>
+                          {token.label}
+                        </span>
+                      </button>
                     );
                   })}
+                </div>
+
+                {/* Col 3 — summary */}
+                <div className="flex flex-col items-end gap-1.5 pt-1">
+                  <span className="text-[11px] tabular-nums font-semibold text-muted-foreground">
+                    {group.events.length} {group.events.length === 1 ? 'evento' : 'eventos'}
+                  </span>
+                  <div className="flex items-center gap-[2px]" aria-hidden="true">
+                    {typeOrder.map((t) => {
+                      const tok = EVENT_TYPE_TOKENS[t as keyof typeof EVENT_TYPE_TOKENS];
+                      return (
+                        <span
+                          key={t}
+                          className={cn('h-1.5 w-1.5 rounded-full', tok.textClass.replace('text-', 'bg-'))}
+                        />
+                      );
+                    })}
+                  </div>
                 </div>
               </section>
             );
