@@ -1,6 +1,16 @@
-import { Mail, Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { Mail, MoreHorizontal, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import type { TeamMember, StageStatus } from '@/types';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface Stage {
   id: string;
@@ -26,11 +36,14 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
   const completed = stages.filter(s => s.status === 'completed').length;
   const isOverloaded = active >= 4;
   const projectCount = new Set(stages.map(s => s.projectId)).size;
+  const hasAnyActivity = stages.length > 0;
+  const emailValid = EMAIL_RE.test(member.email || '');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <div
       onClick={() => onSpotlight(member)}
-      className="group grid grid-cols-[auto_minmax(0,2fr)_minmax(0,1.6fr)_72px_72px_72px_auto] items-center gap-3 px-3 h-12 border-b border-border last:border-b-0 cursor-pointer hover:bg-muted/40 transition-colors"
+      className="group grid grid-cols-[auto_minmax(0,2fr)_minmax(0,1.8fr)_minmax(220px,1.2fr)_28px] items-center gap-3 px-3 h-12 border-b border-border last:border-b-0 cursor-pointer hover:bg-muted/40 transition-colors"
     >
       {/* Avatar + presence */}
       <div className="relative shrink-0">
@@ -55,56 +68,61 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
         <p className="truncate text-[11px] text-muted-foreground" title={member.role}>{member.role}</p>
       </div>
 
-      {/* Email */}
-      <a
-        href={`mailto:${member.email}`}
-        onClick={(e) => e.stopPropagation()}
-        className="min-w-0 flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground"
-        style={{ textDecoration: 'none' }}
-      >
-        <Mail className="h-3 w-3 shrink-0" />
-        <span className="truncate">{member.email}</span>
-      </a>
-
-      {/* Active stages */}
-      <div className="text-right">
-        <span className={cn(
-          "text-[12px] font-mono-data tabular-nums",
-          isOverloaded ? "text-status-warning font-semibold" : active > 0 ? "text-foreground" : "text-muted-foreground/50"
-        )}>
-          {active}
+      {/* Email (or invalid state) */}
+      {member.email && emailValid ? (
+        <a
+          href={`mailto:${member.email}`}
+          onClick={(e) => e.stopPropagation()}
+          className="min-w-0 flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+          style={{ textDecoration: 'none' }}
+        >
+          <Mail className="h-3 w-3 shrink-0" />
+          <span className="truncate" title={member.email}>{member.email}</span>
+        </a>
+      ) : (
+        <span className="min-w-0 flex items-center gap-1.5 text-[11px] text-status-warning/90" title={member.email || 'Sem e-mail'}>
+          <AlertCircle className="h-3 w-3 shrink-0" />
+          <span className="truncate">{member.email ? 'E-mail inválido' : 'Sem e-mail'}</span>
         </span>
-        <span className="text-[10px] text-muted-foreground/60 ml-1">ativas</span>
-      </div>
+      )}
 
-      {/* Completed */}
-      <div className="text-right">
-        <span className="text-[12px] font-mono-data tabular-nums text-muted-foreground">{completed}</span>
-        <span className="text-[10px] text-muted-foreground/60 ml-1">feitas</span>
-      </div>
+      {/* Metrics */}
+      {hasAnyActivity ? (
+        <div className="grid grid-cols-3 gap-2 text-right font-mono-data tabular-nums">
+          <span className={cn(
+            "text-[12px]",
+            isOverloaded ? "text-status-warning font-semibold" : active > 0 ? "text-foreground" : "text-muted-foreground/40"
+          )}>{active}</span>
+          <span className={cn("text-[12px]", completed > 0 ? "text-foreground" : "text-muted-foreground/40")}>{completed}</span>
+          <span className={cn("text-[12px]", projectCount > 0 ? "text-foreground" : "text-muted-foreground/40")}>{projectCount}</span>
+        </div>
+      ) : (
+        <span className="text-right text-[11px] text-muted-foreground/70">Sem atividade</span>
+      )}
 
-      {/* Projects */}
-      <div className="text-right">
-        <span className="text-[12px] font-mono-data tabular-nums text-muted-foreground">{projectCount}</span>
-        <span className="text-[10px] text-muted-foreground/60 ml-1">proj</span>
-      </div>
-
-      {/* Actions */}
-      <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-        <button
-          onClick={(e) => { e.stopPropagation(); onEdit(member); }}
-          className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-muted transition-colors"
-          aria-label="Editar"
-        >
-          <Pencil className="h-3 w-3 text-muted-foreground" />
-        </button>
-        <button
-          onClick={(e) => { e.stopPropagation(); onDelete(member); }}
-          className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-destructive/10 transition-colors"
-          aria-label="Remover"
-        >
-          <Trash2 className="h-3 w-3 text-destructive" />
-        </button>
+      {/* Actions menu */}
+      <div onClick={(e) => e.stopPropagation()} className={cn(
+        "flex justify-end transition-opacity",
+        menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+      )}>
+        <DropdownMenu onOpenChange={setMenuOpen}>
+          <DropdownMenuTrigger asChild>
+            <button
+              className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-muted transition-colors"
+              aria-label="Mais ações"
+            >
+              <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem onSelect={() => onSpotlight(member)}>Ver perfil</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onEdit(member)}>Editar</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => onDelete(member)} className="text-destructive focus:text-destructive">
+              Remover
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </div>
   );
