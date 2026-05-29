@@ -344,7 +344,7 @@ const Login = () => {
                 className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-2.5 sm:py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 min-h-[44px] ${
                   selectedPortal === 'client'
                     ? 'text-primary-foreground'
-                    : 'text-foreground/70 hover:text-foreground'
+                    : 'text-foreground hover:text-foreground'
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
@@ -357,7 +357,7 @@ const Login = () => {
                 className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-2.5 sm:py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 min-h-[44px] ${
                   selectedPortal === 'internal'
                     ? 'text-primary-foreground'
-                    : 'text-foreground/70 hover:text-foreground'
+                    : 'text-foreground hover:text-foreground'
                 }`}
               >
                 <HardHat className="h-3.5 w-3.5" />
@@ -380,12 +380,12 @@ const Login = () => {
                   setEmailError(null);
                 }}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
+                className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/60 ${
                   emailError
                     ? 'border-destructive bg-destructive/5'
                     : email
-                      ? 'border-border bg-background shadow-sm'
-                      : 'border-border bg-background'
+                      ? 'border-foreground/20 bg-background shadow-sm'
+                      : 'border-foreground/15 bg-background'
                 } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
               {emailError && (
@@ -405,12 +405,12 @@ const Login = () => {
                     setPasswordError(null);
                   }}
                   disabled={busy}
-                  className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 pr-11 ${
+                  className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/60 pr-11 ${
                     passwordError
                       ? 'border-destructive bg-destructive/5'
                       : password
-                        ? 'border-border bg-background shadow-sm'
-                        : 'border-border bg-background'
+                        ? 'border-foreground/20 bg-background shadow-sm'
+                        : 'border-foreground/15 bg-background'
                   } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
                 />
                 <button
