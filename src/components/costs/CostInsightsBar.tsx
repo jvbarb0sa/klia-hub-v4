@@ -114,21 +114,6 @@ export function CostInsightsBar({
           </>
         )}
 
-        <div className="ml-auto flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onToggleExecutive}
-            aria-pressed={executive}
-            className={cn(
-              'h-7 px-2.5 rounded-[6px] text-[11.5px] font-semibold tracking-tight border transition-colors',
-              executive
-                ? 'bg-foreground text-background border-foreground'
-                : 'bg-transparent text-muted-foreground border-border hover:text-foreground hover:border-foreground/40',
-            )}
-          >
-            Modo executivo
-          </button>
-        </div>
       </div>
     </div>
   );
