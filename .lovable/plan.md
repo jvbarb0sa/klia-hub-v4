@@ -1,60 +1,118 @@
-## Status atual
+## Diagnóstico
 
-A Fase 1 que você descreveu já foi executada no loop anterior. Vou listar o que está em código hoje contra a sua checklist, marcar o que cumpre, e propor 3 ajustes finos de polimento para garantir os 7/10 antes de partir para Fase 2.
+Hoje o sistema tem 10 `EventType` (meeting, site_visit, internal_task, focus_block, training, time_off, other, deadline, call, approval), cada um com sua própria cor via `EVENT_TYPE_TOKENS`. Resultado: 10 cores diferentes na tela, todas com peso parecido — o olho não tem âncora. "Bate o olho, não entende o que importa."
 
----
-
-## Auditoria da checklist contra o código atual
-
-### Month (`MonthView.tsx`)
-- ✅ Dias fora do mês escurecidos — `bg-muted/60 dark:bg-muted/25` (era `/30` `/10`)
-- ✅ Número de dias fora reduzido — `text-foreground/45` (sem peso)
-- ✅ Dia atual destacado — `bg-primary/[0.06]` + barra vermelha à esquerda + chip primário no número
-- ✅ Contraste mês atual × adjacentes — `bg-card` vs `bg-muted/60`, grade `/60`
-- ⚠ Eventos fora do mês ainda usam o mesmo `EventBlock` cheio (não dessaturado). É a única ação da Month que não foi atacada.
-
-### Week (`WeekView.tsx`)
-- ✅ Coluna do dia atual destacada — `bg-primary/[0.035]` + header `bg-primary/[0.06]`
-- ✅ Grid mais visível — linhas hora `/45`, meia-hora `/25`, divisores de coluna `/50–/60`
-- ✅ Horários legíveis — `font-semibold text-muted-foreground/70` (era `/45`)
-
-### List (`AgendaListView.tsx`)
-- ✅ Espaçamento — container 1280px, padding 32, gap 24, py-5 por dia
-- ✅ Alinhamento — grid `[160px_1fr_120px]`, data sticky à esquerda, sumário à direita
-- ✅ Hierarquia — número 32px tabular, evento em card denso com badge de tipo
+Solução: introduzir uma **camada de categoria** acima do tipo. A cor passa a vir da categoria (poucas, fortes, semânticas). O tipo continua existindo como **rótulo de sub-classificação**, mas perde a função de cor primária.
 
 ---
 
-## Polimento (3 ajustes para fechar a Fase 1 em 7/10)
+## Sistema de categorias
 
-### 1. Month — dessaturar eventos fora do mês (`MonthView.tsx`)
-Atualmente o pill do evento mantém peso total mesmo em dias `!inMonth`. Adicionar `opacity-50 saturate-50` no botão do evento quando `!inMonth`. Resolve o último item da checklist do Month sem mexer no `EventBlock`.
+6 categorias. Cor, ícone, peso semântico.
 
-### 2. Week — header "HOJE" assina onde está (`WeekView.tsx`)
-Hoje o header do dia atual só muda fundo/cor. Adicionar abaixo do número, quando `isToday(day)`, uma label de 9px uppercase `HOJE` em `text-primary tracking-wider`. Reforça a coluna sem inflar.
+| Categoria | Cor (token) | Ícone | Comportamento | Tipos mapeados |
+|-----------|-------------|-------|---------------|----------------|
+| **Prazo** | `--status-error` (vermelho) | `AlertTriangle` | Vencido = saturado + chip "atrasado" | `deadline` |
+| **Cliente** | `--chart-1` (azul) | `Users` | Aprovação pendente = ring | `approval`, `call` |
+| **Reunião** | `--chart-3` (roxo) | `Calendar` | Em andamento = "Ao vivo" | `meeting` |
+| **Operação** | `--primary` (laranja KL) | `HardHat` | Foco/bloqueio com hachura sutil | `site_visit`, `internal_task`, `focus_block`, `training` |
+| **Entrega** | `--chart-2` (verde) | `Package` | Reservado p/ projeções futuras de marcos de entrega | `—` (placeholder) |
+| **Ausência** | `--muted-foreground` (cinza) | `Palmtree` | Sem peso visual, fundo neutro | `time_off`, `other` |
 
-### 3. List — divider e ritmo entre dias (`AgendaListView.tsx`)
-A primeira section não tem `border-t`. Trocar por padrão `border-b border-border` em todas e remover o `gi > 0 && border-t` — fica um ritmo previsível, sem o "primeiro dia colado no topo do card".
+Decisão: "Financeiro" sai da lista — no KL Control eventos financeiros são **Prazos** (parcela vencendo = deadline). Não duplicar.
+
+---
+
+## Mudanças
+
+### 1. `src/components/agenda/types.ts` — sistema de categorias
+
+Adicionar:
+```ts
+export type EventCategory =
+  | 'prazo' | 'cliente' | 'reuniao' | 'operacao' | 'entrega' | 'ausencia';
+
+export interface EventCategoryToken {
+  label: string;
+  icon: LucideIcon;
+  bgClass: string;       // fundo do card
+  borderClass: string;   // barra lateral
+  textClass: string;     // ícone + texto colorido
+  badgeClass: string;    // chip de categoria
+  dotClass: string;      // dot/glyph
+}
+
+export const EVENT_CATEGORIES: Record<EventCategory, EventCategoryToken> = { ... };
+
+export const TYPE_TO_CATEGORY: Record<EventType, EventCategory> = {
+  deadline: 'prazo',
+  approval: 'cliente',
+  call: 'cliente',
+  meeting: 'reuniao',
+  site_visit: 'operacao',
+  internal_task: 'operacao',
+  focus_block: 'operacao',
+  training: 'operacao',
+  time_off: 'ausencia',
+  other: 'ausencia',
+};
+
+export function getCategoryFor(event: CalendarEvent): EventCategoryToken {
+  return EVENT_CATEGORIES[TYPE_TO_CATEGORY[event.eventType]];
+}
+```
+
+`EVENT_TYPE_TOKENS` permanece (continua exportado, label/icon usados nos filtros) mas suas classes de cor ficam **deprecadas para uso visual**. Componentes passam a ler de `EVENT_CATEGORIES` via `getCategoryFor`.
+
+### 2. `EventBlock.tsx` — semana
+- Substitui `EVENT_TYPE_TOKENS[event.eventType]` por `getCategoryFor(event)`.
+- Ícone do canto = ícone da **categoria** (Users/HardHat/Calendar/AlertTriangle).
+- Adiciona, abaixo do título, em `text-[9px] uppercase tracking-wider opacity-60`, o **rótulo do tipo específico** (Visita de obra, Treinamento, etc.) — só quando `!compact`.
+- Mantém overdue deadline override.
+
+### 3. `MonthView.tsx` — pill mensal
+- Pill usa cor da categoria.
+- Ícone = categoria.
+- Mix de dots no header do dia usa **categorias** em vez de tipos (resultado: máximo 6 cores ao invés de 10, lê mais limpo).
+
+### 4. `AgendaListView.tsx` — lista
+- `border-l-[3px]` do card vem da categoria.
+- Badge à direita = **categoria** (Prazo / Cliente / Operação / Reunião / Ausência), não o tipo.
+- O nome do tipo específico vira sub-info na meta-row (`Visita de obra · 14h00`), em `text-muted-foreground`.
+- Hoje o número 32px na col 1 ganha um chip discreto "HOJE" quando `isToday` (reforço de ESTOU AQUI).
+
+### 5. `InternalAgenda.tsx` — Popover de filtros
+- Grupos `AGENDA` e `OUTROS MÓDULOS` são substituídos por grupos por **categoria** (`Prazo`, `Cliente`, `Reunião`, `Operação`, `Ausência`).
+- Cada grupo lista os tipos que pertencem a ele.
+- Hidden state continua sendo por `EventType` (não quebra dados/queries), apenas a apresentação muda.
+
+### 6. Reforço "ESTOU AQUI"
+- **Week:** já tem coluna quente + label HOJE no header (Fase 1). OK.
+- **Month:** dia atual já tem barra vermelha + bg quente. Adicionar `ring-1 ring-primary/20` na célula de hoje para fechar.
+- **List:** chip "HOJE" no número 32px da col 1.
 
 ---
 
 ## Arquivos
 
 ```
-src/components/agenda/MonthView.tsx        — dessaturar evento !inMonth
-src/components/agenda/WeekView.tsx         — label HOJE no header
-src/components/agenda/AgendaListView.tsx   — divider uniforme
+src/components/agenda/types.ts             — EVENT_CATEGORIES + TYPE_TO_CATEGORY + getCategoryFor
+src/components/agenda/EventBlock.tsx       — usa categoria + sub-label do tipo
+src/components/agenda/MonthView.tsx        — pill + dots por categoria + ring hoje
+src/components/agenda/AgendaListView.tsx   — borda/badge por categoria + chip HOJE
+src/pages/internal/InternalAgenda.tsx      — popover de filtros agrupado por categoria
 ```
 
-Sem migration. Sem mudança de arquitetura. Três deltas pequenos.
+Sem migration. Sem mudança no schema, em queries, em RLS ou em dados. 100% camada de apresentação.
 
 ---
 
 ## Rubrica
 
-- **Subtração**: nenhum elemento novo decorativo, só ajuste de peso. ✓
-- **Anti-AI**: label `HOJE` é 9px, não chip; nada de glow. ✓
-- **Hierarquia**: Month fecha o último item da sua lista (eventos fora do mês), Week ganha assinatura textual do hoje, List fica com ritmo previsível. ✓
-- **DS tokens**: opacity/saturate utilitários Tailwind, `text-primary`, `border-border`. ✓
+- **Subtração**: de 10 cores semi-aleatórias para 6 categorias semânticas. ✓
+- **Hierarquia**: vermelho = bloqueia, azul = decisão de cliente, laranja = produção, cinza = informativo. ✓
+- **Anti-AI**: chips sólidos, sem gradiente; ícones já existentes na biblioteca; "HOJE" em 9px, não chip inflado. ✓
+- **Arquitetura preservada**: tipos, queries, RLS, popover e hidden state intactos. Camada nova só lê. ✓
+- **DS tokens**: usa `--status-error`, `--chart-1/2/3`, `--primary`, `--muted-foreground`. Zero cor hardcoded. ✓
 
-Depois disso a base está em 7/10 conforme sua meta. Se quiser, posso já planejar Fase 2 (densidade de eventos por categoria, mini-mapa do mês na semana, conflitos visíveis na Month).
+Resultado esperado: 7/10 → 8.5/10. O olho lê a tela em ordem (vermelho > azul > laranja > cinza), o usuário identifica HOJE em 0.5s, e os filtros ficam por categoria — alinhados à mesma linguagem visual.
