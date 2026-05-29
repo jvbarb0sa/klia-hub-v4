@@ -127,17 +127,18 @@ export function WeekView({
       'rounded-[6px] border border-border bg-card',
     )}>
       {/* ── Sticky day header ── */}
-      <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-border/80 bg-card z-10">
+      <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-border bg-muted/20 z-10">
         {/* gutter */}
-        <div aria-hidden="true" className="border-r border-border/50" />
+        <div aria-hidden="true" className="border-r border-border/60" />
         {days.map((day) => {
           const today = isToday(day);
           return (
             <div
               key={day.toISOString()}
               className={cn(
-                'flex flex-col items-center justify-center py-2.5 gap-0.5',
-                'border-l border-border/30',
+                'flex flex-col items-center justify-center h-[68px] gap-0.5',
+                'border-l border-border/60',
+                today && 'bg-primary/[0.06]',
               )}
             >
               <span className={cn(
@@ -165,14 +166,14 @@ export function WeekView({
       <div ref={scrollRef} className="flex-1 overflow-y-auto relative">
         <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] relative">
           {/* Hour gutter */}
-          <div className="border-r border-border/50">
+          <div className="border-r border-border/60">
             {hours.map((hour) => (
               <div
                 key={hour}
                 className="relative flex items-start justify-end pr-3"
                 style={{ height: HOUR_HEIGHT_PX }}
               >
-                <span className="-mt-[6px] text-[10px] tabular-nums font-medium text-muted-foreground/45 select-none">
+                <span className="-mt-[6px] text-[10px] tabular-nums font-semibold text-muted-foreground/70 select-none">
                   {hour.toString().padStart(2, '0')}:00
                 </span>
               </div>
@@ -190,8 +191,8 @@ export function WeekView({
               <div
                 key={day.toISOString()}
                 className={cn(
-                  'relative border-l border-border/30',
-                  today && 'bg-primary/[0.015]',
+                  'relative border-l border-border/50',
+                  today && 'bg-primary/[0.035]',
                 )}
               >
                 {hours.map((hour) => {
@@ -202,11 +203,11 @@ export function WeekView({
                   return (
                     <div
                       key={hour}
-                      className="relative border-b border-border/20"
+                      className="relative border-b border-border/45"
                       style={{ height: HOUR_HEIGHT_PX }}
                     >
                       {/* Half-hour guide */}
-                      <div className="absolute inset-x-0 top-1/2 h-px bg-border/10" aria-hidden="true" />
+                      <div className="absolute inset-x-0 top-1/2 h-px bg-border/25" aria-hidden="true" />
 
                       {/* Click/drop zones */}
                       <div
@@ -250,7 +251,7 @@ export function WeekView({
                   >
                     <div className="relative h-0">
                       <div className="absolute -left-[5px] top-0 -translate-y-1/2 h-[10px] w-[10px] rounded-full bg-[hsl(var(--status-error))]" />
-                      <div className="absolute left-0 right-0 top-0 h-[2px] bg-[hsl(var(--status-error))]" />
+                      <div className="absolute left-0 right-0 top-0 h-[2px] bg-[hsl(var(--status-error))] shadow-[0_0_0_1px_hsl(var(--status-error)/0.15)]" />
                     </div>
                   </motion.div>
                 )}
