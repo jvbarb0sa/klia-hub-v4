@@ -51,8 +51,6 @@ export function ProfileSecurityTab({ profileEmail }: ProfileSecurityTabProps) {
             <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>Alterar senha</Button>
           </div>
         </SectionCard>
-        {/* profileEmail intentionally unused — alteração de e-mail e 2FA reentram quando funcionalidade existir */}
-        {void profileEmail}
 
         <SectionCard>
           <SectionTitle>Dispositivos conectados</SectionTitle>
