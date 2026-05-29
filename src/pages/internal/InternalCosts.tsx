@@ -21,7 +21,6 @@ import type { Cost, CostCategory, CostStatus } from '@/types';
 import { CostHeroPanel } from '@/components/costs/CostHeroPanel';
 import { ProjectCostAccordion } from '@/components/costs/ProjectCostAccordion';
 import { exportCostsPdf } from '@/components/costs/CostPdfExport';
-import { CostInsightsBar } from '@/components/costs/CostInsightsBar';
 import { useCostInsights } from '@/hooks/useCostInsights';
 import { DollarSign, Search, X, Download, ChevronDown } from 'lucide-react';
 
