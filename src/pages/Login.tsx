@@ -302,19 +302,19 @@ const Login = () => {
           </div>
 
           <div data-gsap="login-portal" className="mb-6">
-            <div className="relative flex rounded-[6px] bg-muted/40 p-[3px] border border-border/40">
+            <div className="relative flex rounded-[6px] bg-muted/25 p-[3px] border border-border/40">
               <div
-                className="absolute top-[3px] bottom-[3px] w-[calc(50%-3px)] rounded-[6px] bg-background border border-border/60 shadow-[0_1px_2px_hsl(var(--foreground)/0.04)] transition-all duration-300 ease-out"
+                className="absolute top-[3px] bottom-[3px] w-[calc(50%-3px)] rounded-[6px] bg-primary shadow-[0_1px_3px_hsl(var(--primary)/0.2)] transition-all duration-300 ease-out"
                 style={{ left: selectedPortal === 'client' ? '3px' : 'calc(50%)' }}
               />
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-[12.5px] font-medium transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] py-[5px] text-[12px] transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'client'
-                    ? 'text-foreground'
-                    : 'text-muted-foreground hover:text-foreground/80'
+                    ? 'text-primary-foreground font-semibold'
+                    : 'text-muted-foreground font-medium hover:text-foreground/80'
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
@@ -324,10 +324,10 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-[12.5px] font-medium transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] py-[5px] text-[12px] transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'internal'
-                    ? 'text-foreground'
-                    : 'text-muted-foreground hover:text-foreground/80'
+                    ? 'text-primary-foreground font-semibold'
+                    : 'text-muted-foreground font-medium hover:text-foreground/80'
                 }`}
               >
                 <HardHat className="h-3.5 w-3.5" />
