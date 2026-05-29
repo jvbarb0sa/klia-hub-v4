@@ -15,8 +15,6 @@ interface CostInsightsBarProps {
  */
 export function CostInsightsBar({
   insights,
-  executive,
-  onToggleExecutive,
   onFocusStalePending,
   onFocusOverBudget,
   onFocusTopVendor,
