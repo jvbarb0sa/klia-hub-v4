@@ -380,13 +380,13 @@ const Login = () => {
                   setEmailError(null);
                 }}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/60 ${
+                className={`h-12 text-[15px] rounded-[6px] border bg-[hsl(210_14%_95%)] transition-colors duration-200 disabled:opacity-50 placeholder:text-foreground/55 ${
                   emailError
                     ? 'border-destructive bg-destructive/5'
                     : email
-                      ? 'border-foreground/20 bg-background shadow-sm'
-                      : 'border-foreground/15 bg-background'
-                } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
+                      ? 'border-[hsl(214_11%_55%)] bg-card'
+                      : 'border-[hsl(214_11%_65%)] hover:border-[hsl(214_11%_50%)]'
+                } focus:bg-card focus:ring-2 focus:ring-primary/25 focus:border-primary`}
               />
               {emailError && (
                 <p className="text-[12px] text-destructive font-medium animate-fade-in">{emailError}</p>
@@ -405,13 +405,13 @@ const Login = () => {
                     setPasswordError(null);
                   }}
                   disabled={busy}
-                  className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/60 pr-11 ${
+                  className={`h-12 text-[15px] rounded-[6px] border bg-[hsl(210_14%_95%)] transition-colors duration-200 disabled:opacity-50 placeholder:text-foreground/55 pr-11 ${
                     passwordError
                       ? 'border-destructive bg-destructive/5'
                       : password
-                        ? 'border-foreground/20 bg-background shadow-sm'
-                        : 'border-foreground/15 bg-background'
-                  } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
+                        ? 'border-[hsl(214_11%_55%)] bg-card'
+                        : 'border-[hsl(214_11%_65%)] hover:border-[hsl(214_11%_50%)]'
+                  } focus:bg-card focus:ring-2 focus:ring-primary/25 focus:border-primary`}
                 />
                 <button
                   type="button"
