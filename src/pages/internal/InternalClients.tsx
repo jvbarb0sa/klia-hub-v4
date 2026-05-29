@@ -15,12 +15,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Clock3 } from 'lucide-react';
+import { MoreHorizontal, Mail, Search, Pencil, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus } from 'lucide-react';
+import { Area, AreaChart, ResponsiveContainer } from 'recharts';
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
-import { ClientRevenueChart } from '@/components/clients/ClientRevenueChart';
 import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawer';
-import { ClientHealthBadge } from '@/components/clients/ClientHealthBadge';
 import { useClientHealthSignals } from '@/hooks/useClientHealthSignals';
 import { useClientFinancialSignals } from '@/hooks/useClientFinancialSignals';
 import { useClientRelationshipSignals } from '@/hooks/useClientRelationshipSignals';
@@ -28,6 +27,7 @@ import { calculateClientHealth, type ClientHealth } from '@/lib/clientHealth';
 import { calculateClientRevenueMetrics } from '@/lib/clientRevenue';
 import { calculateClientRelationshipPulse, type ClientRelationshipPulse } from '@/lib/clientRelationship';
 import { cn } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 
 type SortKey = 'company' | 'name' | 'projects' | 'health' | 'relationship';
