@@ -235,6 +235,10 @@ export function MonthView({
                   const token = getCategoryFor(ev);
                   const TypeIcon = token.icon;
                   const startStr = format(ev.startsAt, 'HH:mm');
+                  const enr = ev.enrichment;
+                  const isCritical = enr?.priority === 'critical';
+                  const showProject =
+                    !!enr?.projectName && visibleEvents.length <= 2;
 
                   return (
                     <button
@@ -258,9 +262,11 @@ export function MonthView({
                         onEventClick(ev, e.currentTarget);
                       }}
                       className={cn(
-                        'flex items-center gap-1 w-full',
-                        'h-[26px] pl-1.5 pr-1.5 rounded-[4px]',
-                        'border-l-[3px] bg-foreground/[0.025]',
+                        'flex w-full flex-col justify-center gap-[1px]',
+                        showProject ? 'min-h-[34px] py-[3px]' : 'h-[26px]',
+                        'pl-1.5 pr-1.5 rounded-[4px]',
+                        isCritical ? 'border-l-[4px]' : 'border-l-[3px]',
+                        'bg-foreground/[0.025]',
                         'transition-colors duration-100',
                         token.bgClass,
                         token.borderLClass,
@@ -271,15 +277,22 @@ export function MonthView({
                       )}
                       aria-label={`${token.label}: ${ev.title} às ${startStr}`}
                     >
-                      <TypeIcon className={cn('h-3 w-3 shrink-0', token.textClass)} />
-                      {!ev.allDay && (
-                        <span className={cn('text-[10.5px] tabular-nums shrink-0 font-semibold leading-none', token.textClass, 'opacity-85')}>
-                          {startStr}
+                      <div className="flex items-center gap-1 min-w-0">
+                        <TypeIcon className={cn('h-3 w-3 shrink-0', token.textClass)} />
+                        {!ev.allDay && (
+                          <span className={cn('text-[10.5px] tabular-nums shrink-0 font-semibold leading-none', token.textClass, 'opacity-85')}>
+                            {startStr}
+                          </span>
+                        )}
+                        <span className={cn('text-[11.5px] font-semibold truncate tracking-tight leading-none', token.textClass)}>
+                          {ev.title}
+                        </span>
+                      </div>
+                      {showProject && (
+                        <span className="text-[10px] truncate text-muted-foreground/85 pl-[14px] leading-none">
+                          {enr!.projectName}
                         </span>
                       )}
-                      <span className={cn('text-[11.5px] font-semibold truncate tracking-tight leading-none', token.textClass)}>
-                        {ev.title}
-                      </span>
                     </button>
                   );
                 })}
