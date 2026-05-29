@@ -165,6 +165,8 @@ const Login = () => {
   useEffect(() => {
     setErrorInfo(null);
     setPortalMismatch(false);
+    setEmailError(null);
+    setPasswordError(null);
   }, [email, password, selectedPortal]);
 
   const handleSubmit = async (e: React.FormEvent) => {
