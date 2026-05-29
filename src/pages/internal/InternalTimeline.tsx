@@ -28,14 +28,27 @@ const InternalTimeline = () => {
 
   const filterSelect = (
     <Select value={selectedClientId} onValueChange={setSelectedClientId}>
-      <SelectTrigger className="w-full md:w-[220px] h-8 text-[13px] rounded-[6px]">
+      <SelectTrigger className="w-full md:w-[220px] h-8 text-[12px] rounded-[6px] border-border/70 bg-card hover:border-border focus:ring-1 focus:ring-ring/40">
         <SelectValue placeholder="Todas as empresas" />
       </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="all">Todas as empresas</SelectItem>
-        {clients.map(c => (
-          <SelectItem key={c.id} value={c.id}>{c.company}</SelectItem>
-        ))}
+      <SelectContent className="text-[12px]">
+        <SelectItem value="all">
+          <span className="flex items-center justify-between gap-3 w-full">
+            <span>Todas as empresas</span>
+            <span className="font-mono-data text-muted-foreground/80">{projects.length}</span>
+          </span>
+        </SelectItem>
+        {clients.map(c => {
+          const count = projects.filter(p => p.clientId === c.id).length;
+          return (
+            <SelectItem key={c.id} value={c.id}>
+              <span className="flex items-center justify-between gap-3 w-full">
+                <span className="truncate">{c.company}</span>
+                <span className="font-mono-data text-muted-foreground/80">{count}</span>
+              </span>
+            </SelectItem>
+          );
+        })}
       </SelectContent>
     </Select>
   );
