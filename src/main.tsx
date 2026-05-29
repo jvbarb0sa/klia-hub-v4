@@ -38,11 +38,19 @@ const renderBootError = ({
   title,
   message,
   details,
+  redirectTo,
 }: {
   title: string;
   message: string;
   details?: string[];
+  redirectTo?: string;
 }) => {
+  if (redirectTo && window.location.pathname !== redirectTo) {
+    window.setTimeout(() => {
+      window.location.replace(redirectTo);
+    }, 250);
+  }
+
   root.render(
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-6">
       <main className="w-full max-w-xl rounded-[6px] border border-border bg-card p-6 sm:p-7">
@@ -52,6 +60,11 @@ const renderBootError = ({
           </p>
           <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
           <p className="text-sm leading-6 text-muted-foreground">{message}</p>
+          {redirectTo && window.location.pathname !== redirectTo && (
+            <p className="text-sm leading-6 text-muted-foreground">
+              Redirecionando automaticamente para o login...
+            </p>
+          )}
         </div>
 
         {details && details.length > 0 && (
@@ -96,6 +109,7 @@ if (missingBackendConfig.length > 0) {
     message:
       "Esta publicação foi iniciada sem a configuração necessária do backend. Recarregue a página ou publique novamente o app para restaurar o acesso.",
     details: missingBackendConfig,
+    redirectTo: "/login",
   });
 } else {
   import("./App.tsx")
