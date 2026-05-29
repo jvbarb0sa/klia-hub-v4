@@ -21,7 +21,6 @@ import type { Cost, CostCategory, CostStatus } from '@/types';
 import { CostHeroPanel } from '@/components/costs/CostHeroPanel';
 import { ProjectCostAccordion } from '@/components/costs/ProjectCostAccordion';
 import { exportCostsPdf } from '@/components/costs/CostPdfExport';
-import { CostInsightsBar } from '@/components/costs/CostInsightsBar';
 import { useCostInsights } from '@/hooks/useCostInsights';
 import { DollarSign, Search, X, Download, ChevronDown } from 'lucide-react';
 
@@ -224,21 +223,6 @@ const InternalCosts = () => {
         )}
       </div>
 
-      {/* Insights — agregação operacional clicável */}
-      {costs.length > 0 && (
-        <CostInsightsBar
-          insights={insights}
-          onFocusStalePending={() => {
-            setStalePendingOnly(true);
-            setExpandedProjects(new Set(projects.map(p => p.id)));
-          }}
-          onFocusOverBudget={() => {
-            setOverBudgetOnly(true);
-            setExpandedProjects(new Set(overBudgetProjectIds));
-          }}
-          onFocusTopVendor={(vendor) => handleVendorDrillDown(vendor)}
-        />
-      )}
 
       {/* Hero Panel */}
       {costs.length > 0 && (
