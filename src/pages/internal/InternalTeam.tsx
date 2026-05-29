@@ -142,9 +142,9 @@ const InternalTeam = () => {
         <div>
           <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Equipe</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
-            <span className="tabular-nums text-foreground">{teamMembers.length}</span> total
+            <span className="tabular-nums text-foreground">{teamMembers.length}</span> membros
             <span className="text-muted-foreground/60"> · </span>
-            <span className="tabular-nums text-foreground">{activeCount}</span> ativos
+            <span className="tabular-nums text-foreground">{activeCount}</span> com etapa ativa
             {overloadedCount > 0 && (
               <>
                 <span className="text-muted-foreground/60"> · </span>
@@ -154,7 +154,7 @@ const InternalTeam = () => {
             {idleCount > 0 && (
               <>
                 <span className="text-muted-foreground/60"> · </span>
-                <span className="tabular-nums text-muted-foreground">{idleCount}</span> sem etapa ativa
+                <span className="tabular-nums text-muted-foreground">{idleCount}</span> sem etapas ativas
               </>
             )}
           </p>
@@ -189,10 +189,23 @@ const InternalTeam = () => {
                     <SelectValue placeholder="Todos os cargos" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="__all__">Todos os cargos</SelectItem>
-                    {uniqueRoles.map((r) => (
-                      <SelectItem key={r} value={r}>{r}</SelectItem>
-                    ))}
+                    <SelectItem value="__all__">
+                      <span className="flex items-center justify-between gap-6 w-full">
+                        <span>Todos os cargos</span>
+                        <span className="text-[10px] tabular-nums text-muted-foreground">{teamMembers.length}</span>
+                      </span>
+                    </SelectItem>
+                    {uniqueRoles.map((r) => {
+                      const count = teamMembers.filter(m => m.role === r).length;
+                      return (
+                        <SelectItem key={r} value={r}>
+                          <span className="flex items-center justify-between gap-6 w-full">
+                            <span className="truncate">{r}</span>
+                            <span className="text-[10px] tabular-nums text-muted-foreground">{count}</span>
+                          </span>
+                        </SelectItem>
+                      );
+                    })}
                   </SelectContent>
                 </Select>
               </>
@@ -258,6 +271,18 @@ const InternalTeam = () => {
             </div>
           ) : (
             <div className="rounded-[6px] border border-border bg-background overflow-hidden">
+              {/* Header de colunas */}
+              <div className="grid grid-cols-[auto_minmax(0,2fr)_minmax(0,1.8fr)_minmax(220px,1.2fr)_28px] items-center gap-3 px-3 h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <span className="w-7" aria-hidden />
+                <span>Membro</span>
+                <span>Contato</span>
+                <div className="grid grid-cols-3 gap-2 text-right">
+                  <span>Ativas</span>
+                  <span>Feitas</span>
+                  <span>Projetos</span>
+                </div>
+                <span className="w-7" aria-hidden />
+              </div>
               {filteredMembers.map((member) => (
                 <TeamMemberRow
                   key={member.id}
