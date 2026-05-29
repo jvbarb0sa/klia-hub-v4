@@ -5,7 +5,25 @@ import { componentTagger } from "lovable-tagger";
 import { VitePWA } from "vite-plugin-pwa";
 
 // https://vitejs.dev/config/
+// Fallback values to guarantee the published bundle always has backend config,
+// even if the publish pipeline runs without the Lovable Cloud env vars injected.
+// These are PUBLIC values (anon key + project URL) — safe to ship in client code.
+const SUPABASE_URL_FALLBACK = "https://uonwupumqgxpynwqgkgw.supabase.co";
+const SUPABASE_ANON_KEY_FALLBACK =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVvbnd1cHVtcWd4cHlud3Fna2d3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM4Njc2MDYsImV4cCI6MjA4OTQ0MzYwNn0.rzhvrGoLgu16YeakJkhRgo_dEVxRBbclEP4x0WkNA0c";
+
 export default defineConfig(({ mode }) => ({
+  define: {
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
+      process.env.VITE_SUPABASE_URL || SUPABASE_URL_FALLBACK
+    ),
+    "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY || SUPABASE_ANON_KEY_FALLBACK
+    ),
+    "import.meta.env.VITE_SUPABASE_PROJECT_ID": JSON.stringify(
+      process.env.VITE_SUPABASE_PROJECT_ID || "uonwupumqgxpynwqgkgw"
+    ),
+  },
   server: {
     host: "::",
     port: 8080,
