@@ -1506,6 +1506,168 @@ export type Database = {
         Args: { _client_id: string; _user_id: string }
         Returns: boolean
       }
+      get_client_portal_approvals: {
+        Args: { _active_client_id: string }
+        Returns: {
+          created_at: string
+          description: string
+          id: string
+          photo_urls: string[]
+          project_id: string
+          requested_by: string
+          responded_at: string | null
+          responded_by: string | null
+          response_note: string | null
+          stage_id: string | null
+          status: Database["public"]["Enums"]["approval_status"]
+          title: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "approvals"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_client_portal_calls: {
+        Args: { _active_client_id: string }
+        Returns: {
+          attendees: string[]
+          date: string
+          duration: number | null
+          id: string
+          notes: string | null
+          project_id: string
+          status: Database["public"]["Enums"]["call_status"]
+          title: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "calls"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_client_portal_documents: {
+        Args: { _active_client_id: string }
+        Returns: {
+          id: string
+          name: string
+          project_id: string
+          size: string | null
+          type: Database["public"]["Enums"]["document_type"]
+          uploaded_at: string
+          uploaded_by: string
+          url: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "documents"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_client_portal_installments: {
+        Args: { _active_client_id: string }
+        Returns: {
+          amount: number
+          blocks_delivery: boolean
+          blocks_production: boolean
+          created_at: string
+          description: string
+          due_date: string
+          id: string
+          notes: string | null
+          order: number
+          project_id: string
+          status: Database["public"]["Enums"]["installment_status"]
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "installments"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_client_portal_payments: {
+        Args: { _active_client_id: string }
+        Returns: {
+          amount: number
+          created_at: string
+          date: string
+          id: string
+          installment_id: string
+          notes: string | null
+          project_id: string
+          proof_url: string | null
+          registered_by: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "payments"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_client_portal_projects: {
+        Args: { _active_client_id: string }
+        Returns: {
+          address: string | null
+          budget: number
+          cep: string | null
+          city: string | null
+          client_id: string
+          current_stage_id: string | null
+          deadline: string
+          description: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          name: string
+          neighborhood: string | null
+          spent: number
+          start_date: string
+          state: string | null
+          status: Database["public"]["Enums"]["project_status"]
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "projects"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_client_portal_stages: {
+        Args: { _active_client_id: string }
+        Returns: {
+          end_date: string
+          id: string
+          leader_id: string
+          member_ids: string[]
+          name: string
+          order: number
+          progress: number
+          project_id: string
+          start_date: string
+          status: Database["public"]["Enums"]["stage_status"]
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "stages"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_client_portal_updates: {
+        Args: { _active_client_id: string }
+        Returns: {
+          created_at: string
+          id: string
+          project_id: string
+          title: string
+        }[]
+      }
       get_user_calendar: {
         Args: { _range_end: string; _range_start: string; _user_id: string }
         Returns: {
