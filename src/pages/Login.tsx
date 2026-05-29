@@ -456,8 +456,9 @@ const Login = () => {
           </form>
 
           <div className="mt-8 text-center">
-            <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
-              Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
+            <button className="text-[12px] text-muted-foreground transition-colors" onClick={handleForgotPassword}>
+              Problemas para acessar?{' '}
+              <span className="font-semibold text-primary hover:opacity-80 transition-opacity">Recuperar acesso</span>
             </button>
           </div>
         </div>
