@@ -169,10 +169,28 @@ const Login = () => {
     setPasswordError(null);
   }, [email, password, selectedPortal]);
 
+  const validateEmail = (value: string): string | null => {
+    if (!value.trim()) return 'E-mail é obrigatório';
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(value.trim())) return 'Formato de e-mail inválido';
+    return null;
+  };
+
+  const validatePassword = (value: string): string | null => {
+    if (!value) return 'Senha é obrigatória';
+    return null;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) {
-      toast({ title: 'Preencha todos os campos', description: 'E-mail e senha são obrigatórios.', variant: 'destructive' });
+
+    const emailErr = validateEmail(email);
+    const passwordErr = validatePassword(password);
+
+    setEmailError(emailErr);
+    setPasswordError(passwordErr);
+
+    if (emailErr || passwordErr) {
       return;
     }
 
