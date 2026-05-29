@@ -4,8 +4,6 @@ import type { CostInsights } from '@/hooks/useCostInsights';
 
 interface CostInsightsBarProps {
   insights: CostInsights;
-  executive: boolean;
-  onToggleExecutive: () => void;
   onFocusStalePending?: () => void;
   onFocusOverBudget?: () => void;
   onFocusTopVendor?: (vendor: string) => void;
