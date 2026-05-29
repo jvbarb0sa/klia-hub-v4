@@ -429,6 +429,16 @@ export default function InternalAgenda() {
           {/* RIGHT: View modes + primary action */}
           <div className="flex items-center gap-2">
             <ViewSwitcher value={viewMode} onChange={setViewMode} />
+            <FiltersPopover
+              activeFilterCount={activeFilterCount}
+              creatableTypes={creatableTypes}
+              projectedTypes={projectedTypes}
+              countsByType={countsByType}
+              hiddenTypes={hiddenTypes}
+              setHiddenTypes={setHiddenTypes}
+              collapsedGroups={collapsedGroups}
+              setCollapsedGroups={setCollapsedGroups}
+            />
             <Button
               size="sm"
               onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
@@ -443,119 +453,6 @@ export default function InternalAgenda() {
 
       {/* ═══ BODY: SIDEBAR + VIEW ═══ */}
       <div className="flex-1 flex min-h-0">
-        {/* Sidebar */}
-        {!isMobile && (
-          sidebarCollapsed ? (
-            <aside className="w-[44px] shrink-0 bg-background border-r border-border flex flex-col items-center py-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed(false)}
-                className="relative h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                aria-label="Expandir filtros"
-                title="Expandir filtros"
-              >
-                <PanelLeftOpen className="h-3.5 w-3.5" />
-                {activeFilterCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 h-3.5 min-w-[14px] px-1 rounded-full bg-foreground text-background text-[9px] font-semibold flex items-center justify-center tabular-nums">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </button>
-            </aside>
-          ) : (
-            <aside className="w-[180px] shrink-0 overflow-y-auto bg-background border-r border-border">
-              <div className="p-3 space-y-4">
-                <div className="flex items-center gap-1.5 h-7">
-                  <SlidersHorizontal className="h-3 w-3 text-muted-foreground" />
-                  <span className="text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground">
-                    Filtros
-                  </span>
-                  {activeFilterCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setHiddenTypes(new Set())}
-                      className="ml-1 text-[10px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
-                    >
-                      Limpar ({activeFilterCount})
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setSidebarCollapsed(true)}
-                    className="ml-auto h-6 w-6 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    aria-label="Recolher filtros"
-                    title="Recolher"
-                  >
-                    <PanelLeftClose className="h-3 w-3" />
-                  </button>
-                </div>
-
-                <FilterSection
-                  id="creatable"
-                  label="Agenda"
-                  total={creatableTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
-                  collapsed={collapsedGroups.has('creatable')}
-                  onToggle={() =>
-                    setCollapsedGroups((prev) => {
-                      const n = new Set(prev);
-                      if (n.has('creatable')) n.delete('creatable'); else n.add('creatable');
-                      return n;
-                    })
-                  }
-                >
-                  {creatableTypes.map((type) => (
-                    <FilterToggle
-                      key={type}
-                      type={type}
-                      checked={!hiddenTypes.has(type)}
-                      count={countsByType.get(type) || 0}
-                      onChange={() => {
-                        setHiddenTypes((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(type)) next.delete(type);
-                          else next.add(type);
-                          return next;
-                        });
-                      }}
-                    />
-                  ))}
-                </FilterSection>
-
-                <FilterSection
-                  id="projected"
-                  label="Outros módulos"
-                  total={projectedTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
-                  collapsed={collapsedGroups.has('projected')}
-                  onToggle={() =>
-                    setCollapsedGroups((prev) => {
-                      const n = new Set(prev);
-                      if (n.has('projected')) n.delete('projected'); else n.add('projected');
-                      return n;
-                    })
-                  }
-                >
-                  {projectedTypes.map((type) => (
-                    <FilterToggle
-                      key={type}
-                      type={type}
-                      checked={!hiddenTypes.has(type)}
-                      count={countsByType.get(type) || 0}
-                      onChange={() => {
-                        setHiddenTypes((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(type)) next.delete(type);
-                          else next.add(type);
-                          return next;
-                        });
-                      }}
-                    />
-                  ))}
-                </FilterSection>
-              </div>
-            </aside>
-          )
-        )}
-
         {/* Main view */}
         <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
           <div className="flex-1 p-4 md:p-6 overflow-hidden">
