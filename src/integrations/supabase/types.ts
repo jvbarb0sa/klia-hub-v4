@@ -1498,6 +1498,10 @@ export type Database = {
     }
     Functions: {
       accessible_project_ids: { Args: { _user_id: string }; Returns: string[] }
+      assert_client_portal_access: {
+        Args: { _active_client_id: string; _user_id: string }
+        Returns: boolean
+      }
       can_access_client: {
         Args: { _client_id: string; _user_id: string }
         Returns: boolean
