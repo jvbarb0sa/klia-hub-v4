@@ -228,8 +228,6 @@ const InternalCosts = () => {
       {costs.length > 0 && (
         <CostInsightsBar
           insights={insights}
-          executive={executive}
-          onToggleExecutive={() => setExecutive(v => !v)}
           onFocusStalePending={() => {
             setStalePendingOnly(true);
             setExpandedProjects(new Set(projects.map(p => p.id)));
