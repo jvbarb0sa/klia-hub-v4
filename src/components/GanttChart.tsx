@@ -13,17 +13,17 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 const statusColor: Record<string, string> = {
   completed: 'bg-status-active',
   in_progress: 'bg-primary',
-  pending: 'bg-muted-foreground/30',
-  blocked: 'bg-status-risk',
+  pending: 'bg-muted-foreground/25',
+  blocked: 'bg-status-lost',
 };
 
-const statusGradient: Record<string, string> = {
-  active: 'from-primary/80 to-primary/50',
-  cooling: 'from-status-cooling/80 to-status-cooling/50',
-  risk: 'from-status-risk/80 to-status-risk/50',
-  lost: 'from-status-lost/80 to-status-lost/50',
-  completed: 'from-status-active/80 to-status-active/50',
-  paused: 'from-muted-foreground/60 to-muted-foreground/30',
+const projectBarColor: Record<string, string> = {
+  active: 'bg-primary',
+  cooling: 'bg-status-cooling',
+  risk: 'bg-status-risk',
+  lost: 'bg-status-lost',
+  completed: 'bg-status-active',
+  paused: 'bg-muted-foreground/60',
 };
 
 interface GanttChartProps {
@@ -157,13 +157,13 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                 {/* Today marker in header */}
                 {showToday && (
                   <div
-                    className="absolute top-0 h-full z-10 flex flex-col items-center pointer-events-none"
+                    className="absolute top-0 h-full z-20 flex flex-col items-center pointer-events-none"
                     style={{ left: `${todayOffset}%` }}
                   >
-                    <div className="text-[9px] font-mono-data font-semibold text-primary-foreground bg-primary rounded px-1.5 py-0.5 -translate-x-1/2 mt-0.5 whitespace-nowrap">
+                    <div className="text-[9px] font-mono-data font-semibold text-primary-foreground bg-primary rounded-sm px-1.5 py-[1px] -translate-x-1/2 mt-0.5 whitespace-nowrap shadow-sm">
                       {format(today, 'dd MMM', { locale: ptBR })}
                     </div>
-                    <div className="w-px flex-1 bg-primary opacity-60" />
+                    <div className="w-px flex-1 bg-primary/80" />
                   </div>
                 )}
               </div>
@@ -183,18 +183,20 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
             return (
               <div key={project.id} className="border-b border-border last:border-b-0">
                 {/* Project row */}
-                <div className="flex items-center group">
-                  <div className="w-56 shrink-0 px-3 py-3 border-r border-border bg-card sticky left-0 z-10 flex items-center gap-2">
+                <div className="flex items-center group hover:bg-muted/20 transition-colors">
+                  <div className="w-56 shrink-0 px-3 py-3 border-r border-border bg-card group-hover:bg-muted/20 sticky left-0 z-10 flex items-center gap-2 transition-colors">
                     <button
                       onClick={() => toggleExpand(project.id)}
                       className="p-0.5 rounded hover:bg-muted transition-colors text-muted-foreground"
+                      aria-label={isExpanded ? 'Recolher etapas' : 'Expandir etapas'}
                     >
-                      {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                      <ChevronRight size={14} className={cn('transition-transform duration-200', isExpanded && 'rotate-90')} />
                     </button>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <p
-                          className="text-sm font-medium text-foreground truncate cursor-pointer hover:text-primary transition-colors"
+                          className="text-sm font-semibold text-foreground truncate cursor-pointer hover:text-primary transition-colors"
+                          title={project.name}
                           onClick={() => navigate(`${basePath}/${project.id}`)}
                         >
                           {project.name}
@@ -203,7 +205,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                           {progress}%
                         </span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground font-mono-data mt-0.5">
+                      <p className="text-[11px] text-muted-foreground/80 font-mono-data mt-0.5">
                         {format(projectStart, 'dd/MM/yyyy', { locale: ptBR })} <span className="text-foreground/40">→</span> {format(projectEnd, 'dd/MM/yyyy', { locale: ptBR })}
                       </p>
                     </div>
@@ -213,7 +215,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                     {months.filter(m => m.isCurrent).map((m, i) => (
                       <div
                         key={i}
-                        className="absolute top-0 h-full bg-primary/5"
+                        className="absolute top-0 h-full bg-primary/[0.04]"
                         style={{ left: `${m.offset}%`, width: `${m.width}%` }}
                       />
                     ))}
@@ -228,12 +230,8 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                     {/* Today line */}
                     {showToday && (
                       <div
-                        className="absolute top-0 h-full w-px z-10"
-                        style={{
-                          left: `${todayOffset}%`,
-                          background: 'hsl(var(--primary))',
-                          opacity: 0.6,
-                        }}
+                        className="absolute top-0 h-full w-px z-10 bg-primary/70"
+                        style={{ left: `${todayOffset}%` }}
                       />
                     )}
                     {/* Project bar */}
@@ -245,24 +243,25 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                       progress={progress}
                     >
                       <div
-                        className="absolute h-7 rounded-md cursor-pointer transition-all duration-200 group-hover:shadow-md overflow-hidden"
+                        className="absolute h-6 rounded-sm cursor-pointer transition-all duration-200 overflow-hidden ring-1 ring-border/60 group-hover:ring-border"
                         style={{ left: `${projectLeft}%`, width: `${Math.max(projectWidth, 1.5)}%` }}
                         onClick={() => navigate(`${basePath}/${project.id}`)}
                       >
                         <div className={cn(
-                          'absolute inset-0 rounded-md bg-gradient-to-r opacity-40',
-                          statusGradient[project.status] || 'from-muted-foreground/40 to-muted-foreground/20'
+                          'absolute inset-0',
+                          projectBarColor[project.status] || 'bg-muted-foreground/40',
+                          'opacity-20'
                         )} />
                         <div
                           className={cn(
-                            'absolute inset-y-0 left-0 rounded-md bg-gradient-to-r',
-                            statusGradient[project.status] || 'from-muted-foreground/60 to-muted-foreground/40'
+                            'absolute inset-y-0 left-0 transition-[width] duration-500',
+                            projectBarColor[project.status] || 'bg-muted-foreground/60'
                           )}
                           style={{ width: `${progress}%` }}
                         />
                         {projectWidth > 6 && (
                           <div className="absolute inset-0 flex items-center px-2">
-                            <span className="text-[10px] font-mono-data font-semibold text-primary-foreground drop-shadow-sm">
+                            <span className="text-[10px] font-mono-data font-semibold text-primary-foreground mix-blend-luminosity">
                               {progress}%
                             </span>
                           </div>
@@ -273,7 +272,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                 </div>
 
                 {/* Stage rows */}
-                {isExpanded && stages.map((stage) => {
+                {isExpanded && stages.map((stage, idx) => {
                   const stageStart = parseISO(stage.startDate);
                   const stageEnd = parseISO(stage.endDate);
                   const left = (differenceInDays(stageStart, minDate) / totalDays) * 100;
@@ -282,10 +281,15 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                   const stageProgress = getStageProgressWithChecklist(stage);
 
                   return (
-                    <div key={stage.id} className="flex items-center hover:bg-muted/30 transition-colors">
-                      <div className="w-56 shrink-0 px-3 py-2 pl-10 border-r border-border bg-card sticky left-0 z-10">
+                    <div
+                      key={stage.id}
+                      className="flex items-center group/stage hover:bg-muted/30 transition-colors animate-in fade-in slide-in-from-top-1 duration-200"
+                      style={{ animationDelay: `${Math.min(idx * 20, 120)}ms`, animationFillMode: 'both' }}
+                    >
+                      <div className="w-56 shrink-0 px-3 py-2 pl-10 border-r border-border bg-card group-hover/stage:bg-muted/30 sticky left-0 z-10 transition-colors">
                         <div className="flex items-center gap-2">
-                          <p className="text-xs text-muted-foreground truncate flex-1">{stage.name}</p>
+                          <span className="h-1.5 w-1.5 rounded-full bg-border shrink-0" aria-hidden />
+                          <p className="text-xs text-muted-foreground truncate flex-1" title={stage.name}>{stage.name}</p>
                           <span className="shrink-0 text-[10px] font-mono-data text-muted-foreground">
                             {stageProgress}%
                           </span>
@@ -302,7 +306,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                         {months.filter(m => m.isCurrent).map((m, i) => (
                           <div
                             key={i}
-                            className="absolute top-0 h-full bg-primary/5"
+                            className="absolute top-0 h-full bg-primary/[0.04]"
                             style={{ left: `${m.offset}%`, width: `${m.width}%` }}
                           />
                         ))}
@@ -317,12 +321,8 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                         {/* Today line */}
                         {showToday && (
                           <div
-                            className="absolute top-0 h-full w-px z-10"
-                            style={{
-                              left: `${todayOffset}%`,
-                              background: 'hsl(var(--primary))',
-                              opacity: 0.4,
-                            }}
+                            className="absolute top-0 h-full w-px z-10 bg-primary/50"
+                            style={{ left: `${todayOffset}%` }}
                           />
                         )}
                         {/* Stage bar */}
@@ -335,24 +335,24 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                           leader={leader?.name}
                         >
                           <div
-                            className="absolute cursor-pointer"
+                            className="absolute cursor-pointer group/bar"
                             style={{ left: `${left}%`, width: `${Math.max(width, 1)}%`, height: '100%' }}
                           >
                             <div
                               className={cn(
-                                'absolute top-1/2 -translate-y-1/2 h-4 w-full rounded',
+                                'absolute top-1/2 -translate-y-1/2 h-3 w-full rounded-sm transition-all duration-200 group-hover/bar:h-[14px]',
                                 statusColor[stage.status] || 'bg-muted-foreground/30',
-                                stage.status === 'in_progress' && 'opacity-30'
+                                stage.status === 'in_progress' && 'opacity-25'
                               )}
                             />
                             {stage.status === 'in_progress' && (
                               <div
-                                className="absolute top-1/2 -translate-y-1/2 h-4 rounded bg-primary transition-all duration-500"
+                                className="absolute top-1/2 -translate-y-1/2 h-3 rounded-sm bg-primary transition-all duration-500 group-hover/bar:h-[14px]"
                                 style={{ width: `${Math.max(stageProgress, 5)}%` }}
                               />
                             )}
                             {stage.status === 'completed' && (
-                              <div className="absolute top-1/2 -translate-y-1/2 right-1 h-2 w-2 rounded-full bg-primary-foreground/80" />
+                              <div className="absolute top-1/2 -translate-y-1/2 right-1 h-1.5 w-1.5 rounded-full bg-primary-foreground/90" />
                             )}
                           </div>
                         </GanttTooltip>
@@ -367,22 +367,22 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-6 mt-4 px-2">
+      <div className="flex items-center flex-wrap gap-x-5 gap-y-2 mt-4 px-1">
         {[
           { label: 'Concluído', className: 'bg-status-active' },
-          { label: 'Em Andamento', className: 'bg-primary' },
-          { label: 'Pendente', className: 'bg-muted-foreground/30' },
-          { label: 'Bloqueado', className: 'bg-status-risk' },
+          { label: 'Em andamento', className: 'bg-primary' },
+          { label: 'Pendente', className: 'bg-muted-foreground/25' },
+          { label: 'Bloqueado', className: 'bg-status-lost' },
         ].map((item) => (
-          <div key={item.label} className="flex items-center gap-2">
-            <div className={cn('h-2 w-6 rounded-sm', item.className)} />
-            <span className="text-xs text-muted-foreground">{item.label}</span>
+          <div key={item.label} className="flex items-center gap-1.5">
+            <div className={cn('h-1.5 w-5 rounded-sm', item.className)} />
+            <span className="text-[11px] text-muted-foreground">{item.label}</span>
           </div>
         ))}
         {showToday && (
-          <div className="flex items-center gap-2 ml-auto">
-            <div className="h-4 w-px bg-primary opacity-60" />
-            <span className="text-xs text-muted-foreground">Hoje</span>
+          <div className="flex items-center gap-1.5 ml-auto">
+            <div className="h-3 w-px bg-primary/70" />
+            <span className="text-[11px] text-muted-foreground">Hoje</span>
           </div>
         )}
       </div>
