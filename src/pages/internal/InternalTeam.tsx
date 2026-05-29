@@ -13,9 +13,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { TeamMember } from '@/types';
-import { Plus, Search, Users } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Plus, Search, Users, X } from 'lucide-react';
 
 const OVERLOAD_THRESHOLD = 4;
 
@@ -42,6 +42,8 @@ const InternalTeam = () => {
 
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<string | null>(null);
+  const hasFilters = search.trim().length > 0 || roleFilter !== null;
+  const clearFilters = () => { setSearch(''); setRoleFilter(null); };
 
   const addMember = useAddTeamMember();
   const updateMember = useUpdateTeamMember();
@@ -158,62 +160,53 @@ const InternalTeam = () => {
           {/* Workload Distribution Chart */}
           <TeamWorkloadChart members={teamMembers} stages={stages} overloadThreshold={OVERLOAD_THRESHOLD} />
 
-          {/* Search + Role Filters */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28, delay: 0.12 }}
-            className="flex flex-col sm:flex-row items-start sm:items-center gap-3"
-          >
-            <div className="relative w-full sm:max-w-xs">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+          {/* Toolbar única */}
+          <div className="flex items-stretch h-9 rounded-[6px] border border-border bg-background overflow-hidden">
+            <div className="relative flex items-center flex-1 min-w-[220px] max-w-[420px] pl-2.5">
+              <Search className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
               <Input
-                placeholder="Buscar por nome, cargo ou e-mail…"
+                placeholder="Buscar por nome, cargo ou e-mail"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="pl-9 h-8 text-[13px]"
+                className="h-full border-0 bg-transparent text-xs px-2 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
               />
             </div>
-            {uniqueRoles.length > 1 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  onClick={() => setRoleFilter(null)}
-                  className={cn(
-                    "h-7 px-2.5 rounded-[6px] text-[11px] font-medium transition-colors border",
-                    !roleFilter ? "bg-foreground text-background border-foreground" : "bg-card text-muted-foreground border-border hover:bg-accent"
-                  )}
-                >
-                  Todos
-                </button>
-                {uniqueRoles.map(r => (
-                  <button
-                    key={r}
-                    onClick={() => setRoleFilter(roleFilter === r ? null : r)}
-                    className={cn(
-                      "h-7 px-2.5 rounded-[6px] text-[11px] font-medium transition-colors border truncate max-w-[140px]",
-                      roleFilter === r ? "bg-foreground text-background border-foreground" : "bg-card text-muted-foreground border-border hover:bg-accent"
-                    )}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            )}
-          </motion.div>
 
-          {/* Workload Balance Alert */}
-          {overloadedCount > 0 && (
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: 0.16 }}
-              className="flex items-center gap-2 px-3 py-2 rounded-[6px] border border-status-warning/30 bg-status-warning/5"
-            >
-              <p className="text-[12px] text-status-warning font-mono-data">
-                <span className="tabular-nums">{overloadedCount}</span> membro{overloadedCount > 1 ? 's' : ''} com carga ≥{OVERLOAD_THRESHOLD} etapas ativas — redistribuir tarefas.
-              </p>
-            </motion.div>
-          )}
+            {uniqueRoles.length > 1 && (
+              <>
+                <div className="w-px bg-border" />
+                <Select value={roleFilter ?? '__all__'} onValueChange={(v) => setRoleFilter(v === '__all__' ? null : v)}>
+                  <SelectTrigger className="w-[180px] h-full text-xs bg-transparent border-0 rounded-none px-3 focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/40">
+                    <SelectValue placeholder="Todos os cargos" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__all__">Todos os cargos</SelectItem>
+                    {uniqueRoles.map((r) => (
+                      <SelectItem key={r} value={r}>{r}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </>
+            )}
+
+            <div className="ml-auto flex items-center">
+              {hasFilters && (
+                <>
+                  <div className="w-px bg-border" />
+                  <span className="h-full flex items-center px-3 text-[11px] text-muted-foreground font-mono-data tabular-nums">
+                    {filteredMembers.length}<span className="text-muted-foreground/40 mx-1">/</span>{teamMembers.length}
+                  </span>
+                  <div className="w-px bg-border" />
+                  <button
+                    onClick={clearFilters}
+                    className="h-full px-3 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 flex items-center gap-1"
+                  >
+                    <X className="h-3 w-3" /> Limpar
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
 
           {/* Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -233,10 +226,7 @@ const InternalTeam = () => {
           </div>
 
           {filteredMembers.length === 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="border border-dashed border-border rounded-[6px] flex flex-col items-center justify-center py-12 text-center">
-              <Search className="h-5 w-5 text-muted-foreground/30 mb-2" />
-              <p className="text-sm text-muted-foreground">Nenhum profissional corresponde à busca.</p>
-            </motion.div>
+            <p className="text-[12px] text-muted-foreground py-2">Nenhum profissional corresponde à busca.</p>
           )}
         </>
       )}
