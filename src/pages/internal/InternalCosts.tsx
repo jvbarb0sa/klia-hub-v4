@@ -60,8 +60,7 @@ const InternalCosts = () => {
     projectFilter !== null ||
     vendorFilter !== null ||
     stalePendingOnly ||
-    overBudgetOnly ||
-    executive;
+    overBudgetOnly;
 
   const insights = useCostInsights(costs, projects);
 
