@@ -1,104 +1,78 @@
-# Refino editorial — `/internal/costs` (Custos e compras)
+## Refino editorial — `/internal/clients` (Empresas)
 
-Atuar como editor. Sem redesign. Subtrair e calibrar. Densidade Linear/Vercel/Stripe.
+Atuação como editor: preservar lógica, hooks (`useClientHealthSignals`, `useClientRelationshipSignals`, `useClientFinancialSignals`, `revenueMetricsMap`, `relationshipMap`, `healthMap`) e ações (spotlight, edit, delete, invite, report). Mudar apenas a camada de apresentação. Aplicar veto Anti-AI (sem gradientes, sem pílulas, sem bg colorido decorativo, sem hero inflado).
 
-## Diagnóstico
+### 1. Hero: colapsar `ClientRevenueChart` em strip fina
 
-Três pontos de fricção, confirmados pelo usuário:
-
-1. **Hero panel poluído** — empilha 6 blocos (KPIs, stacked bar, donut, top fornecedores, anomalias, tendência mensal, heatmap). Donut e heatmap são decorativos e competem com a tendência (que é o gráfico de fato útil). Gradiente `costAreaFill` no AreaChart viola Anti-AI.
-2. **Accordion de projeto confuso** — gauge radial circular + barra orçado×realizado + ABC pareto bars + linha "Pendente/Aprovado/Pago" formam quatro camadas competindo por atenção no mesmo header.
-3. **Toolbar de filtros** — barra unificada está densa mas mistura search, select, segmented, select, contadores e botão limpar sem ritmo claro; divisores verticais não dão hierarquia, e estado "filtros ativos" não é legível em 1s.
-
-## O que vai mudar
-
-### 1. Hero panel — enxugar moderadamente (`CostHeroPanel.tsx`)
-
-**Remover:**
-- `MiniDonut` (categorias já aparecem nas anomalias e categoria-chip por linha)
-- `MiniHeatmap` (decorativo, não responde nenhuma pergunta operacional)
-- Gradiente `costAreaFill` do AreaChart → preenchimento sólido `hsl(var(--primary)/0.08)`
-
-**Manter:**
-- 4 KPIs (Total, Pendente, Aprovado, Pago) com delta mês
-- Stacked bar de distribuição por status
-- `MonthlyTrendChart` (com gradient removido, dot menor, eixo Y mais discreto)
-- `TopVendors` (drill-down útil)
-- `AnomalyAlerts` (insight acionável)
-
-**Reorganizar:**
-```
-┌─────────────────────────────────────────────┐
-│ 4 KPIs (linha única)                        │
-│ Stacked bar finíssima + caption N custos    │
-├─────────────────────────────────────────────┤
-│ Tendência (col-span-2) │ Top fornecedores   │
-│                        │ Anomalias          │
-└─────────────────────────────────────────────┘
-```
-
-Padding interno reduzido (`p-4` → `p-4 md:p-5` mantido, mas `gap` e `mb` calibrados pra densidade). Sem `border-t` redundantes — usar gap.
-
-### 2. Accordion de projeto — header em linha densa (`ProjectCostAccordion.tsx`)
-
-**Remover do header:**
-- `RadialGauge` circular
-- `MiniABCBars` (mover para dentro do conteúdo expandido, opcional; provavelmente remover)
-- Botão extra de chevron-right pra navegar ao projeto (consolidar)
-
-**Novo header (uma linha alta `h-14`):**
-```
-[▸] Nome do projeto                · 18 itens     [█████░░░ 72%]     R$ pago · R$ aprov · R$ pend     [→]
-    insight (se houver, abaixo, text-[10px])      Orçado vs Realizado    valores font-mono-data
-```
-
-- Chevron rotativo único à esquerda (já existe)
-- Nome `font-semibold text-sm`, contagem em `text-muted-foreground`
-- Insight (Lightbulb) como caption discreta — mesma linha se couber, senão segunda linha minúscula
-- Barra orçado×realizado fina (`h-1.5`) no centro com porcentagem ao lado
-- Resumo Pendente/Aprovado/Pago inline com dot 1.5px (igual hoje, mas sem `pl-6` extra)
-- Chevron-right pra navegar continua, agora único elemento à direita
-
-Hover: `bg-muted/20` (não `accent/30`). Sem `border-b` no header quando colapsado — usar separador só quando expandido.
-
-### 3. Toolbar de filtros — hierarquia clara (`InternalCosts.tsx`)
-
-Reorganizar mantendo barra única:
+Substituir o componente atual por uma faixa horizontal compacta `RevenueStrip` (novo, ~64px de altura) renderizada inline em `InternalClients.tsx`, sem `Card`/borda colorida:
 
 ```
-┌───────────────────────────────────────────────────────────────┐
-│ 🔍 Buscar...        | Projeto ▾ | Categoria ▾ |  P  A  Pg  | filtros: 3 · Limpar │
-└───────────────────────────────────────────────────────────────┘
+Receita acumulada R$ 2.4M    ▁▂▃▅▆▇  ↑ 12% mês  ·  Top: ACME (R$ 480k) · ZP (R$ 310k) · NOVA (R$ 220k)
 ```
 
-- Search ocupa o espaço dominante à esquerda (já está)
-- Selects compactos no meio
-- Segmented de status à direita (estado ativo `bg-foreground text-background` mantido — já está bom)
-- À direita do cluster: badge "N filtros ativos" + botão Limpar (só quando há filtros)
-- Trocar contador `12/3` (custos/projetos) por label legível: `12 custos · 3 projetos` em `text-[11px] text-muted-foreground`
-- Chip de fornecedor drill-down: continuar inline mas com `bg-muted/40 text-foreground` (não competir com segmented)
-- Divisor vertical mais sutil: `bg-border/60` em vez de `bg-border`
+- Sparkline horizontal (Recharts `Area` 1px stroke, fill `primary/8`, altura 32px, sem eixos, sem tooltip pesado).
+- 3 nomes top em `text-[12px] font-medium`, separador `·`.
+- Sem título "Receita por cliente", sem legenda, sem botões.
+- Mantém o cálculo via `revenueMetricsMap` já existente.
+- `ClientRevenueChart` deixa de ser usado na página (mantido no arquivo para reuso no spotlight, se aplicável).
 
-### 4. Polimentos transversais
+### 2. Filtros: segmented control único
 
-- Header da página: manter título, subtítulo passa a usar `·` consistente, sem `· · ·` confusos
-- Botão Exportar: manter como `outline sm h-8` (já está) — sem mudanças
-- Stale-pending e over-budget toggles: hoje só existem como state mas não há UI; **não adicionar** — fora de escopo
-- Cores de status: já usam `--status-warning/info/success` semanticamente — manter
-- Não introduzir nenhum gradiente novo, nenhuma shadow nova, nenhuma pill colorida nova
+Trocar o array de chips coloridos por um único segmented control estilo Linear:
 
-## Arquivos tocados
+```
+[ Buscar empresa, contato ou email... ]   [ Todas · Atenção 4 · Relacionamento 2 · Risco 1 · Sem obra 3 ]
+```
 
-- `src/pages/internal/InternalCosts.tsx` — refino toolbar, header da página
-- `src/components/costs/CostHeroPanel.tsx` — remoção donut + heatmap, gradiente do chart, reorganização grid
-- `src/components/costs/ProjectCostAccordion.tsx` — header single-line, remoção gauge + ABC bars do header
+- Container `inline-flex border border-border rounded-[6px] bg-card p-0.5 h-8`.
+- Cada item: `h-7 px-3 text-[12px] font-medium text-muted-foreground` → ativo: `bg-muted text-foreground` (sem preto/branco invertido, sem cor).
+- Counter discreto `ml-1.5 text-[11px] tabular-nums opacity-60`.
+- Busca à esquerda mantém estilo atual (`h-8 text-[13px]`), mas alinhada no mesmo eixo do segmented.
+- Remover `motion.div` wrapper desnecessário.
 
-Nenhuma mudança em lógica de negócio, filtros, dados, edge functions ou tipos.
+### 3. Tabela: fundir Saúde + Relacionamento em coluna "Status" enxuta
 
-## Critérios de aceite
+Estrutura nova de colunas:
 
-- Hero panel cabe em ~280px de altura (hoje passa de 500px com donut+heatmap)
-- Header do accordion cabe em uma linha visual (~56px) em vez de 3 zonas empilhadas
-- Toolbar legível em 1s: "tenho 3 filtros ativos, vejo 12 custos em 3 projetos"
-- Nenhum gradiente decorativo, nenhuma pill colorida nova, nenhuma shadow nova
-- Rubrica Anti-AI ≥ 4/5
+```
+| Empresa (avatar + nome + contato) | CNPJ | Contato (email/tel) | Obras | Status | Última interação | ⋯ |
+```
+
+- **Empresa**: avatar `h-8 w-8` (sem dot de saúde sobreposto, sem `ClientHealthBadge variant="compact"` no nome). Nome em `text-[13px] font-semibold`, contato em `text-[11px] text-muted-foreground` na linha abaixo (2 linhas por célula).
+- **CNPJ**: `font-mono tabular-nums text-[11px] text-muted-foreground`.
+- **Contato**: email em `text-[12px]`, telefone em `text-[11px] text-muted-foreground` abaixo. Sem ícones.
+- **Obras**: novo componente `ObrasCell` minimalista — `12 · 3 ativas · 1 risco` em texto, sem bg colorido. Dot vermelho 6px só se `risk > 0`.
+- **Status** (substitui Saúde + parte de Relacionamento): único dot 6px (`bg-emerald-500` saudável, `bg-amber-500` atenção, `bg-destructive` risco) + label curto (`Saudável` / `Atenção` / `Risco`) em `text-[12px]`. Mapeado via `healthMap.get(c.id).score`. Sem badge, sem border, sem bg.
+- **Última interação** (substitui RelationshipPulseCell denso): apenas `pulse.lastTouchLabel` em `text-[12px]` + abaixo `pulse.nextActionLabel` truncado em `text-[11px] text-muted-foreground`. Sem badge colorido, sem ícones, sem contadores inline de aprovações/reuniões (esses já existem no spotlight). Dot 6px amber/destructive antes do label se `priority !== 'normal'`.
+- Remover coluna dedicada "Saúde" e a coluna larga "Relacionamento" atual.
+- Sort: manter sort por `company`, `projects`, `health` (renomeado para "Status" no header), `relationship` (renomeado para "Última interação").
+
+### 4. Header da página
+
+- Tipografia já está sóbria; só ajustar: remover `text-status-risk` colorido no contador de "com risco" → usar `text-foreground font-medium` (a palavra "risco" já comunica).
+- `border-b border-border` fica.
+
+### 5. Mobile (cards)
+
+Mesmo princípio:
+- Remover dot de saúde sobreposto ao avatar e `ClientHealthBadge variant="compact"` ao lado do nome.
+- Substituir `RelationshipPulseCell` por 2 linhas de texto (igual à célula desktop).
+- `ProjectMiniStatus` vira o mesmo `ObrasCell` em texto.
+- Card sem `hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]` (proibido por DS).
+
+### Arquivos tocados
+
+- `src/pages/internal/InternalClients.tsx` — substitui hero, filtros, header da tabela, células e card mobile.
+- Novos helpers locais (dentro do mesmo arquivo, sem novos componentes globais): `RevenueStrip`, `ObrasCell`, `StatusCell`, `LastTouchCell`.
+- `src/components/clients/ClientHealthBadge.tsx` — não editar; apenas deixa de ser importado nesta página.
+- `src/components/clients/ClientRevenueChart.tsx` — não editar; deixa de ser usado aqui.
+
+### Fora de escopo
+
+- Lógica de health/relationship/revenue (cálculos mantidos).
+- Spotlight drawer, edit dialog, invite wizard, create dialog (intocados).
+- Demais páginas.
+
+### Rubrica esperada
+
+Anti-AI ≥ 4/5: zero pílulas coloridas, zero bg decorativo, zero redundância de sinal, densidade de informação alta, ritmo Linear/Vercel.

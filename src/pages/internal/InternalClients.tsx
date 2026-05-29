@@ -15,12 +15,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/hooks/use-toast';
-import { MoreHorizontal, Mail, LayoutGrid, Search, Pencil, Phone, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus, Clock3 } from 'lucide-react';
+import { MoreHorizontal, Mail, Search, Pencil, Plus, Trash2, ArrowUpDown, ArrowUp, ArrowDown, Upload, X, Loader2, MessageSquare, CalendarPlus, CheckCircle2, FileText, UserPlus } from 'lucide-react';
+import { Area, AreaChart, ResponsiveContainer } from 'recharts';
 import { CguPanel } from '@/components/CguPanel';
 import { ClientAvatar } from '@/components/clients/ClientAvatar';
-import { ClientRevenueChart } from '@/components/clients/ClientRevenueChart';
 import { ClientSpotlightDrawer } from '@/components/clients/ClientSpotlightDrawer';
-import { ClientHealthBadge } from '@/components/clients/ClientHealthBadge';
 import { useClientHealthSignals } from '@/hooks/useClientHealthSignals';
 import { useClientFinancialSignals } from '@/hooks/useClientFinancialSignals';
 import { useClientRelationshipSignals } from '@/hooks/useClientRelationshipSignals';
@@ -28,6 +27,7 @@ import { calculateClientHealth, type ClientHealth } from '@/lib/clientHealth';
 import { calculateClientRevenueMetrics } from '@/lib/clientRevenue';
 import { calculateClientRelationshipPulse, type ClientRelationshipPulse } from '@/lib/clientRelationship';
 import { cn } from '@/lib/utils';
+import { formatCurrency } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 
 type SortKey = 'company' | 'name' | 'projects' | 'health' | 'relationship';
@@ -319,47 +319,93 @@ export default function InternalClients() {
     );
   }
 
-  function ProjectMiniStatus({ clientId }: { clientId: string }) {
+  function ObrasCell({ clientId }: { clientId: string }) {
     const total = projectCountMap[clientId] || 0;
     const active = activeProjectCountMap[clientId] || 0;
     const risk = riskProjectCountMap[clientId] || 0;
-    if (total === 0) return <span className="text-xs text-muted-foreground italic">Nenhum</span>;
+    if (total === 0) return <span className="text-[12px] text-muted-foreground">—</span>;
     return (
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-muted text-xs font-mono tabular-nums">
-          <LayoutGrid className="h-3 w-3" />{total}
-        </span>
-        {active > 0 && (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold tabular-nums">
-            {active} ativo{active > 1 ? 's' : ''}
-          </span>
-        )}
-        {risk > 0 && (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-destructive/10 text-destructive text-[10px] font-semibold tabular-nums">
-            {risk} risco
-          </span>
-        )}
+      <div className="flex items-center gap-1.5 text-[12px] tabular-nums">
+        {risk > 0 && <span className="inline-block h-1.5 w-1.5 rounded-full bg-destructive" aria-hidden />}
+        <span className="text-foreground font-medium">{total}</span>
+        {active > 0 && <span className="text-muted-foreground">· {active} ativ{active > 1 ? 'as' : 'a'}</span>}
+        {risk > 0 && <span className="text-destructive">· {risk} risco</span>}
       </div>
     );
   }
 
-  function RelationshipPulseCell({ pulse }: { pulse: ClientRelationshipPulse }) {
-    const pulseClass = pulse.priority === 'critical'
-      ? 'border-destructive/30 bg-destructive/10 text-destructive'
-      : pulse.priority === 'warning'
-        ? 'border-primary/30 bg-primary/10 text-primary'
-        : 'border-border bg-muted/50 text-muted-foreground';
+  function StatusCell({ health }: { health?: ClientHealth }) {
+    if (!health || health.score === null) {
+      return <span className="text-[12px] text-muted-foreground">—</span>;
+    }
+    const tone =
+      health.tone === 'healthy' ? 'bg-emerald-500'
+      : health.tone === 'critical' ? 'bg-destructive'
+      : health.tone === 'warning' ? 'bg-amber-500'
+      : 'bg-muted-foreground/50';
     return (
-      <div className="space-y-1.5 min-w-[180px]">
-        <div className={cn('inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-[11px] font-semibold', pulseClass)}>
-          <Clock3 className="h-3 w-3" />
+      <div className="inline-flex items-center gap-1.5 text-[12px] text-foreground">
+        <span className={cn('h-1.5 w-1.5 rounded-full', tone)} aria-hidden />
+        {health.label}
+      </div>
+    );
+  }
+
+  function LastTouchCell({ pulse }: { pulse?: ClientRelationshipPulse }) {
+    if (!pulse) return <span className="text-[12px] text-muted-foreground">—</span>;
+    const dot =
+      pulse.priority === 'critical' ? 'bg-destructive'
+      : pulse.priority === 'warning' ? 'bg-amber-500'
+      : null;
+    return (
+      <div className="min-w-[160px] max-w-[220px]">
+        <div className="inline-flex items-center gap-1.5 text-[12px] text-foreground">
+          {dot && <span className={cn('h-1.5 w-1.5 rounded-full', dot)} aria-hidden />}
           {pulse.lastTouchLabel}
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />{pulse.pendingApprovals}</span>
-          <span className="inline-flex items-center gap-1"><CalendarPlus className="h-3 w-3" />{pulse.upcomingCalls}</span>
-          <span className="truncate font-medium text-foreground">{pulse.nextActionLabel}</span>
+        <div className="text-[11px] text-muted-foreground truncate">{pulse.nextActionLabel}</div>
+      </div>
+    );
+  }
+
+  function RevenueStrip() {
+    const metrics = [...revenueMetricsMap.values()];
+    const totalReceived = metrics.reduce((sum, m) => sum + m.received, 0);
+    const top = metrics.filter((m) => m.received > 0).sort((a, b) => b.received - a.received).slice(0, 3);
+    // sparkline: revenue per client (top 12), sorted desc
+    const series = metrics
+      .filter((m) => m.received > 0)
+      .sort((a, b) => b.received - a.received)
+      .slice(0, 12)
+      .map((m, i) => ({ i, v: m.received }));
+    if (totalReceived === 0) return null;
+    return (
+      <div className="flex items-center gap-5 border-y border-border py-2.5">
+        <div className="flex flex-col">
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Receita recebida</span>
+          <span className="text-[13px] font-semibold tabular-nums text-foreground">{formatCurrency(totalReceived)}</span>
         </div>
+        {series.length > 1 && (
+          <div className="h-8 w-32 shrink-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={series} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>
+                <Area type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={1} fill="hsl(var(--primary) / 0.08)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+        {top.length > 0 && (
+          <div className="hidden md:flex items-center gap-3 text-[12px] text-muted-foreground min-w-0">
+            <span className="uppercase tracking-wider text-[10px]">Top</span>
+            {top.map((m, idx) => (
+              <span key={m.clientId} className="inline-flex items-center gap-1 min-w-0">
+                {idx > 0 && <span className="text-muted-foreground/40">·</span>}
+                <span className="text-foreground font-medium truncate max-w-[140px]">{m.company}</span>
+                <span className="tabular-nums">{formatCurrency(m.received)}</span>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
@@ -384,7 +430,7 @@ export default function InternalClients() {
             {riskClients > 0 && (
               <>
                 <span className="text-muted-foreground/60"> · </span>
-                <span className="tabular-nums text-status-risk">{riskClients}</span> com risco
+                <span className="tabular-nums text-foreground font-medium">{riskClients}</span> com risco
               </>
             )}
             {clientsWithoutProject > 0 && (
@@ -402,40 +448,38 @@ export default function InternalClients() {
         </Button>
       </motion.div>
 
-      {/* Revenue Chart */}
-      <ClientRevenueChart clients={clients} projects={projects} />
+      {/* Revenue strip */}
+      <RevenueStrip />
 
-      {/* Search + Status Filters */}
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28, delay: 0.16 }}
-        className="flex flex-col sm:flex-row items-start sm:items-center gap-3"
-      >
+      {/* Search + Segmented filter */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div className="relative w-full sm:max-w-xs">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
           <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar empresa, contato ou email..." className="pl-9 h-8 text-[13px]" />
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {filterChips.map(chip => (
-            <button
-              key={chip.key}
-              onClick={() => setStatusFilter(statusFilter === chip.key ? 'all' : chip.key)}
-              className={cn(
-                "h-7 px-2.5 rounded-[6px] text-[11px] font-medium transition-colors border",
-                statusFilter === chip.key
-                  ? "bg-foreground text-background border-foreground"
-                  : "bg-card text-muted-foreground border-border hover:bg-accent"
-              )}
-            >
-              {chip.label}
-              {chip.count !== undefined && chip.count > 0 && (
-                <span className="ml-1 font-mono-data tabular-nums opacity-70">{chip.count}</span>
-              )}
-            </button>
-          ))}
+        <div className="inline-flex h-8 items-center rounded-[6px] border border-border bg-card p-0.5 self-start sm:self-auto overflow-x-auto">
+          {filterChips.map((chip) => {
+            const active = statusFilter === chip.key;
+            return (
+              <button
+                key={chip.key}
+                onClick={() => setStatusFilter(active && chip.key !== 'all' ? 'all' : chip.key)}
+                className={cn(
+                  'h-7 px-3 rounded-[4px] text-[12px] font-medium transition-colors whitespace-nowrap inline-flex items-center',
+                  active
+                    ? 'bg-muted text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                {chip.label}
+                {chip.count !== undefined && chip.count > 0 && (
+                  <span className="ml-1.5 text-[11px] tabular-nums opacity-60">{chip.count}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
-      </motion.div>
+      </div>
 
       {/* Mobile: Cards */}
       {isMobile ? (
@@ -453,29 +497,18 @@ export default function InternalClients() {
               )}
             </div>
           )}
-          {filtered.map((c, i) => (
-            <motion.div
+          {filtered.map((c) => (
+            <div
               key={c.id}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: i * 0.05, ease: 'easeOut' }}
               onClick={() => setSpotlightClient(c)}
-              className="bg-card border border-border rounded-[6px] p-4 cursor-pointer transition-all hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)] active:scale-[0.985]"
+              className="bg-card border border-border rounded-[6px] p-3.5 cursor-pointer transition-colors hover:bg-muted/40 active:bg-muted/60"
             >
-              <div className="flex items-start justify-between mb-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="relative">
-                    <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-10 w-10" />
-                    <div className="absolute -top-0.5 -right-0.5">
-                      <ClientHealthBadge health={healthMap.get(c.id)!} variant="dot" />
-                    </div>
-                  </div>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-9 w-9 shrink-0" />
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <p className="text-sm font-bold text-foreground truncate">{c.company}</p>
-                      <ClientHealthBadge health={healthMap.get(c.id)!} variant="compact" />
-                    </div>
-                    <p className="text-xs text-muted-foreground">{c.name}</p>
+                    <p className="text-[13px] font-semibold text-foreground truncate">{c.company}</p>
+                    <p className="text-[11px] text-muted-foreground truncate">{c.name}{c.cnpj ? ` · ${c.cnpj}` : ''}</p>
                   </div>
                 </div>
                 <DropdownMenu>
@@ -485,24 +518,29 @@ export default function InternalClients() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                      <QuickActionsMenuItems clientId={c.id} />
-                      <DropdownMenuSeparator />
+                    <QuickActionsMenuItems clientId={c.id} />
+                    <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => openEdit(c.id)}><Pencil className="h-4 w-4 mr-2" /> Editar</DropdownMenuItem>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem className="text-destructive" onClick={() => setDeleteId(c.id)}><Trash2 className="h-4 w-4 mr-2" /> Excluir</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
-              <div className="space-y-1 text-xs text-muted-foreground">
-                {c.cnpj && <p className="font-mono tabular-nums">{c.cnpj}</p>}
-                <div className="flex items-center gap-1.5"><Mail className="h-3 w-3" /><span className="truncate">{c.email}</span></div>
-                {c.phone && <div className="flex items-center gap-1.5"><Phone className="h-3 w-3" /><span>{c.phone}</span></div>}
-                <div className="flex items-center justify-between gap-2 mt-2">
-                  <RelationshipPulseCell pulse={relationshipMap.get(c.id)!} />
-                  <ProjectMiniStatus clientId={c.id} />
+              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">
+                <div>
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Status</div>
+                  <StatusCell health={healthMap.get(c.id)} />
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Obras</div>
+                  <ObrasCell clientId={c.id} />
+                </div>
+                <div className="col-span-2">
+                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-0.5">Última interação</div>
+                  <LastTouchCell pulse={relationshipMap.get(c.id)} />
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       ) : (
@@ -516,32 +554,26 @@ export default function InternalClients() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="w-[88px]">
-                  <button onClick={() => toggleSort('health')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
-                    Saúde <SortIcon col="health" />
-                  </button>
-                </TableHead>
                 <TableHead>
                   <button onClick={() => toggleSort('company')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
                     Empresa <SortIcon col="company" />
                   </button>
                 </TableHead>
-                <TableHead>CNPJ</TableHead>
-                <TableHead>
-                  <button onClick={() => toggleSort('name')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
-                    Contato <SortIcon col="name" />
-                  </button>
-                </TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Telefone</TableHead>
-                <TableHead>
+                <TableHead className="w-[150px]">CNPJ</TableHead>
+                <TableHead>Contato</TableHead>
+                <TableHead className="w-[170px]">
                   <button onClick={() => toggleSort('projects')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
-                    Projetos <SortIcon col="projects" />
+                    Obras <SortIcon col="projects" />
                   </button>
                 </TableHead>
-                <TableHead>
+                <TableHead className="w-[120px]">
+                  <button onClick={() => toggleSort('health')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+                    Status <SortIcon col="health" />
+                  </button>
+                </TableHead>
+                <TableHead className="w-[220px]">
                   <button onClick={() => toggleSort('relationship')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
-                    Relacionamento <SortIcon col="relationship" />
+                    Última interação <SortIcon col="relationship" />
                   </button>
                 </TableHead>
                 <TableHead className="w-10" />
@@ -550,7 +582,7 @@ export default function InternalClients() {
             <TableBody>
               {filtered.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center text-muted-foreground py-12">
+                  <TableCell colSpan={7} className="text-center text-muted-foreground py-12">
                     {clients.length === 0 ? (
                       <div className="flex flex-col items-center gap-3">
                         <ClientAvatar company="?" className="h-10 w-10" />
@@ -561,30 +593,29 @@ export default function InternalClients() {
                   </TableCell>
                 </TableRow>
               )}
-              {filtered.map((c, i) => (
-                <motion.tr
+              {filtered.map((c) => (
+                <TableRow
                   key={c.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.22, delay: i * 0.03 }}
                   onClick={() => setSpotlightClient(c)}
-                  className="group hover:bg-muted/50 transition-colors cursor-pointer border-b border-border last:border-0"
+                  className="group hover:bg-muted/40 transition-colors cursor-pointer border-b border-border last:border-0"
                 >
-                  <TableCell className="pr-0">
-                    <ClientHealthBadge health={healthMap.get(c.id)!} variant="badge" />
-                  </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2.5">
-                      <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-8 w-8" />
-                      <span className="font-semibold text-[13px]">{c.company}</span>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-8 w-8 shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-foreground truncate">{c.company}</div>
+                        <div className="text-[11px] text-muted-foreground truncate">{c.name}</div>
+                      </div>
                     </div>
                   </TableCell>
-                  <TableCell className="font-mono tabular-nums text-xs">{c.cnpj || '-'}</TableCell>
-                  <TableCell className="text-[13px]">{c.name}</TableCell>
-                  <TableCell className="font-mono tabular-nums text-xs">{c.email}</TableCell>
-                  <TableCell className="font-mono tabular-nums text-xs">{c.phone || '-'}</TableCell>
-                  <TableCell><ProjectMiniStatus clientId={c.id} /></TableCell>
-                  <TableCell><RelationshipPulseCell pulse={relationshipMap.get(c.id)!} /></TableCell>
+                  <TableCell className="font-mono tabular-nums text-[11px] text-muted-foreground">{c.cnpj || '—'}</TableCell>
+                  <TableCell>
+                    <div className="text-[12px] text-foreground truncate max-w-[220px]">{c.email}</div>
+                    {c.phone && <div className="text-[11px] text-muted-foreground tabular-nums">{c.phone}</div>}
+                  </TableCell>
+                  <TableCell><ObrasCell clientId={c.id} /></TableCell>
+                  <TableCell><StatusCell health={healthMap.get(c.id)} /></TableCell>
+                  <TableCell><LastTouchCell pulse={relationshipMap.get(c.id)} /></TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
@@ -601,7 +632,7 @@ export default function InternalClients() {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
-                </motion.tr>
+                </TableRow>
               ))}
             </TableBody>
           </Table>
