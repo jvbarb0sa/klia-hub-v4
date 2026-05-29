@@ -292,29 +292,29 @@ const Login = () => {
             </div>
           </div>
 
-          <div data-gsap="login-heading" className="mb-7">
-            <h2 className="font-display text-[22px] font-semibold text-foreground tracking-tight leading-tight">
+          <div data-gsap="login-heading" className="mb-10">
+            <h2 className="font-display text-[22px] font-semibold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
-            <p className="text-[13px] text-muted-foreground mt-1">
-              Entre para acompanhar seu projeto em tempo real
+            <p className="text-[13px] text-muted-foreground mt-1.5">
+              Entre para acompanhar seu projeto
             </p>
           </div>
 
-          <div data-gsap="login-portal" className="mb-6">
-            <div className="relative flex rounded-[6px] bg-muted/25 p-[3px] border border-border/40">
+          <div data-gsap="login-portal" className="mb-8">
+            <div className="relative flex rounded-[6px] bg-muted/50 p-1 gap-0.5">
               <div
-                className="absolute top-[3px] bottom-[3px] w-[calc(50%-3px)] rounded-[6px] bg-primary shadow-[0_1px_3px_hsl(var(--primary)/0.2)] transition-all duration-300 ease-out"
-                style={{ left: selectedPortal === 'client' ? '3px' : 'calc(50%)' }}
+                className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
+                style={{ left: selectedPortal === 'client' ? '4px' : 'calc(50% + 0px)' }}
               />
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] py-[5px] text-[12px] transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'client'
-                    ? 'text-primary-foreground font-semibold'
-                    : 'text-muted-foreground font-medium hover:text-foreground/80'
+                    ? 'text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
@@ -324,20 +324,20 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] py-[5px] text-[12px] transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'internal'
-                    ? 'text-primary-foreground font-semibold'
-                    : 'text-muted-foreground font-medium hover:text-foreground/80'
+                    ? 'text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
                 <HardHat className="h-3.5 w-3.5" />
                 Equipe
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground/80 mt-2 transition-all duration-300">{portalHint}</p>
+            <p className="text-[11px] text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div data-gsap="login-field" className="space-y-1.5">
               <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
               <Input
@@ -347,12 +347,11 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                aria-invalid={!!errorInfo && errorInfo.type === 'credentials'}
-                className={`h-11 text-[14px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/40 ${
+                className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
                   email
-                    ? 'border-border bg-background'
-                    : 'border-border/60 bg-muted/20'
-                } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 aria-[invalid=true]:border-destructive/60 aria-[invalid=true]:focus:ring-destructive/15`}
+                    ? 'border-border bg-background shadow-sm'
+                    : 'border-border/50 bg-muted/25'
+                } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
             </div>
             <div data-gsap="login-field" className="space-y-1.5">
@@ -365,12 +364,11 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={busy}
-                  aria-invalid={!!errorInfo && errorInfo.type === 'credentials'}
-                  className={`h-11 text-[14px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/40 pr-11 ${
+                  className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 pr-11 ${
                     password
-                      ? 'border-border bg-background'
-                      : 'border-border/60 bg-muted/20'
-                  } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 aria-[invalid=true]:border-destructive/60 aria-[invalid=true]:focus:ring-destructive/15`}
+                      ? 'border-border bg-background shadow-sm'
+                      : 'border-border/50 bg-muted/25'
+                  } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
                 />
                 <button
                   type="button"
@@ -408,10 +406,10 @@ const Login = () => {
               </div>
             )}
 
-            <div data-gsap="login-cta" className="pt-1">
+            <div data-gsap="login-cta" className="pt-2">
               <Button
                 type="submit"
-                className="group w-full gap-2 h-12 text-[14px] font-semibold rounded-[6px] shadow-[0_1px_2px_hsl(var(--primary)/0.15)] hover:shadow-[0_2px_8px_-1px_hsl(var(--primary)/0.25)] active:scale-[0.98] transition-all duration-200"
+                className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-[6px] shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] active:scale-[0.97] transition-all duration-200 hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)]"
                 disabled={busy}
               >
                 {buttonContent()}
@@ -419,9 +417,9 @@ const Login = () => {
             </div>
           </form>
 
-          <div className="mt-6 text-center">
-            <button className="text-[12px] text-muted-foreground hover:text-foreground transition-colors" onClick={handleForgotPassword}>
-              Esqueceu sua senha? <span className="font-medium text-primary hover:underline underline-offset-4">Recuperar acesso</span>
+          <div className="mt-10 text-center">
+            <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
+              Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
             </button>
           </div>
         </div>
