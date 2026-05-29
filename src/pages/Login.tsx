@@ -115,6 +115,8 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [loginState, setLoginState] = useState<LoginState>('idle');
   const [errorInfo, setErrorInfo] = useState<{ title: string; sub: string; type: ErrorType } | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [portalMismatch, setPortalMismatch] = useState(false);
   const [resending, setResending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
