@@ -447,7 +447,7 @@ const Login = () => {
             <div data-gsap="login-cta" className="pt-2">
               <Button
                 type="submit"
-                className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-[6px] shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] active:scale-[0.97] transition-all duration-200 hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)]"
+                className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-[6px] bg-primary text-primary-foreground shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)] hover:bg-primary active:scale-[0.97] active:bg-primary transition-all duration-200"
                 disabled={busy}
               >
                 {buttonContent()}
