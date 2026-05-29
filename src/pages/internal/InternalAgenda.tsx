@@ -28,6 +28,8 @@ import { EventDetailPopover } from '@/components/agenda/EventDetailPopover';
 import { NewEventDialog, NewEventPayload } from '@/components/agenda/NewEventDialog';
 import { AgendaDiagnosticsPanel } from '@/components/agenda/AgendaDiagnosticsPanel';
 import { useAgendaEnrichment } from '@/hooks/useAgendaEnrichment';
+import { useAgendaInsights } from '@/hooks/useAgendaInsights';
+import { InsightsBar } from '@/components/agenda/InsightsBar';
 import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
@@ -94,6 +96,7 @@ export default function InternalAgenda() {
 
   const [hiddenTypes, setHiddenTypes] = useState<Set<EventType>>(new Set());
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
+  const [executive, setExecutive] = useState(false);
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   const [quickCreate, setQuickCreate] = useState<QuickCreateState>({
     open: false, anchor: null, defaultStart: new Date(),
@@ -142,8 +145,32 @@ export default function InternalAgenda() {
   const rawEvents = useAgendaEnrichment(serverEvents);
 
   const visibleEvents = useMemo(() => {
-    return rawEvents.filter((ev) => !hiddenTypes.has(ev.eventType));
-  }, [rawEvents, hiddenTypes]);
+    const base = rawEvents.filter((ev) => !hiddenTypes.has(ev.eventType));
+    if (!executive) return base;
+    return base.filter((ev) => {
+      const cat = TYPE_TO_CATEGORY[ev.eventType];
+      const pri = ev.enrichment?.priority;
+      return cat === 'prazo' || cat === 'cliente' || pri === 'critical' || pri === 'high';
+    });
+  }, [rawEvents, hiddenTypes, executive]);
+
+  const insights = useAgendaInsights(rawEvents, rangeStart, rangeEnd);
+
+  const focusOverdue = useCallback(() => {
+    // Mostra apenas prazos: esconde tudo, menos 'deadline'.
+    const all: EventType[] = [
+      'meeting','site_visit','internal_task','focus_block','training','time_off','other','deadline','call','approval',
+    ];
+    setHiddenTypes(new Set(all.filter((t) => t !== 'deadline')));
+  }, []);
+
+  const focusPending = useCallback(() => {
+    // Mostra apenas categoria 'cliente' (approval/call).
+    const all: EventType[] = [
+      'meeting','site_visit','internal_task','focus_block','training','time_off','other','deadline','call','approval',
+    ];
+    setHiddenTypes(new Set(all.filter((t) => TYPE_TO_CATEGORY[t] !== 'cliente')));
+  }, []);
 
   const countsByType = useMemo(() => {
     const map = new Map<EventType, number>();
@@ -458,6 +485,16 @@ export default function InternalAgenda() {
           </div>
         </div>
       </motion.header>
+
+      {/* ═══ INSIGHTS BAR (Fase 4) ═══ */}
+      <InsightsBar
+        insights={insights}
+        periodLabel={periodLabel}
+        executive={executive}
+        onToggleExecutive={() => setExecutive((v) => !v)}
+        onFocusOverdue={focusOverdue}
+        onFocusPending={focusPending}
+      />
 
       {/* ═══ BODY: SIDEBAR + VIEW ═══ */}
       <div className="flex-1 flex min-h-0">
