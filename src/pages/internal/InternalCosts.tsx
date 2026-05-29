@@ -235,20 +235,24 @@ const InternalCosts = () => {
 
       {/* Filters — toolbar única, densa, sem chips coloridos */}
       {costs.length > 0 && (
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="relative flex-1 min-w-[220px] max-w-[360px]">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
+        <div className="flex items-stretch h-9 rounded-[6px] border border-border bg-background overflow-hidden">
+          {/* Search */}
+          <div className="relative flex items-center flex-1 min-w-[220px] max-w-[420px] pl-2.5">
+            <Search className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
             <Input
               type="text"
               placeholder="Buscar custo ou fornecedor"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-8 text-xs bg-transparent border-border"
+              className="h-full border-0 bg-transparent text-xs px-2 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
             />
           </div>
 
+          <div className="w-px bg-border" />
+
+          {/* Project */}
           <Select value={projectFilter || '__all__'} onValueChange={(v) => setProjectFilter(v === '__all__' ? null : v)}>
-            <SelectTrigger className="w-[180px] h-8 text-xs bg-transparent border-border">
+            <SelectTrigger className="w-[180px] h-full text-xs bg-transparent border-0 rounded-none px-3 focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/40">
               <SelectValue placeholder="Todos os projetos" />
             </SelectTrigger>
             <SelectContent>
@@ -259,26 +263,34 @@ const InternalCosts = () => {
             </SelectContent>
           </Select>
 
-          <ToggleGroup
-            type="single"
-            value={statusFilter ?? ''}
-            onValueChange={(v) => setStatusFilter(v ? (v as CostStatus) : null)}
-            className="h-8 rounded-[6px] border border-border bg-transparent p-0.5"
-          >
-            {statusOptions.map((opt) => (
-              <ToggleGroupItem
-                key={opt.value}
-                value={opt.value}
-                className="h-7 px-2.5 text-[11px] rounded-[4px] data-[state=on]:bg-foreground data-[state=on]:text-background text-muted-foreground"
-              >
-                {opt.label}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
+          <div className="w-px bg-border" />
 
+          {/* Status — segmented inline, sem borda dupla */}
+          <div className="flex items-center px-1">
+            {statusOptions.map((opt) => {
+              const active = statusFilter === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  onClick={() => setStatusFilter(active ? null : opt.value)}
+                  className={`h-7 px-2.5 text-[11px] rounded-[4px] transition-colors ${
+                    active
+                      ? 'bg-foreground text-background'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="w-px bg-border" />
+
+          {/* Category */}
           <Select value={categoryFilter ?? '__all__'} onValueChange={(v) => setCategoryFilter(v === '__all__' ? null : (v as CostCategory))}>
-            <SelectTrigger className="w-[140px] h-8 text-xs bg-transparent border-border">
-              <SelectValue placeholder="Categoria" />
+            <SelectTrigger className="w-[150px] h-full text-xs bg-transparent border-0 rounded-none px-3 focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/40">
+              <SelectValue placeholder="Todas categorias" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="__all__">Todas categorias</SelectItem>
@@ -289,25 +301,31 @@ const InternalCosts = () => {
           </Select>
 
           {vendorFilter !== null && (
-            <button
-              onClick={() => setVendorFilter(null)}
-              className="h-8 px-2.5 text-[11px] rounded-[6px] border border-border bg-secondary/40 text-foreground flex items-center gap-1.5 hover:bg-secondary"
-            >
-              <span className="text-muted-foreground">Fornecedor:</span>
-              <span>{vendorFilter || 'Sem fornecedor'}</span>
-              <X className="h-3 w-3 opacity-60" />
-            </button>
+            <>
+              <div className="w-px bg-border" />
+              <button
+                onClick={() => setVendorFilter(null)}
+                className="h-full px-3 text-[11px] text-foreground flex items-center gap-1.5 hover:bg-muted/40"
+              >
+                <span className="text-muted-foreground">Fornecedor:</span>
+                <span className="truncate max-w-[120px]">{vendorFilter || 'Sem fornecedor'}</span>
+                <X className="h-3 w-3 opacity-60" />
+              </button>
+            </>
           )}
 
-          <div className="ml-auto flex items-center gap-3">
+          {/* Right cluster */}
+          <div className="ml-auto flex items-center">
             {hasFilters && (
               <>
-                <span className="text-[11px] text-muted-foreground font-mono-data">
-                  {totalFilteredCosts} em {totalProjectsWithCosts}
+                <div className="w-px bg-border" />
+                <span className="h-full flex items-center px-3 text-[11px] text-muted-foreground font-mono-data tabular-nums">
+                  {totalFilteredCosts}<span className="text-muted-foreground/40 mx-1">/</span>{totalProjectsWithCosts}
                 </span>
+                <div className="w-px bg-border" />
                 <button
                   onClick={clearFilters}
-                  className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1"
+                  className="h-full px-3 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 flex items-center gap-1"
                 >
                   <X className="h-3 w-3" /> Limpar
                 </button>
