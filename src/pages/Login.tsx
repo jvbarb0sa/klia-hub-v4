@@ -380,12 +380,12 @@ const Login = () => {
                   setEmailError(null);
                 }}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/60 ${
+                className={`h-12 text-[15px] rounded-[6px] border transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/40 ${
                   emailError
                     ? 'border-destructive bg-destructive/5'
                     : email
-                      ? 'border-foreground/20 bg-background shadow-sm'
-                      : 'border-foreground/15 bg-background'
+                      ? 'border-foreground/30 bg-background shadow-[0_1px_2px_hsl(0_0%_0%/0.04)]'
+                      : 'border-foreground/25 bg-background shadow-[0_1px_2px_hsl(0_0%_0%/0.04)]'
                 } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
               {emailError && (
@@ -405,12 +405,12 @@ const Login = () => {
                     setPasswordError(null);
                   }}
                   disabled={busy}
-                  className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/60 pr-11 ${
+                  className={`h-12 text-[15px] rounded-[6px] border transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/40 pr-11 ${
                     passwordError
                       ? 'border-destructive bg-destructive/5'
                       : password
-                        ? 'border-foreground/20 bg-background shadow-sm'
-                        : 'border-foreground/15 bg-background'
+                        ? 'border-foreground/30 bg-background shadow-[0_1px_2px_hsl(0_0%_0%/0.04)]'
+                        : 'border-foreground/25 bg-background shadow-[0_1px_2px_hsl(0_0%_0%/0.04)]'
                   } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
                 />
                 <button
