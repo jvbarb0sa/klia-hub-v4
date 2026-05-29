@@ -41,8 +41,9 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
 
   const withLoad = rows.filter(r => r.total > 0);
   const idle = rows.filter(r => r.total === 0);
-  const maxActive = Math.max(overloadThreshold, ...withLoad.map(r => r.active), 1);
+  const maxTotal = Math.max(overloadThreshold + 1, ...withLoad.map(r => r.total), 1);
   const visible = expanded ? withLoad : withLoad.slice(0, 6);
+  const limitLeft = (overloadThreshold / maxTotal) * 100;
 
   return (
     <div className="bg-card border border-border rounded-[6px]">
@@ -51,33 +52,53 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
           <h3 className="text-[12px] font-semibold text-foreground">Carga da equipe</h3>
           <span className="text-[11px] text-muted-foreground">Etapas por membro</span>
         </div>
-        <span className="text-[10px] text-muted-foreground/70">
-          Limite recomendado: {overloadThreshold} ativas
-        </span>
+        <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-[2px] bg-primary inline-block" /> Ativas
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-[2px] bg-muted-foreground/30 inline-block" /> Demais
+          </span>
+          <span className="text-muted-foreground/40">·</span>
+          <span>limite {overloadThreshold}</span>
+        </div>
       </div>
 
       <div className="divide-y divide-border">
         {visible.map(r => {
           const isOver = r.active >= overloadThreshold;
-          const pct = Math.min(100, (r.active / maxActive) * 100);
+          const others = Math.max(0, r.total - r.active);
+          const activePct = (r.active / maxTotal) * 100;
+          const othersPct = (others / maxTotal) * 100;
           return (
-            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_120px_minmax(120px,1fr)] items-center gap-3 px-4 h-8">
+            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_minmax(120px,140px)_minmax(160px,1fr)] items-center gap-3 px-4 h-8">
               <span className="truncate text-[12px] text-foreground" title={r.name}>{r.name}</span>
-              <span className="text-[11px] font-mono-data tabular-nums text-muted-foreground">
-                <span className={cn(isOver ? "text-status-warning font-semibold" : "text-foreground")}>{r.active}</span>
-                <span className="text-muted-foreground/50"> ativas · </span>
+              <span className="text-[11px] font-mono-data tabular-nums">
+                <span className={cn(isOver ? "text-status-warning font-semibold" : r.active > 0 ? "text-foreground" : "text-muted-foreground/50")}>
+                  {r.active}
+                </span>
+                <span className="text-muted-foreground"> ativa{r.active !== 1 ? 's' : ''} · </span>
                 <span className="text-foreground">{r.total}</span>
-                <span className="text-muted-foreground/50"> totais</span>
+                <span className="text-muted-foreground"> total{r.total !== 1 ? 'is' : ''}</span>
               </span>
-              <div className="relative h-1.5 w-full bg-muted/60 rounded-sm overflow-hidden">
+              <div className="relative h-2 w-full bg-muted/40 rounded-[2px] overflow-hidden">
+                <div className="absolute inset-y-0 left-0 flex">
+                  <div
+                    className={cn("h-full", isOver ? "bg-status-warning" : "bg-primary")}
+                    style={{ width: `${activePct}%` }}
+                    title={`${r.active} ativas`}
+                  />
+                  <div
+                    className="h-full bg-muted-foreground/25"
+                    style={{ width: `${othersPct}%` }}
+                    title={`${others} outras`}
+                  />
+                </div>
+                {/* Limit marker */}
                 <div
-                  className={cn("h-full rounded-sm", isOver ? "bg-status-warning" : "bg-foreground/70")}
-                  style={{ width: `${pct}%` }}
-                />
-                <div
-                  className="absolute top-0 bottom-0 w-px bg-border"
-                  style={{ left: `${(overloadThreshold / maxActive) * 100}%` }}
-                  title={`Limite ${overloadThreshold}`}
+                  className="absolute top-0 bottom-0 w-px bg-foreground/40"
+                  style={{ left: `${limitLeft}%` }}
+                  title={`Limite recomendado: ${overloadThreshold} ativas`}
                 />
               </div>
             </div>

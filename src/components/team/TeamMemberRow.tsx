@@ -43,7 +43,7 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
   return (
     <div
       onClick={() => onSpotlight(member)}
-      className="group grid grid-cols-[auto_minmax(0,2fr)_minmax(0,1.8fr)_minmax(220px,1.2fr)_28px] items-center gap-3 px-3 h-12 border-b border-border last:border-b-0 cursor-pointer hover:bg-muted/40 transition-colors"
+      className="group grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-12 border-b border-border last:border-b-0 cursor-pointer hover:bg-muted/40 transition-colors"
     >
       {/* Avatar + presence */}
       <div className="relative shrink-0">
@@ -86,18 +86,15 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
         </span>
       )}
 
-      {/* Metrics */}
+      {/* Indicadores */}
       {hasAnyActivity ? (
-        <div className="grid grid-cols-3 gap-2 text-right font-mono-data tabular-nums">
-          <span className={cn(
-            "text-[12px]",
-            isOverloaded ? "text-status-warning font-semibold" : active > 0 ? "text-foreground" : "text-muted-foreground/40"
-          )}>{active}</span>
-          <span className={cn("text-[12px]", completed > 0 ? "text-foreground" : "text-muted-foreground/40")}>{completed}</span>
-          <span className={cn("text-[12px]", projectCount > 0 ? "text-foreground" : "text-muted-foreground/40")}>{projectCount}</span>
+        <div className="flex items-center justify-end gap-1.5">
+          <MetricBadge value={active} label={active === 1 ? 'Ativa' : 'Ativas'} tone={isOverloaded ? 'warning' : active > 0 ? 'primary' : 'muted'} />
+          <MetricBadge value={completed} label={completed === 1 ? 'Feita' : 'Feitas'} tone={completed > 0 ? 'neutral' : 'muted'} />
+          <MetricBadge value={projectCount} label={projectCount === 1 ? 'Projeto' : 'Projetos'} tone={projectCount > 0 ? 'neutral' : 'muted'} />
         </div>
       ) : (
-        <span className="text-right text-[11px] text-muted-foreground/70">Sem atividade</span>
+        <span className="text-right text-[11px] text-muted-foreground/70 italic">Sem etapas ativas</span>
       )}
 
       {/* Actions menu */}
@@ -125,5 +122,23 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
         </DropdownMenu>
       </div>
     </div>
+  );
+}
+
+function MetricBadge({ value, label, tone }: { value: number; label: string; tone: 'primary' | 'warning' | 'neutral' | 'muted' }) {
+  const toneCls = {
+    primary: 'border-primary/30 bg-primary/8 text-primary',
+    warning: 'border-status-warning/30 bg-status-warning/8 text-status-warning',
+    neutral: 'border-border bg-muted/40 text-foreground',
+    muted: 'border-border bg-transparent text-muted-foreground/50',
+  }[tone];
+  return (
+    <span className={cn(
+      "inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border text-[10px] font-medium",
+      toneCls
+    )}>
+      <span className="font-mono-data tabular-nums font-semibold">{value}</span>
+      <span className="opacity-80">{label}</span>
+    </span>
   );
 }
