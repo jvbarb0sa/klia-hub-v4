@@ -88,7 +88,6 @@ export default function InternalAgenda() {
   );
 
   const [hiddenTypes, setHiddenTypes] = useState<Set<EventType>>(new Set());
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   const [quickCreate, setQuickCreate] = useState<QuickCreateState>({
