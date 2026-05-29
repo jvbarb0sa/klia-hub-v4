@@ -514,6 +514,90 @@ export type Database = {
           },
         ]
       }
+      daily_digest_config: {
+        Row: {
+          enabled: boolean
+          id: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          enabled?: boolean
+          id?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          id?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      daily_digest_log: {
+        Row: {
+          created_at: string
+          digest_date: string
+          error_message: string | null
+          id: string
+          recipient_email: string
+          status: string
+          summary: Json | null
+          triggered_by: string
+        }
+        Insert: {
+          created_at?: string
+          digest_date: string
+          error_message?: string | null
+          id?: string
+          recipient_email: string
+          status: string
+          summary?: Json | null
+          triggered_by?: string
+        }
+        Update: {
+          created_at?: string
+          digest_date?: string
+          error_message?: string | null
+          id?: string
+          recipient_email?: string
+          status?: string
+          summary?: Json | null
+          triggered_by?: string
+        }
+        Relationships: []
+      }
+      daily_digest_recipients: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          email: string
+          id: string
+          name: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          email: string
+          id?: string
+          name?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          id?: string
+          name?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
           id: string
