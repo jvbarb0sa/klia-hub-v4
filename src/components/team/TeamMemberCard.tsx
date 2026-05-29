@@ -88,12 +88,14 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
           <button
             onClick={(e) => { e.stopPropagation(); onEdit(member); }}
             className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-muted transition-colors"
+            aria-label="Editar"
           >
             <Pencil className="h-3 w-3 text-muted-foreground" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(member); }}
             className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-destructive/10 transition-colors"
+            aria-label="Remover"
           >
             <Trash2 className="h-3 w-3 text-destructive" />
           </button>
