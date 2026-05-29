@@ -292,7 +292,7 @@ const Login = () => {
             </div>
           </div>
 
-          <div data-gsap="login-heading" className="mb-10">
+          <div data-gsap="login-heading" className="mb-6">
             <h2 className="font-display text-[22px] font-semibold text-foreground tracking-tight">
               Acessar sua obra
             </h2>
@@ -301,7 +301,7 @@ const Login = () => {
             </p>
           </div>
 
-          <div data-gsap="login-portal" className="mb-8">
+          <div data-gsap="login-portal" className="mb-7">
             <div className="relative flex rounded-[6px] bg-muted/50 p-1 gap-0.5">
               <div
                 className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
@@ -334,7 +334,7 @@ const Login = () => {
                 Equipe
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
+            <p className="text-[11px] text-muted-foreground/80 mt-1.5 transition-all duration-300">{portalHint}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -417,7 +417,7 @@ const Login = () => {
             </div>
           </form>
 
-          <div className="mt-10 text-center">
+          <div className="mt-8 text-center">
             <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
               Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
             </button>
