@@ -380,13 +380,13 @@ const Login = () => {
                   setEmailError(null);
                 }}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-[6px] !border !border-[hsl(222_22%_12%/0.35)] transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/50 ${
+                className={`h-12 text-[15px] rounded-[6px] border bg-muted/60 transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/55 [&]:border-[hsl(214_11%_70%)] hover:[&]:border-[hsl(214_11%_55%)] ${
                   emailError
-                    ? '!border-destructive bg-destructive/5'
+                    ? '[&]:border-destructive bg-destructive/5'
                     : email
-                      ? 'bg-card shadow-[inset_0_1px_0_hsl(0_0%_100%),0_1px_2px_hsl(222_22%_12%/0.08)]'
-                      : 'bg-card shadow-[inset_0_1px_0_hsl(0_0%_100%),0_1px_2px_hsl(222_22%_12%/0.08)]'
-                } focus:bg-card focus:!ring-2 focus:!ring-primary/25 focus:!border-[hsl(var(--primary))] focus:!shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]`}
+                      ? '!bg-card'
+                      : ''
+                } focus:!bg-card focus:ring-2 focus:ring-primary/25 focus:[&]:border-primary`}
               />
               {emailError && (
                 <p className="text-[12px] text-destructive font-medium animate-fade-in">{emailError}</p>
@@ -405,13 +405,13 @@ const Login = () => {
                     setPasswordError(null);
                   }}
                   disabled={busy}
-                  className={`h-12 text-[15px] rounded-[6px] !border !border-[hsl(222_22%_12%/0.35)] transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/50 pr-11 ${
+                  className={`h-12 text-[15px] rounded-[6px] border bg-muted/60 transition-all duration-200 disabled:opacity-50 placeholder:text-foreground/55 pr-11 [&]:border-[hsl(214_11%_70%)] hover:[&]:border-[hsl(214_11%_55%)] ${
                     passwordError
-                      ? '!border-destructive bg-destructive/5'
+                      ? '[&]:border-destructive bg-destructive/5'
                       : password
-                        ? 'bg-card shadow-[inset_0_1px_0_hsl(0_0%_100%),0_1px_2px_hsl(222_22%_12%/0.08)]'
-                        : 'bg-card shadow-[inset_0_1px_0_hsl(0_0%_100%),0_1px_2px_hsl(222_22%_12%/0.08)]'
-                  } focus:bg-card focus:!ring-2 focus:!ring-primary/25 focus:!border-[hsl(var(--primary))] focus:!shadow-[0_0_0_3px_hsl(var(--primary)/0.15)]`}
+                        ? '!bg-card'
+                        : ''
+                  } focus:!bg-card focus:ring-2 focus:ring-primary/25 focus:[&]:border-primary`}
                 />
                 <button
                   type="button"
