@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import {
   CalendarEvent,
   EVENT_TYPE_TOKENS,
+  getCategoryFor,
 } from './types';
 import { EventStateBadges } from './EventStateBadges';
 import { format, isPast, isWithinInterval } from 'date-fns';
@@ -24,18 +25,18 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
     const isOverdueDeadline =
       event.eventType === 'deadline' && isPast(event.endsAt);
 
-    const baseToken = EVENT_TYPE_TOKENS[event.eventType];
+    const baseToken = getCategoryFor(event);
     const token = isOverdueDeadline
       ? {
           ...baseToken,
-          bgClass: 'bg-[hsl(var(--status-error)/0.14)]',
-          borderClass: 'border-[hsl(var(--status-error)/0.4)]',
+          bgClass: 'bg-[hsl(var(--status-error)/0.18)]',
+          borderLClass: 'border-l-[hsl(var(--status-error))]',
           textClass: 'text-[hsl(var(--status-error))]',
-          accentClass: 'bg-[hsl(var(--status-error))]',
         }
       : baseToken;
 
     const Icon = token.icon;
+    const typeLabel = EVENT_TYPE_TOKENS[event.eventType].label;
     const isProjected = event.source === 'projected';
     const isHappeningNow = !event.allDay && isWithinInterval(new Date(), {
       start: event.startsAt,
@@ -88,12 +89,12 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
           'group relative w-full h-full text-left',
           'rounded-[6px] overflow-hidden',
           'transition-all duration-150',
-          // Soft base + categorical tint for presence on muted-token types
+          // Soft base + category tint
           'bg-foreground/[0.03]',
-          token.bgClass.replace('/0.12)', '/0.22)'),
+          token.bgClass,
           'border border-border/40',
           'border-l-[4px]',
-          token.borderClass.replace('border-', 'border-l-'),
+          token.borderLClass,
           // Hover: subtle brightness lift
           'hover:brightness-[0.96] dark:hover:brightness-110',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-card',
@@ -169,6 +170,11 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
               {event.location && (
                 <span className="opacity-75"> · {event.location}</span>
               )}
+            </div>
+          )}
+          {!compact && typeLabel !== token.label && (
+            <div className="mt-0.5 text-[9px] uppercase tracking-[0.12em] font-semibold text-muted-foreground/70 truncate">
+              {typeLabel}
             </div>
           )}
         </div>

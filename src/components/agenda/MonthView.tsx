@@ -3,7 +3,10 @@ import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import {
   CalendarEvent,
-  EVENT_TYPE_TOKENS,
+  getCategoryFor,
+  TYPE_TO_CATEGORY,
+  EVENT_CATEGORIES,
+  EventCategory,
 } from './types';
 import {
   addDays,
@@ -139,12 +142,13 @@ export function MonthView({
           const today = isToday(day);
           const isDrop = dropTargetKey === format(day, 'yyyy-MM-dd');
 
-          // Carga: contagem por categoria para o glifo de densidade
-          const typeCounts = new Map<string, number>();
+          // Carga: contagem por CATEGORIA para o glifo de densidade
+          const catCounts = new Map<EventCategory, number>();
           dayEvents.forEach((ev) => {
-            typeCounts.set(ev.eventType, (typeCounts.get(ev.eventType) || 0) + 1);
+            const c = TYPE_TO_CATEGORY[ev.eventType];
+            catCounts.set(c, (catCounts.get(c) || 0) + 1);
           });
-          const typeOrder = Array.from(typeCounts.keys()).slice(0, 5);
+          const catOrder = Array.from(catCounts.keys()).slice(0, 5);
           const isHeavy = inMonth && dayEvents.length >= 4;
 
           const col = idx % 7;
@@ -162,7 +166,7 @@ export function MonthView({
                 row > 0 && 'border-t border-border/60',
 
                 inMonth ? 'bg-card' : 'bg-muted/60 dark:bg-muted/25',
-                today && 'bg-primary/[0.06]',
+                today && 'bg-primary/[0.06] ring-1 ring-inset ring-primary/20',
                 isDrop && 'bg-primary/[0.08]',
 
                 inMonth
@@ -200,14 +204,14 @@ export function MonthView({
 
                 {inMonth && dayEvents.length > 0 && (
                   <div className="flex items-center gap-1.5">
-                    {/* Category mix dots — sinaliza carga e composição */}
+                    {/* Category mix dots — sinaliza carga e composição (por categoria) */}
                     <div className="flex items-center gap-[2px]" aria-hidden="true">
-                      {typeOrder.map((t) => {
-                        const tok = EVENT_TYPE_TOKENS[t as keyof typeof EVENT_TYPE_TOKENS];
+                      {catOrder.map((c) => {
+                        const tok = EVENT_CATEGORIES[c];
                         return (
                           <span
-                            key={t}
-                            className={cn('h-1.5 w-1.5 rounded-full', tok.textClass.replace('text-', 'bg-'))}
+                            key={c}
+                            className={cn('h-1.5 w-1.5 rounded-full', tok.dotClass)}
                           />
                         );
                       })}
@@ -228,7 +232,7 @@ export function MonthView({
               {/* Event pills */}
               <div className="flex-1 flex flex-col gap-[2px] px-1 pb-1 min-h-0 overflow-hidden">
                 {visibleEvents.map((ev) => {
-                  const token = EVENT_TYPE_TOKENS[ev.eventType];
+                  const token = getCategoryFor(ev);
                   const TypeIcon = token.icon;
                   const startStr = format(ev.startsAt, 'HH:mm');
 
@@ -258,8 +262,8 @@ export function MonthView({
                         'h-[26px] pl-1.5 pr-1.5 rounded-[4px]',
                         'border-l-[3px] bg-foreground/[0.025]',
                         'transition-colors duration-100',
-                        token.bgClass.replace('/0.12)', '/0.22)'),
-                        token.borderClass.replace('border-', 'border-l-'),
+                        token.bgClass,
+                        token.borderLClass,
                         'hover:brightness-95 dark:hover:brightness-110',
                         'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
                         ev.id === selectedEventId && 'ring-1 ring-primary',

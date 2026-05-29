@@ -3,6 +3,10 @@ import { cn } from '@/lib/utils';
 import {
   CalendarEvent,
   EVENT_TYPE_TOKENS,
+  getCategoryFor,
+  TYPE_TO_CATEGORY,
+  EVENT_CATEGORIES,
+  EventCategory,
 } from './types';
 import { EventStateBadges } from './EventStateBadges';
 import {
@@ -107,12 +111,13 @@ export function AgendaListView({
             const today = isToday(group.date);
             const isPastDay = group.date.getTime() < new Date().setHours(0, 0, 0, 0);
 
-            // Mix of categories for this day
-            const typeCounts = new Map<string, number>();
+            // Mix por categoria (poucas cores, mais legível)
+            const catCounts = new Map<EventCategory, number>();
             group.events.forEach((ev) => {
-              typeCounts.set(ev.eventType, (typeCounts.get(ev.eventType) || 0) + 1);
+              const c = TYPE_TO_CATEGORY[ev.eventType];
+              catCounts.set(c, (catCounts.get(c) || 0) + 1);
             });
-            const typeOrder = Array.from(typeCounts.keys()).slice(0, 5);
+            const catOrder = Array.from(catCounts.keys()).slice(0, 5);
 
             return (
               <section
@@ -124,13 +129,20 @@ export function AgendaListView({
               >
                 {/* Col 1 — date marker (sticky) */}
                 <div className="sticky top-4 self-start">
-                  <div
-                    className={cn(
-                      'text-[12px] uppercase tracking-[0.12em] font-semibold',
-                      today ? 'text-primary' : isPastDay ? 'text-muted-foreground/55' : 'text-muted-foreground',
+                  <div className="flex items-center gap-2">
+                    <div
+                      className={cn(
+                        'text-[12px] uppercase tracking-[0.12em] font-semibold',
+                        today ? 'text-primary' : isPastDay ? 'text-muted-foreground/55' : 'text-muted-foreground',
+                      )}
+                    >
+                      {format(group.date, 'EEEE', { locale: ptBR })}
+                    </div>
+                    {today && (
+                      <span className="inline-flex items-center h-4 px-1.5 rounded-[3px] bg-primary text-primary-foreground text-[9px] uppercase tracking-[0.14em] font-semibold">
+                        Hoje
+                      </span>
                     )}
-                  >
-                    {format(group.date, 'EEEE', { locale: ptBR })}
                   </div>
                   <div
                     className={cn(
@@ -148,8 +160,9 @@ export function AgendaListView({
                 {/* Col 2 — event rows */}
                 <div className="flex flex-col gap-2 min-w-0">
                   {group.events.map((ev) => {
-                    const token = EVENT_TYPE_TOKENS[ev.eventType];
-                    const Icon = token.icon;
+                    const cat = getCategoryFor(ev);
+                    const typeToken = EVENT_TYPE_TOKENS[ev.eventType];
+                    const Icon = cat.icon;
                     const duration = differenceInMinutes(ev.endsAt, ev.startsAt);
                     const durationStr =
                       duration >= 60
@@ -172,7 +185,7 @@ export function AgendaListView({
                           'group grid grid-cols-[88px_1fr_auto] items-center gap-4',
                           'min-h-[56px] px-4 py-3 rounded-[6px] text-left',
                           'bg-muted/30 border-l-[3px]',
-                          token.borderClass.replace('border-', 'border-l-'),
+                          cat.borderLClass,
                           'transition-colors hover:bg-muted/55',
                           isSelected && 'ring-1 ring-primary bg-primary/[0.04]',
                           hasConflict && !isSelected && 'bg-[hsl(var(--status-warning)/0.06)]',
@@ -203,7 +216,7 @@ export function AgendaListView({
                         {/* Content col */}
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <Icon className={cn('h-3.5 w-3.5 shrink-0', token.textClass)} />
+                            <Icon className={cn('h-3.5 w-3.5 shrink-0', cat.textClass)} />
                             <span className="text-[13.5px] font-semibold text-foreground truncate">
                               {ev.title}
                             </span>
@@ -222,6 +235,14 @@ export function AgendaListView({
                             )}
                           </div>
                           <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground/80 min-w-0">
+                            {typeToken.label !== cat.label && (
+                              <>
+                                <span className="font-medium text-muted-foreground">{typeToken.label}</span>
+                                {(ev.location || ev.attendees?.length || originLabel) && (
+                                  <span className="text-muted-foreground/30">·</span>
+                                )}
+                              </>
+                            )}
                             {ev.location && (
                               <span className="inline-flex items-center gap-1 truncate max-w-[260px]">
                                 <MapPin className="h-2.5 w-2.5 shrink-0 text-muted-foreground/50" />
@@ -263,11 +284,9 @@ export function AgendaListView({
                         <span className={cn(
                           'shrink-0 inline-flex items-center px-2 py-0.5 rounded-full border',
                           'text-[10px] uppercase tracking-[0.08em] font-semibold',
-                          token.borderClass,
-                          token.textClass,
-                          token.bgClass,
+                          cat.badgeClass,
                         )}>
-                          {token.label}
+                          {cat.label}
                         </span>
                       </button>
                     );
@@ -280,12 +299,12 @@ export function AgendaListView({
                     {group.events.length} {group.events.length === 1 ? 'evento' : 'eventos'}
                   </span>
                   <div className="flex items-center gap-[2px]" aria-hidden="true">
-                    {typeOrder.map((t) => {
-                      const tok = EVENT_TYPE_TOKENS[t as keyof typeof EVENT_TYPE_TOKENS];
+                    {catOrder.map((c) => {
+                      const tok = EVENT_CATEGORIES[c];
                       return (
                         <span
-                          key={t}
-                          className={cn('h-1.5 w-1.5 rounded-full', tok.textClass.replace('text-', 'bg-'))}
+                          key={c}
+                          className={cn('h-1.5 w-1.5 rounded-full', tok.dotClass)}
                         />
                       );
                     })}

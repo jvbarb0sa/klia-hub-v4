@@ -14,6 +14,7 @@ import {
   Phone,
   CheckCircle2,
   Calendar as CalendarIcon,
+  Package,
 } from 'lucide-react';
 
 export type ManualEventType =
@@ -194,4 +195,140 @@ export const CREATABLE_EVENT_TYPES: ManualEventType[] = [
   'training',
   'time_off',
   'other',
+];
+
+// ─────────────────────────────────────────────────────────────
+// CATEGORY LAYER — agrupa EventType em poucas categorias semânticas.
+// Cor passa a vir da categoria; tipo continua como sub-rótulo.
+// ─────────────────────────────────────────────────────────────
+
+export type EventCategory =
+  | 'prazo'
+  | 'cliente'
+  | 'reuniao'
+  | 'operacao'
+  | 'entrega'
+  | 'ausencia';
+
+export interface EventCategoryToken {
+  id: EventCategory;
+  label: string;
+  icon: LucideIcon;
+  /** fundo do card (lista/semana/pill) */
+  bgClass: string;
+  /** classe para a barra lateral (border-l) */
+  borderLClass: string;
+  /** borda padrão (outline de badge) */
+  borderClass: string;
+  /** texto/ícone na cor da categoria */
+  textClass: string;
+  /** dot/glyph cheio */
+  dotClass: string;
+  /** chip/badge da categoria */
+  badgeClass: string;
+}
+
+export const EVENT_CATEGORIES: Record<EventCategory, EventCategoryToken> = {
+  prazo: {
+    id: 'prazo',
+    label: 'Prazo',
+    icon: AlertTriangle,
+    bgClass: 'bg-[hsl(var(--status-error)/0.10)]',
+    borderLClass: 'border-l-[hsl(var(--status-error))]',
+    borderClass: 'border-[hsl(var(--status-error)/0.35)]',
+    textClass: 'text-[hsl(var(--status-error))]',
+    dotClass: 'bg-[hsl(var(--status-error))]',
+    badgeClass:
+      'bg-[hsl(var(--status-error)/0.12)] text-[hsl(var(--status-error))] border-[hsl(var(--status-error)/0.30)]',
+  },
+  cliente: {
+    id: 'cliente',
+    label: 'Cliente',
+    icon: Users,
+    bgClass: 'bg-[hsl(var(--chart-1)/0.10)]',
+    borderLClass: 'border-l-[hsl(var(--chart-1))]',
+    borderClass: 'border-[hsl(var(--chart-1)/0.35)]',
+    textClass: 'text-[hsl(var(--chart-1))]',
+    dotClass: 'bg-[hsl(var(--chart-1))]',
+    badgeClass:
+      'bg-[hsl(var(--chart-1)/0.12)] text-[hsl(var(--chart-1))] border-[hsl(var(--chart-1)/0.30)]',
+  },
+  reuniao: {
+    id: 'reuniao',
+    label: 'Reunião',
+    icon: CalendarIcon,
+    bgClass: 'bg-[hsl(var(--chart-3)/0.10)]',
+    borderLClass: 'border-l-[hsl(var(--chart-3))]',
+    borderClass: 'border-[hsl(var(--chart-3)/0.35)]',
+    textClass: 'text-[hsl(var(--chart-3))]',
+    dotClass: 'bg-[hsl(var(--chart-3))]',
+    badgeClass:
+      'bg-[hsl(var(--chart-3)/0.12)] text-[hsl(var(--chart-3))] border-[hsl(var(--chart-3)/0.30)]',
+  },
+  operacao: {
+    id: 'operacao',
+    label: 'Operação',
+    icon: HardHat,
+    bgClass: 'bg-[hsl(var(--primary)/0.08)]',
+    borderLClass: 'border-l-[hsl(var(--primary))]',
+    borderClass: 'border-[hsl(var(--primary)/0.35)]',
+    textClass: 'text-[hsl(var(--primary))]',
+    dotClass: 'bg-[hsl(var(--primary))]',
+    badgeClass:
+      'bg-[hsl(var(--primary)/0.12)] text-[hsl(var(--primary))] border-[hsl(var(--primary)/0.30)]',
+  },
+  entrega: {
+    id: 'entrega',
+    label: 'Entrega',
+    icon: Package,
+    bgClass: 'bg-[hsl(var(--chart-2)/0.10)]',
+    borderLClass: 'border-l-[hsl(var(--chart-2))]',
+    borderClass: 'border-[hsl(var(--chart-2)/0.35)]',
+    textClass: 'text-[hsl(var(--chart-2))]',
+    dotClass: 'bg-[hsl(var(--chart-2))]',
+    badgeClass:
+      'bg-[hsl(var(--chart-2)/0.12)] text-[hsl(var(--chart-2))] border-[hsl(var(--chart-2)/0.30)]',
+  },
+  ausencia: {
+    id: 'ausencia',
+    label: 'Ausência',
+    icon: Palmtree,
+    bgClass: 'bg-muted/60 dark:bg-muted/30',
+    borderLClass: 'border-l-muted-foreground/50',
+    borderClass: 'border-border',
+    textClass: 'text-muted-foreground',
+    dotClass: 'bg-muted-foreground/60',
+    badgeClass: 'bg-muted text-muted-foreground border-border',
+  },
+};
+
+export const TYPE_TO_CATEGORY: Record<EventType, EventCategory> = {
+  deadline: 'prazo',
+  approval: 'cliente',
+  call: 'cliente',
+  meeting: 'reuniao',
+  site_visit: 'operacao',
+  internal_task: 'operacao',
+  focus_block: 'operacao',
+  training: 'operacao',
+  time_off: 'ausencia',
+  other: 'ausencia',
+};
+
+export function getCategoryForType(type: EventType): EventCategoryToken {
+  return EVENT_CATEGORIES[TYPE_TO_CATEGORY[type]];
+}
+
+export function getCategoryFor(event: CalendarEvent): EventCategoryToken {
+  return getCategoryForType(event.eventType);
+}
+
+/** Ordem visual canônica: do mais bloqueante ao informativo. */
+export const CATEGORY_ORDER: EventCategory[] = [
+  'prazo',
+  'cliente',
+  'reuniao',
+  'operacao',
+  'entrega',
+  'ausencia',
 ];

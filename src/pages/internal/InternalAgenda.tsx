@@ -30,6 +30,10 @@ import { AgendaDiagnosticsPanel } from '@/components/agenda/AgendaDiagnosticsPan
 import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
+  EVENT_CATEGORIES,
+  TYPE_TO_CATEGORY,
+  CATEGORY_ORDER,
+  type EventCategory,
 } from '@/components/agenda/types';
 
 interface QuickCreateState {
@@ -621,13 +625,14 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
 }
 
 function FilterSection({
-  id, label, total, collapsed, onToggle, children,
+  id, label, total, collapsed, onToggle, accentDotClass, children,
 }: {
   id: string;
   label: string;
   total: number;
   collapsed: boolean;
   onToggle: () => void;
+  accentDotClass?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -645,6 +650,9 @@ function FilterSection({
             collapsed && '-rotate-90'
           )}
         />
+        {accentDotClass && (
+          <span className={cn('h-1.5 w-1.5 rounded-full', accentDotClass)} aria-hidden="true" />
+        )}
         <span className="text-[10px] uppercase tracking-[0.12em] font-semibold">
           {label}
         </span>
@@ -770,41 +778,41 @@ function FiltersPopover({
           )}
         </div>
         <div className="p-2 space-y-3 max-h-[70vh] overflow-y-auto">
-          <FilterSection
-            id="creatable"
-            label="Agenda"
-            total={creatableTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
-            collapsed={collapsedGroups.has('creatable')}
-            onToggle={() => toggleGroup('creatable')}
-          >
-            {creatableTypes.map((type) => (
-              <FilterToggle
-                key={type}
-                type={type}
-                checked={!hiddenTypes.has(type)}
-                count={countsByType.get(type) || 0}
-                onChange={() => toggleType(type)}
-              />
-            ))}
-          </FilterSection>
-
-          <FilterSection
-            id="projected"
-            label="Outros módulos"
-            total={projectedTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
-            collapsed={collapsedGroups.has('projected')}
-            onToggle={() => toggleGroup('projected')}
-          >
-            {projectedTypes.map((type) => (
-              <FilterToggle
-                key={type}
-                type={type}
-                checked={!hiddenTypes.has(type)}
-                count={countsByType.get(type) || 0}
-                onChange={() => toggleType(type)}
-              />
-            ))}
-          </FilterSection>
+          {(() => {
+            const allTypes = [...creatableTypes, ...projectedTypes];
+            const byCategory = new Map<EventCategory, EventType[]>();
+            allTypes.forEach((t) => {
+              const c = TYPE_TO_CATEGORY[t];
+              if (!byCategory.has(c)) byCategory.set(c, []);
+              byCategory.get(c)!.push(t);
+            });
+            return CATEGORY_ORDER.filter((c) => byCategory.has(c)).map((c) => {
+              const types = byCategory.get(c)!;
+              const cat = EVENT_CATEGORIES[c];
+              const total = types.reduce((s, t) => s + (countsByType.get(t) || 0), 0);
+              return (
+                <FilterSection
+                  key={c}
+                  id={`cat-${c}`}
+                  label={cat.label}
+                  total={total}
+                  collapsed={collapsedGroups.has(`cat-${c}`)}
+                  onToggle={() => toggleGroup(`cat-${c}`)}
+                  accentDotClass={cat.dotClass}
+                >
+                  {types.map((type) => (
+                    <FilterToggle
+                      key={type}
+                      type={type}
+                      checked={!hiddenTypes.has(type)}
+                      count={countsByType.get(type) || 0}
+                      onChange={() => toggleType(type)}
+                    />
+                  ))}
+                </FilterSection>
+              );
+            });
+          })()}
         </div>
       </PopoverContent>
     </Popover>
