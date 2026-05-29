@@ -5,9 +5,10 @@ import { motion } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, Plus, SlidersHorizontal,
   Calendar as CalendarIcon, CalendarDays, List,
-  ChevronDown, PanelLeftClose, PanelLeftOpen,
+  ChevronDown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -87,7 +88,6 @@ export default function InternalAgenda() {
   );
 
   const [hiddenTypes, setHiddenTypes] = useState<Set<EventType>>(new Set());
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const [selectedEventId, setSelectedEventId] = useState<string | undefined>();
   const [quickCreate, setQuickCreate] = useState<QuickCreateState>({
@@ -429,6 +429,16 @@ export default function InternalAgenda() {
           {/* RIGHT: View modes + primary action */}
           <div className="flex items-center gap-2">
             <ViewSwitcher value={viewMode} onChange={setViewMode} />
+            <FiltersPopover
+              activeFilterCount={activeFilterCount}
+              creatableTypes={creatableTypes}
+              projectedTypes={projectedTypes}
+              countsByType={countsByType}
+              hiddenTypes={hiddenTypes}
+              setHiddenTypes={setHiddenTypes}
+              collapsedGroups={collapsedGroups}
+              setCollapsedGroups={setCollapsedGroups}
+            />
             <Button
               size="sm"
               onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
@@ -443,119 +453,6 @@ export default function InternalAgenda() {
 
       {/* ═══ BODY: SIDEBAR + VIEW ═══ */}
       <div className="flex-1 flex min-h-0">
-        {/* Sidebar */}
-        {!isMobile && (
-          sidebarCollapsed ? (
-            <aside className="w-[44px] shrink-0 bg-background border-r border-border flex flex-col items-center py-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setSidebarCollapsed(false)}
-                className="relative h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                aria-label="Expandir filtros"
-                title="Expandir filtros"
-              >
-                <PanelLeftOpen className="h-3.5 w-3.5" />
-                {activeFilterCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 h-3.5 min-w-[14px] px-1 rounded-full bg-foreground text-background text-[9px] font-semibold flex items-center justify-center tabular-nums">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </button>
-            </aside>
-          ) : (
-            <aside className="w-[180px] shrink-0 overflow-y-auto bg-background border-r border-border">
-              <div className="p-3 space-y-4">
-                <div className="flex items-center gap-1.5 h-7">
-                  <SlidersHorizontal className="h-3 w-3 text-muted-foreground" />
-                  <span className="text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground">
-                    Filtros
-                  </span>
-                  {activeFilterCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setHiddenTypes(new Set())}
-                      className="ml-1 text-[10px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
-                    >
-                      Limpar ({activeFilterCount})
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setSidebarCollapsed(true)}
-                    className="ml-auto h-6 w-6 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                    aria-label="Recolher filtros"
-                    title="Recolher"
-                  >
-                    <PanelLeftClose className="h-3 w-3" />
-                  </button>
-                </div>
-
-                <FilterSection
-                  id="creatable"
-                  label="Agenda"
-                  total={creatableTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
-                  collapsed={collapsedGroups.has('creatable')}
-                  onToggle={() =>
-                    setCollapsedGroups((prev) => {
-                      const n = new Set(prev);
-                      if (n.has('creatable')) n.delete('creatable'); else n.add('creatable');
-                      return n;
-                    })
-                  }
-                >
-                  {creatableTypes.map((type) => (
-                    <FilterToggle
-                      key={type}
-                      type={type}
-                      checked={!hiddenTypes.has(type)}
-                      count={countsByType.get(type) || 0}
-                      onChange={() => {
-                        setHiddenTypes((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(type)) next.delete(type);
-                          else next.add(type);
-                          return next;
-                        });
-                      }}
-                    />
-                  ))}
-                </FilterSection>
-
-                <FilterSection
-                  id="projected"
-                  label="Outros módulos"
-                  total={projectedTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
-                  collapsed={collapsedGroups.has('projected')}
-                  onToggle={() =>
-                    setCollapsedGroups((prev) => {
-                      const n = new Set(prev);
-                      if (n.has('projected')) n.delete('projected'); else n.add('projected');
-                      return n;
-                    })
-                  }
-                >
-                  {projectedTypes.map((type) => (
-                    <FilterToggle
-                      key={type}
-                      type={type}
-                      checked={!hiddenTypes.has(type)}
-                      count={countsByType.get(type) || 0}
-                      onChange={() => {
-                        setHiddenTypes((prev) => {
-                          const next = new Set(prev);
-                          if (next.has(type)) next.delete(type);
-                          else next.add(type);
-                          return next;
-                        });
-                      }}
-                    />
-                  ))}
-                </FilterSection>
-              </div>
-            </aside>
-          )
-        )}
-
         {/* Main view */}
         <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
           <div className="flex-1 p-4 md:p-6 overflow-hidden">
@@ -771,44 +668,145 @@ function FilterToggle({ type, checked, count, onChange }: { type: EventType; che
       type="button"
       onClick={onChange}
       className={cn(
-        'group w-full flex items-center gap-2 px-1.5 h-7 rounded-[6px]',
-        'text-[12px] transition-colors duration-150',
+        'group w-full flex items-center gap-2.5 px-2 h-8 rounded-[6px]',
+        'text-[13px] transition-colors duration-150',
         checked ? 'bg-muted/40 hover:bg-muted' : 'hover:bg-muted/60'
       )}
       aria-pressed={checked}
     >
-      {/* Color swatch (doubles as on/off indicator) */}
-      <span
-        className={cn(
-          'h-2 w-2 rounded-full shrink-0 transition-all',
-          checked ? token.accentClass : 'bg-transparent border border-border'
-        )}
-        aria-hidden="true"
-      />
-
       <Icon
         className={cn(
-          'h-3 w-3 shrink-0 transition-colors',
-          checked ? 'text-foreground/70' : 'text-muted-foreground/50'
+          'h-3.5 w-3.5 shrink-0 transition-colors',
+          checked ? 'text-foreground/80' : 'text-muted-foreground/40'
         )}
       />
 
       <span
         className={cn(
           'truncate flex-1 text-left transition-colors',
-          checked ? 'text-foreground font-medium' : 'text-muted-foreground line-through decoration-muted-foreground/40'
+          checked ? 'text-foreground' : 'text-muted-foreground line-through decoration-muted-foreground/40'
         )}
       >
         {token.label}
       </span>
       <span
         className={cn(
-          'text-[10.5px] tabular-nums font-mono-data shrink-0 transition-colors',
-          checked ? 'text-muted-foreground' : 'text-muted-foreground/40'
+          'text-[11px] tabular-nums font-mono-data shrink-0 transition-colors',
+          count === 0 ? 'text-muted-foreground/30' : checked ? 'text-foreground/70' : 'text-muted-foreground/40'
         )}
       >
-        {count}
+        {count === 0 ? '—' : count}
       </span>
     </button>
+  );
+}
+
+function FiltersPopover({
+  activeFilterCount,
+  creatableTypes,
+  projectedTypes,
+  countsByType,
+  hiddenTypes,
+  setHiddenTypes,
+  collapsedGroups,
+  setCollapsedGroups,
+}: {
+  activeFilterCount: number;
+  creatableTypes: EventType[];
+  projectedTypes: EventType[];
+  countsByType: Map<EventType, number>;
+  hiddenTypes: Set<EventType>;
+  setHiddenTypes: React.Dispatch<React.SetStateAction<Set<EventType>>>;
+  collapsedGroups: Set<string>;
+  setCollapsedGroups: React.Dispatch<React.SetStateAction<Set<string>>>;
+}) {
+  const toggleType = (type: EventType) => {
+    setHiddenTypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(type)) next.delete(type);
+      else next.add(type);
+      return next;
+    });
+  };
+  const toggleGroup = (id: string) => {
+    setCollapsedGroups((prev) => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id); else n.add(id);
+      return n;
+    });
+  };
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className={cn(
+            'h-8 gap-1.5 px-2.5 text-[12px]',
+            activeFilterCount > 0 ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          Filtros
+          {activeFilterCount > 0 && (
+            <span className="font-mono-data tabular-nums text-foreground">· {activeFilterCount}</span>
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[260px] p-0 rounded-[6px]">
+        <div className="flex items-center justify-between h-9 px-3 border-b border-border">
+          <span className="text-[11px] uppercase tracking-[0.1em] font-semibold text-muted-foreground">
+            Filtros
+          </span>
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setHiddenTypes(new Set())}
+              className="text-[11px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
+            >
+              Limpar ({activeFilterCount})
+            </button>
+          )}
+        </div>
+        <div className="p-2 space-y-3 max-h-[70vh] overflow-y-auto">
+          <FilterSection
+            id="creatable"
+            label="Agenda"
+            total={creatableTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
+            collapsed={collapsedGroups.has('creatable')}
+            onToggle={() => toggleGroup('creatable')}
+          >
+            {creatableTypes.map((type) => (
+              <FilterToggle
+                key={type}
+                type={type}
+                checked={!hiddenTypes.has(type)}
+                count={countsByType.get(type) || 0}
+                onChange={() => toggleType(type)}
+              />
+            ))}
+          </FilterSection>
+
+          <FilterSection
+            id="projected"
+            label="Outros módulos"
+            total={projectedTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
+            collapsed={collapsedGroups.has('projected')}
+            onToggle={() => toggleGroup('projected')}
+          >
+            {projectedTypes.map((type) => (
+              <FilterToggle
+                key={type}
+                type={type}
+                checked={!hiddenTypes.has(type)}
+                count={countsByType.get(type) || 0}
+                onChange={() => toggleType(type)}
+              />
+            ))}
+          </FilterSection>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
