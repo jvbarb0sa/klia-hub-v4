@@ -332,7 +332,7 @@ const Login = () => {
           </div>
 
           <div data-gsap="login-portal" className="mb-5 lg:mb-7">
-            <div className="relative flex rounded-[6px] bg-[hsl(210_14%_90%)]/65 border border-[hsl(214_11%_82%)]/75 p-1 gap-0.5">
+            <div className="relative flex rounded-[6px] bg-[hsl(210_14%_90%)]/85 border border-[hsl(214_11%_82%)]/75 p-1 gap-0.5">
               <div
                 className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
                 style={{ left: selectedPortal === 'client' ? '4px' : 'calc(50% + 0px)' }}
