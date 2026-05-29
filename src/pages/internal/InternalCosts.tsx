@@ -50,7 +50,6 @@ const InternalCosts = () => {
   const [projectFilter, setProjectFilter] = useState<string | null>(null);
   const [vendorFilter, setVendorFilter] = useState<string | null>(null);
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
-  const [executive, setExecutive] = useState(false);
   const [stalePendingOnly, setStalePendingOnly] = useState(false);
   const [overBudgetOnly, setOverBudgetOnly] = useState(false);
 
