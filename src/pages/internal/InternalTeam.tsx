@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { getStoreStages, useProjectStore } from '@/stores/projectStore';
 import { useTeamStore } from '@/stores/teamStore';
@@ -7,6 +7,7 @@ import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { EmptyState } from '@/components/EmptyState';
 import { TeamMemberCard } from '@/components/team/TeamMemberCard';
+import { TeamMemberRow } from '@/components/team/TeamMemberRow';
 import { TeamSpotlightDialog } from '@/components/team/TeamSpotlightDialog';
 import { TeamWorkloadChart } from '@/components/team/TeamWorkloadChart';
 import { Button } from '@/components/ui/button';
@@ -15,7 +16,8 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { TeamMember } from '@/types';
-import { Plus, Search, Users, X } from 'lucide-react';
+import { Plus, Search, Users, X, List, LayoutGrid } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const OVERLOAD_THRESHOLD = 4;
 
@@ -42,6 +44,13 @@ const InternalTeam = () => {
 
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>(() => {
+    const stored = typeof window !== 'undefined' ? window.localStorage.getItem('team:viewMode') : null;
+    return stored === 'grid' ? 'grid' : 'list';
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem('team:viewMode', viewMode); } catch {}
+  }, [viewMode]);
   const hasFilters = search.trim().length > 0 || roleFilter !== null;
   const clearFilters = () => { setSearch(''); setRoleFilter(null); };
 
@@ -205,25 +214,64 @@ const InternalTeam = () => {
                   </button>
                 </>
               )}
+              <div className="w-px bg-border" />
+              <div className="flex items-center px-1">
+                <button
+                  onClick={() => setViewMode('list')}
+                  aria-label="Visualização em lista"
+                  className={cn(
+                    "h-7 w-7 rounded-[4px] flex items-center justify-center transition-colors",
+                    viewMode === 'list' ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                  )}
+                >
+                  <List className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  onClick={() => setViewMode('grid')}
+                  aria-label="Visualização em grade"
+                  className={cn(
+                    "h-7 w-7 rounded-[4px] flex items-center justify-center transition-colors",
+                    viewMode === 'grid' ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                  )}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {filteredMembers.map((member, i) => (
-              <TeamMemberCard
-                key={member.id}
-                member={member}
-                stages={memberStagesMap[member.id] || []}
-                projectNames={projectNames}
-                isOnline={onlineUsers.has(member.id)}
-                index={i}
-                onEdit={openEdit}
-                onDelete={setDeleteMember}
-                onSpotlight={setSpotlightMember}
-              />
-            ))}
-          </div>
+          {viewMode === 'grid' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {filteredMembers.map((member, i) => (
+                <TeamMemberCard
+                  key={member.id}
+                  member={member}
+                  stages={memberStagesMap[member.id] || []}
+                  projectNames={projectNames}
+                  isOnline={onlineUsers.has(member.id)}
+                  index={i}
+                  onEdit={openEdit}
+                  onDelete={setDeleteMember}
+                  onSpotlight={setSpotlightMember}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-[6px] border border-border bg-background overflow-hidden">
+              {filteredMembers.map((member) => (
+                <TeamMemberRow
+                  key={member.id}
+                  member={member}
+                  stages={memberStagesMap[member.id] || []}
+                  projectNames={projectNames}
+                  isOnline={onlineUsers.has(member.id)}
+                  onEdit={openEdit}
+                  onDelete={setDeleteMember}
+                  onSpotlight={setSpotlightMember}
+                />
+              ))}
+            </div>
+          )}
 
           {filteredMembers.length === 0 && (
             <p className="text-[12px] text-muted-foreground py-2">Nenhum profissional corresponde à busca.</p>
