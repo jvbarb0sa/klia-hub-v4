@@ -292,28 +292,28 @@ const Login = () => {
             </div>
           </div>
 
-          <div data-gsap="login-heading" className="mb-10">
-            <h2 className="font-display text-[22px] font-semibold text-foreground tracking-tight">
+          <div data-gsap="login-heading" className="mb-7">
+            <h2 className="font-display text-[22px] font-semibold text-foreground tracking-tight leading-tight">
               Acessar sua obra
             </h2>
-            <p className="text-[13px] text-muted-foreground mt-1.5">
-              Entre para acompanhar seu projeto
+            <p className="text-[13px] text-muted-foreground mt-1">
+              Entre para acompanhar seu projeto em tempo real
             </p>
           </div>
 
-          <div data-gsap="login-portal" className="mb-8">
-            <div className="relative flex rounded-[6px] bg-muted/50 p-1 gap-0.5">
+          <div data-gsap="login-portal" className="mb-6">
+            <div className="relative flex rounded-[6px] bg-muted/40 p-[3px] border border-border/40">
               <div
-                className="absolute top-1 bottom-1 w-[calc(50%-3px)] rounded-[10px] bg-primary shadow-lg shadow-primary/20 transition-all duration-300 ease-out"
-                style={{ left: selectedPortal === 'client' ? '4px' : 'calc(50% + 0px)' }}
+                className="absolute top-[3px] bottom-[3px] w-[calc(50%-3px)] rounded-[6px] bg-background border border-border/60 shadow-[0_1px_2px_hsl(var(--foreground)/0.04)] transition-all duration-300 ease-out"
+                style={{ left: selectedPortal === 'client' ? '3px' : 'calc(50%)' }}
               />
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-[12.5px] font-medium transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'client'
-                    ? 'text-primary-foreground'
+                    ? 'text-foreground'
                     : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
@@ -324,9 +324,9 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 ${
+                className={`flex-1 flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-[12.5px] font-medium transition-colors duration-300 relative z-10 ${
                   selectedPortal === 'internal'
-                    ? 'text-primary-foreground'
+                    ? 'text-foreground'
                     : 'text-muted-foreground hover:text-foreground/80'
                 }`}
               >
@@ -334,10 +334,10 @@ const Login = () => {
                 Equipe
               </button>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-2.5 transition-all duration-300">{portalHint}</p>
+            <p className="text-[11px] text-muted-foreground/80 mt-2 transition-all duration-300">{portalHint}</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div data-gsap="login-field" className="space-y-1.5">
               <Label htmlFor="email" className="text-xs font-medium text-foreground/80">E-mail</Label>
               <Input
@@ -347,11 +347,12 @@ const Login = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
+                aria-invalid={!!errorInfo && errorInfo.type === 'credentials'}
+                className={`h-11 text-[14px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/40 ${
                   email
-                    ? 'border-border bg-background shadow-sm'
-                    : 'border-border/50 bg-muted/25'
-                } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
+                    ? 'border-border bg-background'
+                    : 'border-border/60 bg-muted/20'
+                } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 aria-[invalid=true]:border-destructive/60 aria-[invalid=true]:focus:ring-destructive/15`}
               />
             </div>
             <div data-gsap="login-field" className="space-y-1.5">
@@ -364,11 +365,12 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={busy}
-                  className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 pr-11 ${
+                  aria-invalid={!!errorInfo && errorInfo.type === 'credentials'}
+                  className={`h-11 text-[14px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/40 pr-11 ${
                     password
-                      ? 'border-border bg-background shadow-sm'
-                      : 'border-border/50 bg-muted/25'
-                  } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
+                      ? 'border-border bg-background'
+                      : 'border-border/60 bg-muted/20'
+                  } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 aria-[invalid=true]:border-destructive/60 aria-[invalid=true]:focus:ring-destructive/15`}
                 />
                 <button
                   type="button"
@@ -406,10 +408,10 @@ const Login = () => {
               </div>
             )}
 
-            <div data-gsap="login-cta" className="pt-2">
+            <div data-gsap="login-cta" className="pt-1">
               <Button
                 type="submit"
-                className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-[6px] shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] active:scale-[0.97] transition-all duration-200 hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)]"
+                className="group w-full gap-2 h-12 text-[14px] font-semibold rounded-[6px] shadow-[0_1px_2px_hsl(var(--primary)/0.15)] hover:shadow-[0_2px_8px_-1px_hsl(var(--primary)/0.25)] active:scale-[0.98] transition-all duration-200"
                 disabled={busy}
               >
                 {buttonContent()}
@@ -417,9 +419,9 @@ const Login = () => {
             </div>
           </form>
 
-          <div className="mt-10 text-center">
-            <button className="text-[12px] text-muted-foreground hover:text-primary transition-colors" onClick={handleForgotPassword}>
-              Problemas para acessar? <span className="font-semibold text-primary">Recuperar acesso</span>
+          <div className="mt-6 text-center">
+            <button className="text-[12px] text-muted-foreground hover:text-foreground transition-colors" onClick={handleForgotPassword}>
+              Esqueceu sua senha? <span className="font-medium text-primary hover:underline underline-offset-4">Recuperar acesso</span>
             </button>
           </div>
         </div>
