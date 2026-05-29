@@ -319,47 +319,93 @@ export default function InternalClients() {
     );
   }
 
-  function ProjectMiniStatus({ clientId }: { clientId: string }) {
+  function ObrasCell({ clientId }: { clientId: string }) {
     const total = projectCountMap[clientId] || 0;
     const active = activeProjectCountMap[clientId] || 0;
     const risk = riskProjectCountMap[clientId] || 0;
-    if (total === 0) return <span className="text-xs text-muted-foreground italic">Nenhum</span>;
+    if (total === 0) return <span className="text-[12px] text-muted-foreground">—</span>;
     return (
-      <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-muted text-xs font-mono tabular-nums">
-          <LayoutGrid className="h-3 w-3" />{total}
-        </span>
-        {active > 0 && (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold tabular-nums">
-            {active} ativo{active > 1 ? 's' : ''}
-          </span>
-        )}
-        {risk > 0 && (
-          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-destructive/10 text-destructive text-[10px] font-semibold tabular-nums">
-            {risk} risco
-          </span>
-        )}
+      <div className="flex items-center gap-1.5 text-[12px] tabular-nums">
+        {risk > 0 && <span className="inline-block h-1.5 w-1.5 rounded-full bg-destructive" aria-hidden />}
+        <span className="text-foreground font-medium">{total}</span>
+        {active > 0 && <span className="text-muted-foreground">· {active} ativ{active > 1 ? 'as' : 'a'}</span>}
+        {risk > 0 && <span className="text-destructive">· {risk} risco</span>}
       </div>
     );
   }
 
-  function RelationshipPulseCell({ pulse }: { pulse: ClientRelationshipPulse }) {
-    const pulseClass = pulse.priority === 'critical'
-      ? 'border-destructive/30 bg-destructive/10 text-destructive'
-      : pulse.priority === 'warning'
-        ? 'border-primary/30 bg-primary/10 text-primary'
-        : 'border-border bg-muted/50 text-muted-foreground';
+  function StatusCell({ health }: { health?: ClientHealth }) {
+    if (!health || health.score === null) {
+      return <span className="text-[12px] text-muted-foreground">—</span>;
+    }
+    const tone =
+      health.tone === 'healthy' ? 'bg-emerald-500'
+      : health.tone === 'critical' ? 'bg-destructive'
+      : health.tone === 'warning' ? 'bg-amber-500'
+      : 'bg-muted-foreground/50';
     return (
-      <div className="space-y-1.5 min-w-[180px]">
-        <div className={cn('inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-1 text-[11px] font-semibold', pulseClass)}>
-          <Clock3 className="h-3 w-3" />
+      <div className="inline-flex items-center gap-1.5 text-[12px] text-foreground">
+        <span className={cn('h-1.5 w-1.5 rounded-full', tone)} aria-hidden />
+        {health.label}
+      </div>
+    );
+  }
+
+  function LastTouchCell({ pulse }: { pulse?: ClientRelationshipPulse }) {
+    if (!pulse) return <span className="text-[12px] text-muted-foreground">—</span>;
+    const dot =
+      pulse.priority === 'critical' ? 'bg-destructive'
+      : pulse.priority === 'warning' ? 'bg-amber-500'
+      : null;
+    return (
+      <div className="min-w-[160px] max-w-[220px]">
+        <div className="inline-flex items-center gap-1.5 text-[12px] text-foreground">
+          {dot && <span className={cn('h-1.5 w-1.5 rounded-full', dot)} aria-hidden />}
           {pulse.lastTouchLabel}
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1"><CheckCircle2 className="h-3 w-3" />{pulse.pendingApprovals}</span>
-          <span className="inline-flex items-center gap-1"><CalendarPlus className="h-3 w-3" />{pulse.upcomingCalls}</span>
-          <span className="truncate font-medium text-foreground">{pulse.nextActionLabel}</span>
+        <div className="text-[11px] text-muted-foreground truncate">{pulse.nextActionLabel}</div>
+      </div>
+    );
+  }
+
+  function RevenueStrip() {
+    const metrics = [...revenueMetricsMap.values()];
+    const totalReceived = metrics.reduce((sum, m) => sum + m.received, 0);
+    const top = metrics.filter((m) => m.received > 0).sort((a, b) => b.received - a.received).slice(0, 3);
+    // sparkline: revenue per client (top 12), sorted desc
+    const series = metrics
+      .filter((m) => m.received > 0)
+      .sort((a, b) => b.received - a.received)
+      .slice(0, 12)
+      .map((m, i) => ({ i, v: m.received }));
+    if (totalReceived === 0) return null;
+    return (
+      <div className="flex items-center gap-5 border-y border-border py-2.5">
+        <div className="flex flex-col">
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Receita recebida</span>
+          <span className="text-[13px] font-semibold tabular-nums text-foreground">{formatCurrency(totalReceived)}</span>
         </div>
+        {series.length > 1 && (
+          <div className="h-8 w-32 shrink-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={series} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>
+                <Area type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={1} fill="hsl(var(--primary) / 0.08)" />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+        {top.length > 0 && (
+          <div className="hidden md:flex items-center gap-3 text-[12px] text-muted-foreground min-w-0">
+            <span className="uppercase tracking-wider text-[10px]">Top</span>
+            {top.map((m, idx) => (
+              <span key={m.clientId} className="inline-flex items-center gap-1 min-w-0">
+                {idx > 0 && <span className="text-muted-foreground/40">·</span>}
+                <span className="text-foreground font-medium truncate max-w-[140px]">{m.company}</span>
+                <span className="tabular-nums">{formatCurrency(m.received)}</span>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
