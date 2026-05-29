@@ -425,8 +425,8 @@ const Login = () => {
         </div>
 
         <p className="absolute bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] select-none z-0 pointer-events-none">
-          <span className="text-muted-foreground/75">Desenvolvido por </span>
-          <span className="text-muted-foreground">FCS-STUDIO</span>
+          <span className="text-muted-foreground/75 font-normal">Desenvolvido por </span>
+          <span className="text-muted-foreground font-semibold">FCS-STUDIO</span>
         </p>
       </div>
     </div>
