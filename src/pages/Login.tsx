@@ -128,17 +128,17 @@ const Login = () => {
   // Subtle, polished (not performative). Reduced-motion handled inside useGsapContext.
   useGsapContext(() => {
     const ease = 'power2.out';
-    const stagger = 0.08;
-    const tl = gsap.timeline({ defaults: { ease, duration: 0.4 } });
-    tl.from('[data-gsap="login-splash"]', { opacity: 0, y: 8, duration: 0.5 })
-      .from('[data-gsap="login-brand"]', { opacity: 0, y: 8 }, '-=0.32')
-      .from('[data-gsap="login-heading"]', { opacity: 0, y: 8 }, `+=${stagger - 0.4}`)
-      .from('[data-gsap="login-subheading"]', { opacity: 0, y: 8 }, `+=${stagger - 0.4}`)
-      .from('[data-gsap="login-portal"]', { opacity: 0, y: 8 }, `+=${stagger - 0.4}`)
-      .from('[data-gsap="login-hint"]', { opacity: 0, y: 8, duration: 0.35 }, `+=${stagger - 0.35}`)
-      .from('[data-gsap="login-field"]', { opacity: 0, y: 8, duration: 0.4, stagger }, `+=${stagger - 0.35}`)
-      .from('[data-gsap="login-cta"]', { opacity: 0, y: 8, duration: 0.45 }, `+=${stagger - 0.4}`)
-      .from('[data-gsap="login-footer"]', { opacity: 0, y: 8, duration: 0.4 }, `+=${stagger - 0.45}`);
+    const step = 0.08; // 80ms stagger between successive elements
+    const tl = gsap.timeline({ defaults: { ease, duration: 0.4, opacity: 0, y: 8 } });
+    tl.from('[data-gsap="login-splash"]', { duration: 0.5 }, 0)
+      .from('[data-gsap="login-brand"]', {}, 0)
+      .from('[data-gsap="login-heading"]', {}, step * 1)
+      .from('[data-gsap="login-subheading"]', {}, step * 2)
+      .from('[data-gsap="login-portal"]', {}, step * 3)
+      .from('[data-gsap="login-hint"]', { duration: 0.35 }, step * 4)
+      .from('[data-gsap="login-field"]', { stagger: step }, step * 5)
+      .from('[data-gsap="login-cta"]', { duration: 0.45 }, step * 7)
+      .from('[data-gsap="login-footer"]', {}, step * 8);
   }, rootScopeRef, []);
 
   // Redirect when auth context provides user + roles
