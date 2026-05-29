@@ -7,13 +7,12 @@ import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { EmptyState } from '@/components/EmptyState';
 import { TeamMemberCard } from '@/components/team/TeamMemberCard';
-import { TeamSpotlightDrawer } from '@/components/team/TeamSpotlightDrawer';
+import { TeamSpotlightDialog } from '@/components/team/TeamSpotlightDialog';
 import { TeamWorkloadChart } from '@/components/team/TeamWorkloadChart';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import type { TeamMember } from '@/types';
 import { Plus, Search, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -38,6 +37,7 @@ const InternalTeam = () => {
   const [editEmail, setEditEmail] = useState('');
 
   const [deleteMember, setDeleteMember] = useState<TeamMember | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [spotlightMember, setSpotlightMember] = useState<TeamMember | null>(null);
 
   const [search, setSearch] = useState('');
@@ -69,9 +69,10 @@ const InternalTeam = () => {
   };
 
   const handleDelete = () => {
-    if (!deleteMember) return;
+    if (!deleteMember || deleteConfirmText.trim() !== deleteMember.name) return;
     removeMember.mutate(deleteMember.id);
     setDeleteMember(null);
+    setDeleteConfirmText('');
   };
 
   // Derived data
