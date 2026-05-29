@@ -668,44 +668,145 @@ function FilterToggle({ type, checked, count, onChange }: { type: EventType; che
       type="button"
       onClick={onChange}
       className={cn(
-        'group w-full flex items-center gap-2 px-1.5 h-7 rounded-[6px]',
-        'text-[12px] transition-colors duration-150',
+        'group w-full flex items-center gap-2.5 px-2 h-8 rounded-[6px]',
+        'text-[13px] transition-colors duration-150',
         checked ? 'bg-muted/40 hover:bg-muted' : 'hover:bg-muted/60'
       )}
       aria-pressed={checked}
     >
-      {/* Color swatch (doubles as on/off indicator) */}
-      <span
-        className={cn(
-          'h-2 w-2 rounded-full shrink-0 transition-all',
-          checked ? token.accentClass : 'bg-transparent border border-border'
-        )}
-        aria-hidden="true"
-      />
-
       <Icon
         className={cn(
-          'h-3 w-3 shrink-0 transition-colors',
-          checked ? 'text-foreground/70' : 'text-muted-foreground/50'
+          'h-3.5 w-3.5 shrink-0 transition-colors',
+          checked ? 'text-foreground/80' : 'text-muted-foreground/40'
         )}
       />
 
       <span
         className={cn(
           'truncate flex-1 text-left transition-colors',
-          checked ? 'text-foreground font-medium' : 'text-muted-foreground line-through decoration-muted-foreground/40'
+          checked ? 'text-foreground' : 'text-muted-foreground line-through decoration-muted-foreground/40'
         )}
       >
         {token.label}
       </span>
       <span
         className={cn(
-          'text-[10.5px] tabular-nums font-mono-data shrink-0 transition-colors',
-          checked ? 'text-muted-foreground' : 'text-muted-foreground/40'
+          'text-[11px] tabular-nums font-mono-data shrink-0 transition-colors',
+          count === 0 ? 'text-muted-foreground/30' : checked ? 'text-foreground/70' : 'text-muted-foreground/40'
         )}
       >
-        {count}
+        {count === 0 ? '—' : count}
       </span>
     </button>
+  );
+}
+
+function FiltersPopover({
+  activeFilterCount,
+  creatableTypes,
+  projectedTypes,
+  countsByType,
+  hiddenTypes,
+  setHiddenTypes,
+  collapsedGroups,
+  setCollapsedGroups,
+}: {
+  activeFilterCount: number;
+  creatableTypes: EventType[];
+  projectedTypes: EventType[];
+  countsByType: Map<EventType, number>;
+  hiddenTypes: Set<EventType>;
+  setHiddenTypes: React.Dispatch<React.SetStateAction<Set<EventType>>>;
+  collapsedGroups: Set<string>;
+  setCollapsedGroups: React.Dispatch<React.SetStateAction<Set<string>>>;
+}) {
+  const toggleType = (type: EventType) => {
+    setHiddenTypes((prev) => {
+      const next = new Set(prev);
+      if (next.has(type)) next.delete(type);
+      else next.add(type);
+      return next;
+    });
+  };
+  const toggleGroup = (id: string) => {
+    setCollapsedGroups((prev) => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id); else n.add(id);
+      return n;
+    });
+  };
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="ghost"
+          size="sm"
+          className={cn(
+            'h-8 gap-1.5 px-2.5 text-[12px]',
+            activeFilterCount > 0 ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5" />
+          Filtros
+          {activeFilterCount > 0 && (
+            <span className="font-mono-data tabular-nums text-foreground">· {activeFilterCount}</span>
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-[260px] p-0 rounded-[6px]">
+        <div className="flex items-center justify-between h-9 px-3 border-b border-border">
+          <span className="text-[11px] uppercase tracking-[0.1em] font-semibold text-muted-foreground">
+            Filtros
+          </span>
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setHiddenTypes(new Set())}
+              className="text-[11px] text-muted-foreground hover:text-foreground underline-offset-2 hover:underline transition-colors"
+            >
+              Limpar ({activeFilterCount})
+            </button>
+          )}
+        </div>
+        <div className="p-2 space-y-3 max-h-[70vh] overflow-y-auto">
+          <FilterSection
+            id="creatable"
+            label="Agenda"
+            total={creatableTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
+            collapsed={collapsedGroups.has('creatable')}
+            onToggle={() => toggleGroup('creatable')}
+          >
+            {creatableTypes.map((type) => (
+              <FilterToggle
+                key={type}
+                type={type}
+                checked={!hiddenTypes.has(type)}
+                count={countsByType.get(type) || 0}
+                onChange={() => toggleType(type)}
+              />
+            ))}
+          </FilterSection>
+
+          <FilterSection
+            id="projected"
+            label="Outros módulos"
+            total={projectedTypes.reduce((s, t) => s + (countsByType.get(t) || 0), 0)}
+            collapsed={collapsedGroups.has('projected')}
+            onToggle={() => toggleGroup('projected')}
+          >
+            {projectedTypes.map((type) => (
+              <FilterToggle
+                key={type}
+                type={type}
+                checked={!hiddenTypes.has(type)}
+                count={countsByType.get(type) || 0}
+                onChange={() => toggleType(type)}
+              />
+            ))}
+          </FilterSection>
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
