@@ -8,6 +8,7 @@ import {
   EVENT_CATEGORIES,
   EventCategory,
 } from './types';
+import { computeMonthLoad } from '@/hooks/useAgendaInsights';
 import {
   addDays,
   startOfMonth,
@@ -108,6 +109,12 @@ export function MonthView({
     return map;
   }, [events]);
 
+  // Fase 4 — heatmap: carga normalizada por dia + dia pico
+  const { byDay: loadByDay, peakKey } = useMemo(
+    () => computeMonthLoad(events),
+    [events],
+  );
+
   return (
     <div className={cn(
       'relative flex flex-col h-full overflow-hidden',
@@ -151,6 +158,34 @@ export function MonthView({
           const catOrder = Array.from(catCounts.keys()).slice(0, 5);
           const isHeavy = inMonth && dayEvents.length >= 4;
 
+          // Heatmap: 5 níveis discretos sobre fundo
+          const load = inMonth ? loadByDay.get(dayKey) : undefined;
+          const heatStep =
+            load && load.intensity > 0
+              ? load.intensity > 0.8
+                ? 4
+                : load.intensity > 0.6
+                ? 3
+                : load.intensity > 0.4
+                ? 2
+                : load.intensity > 0.2
+                ? 1
+                : 0
+              : -1;
+          const heatClass =
+            heatStep === 4
+              ? 'bg-foreground/[0.10]'
+              : heatStep === 3
+              ? 'bg-foreground/[0.07]'
+              : heatStep === 2
+              ? 'bg-foreground/[0.05]'
+              : heatStep === 1
+              ? 'bg-foreground/[0.03]'
+              : heatStep === 0
+              ? 'bg-foreground/[0.015]'
+              : '';
+          const isPeak = inMonth && peakKey === dayKey && (load?.count || 0) > 1;
+
           const col = idx % 7;
           const row = Math.floor(idx / 7);
 
@@ -178,12 +213,19 @@ export function MonthView({
               onDragLeave={handleDragLeave}
               onDrop={handleDrop(day)}
             >
+              {/* Heatmap layer (Fase 4) — fica abaixo do conteúdo */}
+              {heatClass && !today && (
+                <div className={cn('absolute inset-0 pointer-events-none', heatClass)} aria-hidden="true" />
+              )}
+              {isPeak && !today && (
+                <div className="absolute inset-0 ring-1 ring-inset ring-foreground/15 pointer-events-none" aria-hidden="true" />
+              )}
               {/* Today: left accent bar (more presence than a top hairline) */}
               {today && (
                 <div className="absolute inset-y-0 left-0 w-[2px] bg-primary" aria-hidden="true" />
               )}
               {/* Day header: number + load summary */}
-              <div className="flex items-center justify-between px-2 pt-1.5 pb-1">
+              <div className="relative flex items-center justify-between px-2 pt-1.5 pb-1">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
                     className={cn(
@@ -195,11 +237,15 @@ export function MonthView({
                   >
                     {format(day, 'd')}
                   </span>
-                  {today && (
+                  {today ? (
                     <span className="text-[9px] uppercase tracking-[0.1em] font-semibold text-primary">
                       Hoje
                     </span>
-                  )}
+                  ) : isPeak ? (
+                    <span className="text-[9px] uppercase tracking-[0.1em] font-semibold text-foreground/70">
+                      Pico
+                    </span>
+                  ) : null}
                 </div>
 
                 {inMonth && dayEvents.length > 0 && (
@@ -224,13 +270,18 @@ export function MonthView({
                       )}
                     >
                       {dayEvents.length}
+                      {load && load.critical > 0 && (
+                        <span className="ml-1 text-[hsl(var(--status-error))]">
+                          · {load.critical}
+                        </span>
+                      )}
                     </span>
                   </div>
                 )}
               </div>
 
               {/* Event pills */}
-              <div className="flex-1 flex flex-col gap-[2px] px-1 pb-1 min-h-0 overflow-hidden">
+              <div className="relative flex-1 flex flex-col gap-[2px] px-1 pb-1 min-h-0 overflow-hidden">
                 {visibleEvents.map((ev) => {
                   const token = getCategoryFor(ev);
                   const TypeIcon = token.icon;
