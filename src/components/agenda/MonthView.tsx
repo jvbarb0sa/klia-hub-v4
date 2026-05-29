@@ -158,14 +158,16 @@ export function MonthView({
                 'min-h-[112px] cursor-pointer',
                 'transition-colors duration-150',
 
-                col > 0 && 'border-l border-border/30',
-                row > 0 && 'border-t border-border/30',
+                col > 0 && 'border-l border-border/60',
+                row > 0 && 'border-t border-border/60',
 
-                inMonth ? 'bg-card' : 'bg-muted/30 dark:bg-muted/10',
-                today && 'bg-primary/[0.04]',
+                inMonth ? 'bg-card' : 'bg-muted/60 dark:bg-muted/25',
+                today && 'bg-primary/[0.06]',
                 isDrop && 'bg-primary/[0.08]',
 
-                'hover:bg-muted/30 dark:hover:bg-muted/15',
+                inMonth
+                  ? 'hover:bg-muted/40 dark:hover:bg-muted/20'
+                  : 'hover:bg-muted/80 dark:hover:bg-muted/35',
               )}
               onClick={() => onDayClick?.(day)}
               onDragOver={handleDragOver(format(day, 'yyyy-MM-dd'))}
@@ -182,8 +184,8 @@ export function MonthView({
                   <span
                     className={cn(
                       'flex items-center justify-center h-6 w-6 rounded-full text-[12px] font-medium tabular-nums',
-                      !inMonth && 'text-muted-foreground/25',
-                      inMonth && !today && 'text-foreground/80',
+                      !inMonth && 'text-foreground/45 dark:text-muted-foreground/55',
+                      inMonth && !today && 'text-foreground font-semibold',
                       today && 'bg-primary text-primary-foreground font-semibold text-[11px]',
                     )}
                   >
