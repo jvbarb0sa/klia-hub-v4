@@ -367,14 +367,22 @@ const Login = () => {
                 type="email"
                 placeholder="seu@email.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError(null);
+                }}
                 disabled={busy}
                 className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 ${
-                  email
-                    ? 'border-border bg-background shadow-sm'
-                    : 'border-border/50 bg-muted/25'
+                  emailError
+                    ? 'border-destructive bg-destructive/5'
+                    : email
+                      ? 'border-border bg-background shadow-sm'
+                      : 'border-border/50 bg-muted/25'
                 } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
               />
+              {emailError && (
+                <p className="text-[12px] text-destructive font-medium animate-fade-in">{emailError}</p>
+              )}
             </div>
             <div data-gsap="login-field" className="space-y-1.5">
               <Label htmlFor="password" className="text-xs font-medium text-foreground/80">Senha</Label>
@@ -384,12 +392,17 @@ const Login = () => {
                   type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPasswordError(null);
+                  }}
                   disabled={busy}
                   className={`h-12 text-[15px] rounded-[6px] transition-all duration-200 disabled:opacity-50 placeholder:text-muted-foreground/35 pr-11 ${
-                    password
-                      ? 'border-border bg-background shadow-sm'
-                      : 'border-border/50 bg-muted/25'
+                    passwordError
+                      ? 'border-destructive bg-destructive/5'
+                      : password
+                        ? 'border-border bg-background shadow-sm'
+                        : 'border-border/50 bg-muted/25'
                   } focus:bg-background focus:ring-2 focus:ring-primary/15 focus:border-primary/50 focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.08)]`}
                 />
                 <button
@@ -398,11 +411,14 @@ const Login = () => {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                   aria-pressed={showPassword}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-foreground/70 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
+              {passwordError && (
+                <p className="text-[12px] text-destructive font-medium animate-fade-in">{passwordError}</p>
+              )}
             </div>
 
             {portalMismatch && (
