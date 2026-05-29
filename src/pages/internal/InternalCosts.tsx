@@ -50,7 +50,6 @@ const InternalCosts = () => {
   const [projectFilter, setProjectFilter] = useState<string | null>(null);
   const [vendorFilter, setVendorFilter] = useState<string | null>(null);
   const [expandedProjects, setExpandedProjects] = useState<Set<string>>(new Set());
-  const [executive, setExecutive] = useState(false);
   const [stalePendingOnly, setStalePendingOnly] = useState(false);
   const [overBudgetOnly, setOverBudgetOnly] = useState(false);
 
@@ -61,8 +60,7 @@ const InternalCosts = () => {
     projectFilter !== null ||
     vendorFilter !== null ||
     stalePendingOnly ||
-    overBudgetOnly ||
-    executive;
+    overBudgetOnly;
 
   const insights = useCostInsights(costs, projects);
 
@@ -93,14 +91,9 @@ const InternalCosts = () => {
         if (differenceInDays(now, parseISO(c.date)) < insights.staleThresholdDays) return false;
       }
       if (overBudgetOnly && !overBudgetProjectIds.has(c.projectId)) return false;
-      if (executive) {
-        const isPending = c.status === 'pending';
-        const isOver = overBudgetProjectIds.has(c.projectId);
-        if (!isPending && !isOver) return false;
-      }
       return true;
     });
-  }, [costs, statusFilter, categoryFilter, search, vendorFilter, stalePendingOnly, overBudgetOnly, executive, overBudgetProjectIds, insights.staleThresholdDays]);
+  }, [costs, statusFilter, categoryFilter, search, vendorFilter, stalePendingOnly, overBudgetOnly, overBudgetProjectIds, insights.staleThresholdDays]);
 
   const projectsWithCosts = useMemo(() => {
     let base = projects;
@@ -158,7 +151,6 @@ const InternalCosts = () => {
     setVendorFilter(null);
     setStalePendingOnly(false);
     setOverBudgetOnly(false);
-    setExecutive(false);
   }
 
   function exportCSV() {
@@ -236,8 +228,6 @@ const InternalCosts = () => {
       {costs.length > 0 && (
         <CostInsightsBar
           insights={insights}
-          executive={executive}
-          onToggleExecutive={() => setExecutive(v => !v)}
           onFocusStalePending={() => {
             setStalePendingOnly(true);
             setExpandedProjects(new Set(projects.map(p => p.id)));
