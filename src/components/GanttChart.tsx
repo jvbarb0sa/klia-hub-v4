@@ -144,12 +144,12 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                   <div
                     key={i}
                     className={cn(
-                      'absolute top-0 h-full border-l border-border/40 flex items-center justify-center',
-                      m.isCurrent && 'bg-muted/25'
+                      'absolute top-0 h-full border-l border-border/50 flex items-center justify-center',
+                      m.isCurrent && 'bg-muted/20'
                     )}
                     style={{ left: `${m.offset}%`, width: `${m.width}%` }}
                   >
-                    <span className="text-[11px] font-medium text-muted-foreground capitalize whitespace-nowrap">
+                    <span className="text-xs font-medium text-muted-foreground capitalize whitespace-nowrap">
                       {format(m.date, 'MMM yyyy', { locale: ptBR })}
                     </span>
                   </div>
@@ -205,17 +205,17 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                           {progress}%
                         </span>
                       </div>
-                      <p className="text-[11px] text-muted-foreground/80 font-mono-data mt-0.5">
+                      <p className="text-[11px] text-muted-foreground font-mono-data mt-0.5">
                         {format(projectStart, 'dd/MM/yyyy', { locale: ptBR })} <span className="text-foreground/40">→</span> {format(projectEnd, 'dd/MM/yyyy', { locale: ptBR })}
                       </p>
                     </div>
                   </div>
-                  <div className="flex-1 relative h-12 flex items-center">
+                  <div className="flex-1 relative h-11 flex items-center">
                     {/* Current month highlight */}
                     {months.filter(m => m.isCurrent).map((m, i) => (
                       <div
                         key={i}
-                        className="absolute top-0 h-full bg-muted/25"
+                        className="absolute top-0 h-full bg-muted/20"
                         style={{ left: `${m.offset}%`, width: `${m.width}%` }}
                       />
                     ))}
@@ -223,7 +223,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                     {months.map((m, i) => (
                       <div
                         key={i}
-                        className="absolute top-0 h-full border-l border-dashed border-border/30"
+                        className="absolute top-0 h-full border-l border-border/40"
                         style={{ left: `${m.offset}%` }}
                       />
                     ))}
@@ -299,7 +299,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                         {months.filter(m => m.isCurrent).map((m, i) => (
                           <div
                             key={i}
-                        className="absolute top-0 h-full bg-muted/25"
+                            className="absolute top-0 h-full bg-muted/20"
                             style={{ left: `${m.offset}%`, width: `${m.width}%` }}
                           />
                         ))}
@@ -307,7 +307,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                         {months.map((m, i) => (
                           <div
                             key={i}
-                            className="absolute top-0 h-full border-l border-dashed border-border/20"
+                            className="absolute top-0 h-full border-l border-border/30"
                             style={{ left: `${m.offset}%` }}
                           />
                         ))}
