@@ -51,8 +51,8 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
 
       {/* Name + role */}
       <div className="min-w-0">
-        <p className="truncate text-[13px] font-medium text-foreground">{member.name}</p>
-        <p className="truncate text-[11px] text-muted-foreground">{member.role}</p>
+        <p className="truncate text-[13px] font-medium text-foreground" title={member.name}>{member.name}</p>
+        <p className="truncate text-[11px] text-muted-foreground" title={member.role}>{member.role}</p>
       </div>
 
       {/* Email */}
