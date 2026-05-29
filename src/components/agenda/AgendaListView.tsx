@@ -159,7 +159,7 @@ export function AgendaListView({
 
                 {/* Col 2 — event rows */}
                 <div className="flex flex-col gap-2 min-w-0">
-                  {group.events.map((ev) => {
+                  {group.events.map((ev, ei) => {
                     const cat = getCategoryFor(ev);
                     const typeToken = EVENT_TYPE_TOKENS[ev.eventType];
                     const Icon = cat.icon;
@@ -176,9 +176,28 @@ export function AgendaListView({
                     const isSelected = ev.id === selectedEventId;
                     const eventIsPast = ev.endsAt.getTime() < Date.now();
 
+                    // Fase 4 — linha "agora" antes do primeiro evento futuro do dia de hoje
+                    const now = new Date();
+                    const showNowLine =
+                      today &&
+                      ev.startsAt.getTime() >= now.getTime() &&
+                      (ei === 0 ||
+                        group.events[ei - 1].startsAt.getTime() < now.getTime());
+
                     return (
+                      <div key={ev.id} className="flex flex-col">
+                        {showNowLine && (
+                          <div
+                            className="relative flex items-center gap-2 -mt-1 mb-1 select-none"
+                            aria-label="Agora"
+                          >
+                            <span className="text-[9.5px] uppercase tracking-[0.14em] font-semibold text-[hsl(var(--status-error))] font-mono-data tabular-nums">
+                              {format(now, 'HH:mm')} · agora
+                            </span>
+                            <span className="flex-1 h-px bg-[hsl(var(--status-error)/0.4)]" />
+                          </div>
+                        )}
                       <button
-                        key={ev.id}
                         type="button"
                         onClick={(e) => onEventClick(ev, e.currentTarget)}
                         className={cn(
@@ -326,6 +345,7 @@ export function AgendaListView({
                           })()}
                         </div>
                       </button>
+                      </div>
                     );
                   })}
                 </div>
