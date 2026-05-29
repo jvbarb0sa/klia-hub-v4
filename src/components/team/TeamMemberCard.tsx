@@ -79,10 +79,10 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
         </div>
         <div className="flex-1 min-w-0 pt-0.5">
           <div className="flex items-center gap-2">
-            <p className="truncate text-[15px] font-bold text-foreground">{member.name}</p>
+            <p className="truncate text-[15px] font-bold text-foreground" title={member.name}>{member.name}</p>
             {isOnline && <span className="text-[10px] font-semibold text-emerald-500">online</span>}
           </div>
-          <p className="truncate text-[13px] text-muted-foreground font-medium">{member.role}</p>
+          <p className="truncate text-[13px] text-muted-foreground font-medium" title={member.role}>{member.role}</p>
         </div>
         <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
           <button
