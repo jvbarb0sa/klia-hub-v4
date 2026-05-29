@@ -2,9 +2,8 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Bell, Clock, Globe, Mail, Moon, Monitor, Smartphone, Sun } from 'lucide-react';
+import { Bell, Clock, Globe, Mail, Moon, Monitor, Sun } from 'lucide-react';
 import { SectionCard, SectionTitle } from './ProfileAccountTab';
 
 interface ProfilePreferencesTabProps {
@@ -72,26 +71,21 @@ export function ProfilePreferencesTab({
         <SectionTitle>Notificações</SectionTitle>
         <p className="text-muted-foreground text-[13px] mt-1 mb-5">Escolha como deseja ser notificado.</p>
         {([
-          { key: 'push' as const, label: 'Notificações Push', desc: 'Receba alertas em tempo real no navegador e dispositivo.', icon: Bell, disabled: false, comingSoon: false },
-          { key: 'sms' as const, label: 'SMS', desc: 'Alertas por mensagem de texto para eventos críticos.', icon: Smartphone, disabled: true, comingSoon: true },
-          { key: 'email' as const, label: 'E-mail', desc: 'Resumos e notificações importantes por email.', icon: Mail, disabled: false, comingSoon: false },
+          { key: 'push' as const, label: 'Notificações Push', desc: 'Alertas em tempo real no navegador e dispositivo.', icon: Bell },
+          { key: 'email' as const, label: 'E-mail', desc: 'Resumos e notificações importantes por email.', icon: Mail },
         ]).map((item, i, arr) => (
           <div key={item.key}>
             <div className="flex items-center justify-between py-3.5">
               <div className="flex items-center gap-3">
-                <item.icon className={`h-4 w-4 ${item.disabled ? 'text-muted-foreground/40' : 'text-muted-foreground'}`} />
+                <item.icon className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <div className="flex items-center gap-2">
-                    <p className={`text-sm font-medium ${item.disabled ? 'text-muted-foreground/60' : 'text-foreground'}`}>{item.label}</p>
-                    {item.comingSoon && <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-medium">Em breve</Badge>}
-                  </div>
+                  <p className="text-sm font-medium text-foreground">{item.label}</p>
                   <p className="text-xs text-muted-foreground/70">{item.desc}</p>
                 </div>
               </div>
               <Switch
                 checked={notifications[item.key]}
                 onCheckedChange={checked => setNotifications(prev => ({ ...prev, [item.key]: checked }))}
-                disabled={item.disabled}
               />
             </div>
             {i < arr.length - 1 && <div className="h-px bg-border/50" />}
@@ -101,27 +95,32 @@ export function ProfilePreferencesTab({
 
       {/* Aparência */}
       <SectionCard>
-        <SectionTitle>Aparência</SectionTitle>
-        <p className="text-muted-foreground text-[13px] mt-1 mb-5">Personalize o tema do portal.</p>
-        <div className="grid grid-cols-3 gap-3">
-          {[
-            { value: 'light', label: 'Claro', icon: Sun },
-            { value: 'dark', label: 'Escuro', icon: Moon },
-            { value: 'system', label: 'Sistema', icon: Monitor },
-          ].map(opt => (
-            <button
-              key={opt.value}
-              onClick={() => setTheme(opt.value)}
-              className={`flex flex-col items-center gap-2 p-4 rounded-[6px] transition-colors cursor-pointer border-2 ${
-                theme === opt.value
-                  ? 'border-primary bg-primary/5'
-                  : 'border-border bg-card'
-              }`}
-            >
-              <opt.icon className={`h-5 w-5 ${theme === opt.value ? 'text-primary' : 'text-muted-foreground'}`} />
-              <span className={`text-[13px] font-medium ${theme === opt.value ? 'text-primary' : 'text-foreground'}`}>{opt.label}</span>
-            </button>
-          ))}
+        <div className="flex items-center justify-between">
+          <div>
+            <SectionTitle>Aparência</SectionTitle>
+            <p className="text-muted-foreground text-[13px] mt-1">Personalize o tema do portal.</p>
+          </div>
+          <div className="inline-flex border border-border rounded-[6px] bg-card p-0.5 h-9">
+            {[
+              { value: 'light', label: 'Claro', icon: Sun },
+              { value: 'dark', label: 'Escuro', icon: Moon },
+              { value: 'system', label: 'Sistema', icon: Monitor },
+            ].map(opt => {
+              const active = theme === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  onClick={() => setTheme(opt.value)}
+                  className={`flex items-center gap-1.5 px-3 h-full rounded-[5px] text-[12px] transition-colors ${
+                    active ? 'bg-muted text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <opt.icon className="h-3.5 w-3.5" />
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </SectionCard>
 

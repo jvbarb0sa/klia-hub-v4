@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Lock, LogOut, Mail, Monitor, Shield, Smartphone, Trash2 } from 'lucide-react';
+import { Lock, LogOut, Monitor, Smartphone, Trash2 } from 'lucide-react';
 import { SectionCard, SectionTitle } from './ProfileAccountTab';
 
 const sessions = [
@@ -14,10 +14,10 @@ const sessions = [
 ];
 
 interface ProfileSecurityTabProps {
-  profileEmail: string;
+  profileEmail?: string;
 }
 
-export function ProfileSecurityTab({ profileEmail }: ProfileSecurityTabProps) {
+export function ProfileSecurityTab(_props: ProfileSecurityTabProps) {
   const { toast } = useToast();
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [newPassword, setNewPassword] = useState('');
@@ -40,37 +40,15 @@ export function ProfileSecurityTab({ profileEmail }: ProfileSecurityTabProps) {
         <SectionCard>
           <SectionTitle>Acesso</SectionTitle>
           <p className="text-muted-foreground text-[13px] mt-1 mb-5">Gerencie suas credenciais de acesso.</p>
-          <div className="space-y-0">
-            <div className="flex items-center justify-between py-3.5 border-b border-border/50">
-              <div className="flex items-center gap-3">
-                <Lock className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-sm font-medium text-foreground">Senha</p>
-                  <p className="text-xs text-muted-foreground/70">Última alteração: nunca</p>
-                </div>
+          <div className="flex items-center justify-between py-3.5">
+            <div className="flex items-center gap-3">
+              <Lock className="h-4 w-4 text-muted-foreground" />
+              <div>
+                <p className="text-sm font-medium text-foreground">Senha</p>
+                <p className="text-xs text-muted-foreground/70">Última alteração: nunca</p>
               </div>
-              <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>Alterar senha</Button>
             </div>
-            <div className="flex items-center justify-between py-3.5 border-b border-border/50">
-              <div className="flex items-center gap-3">
-                <Mail className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-sm font-medium text-foreground">E-mail de acesso</p>
-                  <p className="text-xs text-muted-foreground/70">{profileEmail}</p>
-                </div>
-              </div>
-              <Button variant="outline" size="sm" disabled>Alterar E-mail</Button>
-            </div>
-            <div className="flex items-center justify-between py-3.5">
-              <div className="flex items-center gap-3">
-                <Shield className="h-4 w-4 text-muted-foreground" />
-                <div>
-                  <p className="text-sm font-medium text-foreground">Autenticação 2FA</p>
-                  <p className="text-xs text-muted-foreground/70">Não habilitado</p>
-                </div>
-              </div>
-              <Button variant="outline" size="sm" disabled>Habilitar</Button>
-            </div>
+            <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>Alterar senha</Button>
           </div>
         </SectionCard>
 
@@ -81,10 +59,10 @@ export function ProfileSecurityTab({ profileEmail }: ProfileSecurityTabProps) {
             <table className="w-full border-collapse">
               <thead>
                 <tr className="border-b border-border/50">
-                  <th className="text-left py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Navegador</th>
-                  <th className="text-left py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Dispositivo</th>
-                  <th className="text-left py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Status</th>
-                  <th className="text-right py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Ação</th>
+                  <th className="text-left py-2 text-[11px] font-medium text-muted-foreground">Navegador</th>
+                  <th className="text-left py-2 text-[11px] font-medium text-muted-foreground">Dispositivo</th>
+                  <th className="text-left py-2 text-[11px] font-medium text-muted-foreground">Status</th>
+                  <th className="text-right py-2 text-[11px] font-medium text-muted-foreground">Ação</th>
                 </tr>
               </thead>
               <tbody>
@@ -99,9 +77,12 @@ export function ProfileSecurityTab({ profileEmail }: ProfileSecurityTabProps) {
                     <td className="py-3 text-[13px] text-muted-foreground">{s.device}</td>
                     <td className="py-3">
                       {s.current ? (
-                        <span className="bg-status-success/10 text-status-success rounded-md px-2.5 py-0.5 text-xs font-semibold">Dispositivo atual</span>
+                        <span className="inline-flex items-center gap-1.5 text-[12px] text-foreground">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                          Dispositivo atual
+                        </span>
                       ) : (
-                        <span className="text-xs text-muted-foreground/70">{s.lastActive}</span>
+                        <span className="text-[12px] text-muted-foreground">{s.lastActive}</span>
                       )}
                     </td>
                     <td className="py-3 text-right">

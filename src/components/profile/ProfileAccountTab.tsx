@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { Camera, Pencil } from 'lucide-react';
+import { Camera } from 'lucide-react';
 
 interface ProfileAccountTabProps {
   profileName: string;
@@ -28,13 +28,11 @@ export function ProfileAccountTab({
           left={
             <div>
               <SectionTitle>Foto de perfil</SectionTitle>
-              <p className="text-muted-foreground text-[13px] mt-1">Envie a foto do seu perfil.</p>
-              <p className="text-muted-foreground/70 text-xs mt-0.5">JPG ou PNG. Máx. 1MB. Ideal: 250×250px.</p>
+              <p className="text-muted-foreground text-[13px] mt-1">JPG ou PNG · máx. 1MB · 250×250px</p>
             </div>
           }
           right={
-            <div className="flex items-center gap-4">
-              <button type="button" onClick={onEditOpen} className="relative shrink-0 group cursor-pointer" style={{ width: 72, height: 72 }}>
+            <button type="button" onClick={onEditOpen} className="relative shrink-0 group cursor-pointer" style={{ width: 72, height: 72 }}>
                 <div className="w-full h-full overflow-hidden flex items-center justify-center rounded-[6px] border-2 border-border">
                   {profileAvatar ? (
                     <img src={profileAvatar} alt={profileName} className="w-full h-full object-cover" />
@@ -48,10 +46,6 @@ export function ProfileAccountTab({
                   <Camera className="h-5 w-5 text-white" />
                 </div>
               </button>
-              <Button variant="outline" size="sm" onClick={onEditOpen}>
-                <Camera className="h-3.5 w-3.5 mr-1.5" />Alterar foto
-              </Button>
-            </div>
           }
         />
       </SectionCard>
@@ -60,9 +54,7 @@ export function ProfileAccountTab({
       <SectionCard>
         <div className="flex items-center justify-between mb-5">
           <SectionTitle>Informações pessoais</SectionTitle>
-          <Button variant="outline" size="sm" onClick={onEditOpen}>
-            <Pencil className="h-3.5 w-3.5 mr-1.5" />Editar informações
-          </Button>
+          <Button variant="outline" size="sm" onClick={onEditOpen}>Editar</Button>
         </div>
         <div className="space-y-0">
           <InfoRow label="Nome completo" value={profileName} />
@@ -72,20 +64,17 @@ export function ProfileAccountTab({
         </div>
       </SectionCard>
 
-      {/* Informações da empresa */}
-      <SectionCard>
-        <div className="flex items-center justify-between mb-5">
-          <SectionTitle>Informações da empresa</SectionTitle>
-          <Button variant="outline" size="sm" disabled>
-            <Pencil className="h-3.5 w-3.5 mr-1.5" />Editar informações
-          </Button>
+      {/* Empresa — faixa densa read-only */}
+      <div className="flex items-center gap-3 px-1 pt-2 text-[12px] text-muted-foreground">
+        <div className="h-6 w-6 rounded-[4px] bg-muted flex items-center justify-center border border-border shrink-0">
+          <span className="text-[9px] font-semibold text-muted-foreground">AI</span>
         </div>
-        <div className="space-y-0">
-          <InfoRow label="Empresa" value={companyData.name} />
-          <InfoRow label="CNPJ" value={companyData.cnpj} />
-          <InfoRow label="Contato" value={companyData.contact} last />
-        </div>
-      </SectionCard>
+        <span className="text-foreground font-medium">{companyData.name}</span>
+        <span className="text-border">·</span>
+        <span className="font-mono-data">{companyData.cnpj}</span>
+        <span className="text-border">·</span>
+        <span>{companyData.contact}</span>
+      </div>
     </div>
   );
 }

@@ -1,78 +1,65 @@
-## Refino editorial — `/internal/clients` (Empresas)
+## Refino editorial — `/internal/profile` (Minha conta)
 
-Atuação como editor: preservar lógica, hooks (`useClientHealthSignals`, `useClientRelationshipSignals`, `useClientFinancialSignals`, `revenueMetricsMap`, `relationshipMap`, `healthMap`) e ações (spotlight, edit, delete, invite, report). Mudar apenas a camada de apresentação. Aplicar veto Anti-AI (sem gradientes, sem pílulas, sem bg colorido decorativo, sem hero inflado).
+Modo: **subtração mínima**. Mantém 5 abas, mantém SectionCards, mantém fluxos. Só remove ruído anti-IA e colapsa o bloco Empresa em linha densa.
 
-### 1. Hero: colapsar `ClientRevenueChart` em strip fina
+### Escopo
+- `src/pages/internal/InternalProfile.tsx` (header + tabs + aba Conta + aba Preferências)
+- `src/components/profile/ProfileAccountTab.tsx` (avatar + bloco empresa)
+- `src/components/profile/ProfilePreferencesTab.tsx` (notificações + tiles de tema)
+- `src/components/profile/ProfileSecurityTab.tsx` (pill "Dispositivo atual" + controles disabled)
 
-Substituir o componente atual por uma faixa horizontal compacta `RevenueStrip` (novo, ~64px de altura) renderizada inline em `InternalClients.tsx`, sem `Card`/borda colorida:
+Nada de mover rotas, criar componente novo, mexer em lógica de auth/upload.
 
-```
-Receita acumulada R$ 2.4M    ▁▂▃▅▆▇  ↑ 12% mês  ·  Top: ACME (R$ 480k) · ZP (R$ 310k) · NOVA (R$ 220k)
-```
+### Mudanças tela a tela
 
-- Sparkline horizontal (Recharts `Area` 1px stroke, fill `primary/8`, altura 32px, sem eixos, sem tooltip pesado).
-- 3 nomes top em `text-[12px] font-medium`, separador `·`.
-- Sem título "Receita por cliente", sem legenda, sem botões.
-- Mantém o cálculo via `revenueMetricsMap` já existente.
-- `ClientRevenueChart` deixa de ser usado na página (mantido no arquivo para reuso no spotlight, se aplicável).
+**1. Header + tabs (InternalProfile.tsx)**
+- H1 24/700 → **20/600**, `mb-24` → `mb-5`. Sem subtítulo (não precisa).
+- Tabs: `px-5 py-3 border-b-[2.5px] text-primary font-semibold` → `px-3 h-9 text-[13px] border-b text-foreground font-medium` no ativo; inativo `text-muted-foreground border-b-transparent`. Ícone `text-muted-foreground` sempre (sem tingir de primary).
+- Badge "Admin" da aba Compliance: remove (escopo já é admin pelo nome).
 
-### 2. Filtros: segmented control único
+**2. Aba Conta — Foto de perfil (ProfileAccountTab.tsx)**
+- Remove o botão "Alterar foto" lateral (redundante com avatar clicável). Mantém só o avatar 72px com overlay hover de câmera.
+- Descrição de upload colapsa em 1 linha: "JPG ou PNG · máx. 1MB · 250×250px".
 
-Trocar o array de chips coloridos por um único segmented control estilo Linear:
+**3. Aba Conta — Empresa (ProfileAccountTab.tsx + InternalProfile.tsx)**
+- Substitui o SectionCard "Informações da empresa" por **faixa densa read-only** no rodapé da aba:
+  ```
+  ┌─[KL logo 24px]  KL Engenharia Elétrica LTDA · 56.104.172/0001-60 · contato@klengenharia.com.br ─────┐
+  ```
+  Uma linha, `text-[12px] text-muted-foreground`, divisor sutil acima. Sem botão "Alterar logo" inline.
+- Move o upload de logo para a aba **Integrações** (já é config global de organização) — adiciona linha "Logo da empresa" lá com mesmo handler. Se o usuário preferir manter na aba Conta sem upload, o upload some completamente (a refazer na etapa de aprovação se for o caso).
+- Remove o botão "Editar informações" da empresa (já estava `disabled`).
 
-```
-[ Buscar empresa, contato ou email... ]   [ Todas · Atenção 4 · Relacionamento 2 · Risco 1 · Sem obra 3 ]
-```
+**4. Aba Preferências — Notificações (ProfilePreferencesTab.tsx)**
+- Remove a linha **SMS** (disabled + badge "Em breve" é ruído puro). Reentra quando existir.
+- Linhas Push e E-mail ficam.
 
-- Container `inline-flex border border-border rounded-[6px] bg-card p-0.5 h-8`.
-- Cada item: `h-7 px-3 text-[12px] font-medium text-muted-foreground` → ativo: `bg-muted text-foreground` (sem preto/branco invertido, sem cor).
-- Counter discreto `ml-1.5 text-[11px] tabular-nums opacity-60`.
-- Busca à esquerda mantém estilo atual (`h-8 text-[13px]`), mas alinhada no mesmo eixo do segmented.
-- Remover `motion.div` wrapper desnecessário.
+**5. Aba Preferências — Aparência (ProfilePreferencesTab.tsx)**
+- Substitui os 3 tiles `border-2 border-primary bg-primary/5` por **segmented control** sóbrio:
+  ```
+  [ ☀ Claro · 🌙 Escuro · 🖥 Sistema ]
+  ```
+  `inline-flex border border-border rounded-[6px] bg-card p-0.5 h-9`. Ativo: `bg-muted text-foreground`. Sem cor primary, sem padding decorativo.
 
-### 3. Tabela: fundir Saúde + Relacionamento em coluna "Status" enxuta
+**6. Aba Preferências — botão "Salvar"**
+- Mantém (o usuário pediu mínimo). Apenas alinha estilo: `variant="outline" size="sm"`.
 
-Estrutura nova de colunas:
+**7. Aba Segurança (ProfileSecurityTab.tsx)**
+- Remove as linhas **"Alterar E-mail"** e **"Habilitar 2FA"** (ambas `disabled`, são fantasmas). Sobra só **Senha** no card Acesso. Volta quando funcionar.
+- Tabela Dispositivos: cabeçalhos `uppercase tracking-wider` → `text-[11px] font-medium normal-case text-muted-foreground`.
+- Pílula "Dispositivo atual" (`bg-status-success/10 text-status-success`) → dot 6px emerald + texto `text-[12px] text-foreground`. Sessão inativa: só `text-[12px] text-muted-foreground` (sem pill).
 
-```
-| Empresa (avatar + nome + contato) | CNPJ | Contato (email/tel) | Obras | Status | Última interação | ⋯ |
-```
+### Detalhes técnicos
+- Nenhum arquivo novo. Nenhum hook novo.
+- `ClientProfile.tsx` (portal cliente) reusa `ProfileAccountTab` e `ProfilePreferencesTab` — as mudanças se propagam, o que é desejado (mesma linguagem visual). Conferir que `companyData` mockado da `ProfileAccountTab` ainda renderiza no portal cliente (fica como faixa read-only com dados do cliente — aceitável no escopo desta task).
+- Imports a limpar em `ProfileAccountTab` (`Pencil` se botão sair), `ProfilePreferencesTab` (`Smartphone` se SMS sair), `ProfileSecurityTab` (`Mail`, `Shield` se aquelas linhas saírem).
+- DS v3: zero `bg-primary/*`, zero pills coloridas, zero `border-b-[2.5px]`, zero `border-2 border-primary`. Border-radius 6px. `text-mono-data` mantido para CNPJ/email do header.
 
-- **Empresa**: avatar `h-8 w-8` (sem dot de saúde sobreposto, sem `ClientHealthBadge variant="compact"` no nome). Nome em `text-[13px] font-semibold`, contato em `text-[11px] text-muted-foreground` na linha abaixo (2 linhas por célula).
-- **CNPJ**: `font-mono tabular-nums text-[11px] text-muted-foreground`.
-- **Contato**: email em `text-[12px]`, telefone em `text-[11px] text-muted-foreground` abaixo. Sem ícones.
-- **Obras**: novo componente `ObrasCell` minimalista — `12 · 3 ativas · 1 risco` em texto, sem bg colorido. Dot vermelho 6px só se `risk > 0`.
-- **Status** (substitui Saúde + parte de Relacionamento): único dot 6px (`bg-emerald-500` saudável, `bg-amber-500` atenção, `bg-destructive` risco) + label curto (`Saudável` / `Atenção` / `Risco`) em `text-[12px]`. Mapeado via `healthMap.get(c.id).score`. Sem badge, sem border, sem bg.
-- **Última interação** (substitui RelationshipPulseCell denso): apenas `pulse.lastTouchLabel` em `text-[12px]` + abaixo `pulse.nextActionLabel` truncado em `text-[11px] text-muted-foreground`. Sem badge colorido, sem ícones, sem contadores inline de aprovações/reuniões (esses já existem no spotlight). Dot 6px amber/destructive antes do label se `priority !== 'normal'`.
-- Remover coluna dedicada "Saúde" e a coluna larga "Relacionamento" atual.
-- Sort: manter sort por `company`, `projects`, `health` (renomeado para "Status" no header), `relationship` (renomeado para "Última interação").
+### Não-objetivos
+- Não reorganizar abas (manter Compliance e Integrações onde estão).
+- Não tocar em `ActivityHistoryDialog`, `ProfileEditDrawer`, `AuditTab`, `IntegrationsTab` (fora do escopo "ruído mínimo").
+- Não trocar `SectionCard` por seção plana (densidade fica para refino futuro).
+- Não mexer em mobile (rota é interna, viewport atual desktop).
 
-### 4. Header da página
-
-- Tipografia já está sóbria; só ajustar: remover `text-status-risk` colorido no contador de "com risco" → usar `text-foreground font-medium` (a palavra "risco" já comunica).
-- `border-b border-border` fica.
-
-### 5. Mobile (cards)
-
-Mesmo princípio:
-- Remover dot de saúde sobreposto ao avatar e `ClientHealthBadge variant="compact"` ao lado do nome.
-- Substituir `RelationshipPulseCell` por 2 linhas de texto (igual à célula desktop).
-- `ProjectMiniStatus` vira o mesmo `ObrasCell` em texto.
-- Card sem `hover:shadow-[0_4px_16px_rgba(0,0,0,0.06)]` (proibido por DS).
-
-### Arquivos tocados
-
-- `src/pages/internal/InternalClients.tsx` — substitui hero, filtros, header da tabela, células e card mobile.
-- Novos helpers locais (dentro do mesmo arquivo, sem novos componentes globais): `RevenueStrip`, `ObrasCell`, `StatusCell`, `LastTouchCell`.
-- `src/components/clients/ClientHealthBadge.tsx` — não editar; apenas deixa de ser importado nesta página.
-- `src/components/clients/ClientRevenueChart.tsx` — não editar; deixa de ser usado aqui.
-
-### Fora de escopo
-
-- Lógica de health/relationship/revenue (cálculos mantidos).
-- Spotlight drawer, edit dialog, invite wizard, create dialog (intocados).
-- Demais páginas.
-
-### Rubrica esperada
-
-Anti-AI ≥ 4/5: zero pílulas coloridas, zero bg decorativo, zero redundância de sinal, densidade de informação alta, ritmo Linear/Vercel.
+### Veto Anti-IA aplicado
+Pílulas coloridas removidas · tiles primary removidos · CTA duplicado removido · controles fantasmas removidos · header desinflado · tabs sóbrias.
