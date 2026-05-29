@@ -203,10 +203,9 @@ export function AgendaListView({
                         className={cn(
                           'group grid grid-cols-[88px_1fr_auto] items-center gap-4',
                           'min-h-[56px] px-4 py-3 rounded-[6px] text-left',
-                          'bg-muted/30 border-l-[3px]',
-                          cat.borderLClass,
-                          'transition-colors hover:bg-muted/55',
-                          isSelected && 'ring-1 ring-primary bg-primary/[0.04]',
+                          'bg-transparent border border-border/60',
+                          'transition-colors hover:bg-muted/40',
+                          isSelected && 'border-primary/60 bg-primary/[0.04]',
                           hasConflict && !isSelected && 'bg-[hsl(var(--status-warning)/0.06)]',
                           eventIsPast && !isSelected && !hasConflict && 'opacity-70',
                         )}
