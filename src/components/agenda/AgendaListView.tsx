@@ -234,6 +234,21 @@ export function AgendaListView({
                               </span>
                             )}
                           </div>
+                          {(() => {
+                            const enr = ev.enrichment;
+                            const segs = [enr?.projectName, enr?.ownerName, enr?.statusLabel].filter(Boolean) as string[];
+                            if (segs.length === 0) return null;
+                            return (
+                              <div className="flex items-center gap-1.5 mt-1 text-[12px] text-muted-foreground min-w-0">
+                                {segs.map((s, i) => (
+                                  <span key={i} className="truncate">
+                                    {i > 0 && <span className="mx-1 text-muted-foreground/40">·</span>}
+                                    <span className={cn(i === 0 && 'font-semibold text-foreground')}>{s}</span>
+                                  </span>
+                                ))}
+                              </div>
+                            );
+                          })()}
                           <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground/80 min-w-0">
                             {typeToken.label !== cat.label && (
                               <>
@@ -280,14 +295,36 @@ export function AgendaListView({
                           </div>
                         </div>
 
-                        {/* Badge col */}
-                        <span className={cn(
-                          'shrink-0 inline-flex items-center px-2 py-0.5 rounded-full border',
-                          'text-[10px] uppercase tracking-[0.08em] font-semibold',
-                          cat.badgeClass,
-                        )}>
-                          {cat.label}
-                        </span>
+                        {/* Badge col: categoria + (status crítico) */}
+                        <div className="shrink-0 flex flex-col items-end gap-1">
+                          <span className={cn(
+                            'inline-flex items-center px-2 py-0.5 rounded-full border',
+                            'text-[10px] uppercase tracking-[0.08em] font-semibold',
+                            cat.badgeClass,
+                          )}>
+                            {cat.label}
+                          </span>
+                          {(() => {
+                            const sl = ev.enrichment?.statusLabel;
+                            if (!sl) return null;
+                            const isAttn = sl === 'Atrasado' || sl === 'Em andamento' || sl === 'Hoje';
+                            if (!isAttn) return null;
+                            const tone = sl === 'Atrasado'
+                              ? 'bg-[hsl(var(--status-error)/0.12)] text-[hsl(var(--status-error))] border-[hsl(var(--status-error)/0.30)]'
+                              : sl === 'Em andamento'
+                              ? 'bg-[hsl(var(--primary)/0.12)] text-[hsl(var(--primary))] border-[hsl(var(--primary)/0.30)]'
+                              : 'bg-muted text-foreground border-border';
+                            return (
+                              <span className={cn(
+                                'inline-flex items-center px-2 py-0.5 rounded-full border',
+                                'text-[10px] uppercase tracking-[0.08em] font-semibold',
+                                tone,
+                              )}>
+                                {sl}
+                              </span>
+                            );
+                          })()}
+                        </div>
                       </button>
                     );
                   })}
