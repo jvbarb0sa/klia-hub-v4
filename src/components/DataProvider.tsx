@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/components/AuthProvider';
 import {
   useClientsQuery, useTeamMembersQuery, useProjectsQuery, useStagesQuery,
   useUpdatesQuery, useCommentsQuery, useDocumentsQuery, useCallsQuery, useCostsQuery,
@@ -21,6 +22,7 @@ interface DataProviderProps {
 
 export function DataProvider({ children }: DataProviderProps) {
   const [hydrated, setHydrated] = useState(false);
+  const { activePortal, activeClientId } = useAuth();
   useRealtimeSync();
   const clientsQ = useClientsQuery();
   const teamQ = useTeamMembersQuery();
@@ -37,24 +39,50 @@ export function DataProvider({ children }: DataProviderProps) {
   const isLoading = queries.some(q => q.isLoading);
   const hasError = queries.some(q => q.error);
 
+  // Escopo do Portal do Cliente: quando activePortal === 'client', tudo é filtrado por activeClientId.
+  // Isso protege contra "modo Deus" do internal entrando no portal cliente e vendo várias obras.
+  const isClientScope = activePortal === 'client' && !!activeClientId;
+
   useEffect(() => {
     if (!isLoading && !hasError &&
         clientsQ.data && teamQ.data && projectsQ.data && stagesQ.data &&
         updatesQ.data && commentsQ.data && documentsQ.data && callsQ.data && costsQ.data && paymentsQ.data) {
-      hydrateClients(clientsQ.data);
+      const scopedClients = isClientScope
+        ? clientsQ.data.filter(c => c.id === activeClientId)
+        : clientsQ.data;
+      const scopedProjects = isClientScope
+        ? projectsQ.data.filter(p => p.clientId === activeClientId)
+        : projectsQ.data;
+      const projectIdSet = new Set(scopedProjects.map(p => p.id));
+      const inScope = <T extends { projectId: string }>(arr: T[]) =>
+        isClientScope ? arr.filter(x => projectIdSet.has(x.projectId)) : arr;
+
+      const scopedStages = inScope(stagesQ.data);
+      const scopedUpdates = inScope(updatesQ.data);
+      const updateIdSet = new Set(scopedUpdates.map(u => u.id));
+      const scopedComments = isClientScope
+        ? commentsQ.data.filter(c => updateIdSet.has(c.updateId))
+        : commentsQ.data;
+      const scopedDocuments = inScope(documentsQ.data);
+      const scopedCalls = inScope(callsQ.data);
+      const scopedCosts = inScope(costsQ.data);
+      const scopedPayments = inScope(paymentsQ.data);
+
+      hydrateClients(scopedClients);
       hydrateTeamMembers(teamQ.data);
-      hydrateProjects(projectsQ.data);
-      hydrateStages(stagesQ.data);
-      hydrateUpdates(updatesQ.data);
-      hydrateComments(commentsQ.data);
-      hydrateDocuments(documentsQ.data);
-      hydrateCalls(callsQ.data);
-      hydrateCosts(costsQ.data);
-      hydratePayments(paymentsQ.data);
+      hydrateProjects(scopedProjects);
+      hydrateStages(scopedStages);
+      hydrateUpdates(scopedUpdates);
+      hydrateComments(scopedComments);
+      hydrateDocuments(scopedDocuments);
+      hydrateCalls(scopedCalls);
+      hydrateCosts(scopedCosts);
+      hydratePayments(scopedPayments);
       setHydrated(true);
     }
   }, [isLoading, hasError, clientsQ.data, teamQ.data, projectsQ.data, stagesQ.data,
-      updatesQ.data, commentsQ.data, documentsQ.data, callsQ.data, costsQ.data, paymentsQ.data]);
+      updatesQ.data, commentsQ.data, documentsQ.data, callsQ.data, costsQ.data, paymentsQ.data,
+      isClientScope, activeClientId]);
 
   const handleRetry = () => {
     queries.forEach(q => q.refetch());
