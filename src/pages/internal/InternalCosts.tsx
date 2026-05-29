@@ -91,11 +91,6 @@ const InternalCosts = () => {
         if (differenceInDays(now, parseISO(c.date)) < insights.staleThresholdDays) return false;
       }
       if (overBudgetOnly && !overBudgetProjectIds.has(c.projectId)) return false;
-      if (executive) {
-        const isPending = c.status === 'pending';
-        const isOver = overBudgetProjectIds.has(c.projectId);
-        if (!isPending && !isOver) return false;
-      }
       return true;
     });
   }, [costs, statusFilter, categoryFilter, search, vendorFilter, stalePendingOnly, overBudgetOnly, executive, overBudgetProjectIds, insights.staleThresholdDays]);
