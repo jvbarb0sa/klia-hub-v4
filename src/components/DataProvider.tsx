@@ -24,24 +24,28 @@ export function DataProvider({ children }: DataProviderProps) {
   const [hydrated, setHydrated] = useState(false);
   const { activePortal, activeClientId } = useAuth();
   useRealtimeSync();
+  const isClientScope = activePortal === 'client' && !!activeClientId;
+  const scopedClientId = isClientScope ? activeClientId! : null;
+
   const clientsQ = useClientsQuery();
   const teamQ = useTeamMembersQuery();
-  const projectsQ = useProjectsQuery();
-  const stagesQ = useStagesQuery();
-  const updatesQ = useUpdatesQuery();
+  const projectsQ = useProjectsQuery(scopedClientId);
+  const stagesQ = useStagesQuery(scopedClientId);
+  const updatesQ = useUpdatesQuery(scopedClientId);
   const commentsQ = useCommentsQuery();
-  const documentsQ = useDocumentsQuery();
-  const callsQ = useCallsQuery();
-  const costsQ = useCostsQuery();
-  const paymentsQ = usePaymentsQuery();
+  const documentsQ = useDocumentsQuery(scopedClientId);
+  const callsQ = useCallsQuery(scopedClientId);
+  const costsQ = useCostsQuery(scopedClientId);
+  const paymentsQ = usePaymentsQuery(scopedClientId);
 
   const queries = [clientsQ, teamQ, projectsQ, stagesQ, updatesQ, commentsQ, documentsQ, callsQ, costsQ, paymentsQ];
   const isLoading = queries.some(q => q.isLoading);
   const hasError = queries.some(q => q.error);
 
-  // Escopo do Portal do Cliente: quando activePortal === 'client', tudo é filtrado por activeClientId.
-  // Isso protege contra "modo Deus" do internal entrando no portal cliente e vendo várias obras.
-  const isClientScope = activePortal === 'client' && !!activeClientId;
+  // Escopo do Portal do Cliente:
+  // - Fase 2 (DB): projects/stages/documents/calls/updates já vêm de RPCs blindadas
+  //   por assert_client_portal_access — impossível vazar dados de outro cliente.
+  // - Fase 1 (UI): clients/comments ainda passam por post-filter como defesa em camadas.
 
   useEffect(() => {
     if (!isLoading && !hasError &&
@@ -50,10 +54,11 @@ export function DataProvider({ children }: DataProviderProps) {
       const scopedClients = isClientScope
         ? clientsQ.data.filter(c => c.id === activeClientId)
         : clientsQ.data;
-      const scopedProjects = isClientScope
-        ? projectsQ.data.filter(p => p.clientId === activeClientId)
-        : projectsQ.data;
+      // Projects já vêm escopados pela RPC quando isClientScope.
+      const scopedProjects = projectsQ.data;
       const projectIdSet = new Set(scopedProjects.map(p => p.id));
+      // Defesa em camadas: mesmo com RPCs filtrando no banco, fazemos um filtro
+      // local final para garantir que nada fora do escopo entre nas stores.
       const inScope = <T extends { projectId: string }>(arr: T[]) =>
         isClientScope ? arr.filter(x => projectIdSet.has(x.projectId)) : arr;
 

@@ -112,10 +112,15 @@ export function useTeamMembersQuery() {
   });
 }
 
-export function useProjectsQuery() {
+export function useProjectsQuery(clientPortalId?: string | null) {
   return useQuery({
-    queryKey: ['projects'],
+    queryKey: ['projects', clientPortalId ?? 'all'],
     queryFn: async (): Promise<Project[]> => {
+      if (clientPortalId) {
+        const { data, error } = await supabase.rpc('get_client_portal_projects', { _active_client_id: clientPortalId });
+        if (error) throw error;
+        return (data || []).map((p: any) => mapProject(p));
+      }
       const { data, error } = await supabase.from('projects').select('*');
       if (error) throw error;
       return (data || []).map((p: any) => mapProject(p));
@@ -123,19 +128,27 @@ export function useProjectsQuery() {
   });
 }
 
-export function useStagesQuery() {
+export function useStagesQuery(clientPortalId?: string | null) {
   return useQuery({
-    queryKey: ['stages'],
+    queryKey: ['stages', clientPortalId ?? 'all'],
     queryFn: async (): Promise<Stage[]> => {
+      const stagesPromise = clientPortalId
+        ? supabase.rpc('get_client_portal_stages', { _active_client_id: clientPortalId })
+        : supabase.from('stages').select('*').order('order');
       const [stagesRes, checklistRes] = await Promise.all([
-        supabase.from('stages').select('*').order('order'),
+        stagesPromise,
         supabase.from('checklist_items').select('*').order('order'),
       ]);
       if (stagesRes.error) throw stagesRes.error;
       if (checklistRes.error) throw checklistRes.error;
 
+      const allowedStageIds = clientPortalId
+        ? new Set(((stagesRes.data || []) as any[]).map((s) => s.id))
+        : null;
+
       const checklistByStage: Record<string, ChecklistItem[]> = {};
       for (const item of (checklistRes.data || []) as DbChecklistItem[]) {
+        if (allowedStageIds && !allowedStageIds.has(item.stage_id)) continue;
         if (!checklistByStage[item.stage_id]) checklistByStage[item.stage_id] = [];
         checklistByStage[item.stage_id].push({
           id: item.id,
@@ -152,10 +165,24 @@ export function useStagesQuery() {
   });
 }
 
-export function useUpdatesQuery() {
+export function useUpdatesQuery(clientPortalId?: string | null) {
   return useQuery({
-    queryKey: ['updates'],
+    queryKey: ['updates', clientPortalId ?? 'all'],
     queryFn: async (): Promise<Update[]> => {
+      if (clientPortalId) {
+        const { data, error } = await supabase.rpc('get_client_portal_updates', { _active_client_id: clientPortalId });
+        if (error) throw error;
+        return (data || []).map((u: any) => ({
+          id: u.id,
+          projectId: u.project_id,
+          stageId: undefined,
+          title: u.title,
+          content: '',
+          createdAt: u.created_at,
+          authorId: '',
+          isClientVisible: true,
+        }));
+      }
       const { data, error } = await supabase.from('updates').select('*').order('created_at', { ascending: false });
       if (error) throw error;
       return (data || []).map((u: any) => ({
@@ -190,11 +217,13 @@ export function useCommentsQuery() {
   });
 }
 
-export function useDocumentsQuery() {
+export function useDocumentsQuery(clientPortalId?: string | null) {
   return useQuery({
-    queryKey: ['documents'],
+    queryKey: ['documents', clientPortalId ?? 'all'],
     queryFn: async (): Promise<ProjectDocument[]> => {
-      const { data, error } = await supabase.from('documents').select('*');
+      const { data, error } = clientPortalId
+        ? await supabase.rpc('get_client_portal_documents', { _active_client_id: clientPortalId })
+        : await supabase.from('documents').select('*');
       if (error) throw error;
       return (data || []).map((d: any) => ({
         id: d.id,
@@ -210,11 +239,13 @@ export function useDocumentsQuery() {
   });
 }
 
-export function useCallsQuery() {
+export function useCallsQuery(clientPortalId?: string | null) {
   return useQuery({
-    queryKey: ['calls'],
+    queryKey: ['calls', clientPortalId ?? 'all'],
     queryFn: async (): Promise<Call[]> => {
-      const { data, error } = await supabase.from('calls').select('*');
+      const { data, error } = clientPortalId
+        ? await supabase.rpc('get_client_portal_calls', { _active_client_id: clientPortalId })
+        : await supabase.from('calls').select('*');
       if (error) throw error;
       return (data || []).map((c: any) => ({
         id: c.id,
@@ -230,10 +261,12 @@ export function useCallsQuery() {
   });
 }
 
-export function useCostsQuery() {
+export function useCostsQuery(clientPortalId?: string | null) {
   return useQuery({
-    queryKey: ['costs'],
+    queryKey: ['costs', clientPortalId ?? 'all'],
     queryFn: async (): Promise<Cost[]> => {
+      // Client portal: no financial data is exposed by design. Return empty.
+      if (clientPortalId) return [];
       const { data, error } = await supabase.from('costs').select('*');
       if (error) throw error;
       return (data || []).map((c: any) => ({
@@ -260,10 +293,12 @@ export interface StorePayment {
   date: string;
 }
 
-export function usePaymentsQuery() {
+export function usePaymentsQuery(clientPortalId?: string | null) {
   return useQuery({
-    queryKey: ['all-payments'],
+    queryKey: ['all-payments', clientPortalId ?? 'all'],
     queryFn: async (): Promise<StorePayment[]> => {
+      // Client portal: no financial data is exposed by design. Return empty.
+      if (clientPortalId) return [];
       const { data, error } = await supabase.from('payments').select('id, project_id, installment_id, amount, date');
       if (error) throw error;
       return (data || []).map((p: any) => ({
