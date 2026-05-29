@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { TeamMember } from '@/types';
 import { Plus, Search, Users, X, List, LayoutGrid } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const OVERLOAD_THRESHOLD = 4;
 
