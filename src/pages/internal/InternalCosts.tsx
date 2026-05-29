@@ -10,11 +10,18 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import type { Cost, CostCategory, CostStatus } from '@/types';
 import { CostHeroPanel } from '@/components/costs/CostHeroPanel';
 import { ProjectCostAccordion } from '@/components/costs/ProjectCostAccordion';
 import { exportCostsPdf } from '@/components/costs/CostPdfExport';
-import { DollarSign, Search, X, Download, FileText } from 'lucide-react';
+import { DollarSign, Search, X, Download, ChevronDown } from 'lucide-react';
 
 const statusOptions: { value: CostStatus; label: string }[] = [
   { value: 'pending', label: 'Pendente' },
@@ -136,24 +143,58 @@ const InternalCosts = () => {
     setExpandedProjects(new Set(projects.map(p => p.id)));
   }, [projects]);
 
+  // Decisional summary for the header subtitle
+  const headerSummary = useMemo(() => {
+    const pending = costs.filter(c => c.status === 'pending').reduce((s, c) => s + c.amount, 0);
+    const approved = costs.filter(c => c.status === 'approved').reduce((s, c) => s + c.amount, 0);
+    const overBudget = projects.filter(p => {
+      if (!p.budget || p.budget <= 0) return false;
+      const spent = costs.filter(c => c.projectId === p.id).reduce((s, c) => s + c.amount, 0);
+      return spent / p.budget >= 0.8;
+    }).length;
+    return { pending, approved, overBudget };
+  }, [costs, projects]);
+
   return (
     <div className="p-5 md:p-7 space-y-5">
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Custos e compras</h1>
-          <p className="text-xs text-muted-foreground font-mono-data mt-1">
-            {costs.length} {costs.length === 1 ? 'lançamento' : 'lançamentos'} · {projectCountWithCosts} {projectCountWithCosts === 1 ? 'projeto' : 'projetos'}
-          </p>
+          {costs.length > 0 ? (
+            <p className="text-xs text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
+              <span className="font-mono-data">{formatCurrency(headerSummary.pending)}</span>
+              <span>pendentes</span>
+              <span className="text-border" aria-hidden>·</span>
+              <span className="font-mono-data">{formatCurrency(headerSummary.approved)}</span>
+              <span>aprovados</span>
+              {headerSummary.overBudget > 0 && (
+                <>
+                  <span className="text-border" aria-hidden>·</span>
+                  <span className="font-mono-data text-foreground">{headerSummary.overBudget}</span>
+                  <span>{headerSummary.overBudget === 1 ? 'projeto' : 'projetos'} acima de 80% do orçamento</span>
+                </>
+              )}
+            </p>
+          ) : (
+            <p className="text-xs text-muted-foreground mt-1">Nenhum lançamento ainda</p>
+          )}
         </div>
         {costs.length > 0 && (
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" className="text-xs gap-1.5 h-8" onClick={exportCSV}>
-              <Download className="h-3 w-3" /> CSV
-            </Button>
-            <Button variant="outline" size="sm" className="text-xs gap-1.5 h-8" onClick={() => exportCostsPdf(costs, projects)}>
-              <FileText className="h-3 w-3" /> PDF
-            </Button>
-          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="text-xs gap-1.5 h-8">
+                <Download className="h-3 w-3" /> Exportar <ChevronDown className="h-3 w-3 opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuItem onClick={exportCSV} className="text-xs">
+                Exportar CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportCostsPdf(costs, projects)} className="text-xs">
+                Exportar PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
@@ -166,83 +207,85 @@ const InternalCosts = () => {
         />
       )}
 
-      {/* Filters */}
+      {/* Filters — toolbar única, densa, sem chips coloridos */}
       {costs.length > 0 && (
-        <div className="rounded-[6px] border border-border bg-card shadow-card p-3 space-y-3">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="relative flex-1 min-w-[220px] max-w-[400px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/70" />
-              <Input
-                type="text"
-                placeholder="Buscar custo ou fornecedor..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-10 h-10 text-sm bg-secondary/60 border-border hover:bg-secondary focus:bg-card"
-              />
-            </div>
-            <Select value={projectFilter || '__all__'} onValueChange={(v) => setProjectFilter(v === '__all__' ? null : v)}>
-              <SelectTrigger className="w-[220px] h-10 text-sm bg-secondary/60 border-border hover:bg-secondary">
-                <SelectValue placeholder="Todos os projetos" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__all__">Todos os projetos</SelectItem>
-                {projects.map((p) => (
-                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {hasFilters && (
-              <span className="text-xs text-muted-foreground ml-auto font-mono-data">
-                {totalFilteredCosts} {totalFilteredCosts === 1 ? 'custo' : 'custos'} em {totalProjectsWithCosts} {totalProjectsWithCosts === 1 ? 'projeto' : 'projetos'}
-              </span>
-            )}
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="relative flex-1 min-w-[220px] max-w-[360px]">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
+            <Input
+              type="text"
+              placeholder="Buscar custo ou fornecedor"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-8 h-8 text-xs bg-transparent border-border"
+            />
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap pt-2 border-t border-border/60">
-            <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-[0.08em] mr-1.5">Status</span>
+          <Select value={projectFilter || '__all__'} onValueChange={(v) => setProjectFilter(v === '__all__' ? null : v)}>
+            <SelectTrigger className="w-[180px] h-8 text-xs bg-transparent border-border">
+              <SelectValue placeholder="Todos os projetos" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">Todos os projetos</SelectItem>
+              {projects.map((p) => (
+                <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <ToggleGroup
+            type="single"
+            value={statusFilter ?? ''}
+            onValueChange={(v) => setStatusFilter(v ? (v as CostStatus) : null)}
+            className="h-8 rounded-[6px] border border-border bg-transparent p-0.5"
+          >
             {statusOptions.map((opt) => (
-              <Badge
+              <ToggleGroupItem
                 key={opt.value}
-                variant="outline"
-                className={`cursor-pointer select-none transition-colors text-[11px] px-2.5 py-1 ${
-                  statusFilter === opt.value
-                    ? 'bg-foreground text-background border-foreground hover:bg-foreground'
-                    : 'hover:border-foreground/30 hover:bg-accent'
-                }`}
-                onClick={() => setStatusFilter((prev) => (prev === opt.value ? null : opt.value))}
+                value={opt.value}
+                className="h-7 px-2.5 text-[11px] rounded-[4px] data-[state=on]:bg-foreground data-[state=on]:text-background text-muted-foreground"
               >
                 {opt.label}
-              </Badge>
+              </ToggleGroupItem>
             ))}
-            <span className="w-px h-4 bg-border mx-2" aria-hidden />
-            <span className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-[0.08em] mr-1.5">Categoria</span>
-            {categoryOptions.map((opt) => (
-              <Badge
-                key={opt.value}
-                variant="outline"
-                className={`cursor-pointer select-none transition-colors text-[11px] px-2.5 py-1 ${
-                  categoryFilter === opt.value
-                    ? 'bg-foreground text-background border-foreground hover:bg-foreground'
-                    : 'hover:border-foreground/30 hover:bg-accent'
-                }`}
-                onClick={() => setCategoryFilter((prev) => (prev === opt.value ? null : opt.value))}
-              >
-                {opt.label}
-              </Badge>
-            ))}
-            {vendorFilter !== null && (
-              <>
-                <span className="w-px h-4 bg-border mx-2" aria-hidden />
-                <Badge variant="default" className="text-[11px] px-2.5 py-1 gap-1">
-                  Fornecedor: {vendorFilter || 'Sem fornecedor'}
-                  <button onClick={() => setVendorFilter(null)} className="ml-0.5 hover:opacity-70"><X className="h-2.5 w-2.5" /></button>
-                </Badge>
-              </>
-            )}
+          </ToggleGroup>
+
+          <Select value={categoryFilter ?? '__all__'} onValueChange={(v) => setCategoryFilter(v === '__all__' ? null : (v as CostCategory))}>
+            <SelectTrigger className="w-[140px] h-8 text-xs bg-transparent border-border">
+              <SelectValue placeholder="Categoria" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">Todas categorias</SelectItem>
+              {categoryOptions.map((opt) => (
+                <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {vendorFilter !== null && (
+            <button
+              onClick={() => setVendorFilter(null)}
+              className="h-8 px-2.5 text-[11px] rounded-[6px] border border-border bg-secondary/40 text-foreground flex items-center gap-1.5 hover:bg-secondary"
+            >
+              <span className="text-muted-foreground">Fornecedor:</span>
+              <span>{vendorFilter || 'Sem fornecedor'}</span>
+              <X className="h-3 w-3 opacity-60" />
+            </button>
+          )}
+
+          <div className="ml-auto flex items-center gap-3">
             {hasFilters && (
-              <Button variant="ghost" size="sm" className="text-xs text-muted-foreground gap-1 h-7 ml-1" onClick={clearFilters}>
-                <X className="h-3 w-3" /> Limpar
-              </Button>
+              <>
+                <span className="text-[11px] text-muted-foreground font-mono-data">
+                  {totalFilteredCosts} em {totalProjectsWithCosts}
+                </span>
+                <button
+                  onClick={clearFilters}
+                  className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1"
+                >
+                  <X className="h-3 w-3" /> Limpar
+                </button>
+              </>
             )}
           </div>
         </div>
