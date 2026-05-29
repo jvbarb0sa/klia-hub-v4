@@ -151,7 +151,6 @@ const InternalCosts = () => {
     setVendorFilter(null);
     setStalePendingOnly(false);
     setOverBudgetOnly(false);
-    setExecutive(false);
   }
 
   function exportCSV() {
