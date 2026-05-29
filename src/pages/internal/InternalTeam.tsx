@@ -154,7 +154,7 @@ const InternalTeam = () => {
             {idleCount > 0 && (
               <>
                 <span className="text-muted-foreground/60"> · </span>
-                <span className="tabular-nums text-muted-foreground">{idleCount}</span> ociosos
+                <span className="tabular-nums text-muted-foreground">{idleCount}</span> sem etapa ativa
               </>
             )}
           </p>
