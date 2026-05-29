@@ -93,7 +93,7 @@ const InternalCosts = () => {
       if (overBudgetOnly && !overBudgetProjectIds.has(c.projectId)) return false;
       return true;
     });
-  }, [costs, statusFilter, categoryFilter, search, vendorFilter, stalePendingOnly, overBudgetOnly, executive, overBudgetProjectIds, insights.staleThresholdDays]);
+  }, [costs, statusFilter, categoryFilter, search, vendorFilter, stalePendingOnly, overBudgetOnly, overBudgetProjectIds, insights.staleThresholdDays]);
 
   const projectsWithCosts = useMemo(() => {
     let base = projects;
