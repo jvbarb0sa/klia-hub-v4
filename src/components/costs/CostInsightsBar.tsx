@@ -26,8 +26,6 @@ export function CostInsightsBar({
   return (
     <div className="border border-border rounded-[6px] bg-card/40">
       <div className="px-4 h-9 flex items-center gap-6 overflow-x-auto whitespace-nowrap">
-        <Stat label="Mês" value={formatCurrency(insights.monthAmount)} mono />
-
         {delta !== null && (
           <div className="inline-flex items-baseline gap-1">
             {deltaPositive && <ArrowUpRight className="h-3 w-3 text-[hsl(var(--status-error))] self-center" />}
@@ -48,7 +46,7 @@ export function CostInsightsBar({
 
         {insights.pendingCount > 0 && (
           <>
-            <Sep />
+            {delta !== null && <Sep />}
             <Stat label="Pendentes" value={formatCurrency(insights.pendingAmount)} mono />
           </>
         )}
