@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,8 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
-import { Activity, Bell, Camera, Clock, Mail, Settings, Globe, Lock, Monitor, Moon, Pencil, Plug, Shield, LogOut, Smartphone, Loader2, Sun, Trash2, Upload, User } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Activity, Bell, Camera, Clock, Lock, Mail, Settings, Globe, Monitor, Moon, Plug, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
 import AuditTab from '@/components/compliance/AuditTab';
 import IntegrationsTab from '@/components/settings/IntegrationsTab';
 
@@ -36,7 +35,6 @@ export default function InternalProfile() {
   const { toast } = useToast();
   const { user, profile } = useAuth();
   const { theme, setTheme } = useTheme();
-  const logoFileRef = useRef<HTMLInputElement>(null);
 
   const profileName = profile?.full_name || user?.user_metadata?.full_name || '';
   const profileTitle = profile?.title || user?.user_metadata?.title || '';
@@ -55,9 +53,8 @@ export default function InternalProfile() {
   const [dailySummary, setDailySummary] = useState(true);
   const [notifications, setNotifications] = useState({ push: true, sms: false, email: true });
 
-  // Company logo
+  // Company logo (read-only display)
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     const { data } = supabase.storage.from('company-assets').getPublicUrl('logo');
@@ -65,24 +62,6 @@ export default function InternalProfile() {
       if (res.ok) setLogoUrl(data.publicUrl + '?t=' + Date.now());
     }).catch(() => {});
   }, []);
-
-  const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const { error } = await supabase.storage.from('company-assets').upload('logo', file, { upsert: true });
-      if (error) throw error;
-      const { data } = supabase.storage.from('company-assets').getPublicUrl('logo');
-      setLogoUrl(data.publicUrl + '?t=' + Date.now());
-      toast({ title: 'Logo atualizado' });
-    } catch (err: any) {
-      toast({ title: 'Erro ao enviar logo', description: err.message, variant: 'destructive' });
-    } finally {
-      setUploading(false);
-      if (logoFileRef.current) logoFileRef.current.value = '';
-    }
-  };
 
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +80,7 @@ export default function InternalProfile() {
     { key: 'account' as const, label: 'Minha conta', icon: User },
     { key: 'preferences' as const, label: 'Preferências', icon: Settings },
     { key: 'security' as const, label: 'Segurança', icon: Shield },
-    { key: 'compliance' as const, label: 'Compliance & Auditoria', icon: Activity, badge: 'Admin' },
+    { key: 'compliance' as const, label: 'Compliance & Auditoria', icon: Activity },
     { key: 'integrations' as const, label: 'Integrações', icon: Plug },
   ];
 
@@ -110,27 +89,23 @@ export default function InternalProfile() {
       <div className="min-h-full bg-background">
         <div className="px-4 py-6 md:px-9 md:py-8">
           {/* Title */}
-          <h1 className="text-foreground" style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>Minha conta</h1>
+          <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-foreground mb-5">Minha conta</h1>
 
           {/* Tabs */}
-          <div className="border-b border-border" style={{ marginBottom: 28 }}>
-           <div className="flex gap-1">
+          <div className="border-b border-border mb-6">
+            <div className="flex">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-2.5 px-5 py-3 text-sm -mb-px border-b-[2.5px]
-                    transition-all duration-200 cursor-pointer active:scale-[0.985] ${
+                  className={`flex items-center gap-1.5 h-9 px-3 text-[13px] -mb-px border-b transition-colors ${
                     activeTab === tab.key
-                      ? 'font-semibold text-primary border-b-primary'
-                      : 'font-medium text-muted-foreground border-b-transparent hover:text-foreground'
+                      ? 'font-medium text-foreground border-b-foreground'
+                      : 'text-muted-foreground border-b-transparent hover:text-foreground'
                   }`}
                 >
-                  <tab.icon className={`h-4 w-4 transition-colors ${activeTab === tab.key ? 'text-primary' : 'text-muted-foreground'}`} />
+                  <tab.icon className="h-3.5 w-3.5 text-muted-foreground" />
                   {tab.label}
-                  {'badge' in tab && tab.badge && (
-                    <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-medium">{tab.badge}</Badge>
-                  )}
                 </button>
               ))}
             </div>
@@ -145,13 +120,11 @@ export default function InternalProfile() {
                   left={
                     <div>
                       <SectionTitle>Foto de perfil</SectionTitle>
-                      <p className="text-muted-foreground text-[13px] mt-1">Envie a foto do seu perfil.</p>
-                      <p className="text-muted-foreground/70 text-xs mt-0.5">JPG ou PNG. Máx. 1MB. Ideal: 250×250px.</p>
+                      <p className="text-muted-foreground text-[13px] mt-1">JPG ou PNG · máx. 1MB · 250×250px</p>
                     </div>
                   }
                   right={
-                    <div className="flex items-center gap-4">
-                      <button
+                    <button
                         type="button"
                         onClick={() => setEditOpen(true)}
                         className="relative shrink-0 group cursor-pointer"
@@ -170,10 +143,6 @@ export default function InternalProfile() {
                           <Camera className="h-5 w-5 text-white" />
                         </div>
                       </button>
-                      <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-                        <Camera className="h-3.5 w-3.5 mr-1.5" />Alterar foto
-                      </Button>
-                    </div>
                   }
                 />
               </SectionCard>
@@ -182,9 +151,7 @@ export default function InternalProfile() {
               <SectionCard>
                 <div className="flex items-center justify-between mb-5">
                   <SectionTitle>Informações pessoais</SectionTitle>
-                  <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-                    <Pencil className="h-3.5 w-3.5 mr-1.5" />Editar informações
-                  </Button>
+                  <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>Editar</Button>
                 </div>
                 <div className="space-y-0">
                   <InfoRow label="Nome completo" value={profileName} />
@@ -194,34 +161,21 @@ export default function InternalProfile() {
                 </div>
               </SectionCard>
 
-              {/* Informações da empresa */}
-              <SectionCard>
-                <div className="flex items-center justify-between mb-5">
-                  <SectionTitle>Informações da empresa</SectionTitle>
+              {/* Empresa — faixa densa read-only */}
+              <div className="flex items-center gap-3 px-1 pt-2 text-[12px] text-muted-foreground">
+                <div className="h-6 w-6 rounded-[4px] bg-muted flex items-center justify-center border border-border overflow-hidden shrink-0">
+                  {logoUrl ? (
+                    <img src={logoUrl} alt="" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="text-[9px] font-semibold text-muted-foreground">KL</span>
+                  )}
                 </div>
-                <div className="space-y-0">
-                  <InfoRow label="Empresa" value={companyData.name} />
-                  <InfoRow label="CNPJ" value={companyData.cnpj} />
-                  <InfoRow label="Contato" value={companyData.contact} />
-                  <div className="flex items-center justify-between py-3">
-                    <span className="text-[13px] font-medium text-muted-foreground">Logo</span>
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-[6px] bg-muted flex items-center justify-center border border-border overflow-hidden">
-                        {logoUrl ? (
-                          <img src={logoUrl} alt="Logo" className="h-full w-full object-cover" />
-                        ) : (
-                          <span className="text-[11px] font-semibold text-muted-foreground">KL</span>
-                        )}
-                      </div>
-                      <input ref={logoFileRef} type="file" accept="image/*" hidden onChange={handleLogoUpload} />
-                      <Button variant="outline" size="sm" onClick={() => logoFileRef.current?.click()} disabled={uploading}>
-                        {uploading ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Upload className="h-3.5 w-3.5 mr-1.5" />}
-                        {uploading ? 'Enviando...' : 'Alterar logo'}
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </SectionCard>
+                <span className="text-foreground font-medium">{companyData.name}</span>
+                <span className="text-border">·</span>
+                <span className="font-mono-data">{companyData.cnpj}</span>
+                <span className="text-border">·</span>
+                <span>{companyData.contact}</span>
+              </div>
             </div>
           )}
 
@@ -272,26 +226,21 @@ export default function InternalProfile() {
                 <p className="text-muted-foreground text-[13px] mt-1 mb-5">Escolha como deseja ser notificado sobre atualizações, documentos e aprovações.</p>
 
                 {([
-                  { key: 'push' as const, label: 'Notificações Push', desc: 'Receba alertas em tempo real no navegador e dispositivo.', icon: Bell, disabled: false, comingSoon: false },
-                  { key: 'sms' as const, label: 'SMS', desc: 'Alertas por mensagem de texto para eventos críticos.', icon: Smartphone, disabled: true, comingSoon: true },
-                  { key: 'email' as const, label: 'E-mail', desc: 'Resumos e notificações importantes por email.', icon: Mail, disabled: false, comingSoon: false },
+                  { key: 'push' as const, label: 'Notificações Push', desc: 'Alertas em tempo real no navegador e dispositivo.', icon: Bell },
+                  { key: 'email' as const, label: 'E-mail', desc: 'Resumos e notificações importantes por email.', icon: Mail },
                 ]).map((item, i, arr) => (
                   <div key={item.key}>
                     <div className="flex items-center justify-between py-3.5">
                       <div className="flex items-center gap-3">
-                        <item.icon className={`h-4 w-4 ${item.disabled ? 'text-muted-foreground/40' : 'text-muted-foreground'}`} />
+                        <item.icon className="h-4 w-4 text-muted-foreground" />
                         <div>
-                          <div className="flex items-center gap-2">
-                            <p className={`text-sm font-medium ${item.disabled ? 'text-muted-foreground/60' : 'text-foreground'}`}>{item.label}</p>
-                            {item.comingSoon && <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 font-medium">Em breve</Badge>}
-                          </div>
+                          <p className="text-sm font-medium text-foreground">{item.label}</p>
                           <p className="text-xs text-muted-foreground/70">{item.desc}</p>
                         </div>
                       </div>
                       <Switch
                         checked={notifications[item.key]}
                         onCheckedChange={checked => setNotifications(prev => ({ ...prev, [item.key]: checked }))}
-                        disabled={item.disabled}
                       />
                     </div>
                     {i < arr.length - 1 && <div className="h-px bg-border/50" />}
@@ -300,27 +249,32 @@ export default function InternalProfile() {
               </SectionCard>
 
               <SectionCard>
-                <SectionTitle>Aparência</SectionTitle>
-                <p className="text-muted-foreground text-[13px] mt-1 mb-5">Personalize o tema do sistema.</p>
-                <div className="grid grid-cols-3 gap-3">
-                  {[
-                    { value: 'light', label: 'Claro', icon: Sun },
-                    { value: 'dark', label: 'Escuro', icon: Moon },
-                    { value: 'system', label: 'Sistema', icon: Monitor },
-                  ].map(opt => (
-                    <button
-                      key={opt.value}
-                      onClick={() => setTheme(opt.value)}
-                      className={`flex flex-col items-center gap-2 p-4 rounded-[6px] transition-colors cursor-pointer border-2 ${
-                        theme === opt.value
-                          ? 'border-primary bg-primary/5'
-                          : 'border-border bg-card'
-                      }`}
-                    >
-                      <opt.icon className={`h-5 w-5 ${theme === opt.value ? 'text-primary' : 'text-muted-foreground'}`} />
-                      <span className={`text-[13px] font-medium ${theme === opt.value ? 'text-primary' : 'text-foreground'}`}>{opt.label}</span>
-                    </button>
-                  ))}
+                <div className="flex items-center justify-between">
+                  <div>
+                    <SectionTitle>Aparência</SectionTitle>
+                    <p className="text-muted-foreground text-[13px] mt-1">Personalize o tema do sistema.</p>
+                  </div>
+                  <div className="inline-flex border border-border rounded-[6px] bg-card p-0.5 h-9">
+                    {[
+                      { value: 'light', label: 'Claro', icon: Sun },
+                      { value: 'dark', label: 'Escuro', icon: Moon },
+                      { value: 'system', label: 'Sistema', icon: Monitor },
+                    ].map(opt => {
+                      const active = theme === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          onClick={() => setTheme(opt.value)}
+                          className={`flex items-center gap-1.5 px-3 h-full rounded-[5px] text-[12px] transition-colors ${
+                            active ? 'bg-muted text-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          <opt.icon className="h-3.5 w-3.5" />
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </SectionCard>
 
@@ -337,37 +291,15 @@ export default function InternalProfile() {
                 <SectionTitle>Acesso</SectionTitle>
                 <p className="text-muted-foreground text-[13px] mt-1 mb-5">Gerencie suas credenciais de acesso.</p>
 
-                <div className="space-y-0">
-                  <div className="flex items-center justify-between py-3.5 border-b border-border/50">
-                    <div className="flex items-center gap-3">
-                      <Lock className="h-4 w-4 text-muted-foreground" />
-                      <div>
-                        <p className="text-sm font-medium text-foreground">Senha</p>
-                        <p className="text-xs text-muted-foreground/70">Última alteração: nunca</p>
-                      </div>
+                <div className="flex items-center justify-between py-3.5">
+                  <div className="flex items-center gap-3">
+                    <Lock className="h-4 w-4 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm font-medium text-foreground">Senha</p>
+                      <p className="text-xs text-muted-foreground/70">Última alteração: nunca</p>
                     </div>
-                    <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>Alterar senha</Button>
                   </div>
-                  <div className="flex items-center justify-between py-3.5 border-b border-border/50">
-                    <div className="flex items-center gap-3">
-                      <Mail className="h-4 w-4 text-muted-foreground" />
-                      <div>
-                        <p className="text-sm font-medium text-foreground">E-mail de acesso</p>
-                        <p className="text-xs text-muted-foreground/70">{profileEmail}</p>
-                      </div>
-                    </div>
-                    <Button variant="outline" size="sm" disabled>Alterar E-mail</Button>
-                  </div>
-                  <div className="flex items-center justify-between py-3.5">
-                    <div className="flex items-center gap-3">
-                      <Shield className="h-4 w-4 text-muted-foreground" />
-                      <div>
-                        <p className="text-sm font-medium text-foreground">Autenticação 2FA</p>
-                        <p className="text-xs text-muted-foreground/70">Não habilitado</p>
-                      </div>
-                    </div>
-                    <Button variant="outline" size="sm" disabled>Habilitar</Button>
-                  </div>
+                  <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>Alterar senha</Button>
                 </div>
               </SectionCard>
 
@@ -379,10 +311,10 @@ export default function InternalProfile() {
                   <table className="w-full border-collapse">
                     <thead>
                       <tr className="border-b border-border/50">
-                        <th className="text-left py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Navegador</th>
-                        <th className="text-left py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Dispositivo</th>
-                        <th className="text-left py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Status</th>
-                        <th className="text-right py-2 text-xs font-semibold text-muted-foreground/70 uppercase tracking-wider">Ação</th>
+                        <th className="text-left py-2 text-[11px] font-medium text-muted-foreground">Navegador</th>
+                        <th className="text-left py-2 text-[11px] font-medium text-muted-foreground">Dispositivo</th>
+                        <th className="text-left py-2 text-[11px] font-medium text-muted-foreground">Status</th>
+                        <th className="text-right py-2 text-[11px] font-medium text-muted-foreground">Ação</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -397,9 +329,12 @@ export default function InternalProfile() {
                           <td className="py-3 text-[13px] text-muted-foreground">{s.device}</td>
                           <td className="py-3">
                             {s.current ? (
-                              <span className="bg-status-success/10 text-status-success rounded-md px-2.5 py-0.5 text-xs font-semibold">Dispositivo atual</span>
+                              <span className="inline-flex items-center gap-1.5 text-[12px] text-foreground">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                Dispositivo atual
+                              </span>
                             ) : (
-                              <span className="text-xs text-muted-foreground/70">{s.lastActive}</span>
+                              <span className="text-[12px] text-muted-foreground">{s.lastActive}</span>
                             )}
                           </td>
                           <td className="py-3 text-right">
