@@ -486,15 +486,6 @@ export default function InternalAgenda() {
         </div>
       </motion.header>
 
-      {/* ═══ INSIGHTS BAR (Fase 4) ═══ */}
-      <InsightsBar
-        insights={insights}
-        periodLabel={periodLabel}
-        executive={executive}
-        onToggleExecutive={() => setExecutive((v) => !v)}
-        onFocusOverdue={focusOverdue}
-        onFocusPending={focusPending}
-      />
 
       {/* ═══ BODY: SIDEBAR + VIEW ═══ */}
       <div className="flex-1 flex min-h-0">
