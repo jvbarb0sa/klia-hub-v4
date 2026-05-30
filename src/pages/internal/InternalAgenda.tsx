@@ -610,41 +610,18 @@ export default function InternalAgenda() {
 /* ═══ Sub-components ═══ */
 
 function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: (v: CalendarViewMode) => void }) {
-  const options: Array<{ value: CalendarViewMode; label: string; icon: typeof CalendarIcon }> = [
-    { value: 'week', label: 'Semana', icon: CalendarDays },
-    { value: 'month', label: 'Mês', icon: CalendarIcon },
-    { value: 'agenda', label: 'Lista', icon: List },
-  ];
-
   return (
-    <div className={cn(
-      'inline-flex items-center gap-1 p-1 h-9',
-      'bg-muted',
-      'rounded-[6px] border border-border',
-    )}>
-      {options.map((opt) => {
-        const Icon = opt.icon;
-        const active = value === opt.value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => onChange(opt.value)}
-            className={cn(
-              'flex items-center gap-1.5 h-7 px-3 rounded-[6px]',
-              'text-[12.5px] font-medium transition-all duration-150',
-              active
-                ? 'bg-background text-foreground shadow-sm border border-border'
-                : 'text-muted-foreground hover:text-foreground'
-            )}
-            aria-pressed={active}
-          >
-            <Icon className="h-4 w-4" />
-            <span className="hidden sm:inline">{opt.label}</span>
-          </button>
-        );
-      })}
-    </div>
+    <SegmentedControl<CalendarViewMode>
+      size="sm"
+      value={value}
+      onValueChange={onChange}
+      aria-label="Modo de visualização"
+      options={[
+        { value: 'week', label: 'Semana', icon: <CalendarDays /> },
+        { value: 'month', label: 'Mês', icon: <CalendarIcon /> },
+        { value: 'agenda', label: 'Lista', icon: <List /> },
+      ]}
+    />
   );
 }
 
@@ -771,20 +748,20 @@ function FiltersPopover({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
+        <button
+          type="button"
           className={cn(
-            'h-8 gap-1.5 px-2.5 text-[12px]',
+            'inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-[14px] font-medium transition-colors',
+            'hover:bg-muted/35',
             activeFilterCount > 0 ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
           )}
         >
-          <SlidersHorizontal className="h-3.5 w-3.5" />
+          <SlidersHorizontal className="h-4 w-4" />
           Filtros
           {activeFilterCount > 0 && (
             <span className="font-mono-data tabular-nums text-foreground">· {activeFilterCount}</span>
           )}
-        </Button>
+        </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[260px] p-0 rounded-[6px]">
         <div className="flex items-center justify-between h-9 px-3 border-b border-border">
