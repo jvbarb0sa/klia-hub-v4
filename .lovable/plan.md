@@ -1,65 +1,108 @@
-## Refino editorial — `/internal/profile` (Minha conta)
+## Objetivo
 
-Modo: **subtração mínima**. Mantém 5 abas, mantém SectionCards, mantém fluxos. Só remove ruído anti-IA e colapsa o bloco Empresa em linha densa.
+Não melhorar uma tela. **Unificar a linguagem de todos os controles** do painel interno e do portal do cliente, para que tudo pareça sair da mesma fábrica.
 
-### Escopo
-- `src/pages/internal/InternalProfile.tsx` (header + tabs + aba Conta + aba Preferências)
-- `src/components/profile/ProfileAccountTab.tsx` (avatar + bloco empresa)
-- `src/components/profile/ProfilePreferencesTab.tsx` (notificações + tiles de tema)
-- `src/components/profile/ProfileSecurityTab.tsx` (pill "Dispositivo atual" + controles disabled)
+Regra-mestre: preservar arquitetura, fluxos e layouts. Só consolidar componentes, estados e tokens. Subtração antes de adição.
 
-Nada de mover rotas, criar componente novo, mexer em lógica de auth/upload.
+---
 
-### Mudanças tela a tela
+## Contrato visual (fonte de verdade)
 
-**1. Header + tabs (InternalProfile.tsx)**
-- H1 24/700 → **20/600**, `mb-24` → `mb-5`. Sem subtítulo (não precisa).
-- Tabs: `px-5 py-3 border-b-[2.5px] text-primary font-semibold` → `px-3 h-9 text-[13px] border-b text-foreground font-medium` no ativo; inativo `text-muted-foreground border-b-transparent`. Ícone `text-muted-foreground` sempre (sem tingir de primary).
-- Badge "Admin" da aba Compliance: remove (escopo já é admin pelo nome).
+**Alturas (3 únicas):**
+- `control-sm` = 36px → chips, icon buttons compactos
+- `control-md` = 44px → inputs, selects, search, segmented, botão secundário
+- `control-lg` = 48px → CTA principal quando necessário
 
-**2. Aba Conta — Foto de perfil (ProfileAccountTab.tsx)**
-- Remove o botão "Alterar foto" lateral (redundante com avatar clicável). Mantém só o avatar 72px com overlay hover de câmera.
-- Descrição de upload colapsa em 1 linha: "JPG ou PNG · máx. 1MB · 250×250px".
+**Radius:** `rounded-[6px]` em todos. Zero `rounded-full` no painel.
 
-**3. Aba Conta — Empresa (ProfileAccountTab.tsx + InternalProfile.tsx)**
-- Substitui o SectionCard "Informações da empresa" por **faixa densa read-only** no rodapé da aba:
-  ```
-  ┌─[KL logo 24px]  KL Engenharia Elétrica LTDA · 56.104.172/0001-60 · contato@klengenharia.com.br ─────┐
-  ```
-  Uma linha, `text-[12px] text-muted-foreground`, divisor sutil acima. Sem botão "Alterar logo" inline.
-- Move o upload de logo para a aba **Integrações** (já é config global de organização) — adiciona linha "Logo da empresa" lá com mesmo handler. Se o usuário preferir manter na aba Conta sem upload, o upload some completamente (a refazer na etapa de aprovação se for o caso).
-- Remove o botão "Editar informações" da empresa (já estava `disabled`).
+**Tipografia:**
+- Controles: `text-[14px] font-medium`
+- Inputs: `text-[14px]`
+- Labels auxiliares: `text-xs uppercase tracking-[0.12em] text-muted-foreground`
+- Placeholder: `text-muted-foreground/45`
+- Counters em chips: `text-muted-foreground/65`
 
-**4. Aba Preferências — Notificações (ProfilePreferencesTab.tsx)**
-- Remove a linha **SMS** (disabled + badge "Em breve" é ruído puro). Reentra quando existir.
-- Linhas Push e E-mail ficam.
+**Estados (iguais em tudo):**
+- Default: `bg-background border-border text-foreground`
+- Subtle: `bg-muted/25`
+- Hover: `bg-muted/35` + `border-foreground/20`
+- Active filter/chip: `bg-foreground text-background`
+- Active segmented item: `bg-background text-foreground shadow-sm`
+- Focus: `ring-2 ring-primary/15 border-primary/50`
+- Disabled: `bg-muted/20 text-muted-foreground/40`
 
-**5. Aba Preferências — Aparência (ProfilePreferencesTab.tsx)**
-- Substitui os 3 tiles `border-2 border-primary bg-primary/5` por **segmented control** sóbrio:
-  ```
-  [ ☀ Claro · 🌙 Escuro · 🖥 Sistema ]
-  ```
-  `inline-flex border border-border rounded-[6px] bg-card p-0.5 h-9`. Ativo: `bg-muted text-foreground`. Sem cor primary, sem padding decorativo.
+**Ícones:** `lucide-react`, 16px em controles, 18px em CTA, stroke 1.75.
 
-**6. Aba Preferências — botão "Salvar"**
-- Mantém (o usuário pediu mínimo). Apenas alinha estilo: `variant="outline" size="sm"`.
+**Cor de ação:** painel interno = CTA **preto** (foreground). Laranja reservado a marca, status crítico e auth/login. (Coerente com mem://design/anti-ai-ui-rules.)
 
-**7. Aba Segurança (ProfileSecurityTab.tsx)**
-- Remove as linhas **"Alterar E-mail"** e **"Habilitar 2FA"** (ambas `disabled`, são fantasmas). Sobra só **Senha** no card Acesso. Volta quando funcionar.
-- Tabela Dispositivos: cabeçalhos `uppercase tracking-wider` → `text-[11px] font-medium normal-case text-muted-foreground`.
-- Pílula "Dispositivo atual" (`bg-status-success/10 text-status-success`) → dot 6px emerald + texto `text-[12px] text-foreground`. Sessão inativa: só `text-[12px] text-muted-foreground` (sem pill).
+---
 
-### Detalhes técnicos
-- Nenhum arquivo novo. Nenhum hook novo.
-- `ClientProfile.tsx` (portal cliente) reusa `ProfileAccountTab` e `ProfilePreferencesTab` — as mudanças se propagam, o que é desejado (mesma linguagem visual). Conferir que `companyData` mockado da `ProfileAccountTab` ainda renderiza no portal cliente (fica como faixa read-only com dados do cliente — aceitável no escopo desta task).
-- Imports a limpar em `ProfileAccountTab` (`Pencil` se botão sair), `ProfilePreferencesTab` (`Smartphone` se SMS sair), `ProfileSecurityTab` (`Mail`, `Shield` se aquelas linhas saírem).
-- DS v3: zero `bg-primary/*`, zero pills coloridas, zero `border-b-[2.5px]`, zero `border-2 border-primary`. Border-radius 6px. `text-mono-data` mantido para CNPJ/email do header.
+## Componentes base a consolidar
 
-### Não-objetivos
-- Não reorganizar abas (manter Compliance e Integrações onde estão).
-- Não tocar em `ActivityHistoryDialog`, `ProfileEditDrawer`, `AuditTab`, `IntegrationsTab` (fora do escopo "ruído mínimo").
-- Não trocar `SectionCard` por seção plana (densidade fica para refino futuro).
-- Não mexer em mobile (rota é interna, viewport atual desktop).
+Tudo dentro de `src/components/ui/` + uma camada nova `src/components/ui/controls/`:
 
-### Veto Anti-IA aplicado
-Pílulas coloridas removidas · tiles primary removidos · CTA duplicado removido · controles fantasmas removidos · header desinflado · tabs sóbrias.
+1. `Button` (já existe) — revisar variantes, garantir h-9/h-11/h-12, remover sombras pesadas.
+2. `IconButton` (novo) — 36/40px, square, ghost/solid.
+3. `Input` / `SearchInput` (novo wrapper sobre Input com ícone + clear).
+4. `Select` (já existe) — alinhar h-11, hover, menu items h-9.
+5. `FilterChip` (novo) — substitui todos os "pills de status" espalhados.
+6. `PeriodChips` (novo, composição de FilterChip + label) — usado em Agenda, Timeline, Dashboard.
+7. `SegmentedControl` (novo) — Semana/Mês/Lista, Lista/Grid, Cliente/Equipe.
+8. `Toolbar` (novo container) — gap, alinhamento e divisórias padronizadas.
+9. `Badge` — revisar para não competir com FilterChip.
+
+Cada um com API mínima: `size`, `variant`, `state` quando aplicável. Sem cores hardcoded — só tokens semânticos.
+
+---
+
+## Escopo das fases
+
+**Fase 1 — Inventário (sem editar)**
+Mapear, via grep, todos os locais com:
+- `h-8|h-10|h-12` em controles
+- `rounded-full` no painel
+- Chips/segmented inline duplicados
+- Selects estilizados localmente
+- Botões com classes próprias
+
+Saída: lista curta de hotspots por página.
+
+**Fase 2 — Criar/consertar componentes base**
+Implementar `FilterChip`, `SegmentedControl`, `IconButton`, `SearchInput`, `Toolbar`. Ajustar `Button`, `Input`, `Select`, `Badge` para o contrato. Tudo respeitando o teste `src/test/design-system.test.ts`.
+
+**Fase 3 — Migrar páginas (uma por vez, PRs mentais separados)**
+Ordem proposta (alto impacto primeiro):
+1. Agenda (Semana/Mês/Lista + Novo evento + filtros)
+2. Equipe (filtros Todos/Convidados/Ativos/Suspensos + busca + selects)
+3. Projetos (status tabs + Lista/Grid + busca)
+4. Timeline (período + filtros)
+5. Dashboard interno
+6. Clientes (empresas)
+7. Portal do cliente (Documentos, Aprovações, Tickets, Projetos)
+
+Em cada página: trocar markup local pelos componentes base. **Não mudar layout, não mudar fluxo.**
+
+**Fase 4 — QA visual + congelar**
+Checklist de consistência (altura, hover, focus, ativo, radius). Atualizar `mem://design/anti-ai-ui-rules` com a regra: "controles só via componentes base de `ui/controls/`".
+
+---
+
+## O que NÃO faremos
+
+- Não redesenhar telas, hero, cards de conteúdo, gráficos.
+- Não mexer em business logic, hooks, edge functions.
+- Não introduzir nova lib de UI.
+- Não trocar paleta nem tipografia.
+- Não mexer em mobile rules / safe-areas já travadas.
+
+---
+
+## Proposta de execução agora
+
+Esse trabalho é grande demais para uma única rodada. Sugiro fatiar assim e você aprovar:
+
+- **Rodada 1 (esta):** Fase 1 (inventário curto) + Fase 2 (criar `FilterChip`, `SegmentedControl`, `IconButton`, `SearchInput`, `Toolbar` + ajustes em `Button`/`Input`/`Select`). Sem migrar nenhuma página ainda. Entrego os componentes prontos e documento como usar.
+- **Rodada 2:** Migrar **Agenda** inteira para os componentes novos (caso piloto, mais bagunçado hoje).
+- **Rodada 3+:** Você escolhe a próxima página, vamos uma por uma.
+
+Confirma esse fatiamento? Posso começar pela Rodada 1.
