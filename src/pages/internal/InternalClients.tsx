@@ -448,9 +448,6 @@ export default function InternalClients() {
         </Button>
       </motion.div>
 
-      {/* Revenue strip */}
-      <RevenueStrip />
-
       {/* Search + Segmented filter */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div className="relative w-full sm:max-w-xs">
