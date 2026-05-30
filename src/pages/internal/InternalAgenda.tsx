@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { SegmentedControl, IconButton } from '@/components/ui/controls';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -432,33 +433,24 @@ export default function InternalAgenda() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           {/* LEFT: Temporal context + navigation */}
           <div className="flex items-center gap-2 min-w-0">
-            <div className="inline-flex items-center bg-muted rounded-[6px] border border-border p-0.5">
-              <button
-                onClick={goPrevious}
-                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                aria-label="Anterior"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <span className="px-2 min-w-[120px] md:min-w-[170px] text-center text-[15px] font-semibold text-foreground capitalize tracking-tight">
+            <div className="inline-flex items-center h-9 rounded-[6px] border border-border bg-muted/25 p-1 gap-0.5">
+              <IconButton onClick={goPrevious} aria-label="Anterior" className="h-7 w-7">
+                <ChevronLeft />
+              </IconButton>
+              <span className="px-2 min-w-[120px] md:min-w-[170px] text-center text-[14px] font-medium text-foreground capitalize tracking-tight">
                 {periodLabel}
               </span>
-              <button
-                onClick={goNext}
-                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                aria-label="Próximo"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
+              <IconButton onClick={goNext} aria-label="Próximo" className="h-7 w-7">
+                <ChevronRight />
+              </IconButton>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
+              type="button"
               onClick={goToToday}
-              className="h-7 px-2 text-[12px] text-muted-foreground hover:text-foreground"
+              className="h-9 px-3 rounded-[6px] text-[14px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/35 transition-colors"
             >
               Hoje
-            </Button>
+            </button>
           </div>
 
           {/* RIGHT: View modes + primary action */}
@@ -474,14 +466,14 @@ export default function InternalAgenda() {
               collapsedGroups={collapsedGroups}
               setCollapsedGroups={setCollapsedGroups}
             />
-            <Button
-              size="sm"
+            <button
+              type="button"
               onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
-              className="h-8 gap-1.5 bg-foreground text-background hover:bg-foreground/90"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[6px] bg-foreground text-background text-[14px] font-medium hover:bg-foreground/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/15"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" />
               Novo evento
-            </Button>
+            </button>
           </div>
         </div>
       </motion.header>
