@@ -31,6 +31,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { InternalPageHeader } from "@/components/InternalPageHeader";
 
 /**
  * Internal DS Audit
@@ -40,13 +41,11 @@ import {
  */
 export default function InternalDsAudit() {
   return (
-    <div className="px-6 py-6 space-y-8 max-w-[1280px]">
-      <header className="space-y-1">
-        <h1 className="page-title">Auditoria do Design System</h1>
-        <p className="page-subtitle">
-          Amostras canônicas para comparar contra qualquer tela do produto. Tokens, componentes e estados.
-        </p>
-      </header>
+    <div className="p-5 md:p-7 space-y-8 max-w-[1280px]">
+      <InternalPageHeader
+        title="Auditoria do Design System"
+        subtitle="Amostras canônicas para comparar contra qualquer tela do produto. Tokens, componentes e estados."
+      />
 
       <ButtonsSection />
       <InputsSection />

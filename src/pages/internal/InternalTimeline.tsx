@@ -66,13 +66,11 @@ const InternalTimeline = () => {
   }
 
   return (
-    <div className="p-5 md:p-8 space-y-5">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
-        <div className="flex items-baseline gap-4 flex-wrap">
-          <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
-            Timeline
-          </h1>
-          <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
+    <div className="p-5 md:p-7 space-y-5">
+      <InternalPageHeader
+        title="Timeline"
+        meta={
+          <span className="flex items-center gap-2 flex-wrap">
             <span><span className="font-mono-data text-foreground">{counts.total}</span> projetos</span>
             <span className="text-border">·</span>
             <span><span className="font-mono-data text-foreground">{counts.active}</span> ativos</span>
@@ -84,10 +82,10 @@ const InternalTimeline = () => {
                 <span><span className="font-mono-data text-destructive">{counts.overdue}</span> atrasados</span>
               </>
             )}
-          </div>
-        </div>
-        <div className="self-start md:self-auto">{filterSelect}</div>
-      </div>
+          </span>
+        }
+        actions={filterSelect}
+      />
 
       <GanttChart
         projects={filteredProjects}
