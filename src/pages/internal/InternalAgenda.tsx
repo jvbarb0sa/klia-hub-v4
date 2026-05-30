@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { SegmentedControl, IconButton } from '@/components/ui/controls';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -433,24 +432,33 @@ export default function InternalAgenda() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           {/* LEFT: Temporal context + navigation */}
           <div className="flex items-center gap-2 min-w-0">
-            <div className="inline-flex items-center h-9 rounded-[6px] border border-border bg-muted/25 p-1 gap-0.5">
-              <IconButton onClick={goPrevious} aria-label="Anterior" className="h-7 w-7">
-                <ChevronLeft />
-              </IconButton>
-              <span className="px-2 min-w-[120px] md:min-w-[170px] text-center text-[14px] font-medium text-foreground capitalize tracking-tight">
+            <div className="inline-flex items-center bg-muted rounded-[6px] border border-border p-0.5">
+              <button
+                onClick={goPrevious}
+                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                aria-label="Anterior"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="px-2 min-w-[120px] md:min-w-[170px] text-center text-[15px] font-semibold text-foreground capitalize tracking-tight">
                 {periodLabel}
               </span>
-              <IconButton onClick={goNext} aria-label="Próximo" className="h-7 w-7">
-                <ChevronRight />
-              </IconButton>
+              <button
+                onClick={goNext}
+                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                aria-label="Próximo"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
             </div>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={goToToday}
-              className="h-9 px-3 rounded-[6px] text-[14px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/35 transition-colors"
+              className="h-7 px-2 text-[12px] text-muted-foreground hover:text-foreground"
             >
               Hoje
-            </button>
+            </Button>
           </div>
 
           {/* RIGHT: View modes + primary action */}
@@ -466,14 +474,14 @@ export default function InternalAgenda() {
               collapsedGroups={collapsedGroups}
               setCollapsedGroups={setCollapsedGroups}
             />
-            <button
-              type="button"
+            <Button
+              size="sm"
               onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-[6px] bg-foreground text-background text-[14px] font-medium hover:bg-foreground/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/15"
+              className="h-8 gap-1.5 bg-foreground text-background hover:bg-foreground/90"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-3.5 w-3.5" />
               Novo evento
-            </button>
+            </Button>
           </div>
         </div>
       </motion.header>
@@ -610,18 +618,41 @@ export default function InternalAgenda() {
 /* ═══ Sub-components ═══ */
 
 function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: (v: CalendarViewMode) => void }) {
+  const options: Array<{ value: CalendarViewMode; label: string; icon: typeof CalendarIcon }> = [
+    { value: 'week', label: 'Semana', icon: CalendarDays },
+    { value: 'month', label: 'Mês', icon: CalendarIcon },
+    { value: 'agenda', label: 'Lista', icon: List },
+  ];
+
   return (
-    <SegmentedControl<CalendarViewMode>
-      size="sm"
-      value={value}
-      onValueChange={onChange}
-      aria-label="Modo de visualização"
-      options={[
-        { value: 'week', label: 'Semana', icon: <CalendarDays /> },
-        { value: 'month', label: 'Mês', icon: <CalendarIcon /> },
-        { value: 'agenda', label: 'Lista', icon: <List /> },
-      ]}
-    />
+    <div className={cn(
+      'inline-flex items-center gap-1 p-1 h-9',
+      'bg-muted',
+      'rounded-[6px] border border-border',
+    )}>
+      {options.map((opt) => {
+        const Icon = opt.icon;
+        const active = value === opt.value;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onChange(opt.value)}
+            className={cn(
+              'flex items-center gap-1.5 h-7 px-3 rounded-[6px]',
+              'text-[12.5px] font-medium transition-all duration-150',
+              active
+                ? 'bg-background text-foreground shadow-sm border border-border'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+            aria-pressed={active}
+          >
+            <Icon className="h-4 w-4" />
+            <span className="hidden sm:inline">{opt.label}</span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -748,20 +779,20 @@ function FiltersPopover({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
           className={cn(
-            'inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-[14px] font-medium transition-colors',
-            'hover:bg-muted/35',
+            'h-8 gap-1.5 px-2.5 text-[12px]',
             activeFilterCount > 0 ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
           )}
         >
-          <SlidersHorizontal className="h-4 w-4" />
+          <SlidersHorizontal className="h-3.5 w-3.5" />
           Filtros
           {activeFilterCount > 0 && (
             <span className="font-mono-data tabular-nums text-foreground">· {activeFilterCount}</span>
           )}
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[260px] p-0 rounded-[6px]">
         <div className="flex items-center justify-between h-9 px-3 border-b border-border">
