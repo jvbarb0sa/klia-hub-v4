@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { TeamMember } from '@/types';
 import { Plus, Search, Users, X, List, LayoutGrid } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 const OVERLOAD_THRESHOLD = 4;
 

@@ -29,6 +29,7 @@ import { calculateClientRelationshipPulse, type ClientRelationshipPulse } from '
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 type SortKey = 'company' | 'name' | 'projects' | 'health' | 'relationship';
 type SortDir = 'asc' | 'desc';
