@@ -24,6 +24,7 @@ import {
   Mail, Search, Send, ShieldCheck, ShieldOff, ShieldAlert, Pencil,
   Trash2, UserPlus, Phone, Users, CheckCircle2, Clock, Ban,
 } from 'lucide-react';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 const statusTabs: { value: string; label: string; icon: typeof Users }[] = [
   { value: 'all', label: 'Todos', icon: Users },
