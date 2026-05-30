@@ -133,15 +133,10 @@ const InternalTeam = () => {
 
   return (
     <div className="p-5 md:p-7 space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28 }}
-        className="flex items-end justify-between border-b border-border pb-3"
-      >
-        <div>
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Equipe</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
+      <InternalPageHeader
+        title="Equipe"
+        meta={
+          <span className="font-mono-data">
             <span className="tabular-nums text-foreground">{teamMembers.length}</span> membros
             <span className="text-muted-foreground/60"> · </span>
             <span className="tabular-nums text-foreground">{activeCount}</span> com etapa ativa
@@ -157,12 +152,14 @@ const InternalTeam = () => {
                 <span className="tabular-nums text-muted-foreground">{idleCount}</span> sem etapas ativas
               </>
             )}
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setOpen(true)} className="h-7 gap-1.5 rounded-[6px] text-[12px]">
-          <Plus className="h-3.5 w-3.5" /> Adicionar membro
-        </Button>
-      </motion.div>
+          </span>
+        }
+        actions={
+          <Button size="sm" onClick={() => setOpen(true)} className="h-8 gap-1.5">
+            <Plus className="h-3.5 w-3.5" /> Adicionar membro
+          </Button>
+        }
+      />
 
       {teamMembers.length > 0 && (
         <>

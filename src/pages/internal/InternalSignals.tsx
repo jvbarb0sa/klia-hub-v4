@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion';
 import { SignalsCenter } from '@/components/dashboard/SignalsCenter';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
+import { motion } from 'framer-motion';
 
 const InternalSignals = () => {
   return (
@@ -9,16 +10,10 @@ const InternalSignals = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
     >
-      <header className="flex items-end justify-between border-b border-border pb-3">
-        <div>
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
-            Central de Sinais
-          </h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5">
-            Todos os sinais operacionais acionáveis em um só lugar.
-          </p>
-        </div>
-      </header>
+      <InternalPageHeader
+        title="Central de Sinais"
+        subtitle="Todos os sinais operacionais acionáveis em um só lugar."
+      />
       <SignalsCenter full />
     </motion.div>
   );
