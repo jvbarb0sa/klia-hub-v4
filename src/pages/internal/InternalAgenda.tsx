@@ -29,7 +29,7 @@ import { NewEventDialog, NewEventPayload } from '@/components/agenda/NewEventDia
 import { AgendaDiagnosticsPanel } from '@/components/agenda/AgendaDiagnosticsPanel';
 import { useAgendaEnrichment } from '@/hooks/useAgendaEnrichment';
 import { useAgendaInsights } from '@/hooks/useAgendaInsights';
-import { InsightsBar } from '@/components/agenda/InsightsBar';
+
 import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
