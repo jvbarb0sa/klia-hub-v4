@@ -23,7 +23,6 @@ import { ProjectCostAccordion } from '@/components/costs/ProjectCostAccordion';
 import { exportCostsPdf } from '@/components/costs/CostPdfExport';
 import { useCostInsights } from '@/hooks/useCostInsights';
 import { DollarSign, Search, X, Download, ChevronDown } from 'lucide-react';
-import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 const statusOptions: { value: CostStatus; label: string }[] = [
   { value: 'pending', label: 'Pendente' },
@@ -192,15 +191,15 @@ const InternalCosts = () => {
 
   return (
     <div className="p-5 md:p-7 space-y-5">
-      <InternalPageHeader
-        title="Custos e compras"
-        meta={
-          costs.length > 0 ? (
-            <span className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-mono-data text-foreground">{formatCurrency(headerSummary.pending)}</span>
+      <div className="flex items-end justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Custos e compras</h1>
+          {costs.length > 0 ? (
+            <p className="text-xs text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
+              <span className="font-mono-data">{formatCurrency(headerSummary.pending)}</span>
               <span>pendentes</span>
               <span className="text-border" aria-hidden>·</span>
-              <span className="font-mono-data text-foreground">{formatCurrency(headerSummary.approved)}</span>
+              <span className="font-mono-data">{formatCurrency(headerSummary.approved)}</span>
               <span>aprovados</span>
               {headerSummary.overBudget > 0 && (
                 <>
@@ -209,31 +208,29 @@ const InternalCosts = () => {
                   <span>{headerSummary.overBudget === 1 ? 'projeto' : 'projetos'} acima de 80% do orçamento</span>
                 </>
               )}
-            </span>
+            </p>
           ) : (
-            'Nenhum lançamento ainda'
-          )
-        }
-        actions={
-          costs.length > 0 ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="text-xs gap-1.5 h-8">
-                  <Download className="h-3 w-3" /> Exportar <ChevronDown className="h-3 w-3 opacity-60" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-40">
-                <DropdownMenuItem onClick={exportCSV} className="text-xs">
-                  Exportar CSV
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => exportCostsPdf(costs, projects)} className="text-xs">
-                  Exportar PDF
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : null
-        }
-      />
+            <p className="text-xs text-muted-foreground mt-1">Nenhum lançamento ainda</p>
+          )}
+        </div>
+        {costs.length > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" size="sm" className="text-xs gap-1.5 h-8">
+                <Download className="h-3 w-3" /> Exportar <ChevronDown className="h-3 w-3 opacity-60" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuItem onClick={exportCSV} className="text-xs">
+                Exportar CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => exportCostsPdf(costs, projects)} className="text-xs">
+                Exportar PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
 
 
       {/* Hero Panel */}

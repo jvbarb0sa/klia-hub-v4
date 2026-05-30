@@ -34,7 +34,6 @@ import {
   Briefcase, Shield, Clock, Wallet, BarChart3,
   FileCheck, Brain, GanttChart, MapPin,
 } from 'lucide-react';
-import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 /* Lazy: Leaflet (~83KB) só carrega quando o bloco do mapa entra em view. */
 const ProjectMap = lazy(() =>
@@ -272,33 +271,36 @@ const InternalDashboard = () => {
     <div className="p-5 md:p-7 space-y-5">
 
       {/* ═══════════ 1. CONTEXT STRIP ═══════════ */}
-      <InternalPageHeader
-        title="Painel operacional"
-        meta={
-          <>
+      <motion.div
+        className="flex items-center justify-between gap-4 pb-1"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+      >
+        <div className="min-w-0">
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
+            Painel operacional
+          </h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5 truncate">
             {firstName} · {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · {activeProjects.length} obra{activeProjects.length !== 1 ? 's' : ''} ativa{activeProjects.length !== 1 ? 's' : ''}
             {needsAttention.length > 0 && ` · ${needsAttention.length} exige${needsAttention.length > 1 ? 'm' : ''} atenção`}
-          </>
-        }
-        actions={
-          (onlineUsers.size > 0 || todayCalls.length > 0) ? (
-            <div className="hidden md:flex items-center gap-3 text-[11px] text-muted-foreground font-mono-data">
-              {onlineUsers.size > 0 && (
-                <span className="flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
-                  <span className="text-foreground font-semibold">{onlineUsers.size}</span> online
-                </span>
-              )}
-              {todayCalls.length > 0 && (
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="h-3 w-3" />
-                  <span className="text-foreground font-semibold">{todayCalls.length}</span> hoje
-                </span>
-              )}
-            </div>
-          ) : null
-        }
-      />
+          </p>
+        </div>
+        <div className="hidden md:flex items-center gap-3 text-[11px] text-muted-foreground font-mono-data shrink-0">
+          {onlineUsers.size > 0 && (
+            <span className="flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
+              <span className="text-foreground font-semibold">{onlineUsers.size}</span> online
+            </span>
+          )}
+          {todayCalls.length > 0 && (
+            <span className="flex items-center gap-1.5">
+              <Calendar className="h-3 w-3" />
+              <span className="text-foreground font-semibold">{todayCalls.length}</span> hoje
+            </span>
+          )}
+        </div>
+      </motion.div>
 
       {/* ═══════════ 2. SMART KPI CARDS ═══════════ */}
       <motion.div

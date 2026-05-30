@@ -29,7 +29,6 @@ import { calculateClientRelationshipPulse, type ClientRelationshipPulse } from '
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
-import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 type SortKey = 'company' | 'name' | 'projects' | 'health' | 'relationship';
 type SortDir = 'asc' | 'desc';
@@ -421,10 +420,10 @@ export default function InternalClients() {
 
   return (
     <div className="p-5 md:p-7 space-y-6">
-      <InternalPageHeader
-        title="Empresas"
-        meta={
-          <span className="font-mono-data">
+      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
+        <div>
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Empresas</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
             <span className="tabular-nums text-foreground">{clients.length}</span> empresas
             <span className="text-muted-foreground/60"> · </span>
             <span className="tabular-nums text-foreground">{totalProjects}</span> obras
@@ -440,16 +439,14 @@ export default function InternalClients() {
                 <span className="tabular-nums text-muted-foreground">{clientsWithoutProject}</span> sem obra
               </>
             )}
-          </span>
-        }
-        actions={
-          <Button onClick={() => setCreateOpen(true)} size="sm" className="h-8 gap-1.5">
-            <Plus className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Nova empresa</span>
-            <span className="sm:hidden">Nova</span>
-          </Button>
-        }
-      />
+          </p>
+        </div>
+        <Button onClick={() => setCreateOpen(true)} size="sm" className="h-8 gap-1.5">
+          <Plus className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Nova empresa</span>
+          <span className="sm:hidden">Nova</span>
+        </Button>
+      </motion.div>
 
       {/* Revenue strip */}
       <RevenueStrip />

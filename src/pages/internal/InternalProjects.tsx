@@ -13,7 +13,6 @@ import { DeleteProjectDialog } from '@/components/projects/DeleteProjectDialog';
 import { getClient } from '@/stores/clientStore';
 import { Plus, Search, ArrowUpDown } from 'lucide-react';
 import type { Project } from '@/types';
-import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 type SortKey = 'name' | 'client' | 'status' | 'progress' | 'budget' | 'deadline';
 
@@ -83,23 +82,22 @@ const InternalProjects = () => {
 
   return (
     <div className="p-5 md:p-7 space-y-4">
-      <InternalPageHeader
-        title="Projetos"
-        meta={
-          <>
+      {/* Header denso single-row */}
+      <div className="flex items-end justify-between gap-4 pb-1">
+        <div className="min-w-0">
+          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Projetos</h1>
+          <p className="text-[12px] text-muted-foreground mt-0.5">
             <span className="font-mono-data text-foreground font-semibold">{projects.length}</span> obras
             {activeOrCooling > 0 && <> · <span className="font-mono-data text-foreground font-semibold">{activeOrCooling}</span> em andamento</>}
             {riskCount > 0 && <> · <span className="font-mono-data text-status-warning font-semibold">{riskCount}</span> exige{riskCount > 1 ? 'm' : ''} atenção</>}
-          </>
-        }
-        actions={
-          <Button className="gap-1.5 h-8" size="sm" onClick={() => setWizardOpen(true)}>
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Nova obra</span>
-            <span className="sm:hidden">Nova</span>
-          </Button>
-        }
-      />
+          </p>
+        </div>
+        <Button className="gap-1.5 h-[32px]" size="sm" onClick={() => setWizardOpen(true)}>
+          <Plus className="h-4 w-4" />
+          <span className="hidden sm:inline">Nova obra</span>
+          <span className="sm:hidden">Nova</span>
+        </Button>
+      </div>
 
       {projects.length === 0 ? (
         <div className="rounded-[6px] border border-border bg-card px-6 py-10 text-center">
