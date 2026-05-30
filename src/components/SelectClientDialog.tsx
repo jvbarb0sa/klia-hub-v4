@@ -10,7 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useClientsQuery } from '@/hooks/useSupabaseData';
-import { Search, Building2, ShieldAlert } from 'lucide-react';
+import { Search, Building2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface SelectClientDialogProps {
@@ -29,7 +29,7 @@ export function SelectClientDialog({
   allowedClientIds,
   onConfirm,
   title = 'Visualizar como cliente',
-  description = 'O Portal do Cliente só carrega dados de UM cliente por vez. Escolha qual obra de cliente deseja visualizar.',
+  description = 'Escolha o cliente que deseja visualizar.',
 }: SelectClientDialogProps) {
   const { data: clients = [], isLoading } = useClientsQuery();
   const [search, setSearch] = useState('');
@@ -64,17 +64,10 @@ export function SelectClientDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md rounded-[6px] p-0">
         <DialogHeader className="border-b border-border px-5 py-4">
-          <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] bg-muted">
-              <ShieldAlert className="h-4 w-4 text-muted-foreground" />
-            </div>
-            <div className="min-w-0">
-              <DialogTitle className="text-[14px] font-semibold leading-tight">{title}</DialogTitle>
-              <DialogDescription className="mt-1 text-[12px] leading-snug text-muted-foreground">
-                {description}
-              </DialogDescription>
-            </div>
-          </div>
+          <DialogTitle className="text-[14px] font-semibold leading-tight">{title}</DialogTitle>
+          <DialogDescription className="mt-1 text-[12px] leading-snug text-muted-foreground">
+            {description}
+          </DialogDescription>
         </DialogHeader>
 
         <div className="px-5 pt-4">
