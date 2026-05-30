@@ -24,6 +24,7 @@ import {
   Mail, Search, Send, ShieldCheck, ShieldOff, ShieldAlert, Pencil,
   Trash2, UserPlus, Phone, Users, CheckCircle2, Clock, Ban,
 } from 'lucide-react';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 const statusTabs: { value: string; label: string; icon: typeof Users }[] = [
   { value: 'all', label: 'Todos', icon: Users },
@@ -177,14 +178,11 @@ export default function InternalUsers() {
   const bannedCount = users.filter(u => u.status === 'banned').length;
 
   return (
-    <div className="p-5 md:p-8 space-y-5">
-      {/* Dense single-line header */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
-        <div className="flex items-baseline gap-4 flex-wrap">
-          <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
-            Usuários
-          </h1>
-          <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
+    <div className="p-5 md:p-7 space-y-5">
+      <InternalPageHeader
+        title="Usuários"
+        meta={
+          <span className="flex items-center gap-2 flex-wrap">
             <span><span className="font-mono-data text-foreground">{isLoading ? '–' : totalUsers}</span> total</span>
             <span className="text-border">·</span>
             <span><span className="font-mono-data text-foreground">{isLoading ? '–' : activeCount}</span> ativos</span>
@@ -196,13 +194,15 @@ export default function InternalUsers() {
                 <span><span className="font-mono-data text-destructive">{bannedCount}</span> suspensos</span>
               </>
             )}
-          </div>
-        </div>
-        <Button onClick={() => setWizardOpen(true)} size="sm" className="h-8 gap-1.5 rounded-[6px] self-start md:self-auto">
-          <UserPlus className="h-3.5 w-3.5" />
-          Convidar usuário
-        </Button>
-      </div>
+          </span>
+        }
+        actions={
+          <Button onClick={() => setWizardOpen(true)} size="sm" className="h-8 gap-1.5">
+            <UserPlus className="h-3.5 w-3.5" />
+            Convidar usuário
+          </Button>
+        }
+      />
 
       {/* Status filter chips */}
       <div className="flex items-center gap-1 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0">

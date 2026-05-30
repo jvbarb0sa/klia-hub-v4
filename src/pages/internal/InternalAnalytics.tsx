@@ -28,6 +28,7 @@ import {
   TrendingUp, Wallet, AlertTriangle, X, Activity, Zap, Target, Sparkles,
 } from 'lucide-react';
 import { AIAnalyticsTab } from '@/components/dashboard/AIAnalyticsTab';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 type PeriodPreset = 'all' | '7d' | '30d' | '90d' | 'ytd' | 'custom';
 
@@ -157,27 +158,29 @@ const InternalAnalytics = () => {
 
   return (
     <div className="p-5 md:p-7 space-y-6">
-      <div className="flex items-end justify-between border-b border-border pb-3 gap-4 flex-wrap">
-        <div>
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Análises</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
+      <InternalPageHeader
+        title="Análises"
+        meta={
+          <span className="font-mono-data">
             <span className="tabular-nums text-foreground">{projects.length}</span> projetos
             <span className="text-border"> · </span>
             <span className="tabular-nums text-foreground">{filteredCosts.length}</span> custos no período
-          </p>
-        </div>
-        <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
-          <SelectTrigger className="w-[220px] h-8 text-[13px]">
-            <SelectValue placeholder="Selecione um projeto" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos os projetos</SelectItem>
-            {projects.map(p => (
-              <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+          </span>
+        }
+        actions={
+          <Select value={selectedProjectId} onValueChange={setSelectedProjectId}>
+            <SelectTrigger className="w-[220px] h-8 text-[13px]">
+              <SelectValue placeholder="Selecione um projeto" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos os projetos</SelectItem>
+              {projects.map(p => (
+                <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        }
+      />
 
       {/* Period presets + custom date */}
       <div className="flex flex-wrap items-center gap-1.5">
