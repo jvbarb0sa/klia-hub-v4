@@ -5,6 +5,7 @@ import { GanttChart } from '@/components/GanttChart';
 import { MobileTimelineFeed } from '@/components/MobileTimelineFeed';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 const InternalTimeline = () => {
   const { clients } = useClientStore();

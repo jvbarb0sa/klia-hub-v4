@@ -28,6 +28,7 @@ import {
   TrendingUp, Wallet, AlertTriangle, X, Activity, Zap, Target, Sparkles,
 } from 'lucide-react';
 import { AIAnalyticsTab } from '@/components/dashboard/AIAnalyticsTab';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 type PeriodPreset = 'all' | '7d' | '30d' | '90d' | 'ytd' | 'custom';
 

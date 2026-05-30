@@ -23,6 +23,7 @@ import { ProjectCostAccordion } from '@/components/costs/ProjectCostAccordion';
 import { exportCostsPdf } from '@/components/costs/CostPdfExport';
 import { useCostInsights } from '@/hooks/useCostInsights';
 import { DollarSign, Search, X, Download, ChevronDown } from 'lucide-react';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 const statusOptions: { value: CostStatus; label: string }[] = [
   { value: 'pending', label: 'Pendente' },

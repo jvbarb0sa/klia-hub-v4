@@ -52,6 +52,7 @@ import { Sparkline } from '@/components/dashboard/Sparkline';
 import { TrendingUp, TrendingDown, Minus, Rocket, Building2, Image as ImageIcon, FolderOpen, History, ListChecks, Trash2 } from 'lucide-react';
 import { useGsapContext, useScrollReveal } from '@/hooks/useGsap';
 import { gsap } from '@/lib/gsapSetup';
+import { InternalPageHeader } from '@/components/InternalPageHeader';
 
 type SocialStatus = 'briefing' | 'production' | 'waiting_approval' | 'approved' | 'ready' | 'posted';
 type SocialChannel = 'instagram' | 'linkedin' | 'both';
