@@ -1,108 +1,77 @@
-## Objetivo
+## Diagnóstico da tela atual (`SelectClientGate` + `SelectClientDialog`)
 
-Não melhorar uma tela. **Unificar a linguagem de todos os controles** do painel interno e do portal do cliente, para que tudo pareça sair da mesma fábrica.
+Hoje a tela é uma "card-com-aviso-genérico-de-IA":
 
-Regra-mestre: preservar arquitetura, fluxos e layouts. Só consolidar componentes, estados e tokens. Subtração antes de adição.
+- **UX quebrada:** o usuário interno cai numa tela só para clicar em outro botão que abre um **dialog** que mostra a lista. São **2 cliques + modal por cima** para uma decisão única e óbvia.
+- **CTA laranja gigante** ocupando metade do card → viola `anti-ai-ui-rules` (CTA com peso decorativo, laranja sem intenção operacional).
+- **Ícone azulado dentro de quadrado cinza** no canto → padrão "AI empty state" — sem função, só decoração.
+- **Cópia paternalista** ("O Portal do Cliente só carrega dados de UM cliente por vez…") explicando arquitetura interna em vez de só pedir a ação.
+- **Sem busca, sem teclado, sem preview** — não é Linear/Vercel/Stripe, é template.
+- Card flutuando isolado em fundo cinza vazio → desperdício de viewport, sem densidade.
 
----
+## Norte do refino (modo editorial, sem redesign)
 
-## Contrato visual (fonte de verdade)
+Aplicar `editorial-refinement-mandate` + `anti-ai-ui-rules` + `client-portal-baseline`:
+- Subtração antes de adição.
+- Zero laranja decorativo.
+- Densidade alta, hierarquia tipográfica curta.
+- Lista **inline na própria tela** (não abrir dialog em cima).
+- Tratar como um **command-palette/picker**, não um "alert card".
 
-**Alturas (3 únicas):**
-- `control-sm` = 36px → chips, icon buttons compactos
-- `control-md` = 44px → inputs, selects, search, segmented, botão secundário
-- `control-lg` = 48px → CTA principal quando necessário
+## Plano
 
-**Radius:** `rounded-[6px]` em todos. Zero `rounded-full` no painel.
+### 1. `SelectClientGate.tsx` — vira o próprio picker (substitui o dialog intermediário)
 
-**Tipografia:**
-- Controles: `text-[14px] font-medium`
-- Inputs: `text-[14px]`
-- Labels auxiliares: `text-xs uppercase tracking-[0.12em] text-muted-foreground`
-- Placeholder: `text-muted-foreground/45`
-- Counters em chips: `text-muted-foreground/65`
+Layout em coluna centrada, largura `max-w-lg`, sem card decorativo flutuando:
 
-**Estados (iguais em tudo):**
-- Default: `bg-background border-border text-foreground`
-- Subtle: `bg-muted/25`
-- Hover: `bg-muted/35` + `border-foreground/20`
-- Active filter/chip: `bg-foreground text-background`
-- Active segmented item: `bg-background text-foreground shadow-sm`
-- Focus: `ring-2 ring-primary/15 border-primary/50`
-- Disabled: `bg-muted/20 text-muted-foreground/40`
+```text
+┌─────────────────────────────────────────────┐
+│  Selecionar cliente                         │  ← H1 text-[15px] font-semibold
+│  Escolha o cliente que deseja visualizar.   │  ← text-[12px] muted
+│                                             │
+│  [🔎  Buscar cliente…                    ]  │  ← SearchInput h-9, autoFocus
+│                                             │
+│  ─────────────────────────────────────────  │
+│  Construtora ABC          João Silva     ›  │  ← linha h-10, hover bg-muted/40
+│  Engemax                  Maria Souza    ›  │
+│  Vértice Engenharia       Pedro Lima     ›  │
+│  …                                          │
+│  ─────────────────────────────────────────  │
+│                                             │
+│  ← Voltar ao Portal Interno     ⌘K · Esc    │  ← footer text-[11px]
+└─────────────────────────────────────────────┘
+```
 
-**Ícones:** `lucide-react`, 16px em controles, 18px em CTA, stroke 1.75.
+Regras:
+- **Sem** o quadrado-com-ícone-shield (remover de vez — é estética de IA).
+- **Sem** CTA laranja. A própria linha do cliente é o CTA: 1 clique = entra.
+- **Sem** título "Selecione um cliente" em peso bold gigante; usar hierarquia plana do portal cliente baseline (text-[15px]).
+- Cópia enxuta: "Escolha o cliente que deseja visualizar." (sem explicar arquitetura).
+- Para cliente real com múltiplos vínculos: mesma tela, mesmo picker, só o título muda para "Escolha qual conta acessar".
+- "Voltar ao Portal Interno" vira link discreto no rodapé (não botão), só aparece para internos.
+- Atalhos: `↑/↓` navega, `Enter` confirma, `Esc` volta (interno) / no-op (cliente). Mostrar dica `↵` na linha em hover.
 
-**Cor de ação:** painel interno = CTA **preto** (foreground). Laranja reservado a marca, status crítico e auth/login. (Coerente com mem://design/anti-ai-ui-rules.)
+### 2. `SelectClientDialog.tsx` — mantém, mas usado só pelo `PortalSwitcher`
 
----
+O dialog continua existindo para o fluxo "trocar de cliente já dentro do portal" (acionado pelo `PortalSwitcher` na sidebar). Lá ele faz sentido (overlay sobre contexto). **Nenhuma alteração funcional**, apenas:
+- Remover o quadrado-ícone `ShieldAlert` do header (mesma razão anti-AI).
+- Encurtar a description default para uma linha.
 
-## Componentes base a consolidar
+### 3. Não tocar
 
-Tudo dentro de `src/components/ui/` + uma camada nova `src/components/ui/controls/`:
+- `PortalSwitcher`, `AuthProvider`, roteamento, lógica de `activeClientId`.
+- Cliente real com 1 vínculo continua nunca caindo no gate (já resolvido no `PortalSwitcher`).
+- Sem alteração em tokens, sem novo componente fora de `controls/` (reusa `SearchInput` da camada já criada na Rodada 1).
 
-1. `Button` (já existe) — revisar variantes, garantir h-9/h-11/h-12, remover sombras pesadas.
-2. `IconButton` (novo) — 36/40px, square, ghost/solid.
-3. `Input` / `SearchInput` (novo wrapper sobre Input com ícone + clear).
-4. `Select` (já existe) — alinhar h-11, hover, menu items h-9.
-5. `FilterChip` (novo) — substitui todos os "pills de status" espalhados.
-6. `PeriodChips` (novo, composição de FilterChip + label) — usado em Agenda, Timeline, Dashboard.
-7. `SegmentedControl` (novo) — Semana/Mês/Lista, Lista/Grid, Cliente/Equipe.
-8. `Toolbar` (novo container) — gap, alinhamento e divisórias padronizadas.
-9. `Badge` — revisar para não competir com FilterChip.
+## Arquivos afetados
 
-Cada um com API mínima: `size`, `variant`, `state` quando aplicável. Sem cores hardcoded — só tokens semânticos.
+- `src/components/client/SelectClientGate.tsx` — reescrito (picker inline).
+- `src/components/SelectClientDialog.tsx` — limpeza visual mínima (remove ícone-quadrado, encurta copy).
 
----
+## Critério de aceite (rubrica ≥4/5)
 
-## Escopo das fases
-
-**Fase 1 — Inventário (sem editar)**
-Mapear, via grep, todos os locais com:
-- `h-8|h-10|h-12` em controles
-- `rounded-full` no painel
-- Chips/segmented inline duplicados
-- Selects estilizados localmente
-- Botões com classes próprias
-
-Saída: lista curta de hotspots por página.
-
-**Fase 2 — Criar/consertar componentes base**
-Implementar `FilterChip`, `SegmentedControl`, `IconButton`, `SearchInput`, `Toolbar`. Ajustar `Button`, `Input`, `Select`, `Badge` para o contrato. Tudo respeitando o teste `src/test/design-system.test.ts`.
-
-**Fase 3 — Migrar páginas (uma por vez, PRs mentais separados)**
-Ordem proposta (alto impacto primeiro):
-1. Agenda (Semana/Mês/Lista + Novo evento + filtros)
-2. Equipe (filtros Todos/Convidados/Ativos/Suspensos + busca + selects)
-3. Projetos (status tabs + Lista/Grid + busca)
-4. Timeline (período + filtros)
-5. Dashboard interno
-6. Clientes (empresas)
-7. Portal do cliente (Documentos, Aprovações, Tickets, Projetos)
-
-Em cada página: trocar markup local pelos componentes base. **Não mudar layout, não mudar fluxo.**
-
-**Fase 4 — QA visual + congelar**
-Checklist de consistência (altura, hover, focus, ativo, radius). Atualizar `mem://design/anti-ai-ui-rules` com a regra: "controles só via componentes base de `ui/controls/`".
-
----
-
-## O que NÃO faremos
-
-- Não redesenhar telas, hero, cards de conteúdo, gráficos.
-- Não mexer em business logic, hooks, edge functions.
-- Não introduzir nova lib de UI.
-- Não trocar paleta nem tipografia.
-- Não mexer em mobile rules / safe-areas já travadas.
-
----
-
-## Proposta de execução agora
-
-Esse trabalho é grande demais para uma única rodada. Sugiro fatiar assim e você aprovar:
-
-- **Rodada 1 (esta):** Fase 1 (inventário curto) + Fase 2 (criar `FilterChip`, `SegmentedControl`, `IconButton`, `SearchInput`, `Toolbar` + ajustes em `Button`/`Input`/`Select`). Sem migrar nenhuma página ainda. Entrego os componentes prontos e documento como usar.
-- **Rodada 2:** Migrar **Agenda** inteira para os componentes novos (caso piloto, mais bagunçado hoje).
-- **Rodada 3+:** Você escolhe a próxima página, vamos uma por uma.
-
-Confirma esse fatiamento? Posso começar pela Rodada 1.
+- Zero quadrado-ícone-decorativo, zero CTA laranja na tela.
+- 1 clique do gate até estar dentro do portal (antes: 2 cliques + modal).
+- Busca focada por padrão, teclado funcional (↑↓ Enter Esc).
+- Tipografia/densidade idênticas ao baseline do Portal do Cliente (text-[15px]/12px, radius 6px, h-9).
+- Passa leitura "não parece IA": sem decoração, sem laranja gratuito, sem cópia explicando arquitetura.
