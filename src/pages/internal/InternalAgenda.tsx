@@ -29,7 +29,7 @@ import { NewEventDialog, NewEventPayload } from '@/components/agenda/NewEventDia
 import { AgendaDiagnosticsPanel } from '@/components/agenda/AgendaDiagnosticsPanel';
 import { useAgendaEnrichment } from '@/hooks/useAgendaEnrichment';
 import { useAgendaInsights } from '@/hooks/useAgendaInsights';
-import { InsightsBar } from '@/components/agenda/InsightsBar';
+
 import {
   CalendarEvent, CalendarViewMode, EventType, ManualEventType,
   EVENT_TYPE_TOKENS,
@@ -486,15 +486,6 @@ export default function InternalAgenda() {
         </div>
       </motion.header>
 
-      {/* ═══ INSIGHTS BAR (Fase 4) ═══ */}
-      <InsightsBar
-        insights={insights}
-        periodLabel={periodLabel}
-        executive={executive}
-        onToggleExecutive={() => setExecutive((v) => !v)}
-        onFocusOverdue={focusOverdue}
-        onFocusPending={focusPending}
-      />
 
       {/* ═══ BODY: SIDEBAR + VIEW ═══ */}
       <div className="flex-1 flex min-h-0">
