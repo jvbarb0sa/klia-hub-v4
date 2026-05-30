@@ -350,10 +350,10 @@ function InternalDesktopHeader() {
   const { profile } = useAuth();
 
   return (
-    <header className="hidden md:flex h-[52px] border-b border-border bg-card shrink-0 items-center justify-between px-7 gap-4"
-      style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
-    >
-      <div className="flex-1" />
+    <header className="hidden md:flex h-11 border-b border-border bg-card shrink-0 items-center justify-between px-7 gap-4">
+      <div className="flex-1 min-w-0 truncate">
+        <Breadcrumbs />
+      </div>
       <div className="flex items-center gap-3">
         <CommandPalette basePath="/internal" />
         <NotificationDropdown basePath="/internal" />
@@ -361,7 +361,7 @@ function InternalDesktopHeader() {
           <UserAvatar
             avatarUrl={profile?.avatar_url}
             name={profile?.full_name}
-            className="h-9 w-9 rounded-full cursor-pointer"
+            className="h-7 w-7 rounded-full cursor-pointer"
             initialsClassName="text-[11px]"
           />
         </Link>
