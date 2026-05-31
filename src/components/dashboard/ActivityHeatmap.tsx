@@ -495,16 +495,89 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
 }
 
 /* ── sub: hero metric ── */
-function Metric({ label, value, sub }: { label: string; value: string; sub: React.ReactNode }) {
+function Metric({
+  label, value, sub, viz,
+}: { label: string; value: string; sub: React.ReactNode; viz?: React.ReactNode }) {
   return (
-    <div className="px-4 first:pl-0 last:pr-0 py-1">
+    <div className="px-4 first:pl-0 last:pr-0 py-1 min-w-[120px]">
       <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70">
         {label}
       </p>
-      <p className="text-[15px] font-semibold text-foreground tabular-nums leading-tight mt-0.5">
-        {value}
-      </p>
-      <p className="text-[10px] mt-0.5 leading-tight">{sub}</p>
+      <div className="flex items-baseline gap-2 mt-0.5">
+        <p className="text-[15px] font-semibold text-foreground tabular-nums leading-tight">
+          {value}
+        </p>
+        {viz ? <div className="flex-1 min-w-0">{viz}</div> : null}
+      </div>
+      <p className="text-[10px] mt-1 leading-tight">{sub}</p>
+    </div>
+  );
+}
+
+/* ── sub: sparkline 30 dias ── */
+function Sparkline({ values }: { values: number[] }) {
+  const max = Math.max(1, ...values);
+  const hasAny = values.some((v) => v > 0);
+  return (
+    <div className="flex items-end gap-[1.5px] h-[18px]" aria-hidden>
+      {values.map((v, i) => (
+        <span
+          key={i}
+          className={cn(
+            'w-[2px] rounded-[0.5px]',
+            !hasAny ? 'bg-muted/50'
+              : v === 0 ? 'bg-foreground/8'
+              : 'bg-foreground/60',
+          )}
+          style={{ height: Math.max(1.5, (v / max) * 18) }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ── sub: 7 pontinhos do streak ── */
+function StreakDots({ data }: { data: { date: Date; total: number }[] }) {
+  return (
+    <div className="flex items-center gap-[3px]" aria-hidden>
+      {data.map((d, i) => {
+        const active = d.total > 0;
+        const isToday = i === data.length - 1;
+        return (
+          <span
+            key={i}
+            title={`${format(d.date, "d 'de' MMM", { locale: ptBR })} · ${d.total}`}
+            className={cn(
+              'w-[6px] h-[6px] rounded-full',
+              active ? 'bg-foreground/85' : 'bg-foreground/15',
+              isToday && 'ring-1 ring-foreground/50 ring-offset-1 ring-offset-card',
+            )}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── sub: 7 mini-barras por dia da semana ── */
+function WeekdayMini({ values, best }: { values: number[]; best: number }) {
+  const max = Math.max(1, ...values);
+  const hasAny = values.some((v) => v > 0);
+  return (
+    <div className="flex items-end gap-[2px] h-[18px]" aria-hidden>
+      {values.map((v, i) => (
+        <span
+          key={i}
+          className={cn(
+            'w-[5px] rounded-[1px]',
+            !hasAny ? 'bg-muted/50'
+              : i === best && v > 0 ? 'bg-foreground/85'
+              : v === 0 ? 'bg-foreground/10'
+              : 'bg-foreground/40',
+          )}
+          style={{ height: Math.max(2, (v / max) * 18) }}
+        />
+      ))}
     </div>
   );
 }
