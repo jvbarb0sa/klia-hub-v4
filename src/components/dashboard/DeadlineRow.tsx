@@ -10,12 +10,10 @@ interface DeadlineRowProps {
 }
 
 export function DeadlineRow({ project, daysLeft }: DeadlineRowProps) {
+  void daysLeft; // mantido por compatibilidade; verdade vem da fonte única
   const info = computeDeadline({
     deadline: project.deadline,
     isCompleted: project.status === 'completed',
-    // daysLeft já vem calculado pelo parent — usamos `now` derivado para manter
-    // consistência caso o parent tenha congelado a referência temporal.
-    now: new Date(Date.now() - daysLeft * 0), // no-op; mantém assinatura
   });
   const barColor = deadlineBarClass(info.bucket);
   const toneClass = deadlineToneClass(info.tone);
