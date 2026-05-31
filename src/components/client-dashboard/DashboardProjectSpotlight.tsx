@@ -287,26 +287,6 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
             </span>
           </div>
         </div>
-        {/* Mini progress */}
-        <div className="flex gap-[2px] w-full mb-2.5">
-          {stages.map(stage => {
-            const p = getStageProgressWithChecklist(stage);
-            const eff = p === 100 ? 'completed' : stage.status;
-            const fill =
-              eff === 'completed' ? '100%' : eff === 'in_progress' ? `${p}%` : '0%';
-            const bgClass =
-              eff === 'completed'
-                ? 'bg-foreground'
-                : eff === 'in_progress'
-                  ? 'bg-primary'
-                  : 'bg-transparent';
-            return (
-              <div key={stage.id} className="flex-1 h-[4px] rounded-[2px] bg-border overflow-hidden">
-                <div className={`h-full transition-[width] duration-500 ${bgClass}`} style={{ width: fill }} />
-              </div>
-            );
-          })}
-        </div>
         {stageLabel && (
           <div className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
             <span className={`h-1 w-1 rounded-full ${currentStage ? 'bg-primary' : 'bg-border'}`} aria-hidden />
