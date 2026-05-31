@@ -357,10 +357,6 @@ const InternalDashboard = () => {
         </motion.div>
       </motion.div>
 
-      {/* ═══════════ 2.5 ACTIVITY HEATMAP (12 meses) ═══════════ */}
-      <motion.div variants={fadeUp} initial="hidden" animate="visible">
-        <ActivityHeatmap projects={projects} updates={updates} />
-      </motion.div>
 
       {/* ═══════════ 3. ATTENTION TODAY ═══════════ */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible">
