@@ -177,7 +177,7 @@ const ClientTickets = () => {
     closed: filtered.filter(t => t.status === 'resolved' || t.status === 'closed'),
   }), [filtered]);
 
-  if (!ready) return <PageSkeleton variant="cards" />;
+  if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
     <div className="p-5 md:p-8 space-y-4">

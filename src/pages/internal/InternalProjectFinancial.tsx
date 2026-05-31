@@ -70,7 +70,7 @@ const InternalProjectFinancial = () => {
       </div>
 
       {isLoading ? (
-        <PageSkeleton variant="financial" />
+        <LoadingState variant="financial" audience="internal" />
       ) : (
         <>
           {/* Financial Hero */}

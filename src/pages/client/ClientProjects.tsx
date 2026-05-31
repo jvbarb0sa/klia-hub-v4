@@ -163,7 +163,7 @@ const ClientProjects = () => {
 
   const visibleTabs = statusTabs.filter(t => t.key === 'all' || tabCounts[t.key] > 0);
 
-  if (!ready) return <PageSkeleton variant="cards" />;
+  if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
     <div className="px-5 pt-6 pb-2 space-y-7 md:p-8 md:space-y-6">

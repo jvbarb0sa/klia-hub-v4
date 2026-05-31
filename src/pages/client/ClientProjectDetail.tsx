@@ -99,7 +99,7 @@ const ClientProjectDetail = () => {
   }
 
   if (!ready) {
-    return <PageSkeleton variant="detail" />;
+    return <LoadingState variant="detail" audience="client" />;
   }
 
   if (!project) {

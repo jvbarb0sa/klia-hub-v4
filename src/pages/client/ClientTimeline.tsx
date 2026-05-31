@@ -27,7 +27,7 @@ const ClientTimeline = () => {
   }, []);
 
   if (!ready) {
-    return <PageSkeleton variant="timeline" />;
+    return <LoadingState variant="timeline" audience="client" />;
   }
 
   if (isMobile) {

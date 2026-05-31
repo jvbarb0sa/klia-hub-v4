@@ -54,7 +54,7 @@ const ClientDocuments = () => {
     return docs;
   }, [clientDocuments, filter, search]);
 
-  if (!ready) return <PageSkeleton variant="table" />;
+  if (!ready) return <LoadingState variant="table" audience="client" />;
 
   return (
     <div className="p-5 md:p-7 flex flex-col gap-5">

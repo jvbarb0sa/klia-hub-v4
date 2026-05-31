@@ -44,7 +44,7 @@ export default function ClientProfile() {
     { key: 'security' as const, label: 'Segurança', icon: Shield },
   ];
 
-  if (!ready) return <PageSkeleton variant="profile" />;
+  if (!ready) return <LoadingState variant="profile" audience="client" />;
 
   return (
     <>
