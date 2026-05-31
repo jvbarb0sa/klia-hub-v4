@@ -118,7 +118,6 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
   const done = stages.filter(s => s.status === 'completed' || getStageProgressWithChecklist(s) === 100).length;
   const total = stages.length;
 
-  const deadline = new Date(project.deadline);
   const deadlineInfo = computeDeadline({
     deadline: project.deadline,
     isCompleted: project.status === 'completed',
