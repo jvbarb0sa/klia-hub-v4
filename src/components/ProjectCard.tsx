@@ -2,22 +2,15 @@ import { Link } from 'react-router-dom';
 import { format, differenceInCalendarDays, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getProjectStages, getProjectUpdates } from '@/stores/projectStore';
-import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getClient } from '@/stores/clientStore';
 import { getOperationalInsight, type InsightTone } from '@/components/OperationalInsight';
 import type { Project } from '@/types';
 import { ArrowRight } from 'lucide-react';
+import { computeProjectProgress } from '@/lib/projectProgress';
+import { computeDeadline, deadlineToneClass } from '@/lib/projectDeadline';
+import { computeProjectStatus } from '@/lib/projectStatus';
 
-// ── Status ──
-
-const statusLabels: Record<string, string> = {
-  active: 'Em andamento',
-  cooling: 'Aguardando',
-  risk: 'Atenção necessária',
-  lost: 'Cancelado',
-  completed: 'Concluído',
-  paused: 'Pausado',
-};
+// ── Estilos derivados (mantém o look atual; rótulo vem da fonte única) ──
 
 const statusBadge: Record<string, string> = {
   active: 'bg-emerald-500/14 text-emerald-700 dark:text-emerald-300 ring-emerald-600/20',
@@ -68,7 +61,8 @@ interface ProjectCardProps { project: Project }
 
 export function ProjectCard({ project }: ProjectCardProps) {
   const stages = getProjectStages(project.id);
-  const progress = getProjectProgressWithChecklist(project.id);
+  const progressInfo = computeProjectProgress(project.id);
+  const progress = progressInfo.value;
   const client = getClient(project.clientId);
   const currentStage = stages.find(s => s.id === project.currentStageId);
   const nextStage = stages.find(s => s.status === 'pending');
@@ -78,7 +72,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
   const done = stages.filter(s => s.status === 'completed').length;
   const total = stages.length;
   const deadline = new Date(project.deadline);
-  const daysLeft = differenceInCalendarDays(deadline, new Date());
+  const deadlineInfo = computeDeadline({
+    deadline: project.deadline,
+    isCompleted: project.status === 'completed',
+  });
+  const statusInfo = computeProjectStatus(project.status);
   const tPos = timelinePos(project.startDate, project.deadline);
   const insight = getOperationalInsight(stages, progress, project);
 
@@ -105,7 +103,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
           </div>
           <span className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-[5px] rounded-md text-[10px] font-semibold uppercase tracking-[0.06em] ring-1 ring-inset leading-none ${statusBadge[project.status] || 'bg-secondary text-muted-foreground ring-border'}`}>
             <span className={`w-[5px] h-[5px] rounded-full ${statusDot[project.status] || 'bg-muted-foreground/40'}`} />
-            {statusLabels[project.status] || project.status}
+            {statusInfo.clientLabel}
           </span>
         </div>
 
@@ -167,10 +165,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
           )}
           <div>
             <span className="text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground/50 block leading-none">Prazo restante</span>
-            <p className={`font-mono text-[13px] font-semibold mt-1.5 tabular-nums leading-none ${
-              daysLeft < 0 ? 'text-destructive' : daysLeft < 30 ? 'text-status-warning' : 'text-foreground'
-            }`}>
-              {daysLeft > 0 ? `${daysLeft} dias` : daysLeft === 0 ? 'Hoje' : `${Math.abs(daysLeft)}d atrasado`}
+            <p className={`font-mono text-[13px] font-semibold mt-1.5 tabular-nums leading-none ${deadlineToneClass(deadlineInfo.tone)}`}>
+              {deadlineInfo.clientLabel}
             </p>
           </div>
         </div>

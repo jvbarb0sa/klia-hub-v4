@@ -52,7 +52,7 @@ export function ProjectDetailHero({
           <div className="min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <h1 className="text-[17px] md:text-lg font-semibold text-foreground tracking-tight truncate">{project.name}</h1>
-              <StatusBadge status={project.status} />
+              <StatusBadge status={project.status} audience="client" />
             </div>
             <p className="text-[12px] text-muted-foreground max-w-2xl line-clamp-2">{project.description}</p>
           </div>

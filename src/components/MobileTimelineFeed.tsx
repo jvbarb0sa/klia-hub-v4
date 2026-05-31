@@ -3,7 +3,8 @@ import { format, parseISO, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { StatusBadge } from '@/components/StatusBadge';
 import { getProjectStages } from '@/stores/projectStore';
-import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
+import { getStageProgressWithChecklist } from '@/stores/checklistStore';
+import { computeProjectProgress } from '@/lib/projectProgress';
 import type { Project } from '@/types';
 import { cn } from '@/lib/utils';
 import { ChevronRight } from 'lucide-react';
@@ -39,7 +40,7 @@ export function MobileTimelineFeed({ projects, basePath, title, subtitle, header
       <div className="space-y-3">
         {projects.map((project, i) => {
           const stages = getProjectStages(project.id);
-          const progress = getProjectProgressWithChecklist(project.id);
+          const progress = computeProjectProgress(project.id).value;
           const start = parseISO(project.startDate);
           const end = parseISO(project.deadline);
           const daysLeft = differenceInDays(end, new Date());

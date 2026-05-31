@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { differenceInCalendarDays } from 'date-fns';
+import { computeDeadline } from '@/lib/projectDeadline';
+import { computeProjectProgress } from '@/lib/projectProgress';
 import { useProjectStore, getProjectStages } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { Sparkline } from '@/components/dashboard/Sparkline';
@@ -88,19 +89,19 @@ const ClientProjects = () => {
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
   const riskProjects = projects.filter(p => p.status === 'risk');
   const avgProgress = activeProjects.length > 0
-    ? Math.round(activeProjects.reduce((sum, p) => sum + getProjectProgressWithChecklist(p.id), 0) / activeProjects.length)
+    ? Math.round(activeProjects.reduce((sum, p) => sum + computeProjectProgress(p.id).value, 0) / activeProjects.length)
     : 0;
 
   const today = new Date();
   const nearestDeadline = activeProjects
-    .map(p => differenceInCalendarDays(new Date(p.deadline), today))
+    .map(p => computeDeadline({ deadline: p.deadline, now: today }).daysLeft)
     .sort((a, b) => a - b)[0];
 
   /* ── Pending projects (blocked stages or overdue) ── */
   const pendingProjects = useMemo(() => projects.filter(p => {
     const stages = getProjectStages(p.id);
     const hasBlocked = stages.some(s => s.status === 'blocked');
-    const isOverdue = differenceInCalendarDays(new Date(p.deadline), today) < 0;
+    const isOverdue = computeDeadline({ deadline: p.deadline, now: today, isCompleted: p.status === 'completed' }).bucket === 'late';
     return hasBlocked || isOverdue || p.status === 'risk';
   }), [projects]);
 
@@ -129,8 +130,8 @@ const ClientProjects = () => {
       const rDiff = riskOrder(a) - riskOrder(b);
       if (rDiff !== 0) return rDiff;
 
-      const dA = differenceInCalendarDays(new Date(a.deadline), today);
-      const dB = differenceInCalendarDays(new Date(b.deadline), today);
+      const dA = computeDeadline({ deadline: a.deadline, now: today }).daysLeft;
+      const dB = computeDeadline({ deadline: b.deadline, now: today }).daysLeft;
       const overdueOrder = (d: number) => d < 0 ? 0 : 1;
       const oDiff = overdueOrder(dA) - overdueOrder(dB);
       if (oDiff !== 0) return oDiff;

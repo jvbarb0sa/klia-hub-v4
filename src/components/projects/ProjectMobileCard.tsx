@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/StatusBadge';
 import { formatCurrency } from '@/lib/utils';
 import { getProjectStages } from '@/stores/projectStore';
-import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
+import { computeProjectProgress } from '@/lib/projectProgress';
 import { getClient } from '@/stores/clientStore';
 import { motion } from 'framer-motion';
 import {
@@ -22,7 +22,7 @@ interface Props {
 
 export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
   const client = getClient(project.clientId);
-  const progress = getProjectProgressWithChecklist(project.id);
+  const progress = computeProjectProgress(project.id).value;
   const stages = getProjectStages(project.id);
   const currentStage = stages.find(s => s.id === project.currentStageId);
 
