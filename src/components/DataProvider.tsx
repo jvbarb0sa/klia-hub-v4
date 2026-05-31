@@ -14,7 +14,7 @@ import {
   hydrateDocuments, hydrateUpdates, hydrateCosts, hydratePayments,
 } from '@/stores/projectStore';
 import { RefreshCw } from 'lucide-react';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 
 interface DataProviderProps {
   children: React.ReactNode;
@@ -94,7 +94,7 @@ export function DataProvider({ children }: DataProviderProps) {
   };
 
   if (isLoading) {
-    return <PageSkeleton variant="dashboard" />;
+    return <LoadingState variant="dashboard" audience="internal" onRetry={handleRetry} />;
   }
 
   if (hasError) {
