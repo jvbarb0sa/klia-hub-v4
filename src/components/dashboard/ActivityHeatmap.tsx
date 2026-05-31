@@ -264,31 +264,69 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
             </div>
           </div>
 
-          {/* mini KPIs editoriais */}
+          {/* mini KPIs editoriais — com visualização inline + empty-states elegantes */}
           <div className="flex items-stretch divide-x divide-border/60 -my-1">
-            <Metric label="Últimos 30d" value={last30.toLocaleString('pt-BR')} sub={
-              <span className={cn(
-                'tabular-nums font-semibold',
-                delta > 0 ? 'text-status-success' : delta < 0 ? 'text-destructive' : 'text-muted-foreground'
-              )}>
-                {delta > 0 ? '+' : ''}{delta}% vs 30d anteriores
-              </span>
-            } />
-            <Metric label="Streak" value={`${streak}d`} sub={
-              <span className="text-muted-foreground">
-                {streak === 0 ? 'sem atividade hoje' : 'dias consecutivos'}
-              </span>
-            } />
-            <Metric label="Pico" value={peak && peak.weighted > 0 ? format(peak.date, 'd MMM', { locale: ptBR }) : '—'} sub={
-              <span className="text-muted-foreground tabular-nums">
-                {peak && peak.weighted > 0 ? `${peak.total} ações` : 'sem registros'}
-              </span>
-            } />
-            <Metric label="Pico semanal" value={WEEKDAY_LABEL[bestWeekday]} sub={
-              <span className="text-muted-foreground tabular-nums">
-                {byWeekday[bestWeekday].toLocaleString('pt-BR')} no total
-              </span>
-            } />
+            <Metric
+              label="Últimos 30d"
+              value={last30.toLocaleString('pt-BR')}
+              viz={<Sparkline values={last30Series} />}
+              sub={
+                last30 === 0 && prev30 === 0 ? (
+                  <span className="text-muted-foreground/70">aguardando primeira ação</span>
+                ) : prev30 === 0 ? (
+                  <span className="text-muted-foreground">primeira janela registrada</span>
+                ) : (
+                  <span className={cn(
+                    'tabular-nums font-medium',
+                    delta > 0 ? 'text-status-success'
+                    : delta < 0 ? 'text-muted-foreground'
+                    : 'text-muted-foreground'
+                  )}>
+                    {delta > 0 ? '↑' : delta < 0 ? '↓' : '·'} {Math.abs(delta)}% <span className="text-muted-foreground/70">vs 30d ant.</span>
+                  </span>
+                )
+              }
+            />
+            <Metric
+              label="Streak"
+              value={streak > 0 ? `${streak}d` : '—'}
+              viz={<StreakDots data={last7Series} />}
+              sub={
+                <span className="text-muted-foreground">
+                  {streak === 0
+                    ? 'nenhum dia ativo na semana'
+                    : bestStreak > streak
+                      ? <>recorde <span className="text-foreground tabular-nums">{bestStreak}d</span></>
+                      : 'novo recorde em curso'}
+                </span>
+              }
+            />
+            <Metric
+              label="Pico"
+              value={peak && peak.weighted > 0 ? format(peak.date, "d 'de' MMM", { locale: ptBR }) : '—'}
+              viz={peak && peak.weighted > 0
+                ? <span className="text-[9px] uppercase tracking-[0.1em] text-muted-foreground/60 tabular-nums">{format(peak.date, 'yyyy')}</span>
+                : null}
+              sub={
+                <span className="text-muted-foreground tabular-nums">
+                  {peak && peak.weighted > 0
+                    ? <><span className="text-foreground font-medium">{peak.total}</span> ação{peak.total > 1 ? 'es' : ''} no dia</>
+                    : 'sem registros ainda'}
+                </span>
+              }
+            />
+            <Metric
+              label="Pico semanal"
+              value={byWeekday[bestWeekday] > 0 ? WEEKDAY_LABEL[bestWeekday] : '—'}
+              viz={<WeekdayMini values={byWeekday} best={bestWeekday} />}
+              sub={
+                <span className="text-muted-foreground tabular-nums">
+                  {byWeekday[bestWeekday] > 0
+                    ? <><span className="text-foreground font-medium">{byWeekday[bestWeekday].toLocaleString('pt-BR')}</span> ações acumuladas</>
+                    : 'distribuição em formação'}
+                </span>
+              }
+            />
           </div>
         </div>
       </header>
