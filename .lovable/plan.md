@@ -1,56 +1,68 @@
-## Diagnóstico
+## Problema
 
-Hoje três termos rodam no produto sem regra clara — **Atualizações**, **Cronograma** e **Timeline** — para descrever dois conceitos distintos:
+No Portal do Cliente, as etapas das obras hoje aparecem como **segmentos horizontais finos com label embaixo** (`StageSegments` no card hero e mini-progress no card compacto). Com 5–8 etapas, os nomes ficam truncados (`...`) e a leitura vira ruído visual — o cliente não consegue identificar nem em qual etapa a obra está, nem qual vem depois.
 
-1. **Feed cronológico de eventos** (updates + mudanças de etapa + documentos + chamadas + checklist) → rota `/client/timeline` e `/internal/timeline`.
-2. **Plano de execução** (lista de etapas com prazos) → seção dentro do detalhe da obra.
+## Solução
 
-Incoerências flagrantes:
+Substituir a "fileira de barras" por uma **narrativa de duas linhas**:
 
-- Cliente clica em **"Atualizações"** no menu → cabeçalho da página diz **"Cronograma"** → subtítulo diz **"Timeline de execução"**. Três nomes, uma tela.
-- No dashboard cliente, dois atalhos rotulados **"Cronograma"** apontam para `/client/timeline` — que é o feed, não o cronograma. O cronograma real (etapas) vive dentro da obra.
-- No painel interno, o item de menu é **"Timeline"**, a página tem título **"Timeline"**, o bottom-nav diz **"Timeline"** — jargão técnico exposto ao usuário.
-- No detalhe de obra do cliente já existe uma seção **"Atualizações"** (feed) e outra **"Cronograma"** (etapas) — esse par está correto e deve virar o padrão.
+1. **Etapa atual** em destaque — nome completo, indicador "Em andamento", micro-progresso textual (ex.: `3 de 7`).
+2. **Próxima etapa** logo abaixo, em tom secundário — nome completo, prefixo "Em seguida".
+3. **Link "Ver cronograma completo"** que leva ao detalhe da obra (onde já existe a lista de etapas com checklist).
 
-## Regra
+O **anel de progresso** (ProgressRing) e o **contador `X/N`** permanecem — eles dão a noção de totalidade que a barra dava, sem precisar truncar nomes.
 
-| Conceito | Termo único | Onde aparece |
-|---|---|---|
-| Feed de eventos | **Atualizações** | rotas `/client/timeline` e `/internal/timeline`, navs, atalhos, títulos, command palette |
-| Plano de etapas | **Cronograma** | seção de stages dentro do detalhe da obra |
-| ~~Timeline~~ | banido na UI | manter só em código (`TimelineEntry`, `getProjectTimeline`, `PaymentTimeline`) — é nomenclatura interna |
+## Escopo (somente UI, sem mudança de regra de negócio)
 
-## Edits
+### `src/components/client-dashboard/DashboardProjectSpotlight.tsx`
 
-**Cliente**
-- `src/pages/client/ClientTimeline.tsx` — título "Cronograma" → **"Atualizações"**; subtítulo "Timeline de execução das suas obras" → **"Histórico de eventos das suas obras"**; `MobileTimelineFeed title="Cronograma"` → `"Atualizações"` e `subtitle` idem.
-- `src/components/client-dashboard/DashboardQuickAccess.tsx` — `label: 'Cronograma'` (linha 91, href `/client/timeline`) → `label: 'Atualizações'`.
-- `src/components/client-dashboard/DashboardHeroCard.tsx` — `label: 'Cronograma'` (linha 137, href `/client/timeline`) → `label: 'Atualizações'`.
-- `src/components/CommandPalette.tsx` — entrada cliente: ajustar `keywords` removendo "cronograma" (mantendo "timeline histórico etapas").
+- **Remover** o componente `StageSegments` (fileira horizontal de 10px com labels truncados embaixo).
+- **Adicionar** novo bloco `StageNarrative` dentro do `SpotlightCard`, com:
+  - Linha 1: ponto pulsante primary + "Em andamento" (micro) + nome completo da `currentStage` (texto grande, sem truncar) + contador `etapa X de N` em tabular-nums à direita.
+  - Linha 2: ponto cinza (border) + "Em seguida" (micro) + nome completo da `nextStage`, em `text-muted-foreground`. Se não houver próxima, mostrar "Última etapa".
+  - Link textual "Ver cronograma completo →" alinhado ao final, levando a `/client/projects/{id}` (mesmo destino do chevron do header).
+- Tratar estados de borda:
+  - Sem etapa ativa mas com pendentes → linha 1 = "Próxima etapa" com `nextStage`, linha 2 oculta.
+  - Obra concluída (100%) → bloco único "Todas as etapas concluídas" com check.
+  - Etapa bloqueada → linha 1 troca rótulo para "Bloqueada" em destructive (sem cor decorativa, só o texto).
 
-**Interno**
-- `src/layouts/InternalLayout.tsx` — `title: 'Timeline'` → **'Atualizações'** (rota inalterada).
-- `src/components/MobileBottomNav.tsx` — `label: 'Timeline'` → **'Atualizações'**.
-- `src/components/CommandPalette.tsx` — entrada interna `title: 'Timeline'` → **'Atualizações'**.
-- `src/pages/internal/InternalTimeline.tsx` — H1 "Timeline" → **"Atualizações"**; `MobileTimelineFeed title="Timeline"` → **"Atualizações"**.
-- `src/pages/internal/InternalProjectDetail.tsx` — collapsible "Timeline do Projeto" → **"Atualizações"**.
-- `src/components/UpdateTimeline.tsx` — headers "Timeline de eventos" e "Timeline Unificada" → **"Atualizações"**. `typeConfig.update.label` segue como **"Atualização"** (singular — é o tipo da entrada, não o nome da seção).
+- **CompactProjectCard**: remover a fileira `flex gap-[2px]` de mini-barras (linhas 259–277). Manter o rodapé já existente "Em andamento / Próxima: {nome}" (linhas 278–286), que já é a narrativa pedida em escala compacta. O `progress%` no header e o `daysLeft` continuam.
 
-**Memória**
-- Adicionar `mem://design/vocabulary-updates-vs-schedule` com a regra acima. Atualizar o índice (`mem://index.md`) com 1 linha em Core para fixar o pacto.
+### Outros pontos a verificar
 
-## Não tocar
+- `DashboardHeroCard.tsx` e `ClientProjectDetail.tsx` **não** usam `StageSegments` — `ClientProjectDetail` já tem a lista vertical de etapas com checklist, então o link "Ver cronograma completo" cai justamente lá.
+- Nenhuma mudança em store, tipos, queries, ou em telas do portal interno.
 
-- Rotas `/client/timeline` e `/internal/timeline` — mudança de URL quebraria bookmarks e não foi pedida.
-- Tipos/funções de código (`TimelineEntry`, `TimelineEntryType`, `getProjectTimeline`, `PaymentTimeline`) — nomenclatura técnica interna.
-- Strings de estado ("Atualizado há X", "Atualizando sessão…") — descrevem ação, não rótulo de seção.
-- `ActivityHistoryDialog` filtro `{ value: 'status', label: 'Atualizações' }` — filtro de tipo de evento, vocabulário já correto.
-- Seção "Cronograma" dentro do detalhe da obra (lista de etapas) — é exatamente o uso correto e vira o padrão.
+## Regras visuais (cumprindo Anti-AI UI e Mobile Directive)
 
-## Aceite
+- Sem novos gradientes, pills coloridos, ou ícones decorativos extras.
+- Tipografia já existente (`t-micro`, `t-body-lg`, tabular-nums); só reorganização.
+- Dots de 6px (atual / próxima) substituem barras; raio 6px mantido nos containers.
+- Mobile: linhas empilham naturalmente, sem scroll-X, target do link ≥44pt via `py-2`.
 
-1. Cliente que clica em "Atualizações" no menu vê uma tela cujo H1 também diz **"Atualizações"** — sem aparecer "Cronograma" nem "Timeline".
-2. Os dois atalhos do dashboard cliente para `/client/timeline` dizem **"Atualizações"**.
-3. Painel interno: menu lateral, bottom-nav, command palette, H1 e accordion de detalhe falam **"Atualizações"** em vez de "Timeline".
-4. A palavra **"Cronograma"** sobrevive apenas em uma posição na UI: a seção de etapas dentro do detalhe da obra.
-5. Nada de URL muda; nada de tipo TS muda.
+## Diagrama
+
+```text
+┌─────────────────────────────────────────────────────────┐
+│  Residencial Atlântico                       ◯  ◷ 64  │  ← ring + 3/7
+│  ● Fundação                                    3/7      │
+├─────────────────────────────────────────────────────────┤
+│  ● Em andamento   Estrutura do 2º pavimento   3 de 7   │
+│  ○ Em seguida     Alvenaria e vedações                  │
+│                              Ver cronograma completo →  │
+├─────────────────────────────────────────────────────────┤
+│  Insight operacional                  ⏱ 42d restantes  │
+└─────────────────────────────────────────────────────────┘
+```
+
+## Critérios de aceite
+
+1. Card hero do dashboard não tem mais fileira de barras com nomes truncados.
+2. Etapa atual aparece com nome completo, em destaque, com contador `X de N`.
+3. Próxima etapa aparece logo abaixo, em tom secundário, com nome completo.
+4. Link "Ver cronograma completo" navega para `/client/projects/{id}`.
+5. Card compacto perde a mini-fileira de barras; mantém "Em andamento / Próxima: nome".
+6. Em mobile ≤360px, nenhum nome de etapa é truncado nem causa scroll horizontal.
+7. Obras concluídas mostram "Todas as etapas concluídas"; etapa bloqueada mostra rótulo "Bloqueada" sem cor decorativa.
+
+Posso implementar?

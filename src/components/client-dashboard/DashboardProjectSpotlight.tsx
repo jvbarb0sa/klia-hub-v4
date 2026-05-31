@@ -4,7 +4,6 @@ import { ptBR } from 'date-fns/locale';
 import { getProjectStages } from '@/stores/projectStore';
 import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
 import { getOperationalInsight } from '@/components/OperationalInsight';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Project, Stage } from '@/types';
 import { ArrowRight, ChevronRight, CheckCircle2, AlertTriangle, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -17,64 +16,97 @@ interface DashboardProjectSpotlightProps {
   approvalsHref?: string;
 }
 
-/* ── Stage segments - elevated as primary visualization ── */
-function StageSegments({ stages }: { stages: Stage[] }) {
+/* ── Stage narrative - current stage + next stage + link to full schedule ── */
+function StageNarrative({ stages, projectId }: { stages: Stage[]; projectId: string }) {
+  const ordered = [...stages].sort((a, b) => a.order - b.order);
+  const total = ordered.length;
+  const completedCount = ordered.filter(
+    s => s.status === 'completed' || getStageProgressWithChecklist(s) === 100,
+  ).length;
+
+  const allDone = total > 0 && completedCount === total;
+  const blocked = ordered.find(s => s.status === 'blocked');
+  const inProgress = ordered.find(
+    s => s.status === 'in_progress' && getStageProgressWithChecklist(s) < 100,
+  );
+  const firstPending = ordered.find(s => s.status === 'pending');
+
+  const primary = blocked || inProgress || firstPending;
+  const primaryIndex = primary ? ordered.findIndex(s => s.id === primary.id) : -1;
+  const next = primaryIndex >= 0 ? ordered[primaryIndex + 1] : undefined;
+
+  const primaryLabel = blocked
+    ? 'Bloqueada'
+    : inProgress
+      ? 'Em andamento'
+      : 'Próxima etapa';
+
   return (
-    <TooltipProvider delayDuration={200}>
-      <div className="flex gap-1 w-full">
-        {stages.map((stage, i) => {
-          const progress = getStageProgressWithChecklist(stage);
-          const effectiveStatus = progress === 100 ? 'completed' : stage.status;
-          const showPartial = effectiveStatus === 'in_progress' && progress > 0 && progress < 100;
-
-          const colorMap: Record<string, string> = {
-            completed: 'hsl(var(--foreground))',
-            in_progress: 'hsl(var(--primary))',
-            pending: 'hsl(var(--border))',
-            blocked: 'hsl(var(--destructive))',
-          };
-          const color = colorMap[effectiveStatus] || 'hsl(var(--border))';
-
-          return (
-            <Tooltip key={stage.id}>
-              <TooltipTrigger asChild>
-                <div className="flex-1 flex flex-col gap-1.5 cursor-default group">
-                  <div
-                    className="w-full overflow-hidden transition-all duration-500"
-                    style={{ height: 10, borderRadius: 5, background: 'hsl(var(--border))' }}
-                  >
-                    <div
-                      className="h-full transition-all duration-700"
-                      style={{
-                        width: showPartial ? `${progress}%` : effectiveStatus === 'pending' ? '0%' : '100%',
-                        background: color,
-                        borderRadius: 5,
-                      }}
-                    />
-                  </div>
-                  <span
-                    className="t-micro truncate transition-colors duration-150"
-                    style={{
-                      color: effectiveStatus === 'in_progress'
-                        ? 'hsl(var(--foreground))'
-                        : effectiveStatus === 'completed'
-                          ? 'hsl(var(--muted-foreground))'
-                          : 'hsl(var(--muted-foreground) / 0.5)',
-                      fontWeight: effectiveStatus === 'in_progress' ? 600 : 500,
-                    }}
-                  >
-                    {stage.name}
-                  </span>
+    <div className="flex flex-col gap-3">
+      {allDone ? (
+        <div className="flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 text-foreground" aria-hidden="true" />
+          <span className="text-[15px] font-semibold text-foreground">
+            Todas as etapas concluídas
+          </span>
+        </div>
+      ) : primary ? (
+        <>
+          {/* Linha 1 — etapa atual */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex items-start gap-2.5">
+              <span
+                className={`mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full ${
+                  blocked ? 'bg-destructive' : 'bg-primary'
+                }`}
+                aria-hidden
+              />
+              <div className="min-w-0">
+                <div
+                  className={`t-micro font-medium uppercase tracking-wide ${
+                    blocked ? 'text-destructive' : 'text-muted-foreground'
+                  }`}
+                >
+                  {primaryLabel}
                 </div>
-              </TooltipTrigger>
-              <TooltipContent side="top" className="bg-foreground text-background" style={{ borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 500 }}>
-                {stage.name} · {progress}%
-              </TooltipContent>
-            </Tooltip>
-          );
-        })}
-      </div>
-    </TooltipProvider>
+                <div className="text-[15px] font-semibold leading-snug text-foreground">
+                  {primary.name}
+                </div>
+              </div>
+            </div>
+            {total > 0 && primaryIndex >= 0 && (
+              <span className="shrink-0 t-micro tabular-nums text-muted-foreground pt-[3px]">
+                etapa {primaryIndex + 1} de {total}
+              </span>
+            )}
+          </div>
+
+          {/* Linha 2 — próxima etapa */}
+          <div className="flex items-start gap-2.5">
+            <span
+              className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-border"
+              aria-hidden
+            />
+            <div className="min-w-0">
+              <div className="t-micro font-medium uppercase tracking-wide text-muted-foreground/70">
+                Em seguida
+              </div>
+              <div className="text-[14px] leading-snug text-muted-foreground">
+                {next ? next.name : 'Última etapa'}
+              </div>
+            </div>
+          </div>
+        </>
+      ) : null}
+
+      <Link
+        to={`/client/projects/${projectId}`}
+        className="self-end inline-flex items-center gap-1 t-micro font-semibold text-foreground hover:opacity-70 transition-opacity py-2 -my-2"
+      >
+        Ver cronograma completo
+        <ArrowRight className="h-3 w-3" aria-hidden="true" />
+      </Link>
+    </div>
   );
 }
 
