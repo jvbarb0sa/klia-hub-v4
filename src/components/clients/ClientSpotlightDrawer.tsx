@@ -197,7 +197,7 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessa
             <div className="rounded-[6px] border border-border bg-card p-4 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <Clock3 className="h-3 w-3" /> Timeline Unificada
+                  <Clock3 className="h-3 w-3" /> Atualizações
                 </span>
                 <span className="text-[11px] font-semibold text-muted-foreground font-mono-data">
                   {relationshipPulse.timelineSignals.length} eventos

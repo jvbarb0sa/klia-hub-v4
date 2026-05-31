@@ -386,7 +386,7 @@ export default function AuditTab() {
         <div className="px-5 py-4 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-muted-foreground/50" />
-            <p className="text-sm font-semibold text-foreground">Timeline de eventos</p>
+            <p className="text-sm font-semibold text-foreground">Histórico de eventos</p>
           </div>
           <span className="text-[11px] text-muted-foreground font-mono-data">
             {filtered.length > entries.length
