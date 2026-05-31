@@ -40,7 +40,7 @@ const internalPages = [
   { title: 'Projetos', url: '/internal/projects', icon: HardHat, keywords: 'obras construção' },
   { title: 'Custos', url: '/internal/costs', icon: Calculator, keywords: 'financeiro gastos despesas' },
   { title: 'Equipe', url: '/internal/team', icon: Users, keywords: 'membros time colaboradores' },
-  { title: 'Timeline', url: '/internal/timeline', icon: LineChart, keywords: 'atualizações histórico' },
+  { title: 'Atualizações', url: '/internal/timeline', icon: LineChart, keywords: 'timeline histórico eventos' },
   { title: 'Empresas', url: '/internal/clients', icon: Building2, keywords: 'clientes parceiros' },
   { title: 'Chat', url: '/internal/chat', icon: MessageCircle, keywords: 'mensagens conversa' },
   { title: 'Análises', url: '/internal/analytics', icon: BarChart3, keywords: 'relatórios métricas kpi' },
@@ -50,7 +50,7 @@ const internalPages = [
 const clientPages = [
   { title: 'Resumo', url: '/client/dashboard', icon: LayoutGrid, keywords: 'início home dashboard' },
   { title: 'Obras', url: '/client/projects', icon: HardHat, keywords: 'projetos construção' },
-  { title: 'Atualizações', url: '/client/timeline', icon: CalendarDays, keywords: 'cronograma prazos etapas timeline' },
+  { title: 'Atualizações', url: '/client/timeline', icon: CalendarDays, keywords: 'timeline histórico etapas eventos' },
   { title: 'Documentos', url: '/client/documents', icon: FileText, keywords: 'arquivos contratos' },
   { title: 'Aprovações', url: '/client/approvals', icon: Settings, keywords: 'pendentes decisão aprovar reprovar' },
   { title: 'Chamados', url: '/client/tickets', icon: LifeBuoy, keywords: 'suporte solicitação dúvida pedido' },

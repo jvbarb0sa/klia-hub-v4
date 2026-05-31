@@ -30,7 +30,7 @@ const principalItems = [
 const operacaoItems = [
   { title: 'Projetos', url: '/internal/projects', icon: HardHat, badgeKey: 'projects' as const },
   { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
-  { title: 'Timeline', url: '/internal/timeline', icon: LineChart },
+  { title: 'Atualizações', url: '/internal/timeline', icon: LineChart },
   { title: 'Custos', url: '/internal/costs', icon: Calculator },
 ];
 
