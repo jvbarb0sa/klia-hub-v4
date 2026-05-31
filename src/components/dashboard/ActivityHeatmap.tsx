@@ -172,6 +172,31 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
     });
     const delta = prev30 === 0 ? (last30 > 0 ? 100 : 0) : Math.round(((last30 - prev30) / prev30) * 100);
 
+    // série diária dos últimos 30 dias (sparkline)
+    const last30Series: number[] = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = subDays(today, i);
+      const b = buckets.get(fmtKey(d));
+      last30Series.push(b ? b.total : 0);
+    }
+
+    // últimos 7 dias pra dot-streak
+    const last7Series: { date: Date; total: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = subDays(today, i);
+      const b = buckets.get(fmtKey(d));
+      last7Series.push({ date: d, total: b?.total ?? 0 });
+    }
+
+    // melhor streak histórico
+    let bestStreak = 0, run = 0;
+    for (let i = days - 1; i >= 0; i--) {
+      const d = subDays(today, i);
+      const b = buckets.get(fmtKey(d));
+      if (b && b.total > 0) { run++; if (run > bestStreak) bestStreak = run; }
+      else run = 0;
+    }
+
     return {
       weeks, totalCols,
       totals: { totalActivities, totalUpdates, totalStages, totalEvents, activeDays },
@@ -180,12 +205,19 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       bestWeekday,
       byWeek,
       streak,
+      bestStreak,
       delta,
       last30,
+      prev30,
+      last30Series,
+      last7Series,
     };
   }, [projects, updates, events, days]);
 
-  const { weeks, totalCols, totals, peak, byWeekday, bestWeekday, byWeek, streak, delta, last30 } = data;
+  const {
+    weeks, totalCols, totals, peak, byWeekday, bestWeekday, byWeek,
+    streak, bestStreak, delta, last30, prev30, last30Series, last7Series,
+  } = data;
 
   const levelClass = (lvl: DayBucket['level']) =>
     [
@@ -232,31 +264,69 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
             </div>
           </div>
 
-          {/* mini KPIs editoriais */}
+          {/* mini KPIs editoriais — com visualização inline + empty-states elegantes */}
           <div className="flex items-stretch divide-x divide-border/60 -my-1">
-            <Metric label="Últimos 30d" value={last30.toLocaleString('pt-BR')} sub={
-              <span className={cn(
-                'tabular-nums font-semibold',
-                delta > 0 ? 'text-status-success' : delta < 0 ? 'text-destructive' : 'text-muted-foreground'
-              )}>
-                {delta > 0 ? '+' : ''}{delta}% vs 30d anteriores
-              </span>
-            } />
-            <Metric label="Streak" value={`${streak}d`} sub={
-              <span className="text-muted-foreground">
-                {streak === 0 ? 'sem atividade hoje' : 'dias consecutivos'}
-              </span>
-            } />
-            <Metric label="Pico" value={peak && peak.weighted > 0 ? format(peak.date, 'd MMM', { locale: ptBR }) : '—'} sub={
-              <span className="text-muted-foreground tabular-nums">
-                {peak && peak.weighted > 0 ? `${peak.total} ações` : 'sem registros'}
-              </span>
-            } />
-            <Metric label="Pico semanal" value={WEEKDAY_LABEL[bestWeekday]} sub={
-              <span className="text-muted-foreground tabular-nums">
-                {byWeekday[bestWeekday].toLocaleString('pt-BR')} no total
-              </span>
-            } />
+            <Metric
+              label="Últimos 30d"
+              value={last30.toLocaleString('pt-BR')}
+              viz={<Sparkline values={last30Series} />}
+              sub={
+                last30 === 0 && prev30 === 0 ? (
+                  <span className="text-muted-foreground/70">aguardando primeira ação</span>
+                ) : prev30 === 0 ? (
+                  <span className="text-muted-foreground">primeira janela registrada</span>
+                ) : (
+                  <span className={cn(
+                    'tabular-nums font-medium',
+                    delta > 0 ? 'text-status-success'
+                    : delta < 0 ? 'text-muted-foreground'
+                    : 'text-muted-foreground'
+                  )}>
+                    {delta > 0 ? '↑' : delta < 0 ? '↓' : '·'} {Math.abs(delta)}% <span className="text-muted-foreground/70">vs 30d ant.</span>
+                  </span>
+                )
+              }
+            />
+            <Metric
+              label="Streak"
+              value={streak > 0 ? `${streak}d` : '—'}
+              viz={<StreakDots data={last7Series} />}
+              sub={
+                <span className="text-muted-foreground">
+                  {streak === 0
+                    ? 'nenhum dia ativo na semana'
+                    : bestStreak > streak
+                      ? <>recorde <span className="text-foreground tabular-nums">{bestStreak}d</span></>
+                      : 'novo recorde em curso'}
+                </span>
+              }
+            />
+            <Metric
+              label="Pico"
+              value={peak && peak.weighted > 0 ? format(peak.date, "d 'de' MMM", { locale: ptBR }) : '—'}
+              viz={peak && peak.weighted > 0
+                ? <span className="text-[9px] uppercase tracking-[0.1em] text-muted-foreground/60 tabular-nums">{format(peak.date, 'yyyy')}</span>
+                : null}
+              sub={
+                <span className="text-muted-foreground tabular-nums">
+                  {peak && peak.weighted > 0
+                    ? <><span className="text-foreground font-medium">{peak.total}</span> ação{peak.total > 1 ? 'es' : ''} no dia</>
+                    : 'sem registros ainda'}
+                </span>
+              }
+            />
+            <Metric
+              label="Pico semanal"
+              value={byWeekday[bestWeekday] > 0 ? WEEKDAY_LABEL[bestWeekday] : '—'}
+              viz={<WeekdayMini values={byWeekday} best={bestWeekday} />}
+              sub={
+                <span className="text-muted-foreground tabular-nums">
+                  {byWeekday[bestWeekday] > 0
+                    ? <><span className="text-foreground font-medium">{byWeekday[bestWeekday].toLocaleString('pt-BR')}</span> ações acumuladas</>
+                    : 'distribuição em formação'}
+                </span>
+              }
+            />
           </div>
         </div>
       </header>
@@ -425,16 +495,89 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
 }
 
 /* ── sub: hero metric ── */
-function Metric({ label, value, sub }: { label: string; value: string; sub: React.ReactNode }) {
+function Metric({
+  label, value, sub, viz,
+}: { label: string; value: string; sub: React.ReactNode; viz?: React.ReactNode }) {
   return (
-    <div className="px-4 first:pl-0 last:pr-0 py-1">
+    <div className="px-4 first:pl-0 last:pr-0 py-1 min-w-[120px]">
       <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70">
         {label}
       </p>
-      <p className="text-[15px] font-semibold text-foreground tabular-nums leading-tight mt-0.5">
-        {value}
-      </p>
-      <p className="text-[10px] mt-0.5 leading-tight">{sub}</p>
+      <div className="flex items-baseline gap-2 mt-0.5">
+        <p className="text-[15px] font-semibold text-foreground tabular-nums leading-tight">
+          {value}
+        </p>
+        {viz ? <div className="flex-1 min-w-0">{viz}</div> : null}
+      </div>
+      <p className="text-[10px] mt-1 leading-tight">{sub}</p>
+    </div>
+  );
+}
+
+/* ── sub: sparkline 30 dias ── */
+function Sparkline({ values }: { values: number[] }) {
+  const max = Math.max(1, ...values);
+  const hasAny = values.some((v) => v > 0);
+  return (
+    <div className="flex items-end gap-[1.5px] h-[18px]" aria-hidden>
+      {values.map((v, i) => (
+        <span
+          key={i}
+          className={cn(
+            'w-[2px] rounded-[0.5px]',
+            !hasAny ? 'bg-muted/50'
+              : v === 0 ? 'bg-foreground/8'
+              : 'bg-foreground/60',
+          )}
+          style={{ height: Math.max(1.5, (v / max) * 18) }}
+        />
+      ))}
+    </div>
+  );
+}
+
+/* ── sub: 7 pontinhos do streak ── */
+function StreakDots({ data }: { data: { date: Date; total: number }[] }) {
+  return (
+    <div className="flex items-center gap-[3px]" aria-hidden>
+      {data.map((d, i) => {
+        const active = d.total > 0;
+        const isToday = i === data.length - 1;
+        return (
+          <span
+            key={i}
+            title={`${format(d.date, "d 'de' MMM", { locale: ptBR })} · ${d.total}`}
+            className={cn(
+              'w-[6px] h-[6px] rounded-full',
+              active ? 'bg-foreground/85' : 'bg-foreground/15',
+              isToday && 'ring-1 ring-foreground/50 ring-offset-1 ring-offset-card',
+            )}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/* ── sub: 7 mini-barras por dia da semana ── */
+function WeekdayMini({ values, best }: { values: number[]; best: number }) {
+  const max = Math.max(1, ...values);
+  const hasAny = values.some((v) => v > 0);
+  return (
+    <div className="flex items-end gap-[2px] h-[18px]" aria-hidden>
+      {values.map((v, i) => (
+        <span
+          key={i}
+          className={cn(
+            'w-[5px] rounded-[1px]',
+            !hasAny ? 'bg-muted/50'
+              : i === best && v > 0 ? 'bg-foreground/85'
+              : v === 0 ? 'bg-foreground/10'
+              : 'bg-foreground/40',
+          )}
+          style={{ height: Math.max(2, (v / max) * 18) }}
+        />
+      ))}
     </div>
   );
 }
