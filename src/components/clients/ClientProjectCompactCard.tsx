@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
-import { differenceInCalendarDays, formatDistanceToNow, subDays } from 'date-fns';
+import { formatDistanceToNow, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { getProjectStages, getProjectUpdates } from '@/stores/projectStore';
-import { getProjectProgressWithChecklist, getStageProgressWithChecklist } from '@/stores/checklistStore';
+import { getStageProgressWithChecklist } from '@/stores/checklistStore';
+import { computeProjectProgress } from '@/lib/projectProgress';
+import { computeDeadline, deadlineToneClass } from '@/lib/projectDeadline';
+import { computeProjectStatus } from '@/lib/projectStatus';
 import { getOperationalInsight, type InsightTone } from '@/components/OperationalInsight';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import type { Project } from '@/types';
@@ -108,7 +111,7 @@ const cardVariants = {
 
 export function ClientProjectCompactCard({ project, index }: ClientProjectCompactCardProps) {
   const stages = getProjectStages(project.id);
-  const progress = getProjectProgressWithChecklist(project.id);
+  const progress = computeProjectProgress(project.id).value;
   const currentStage = stages.find(s => s.status === 'in_progress');
   const nextStage = stages.find(s => s.status === 'pending');
   const stageLabel = currentStage?.name || nextStage?.name;
@@ -116,7 +119,11 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
   const total = stages.length;
 
   const deadline = new Date(project.deadline);
-  const daysLeft = differenceInCalendarDays(deadline, new Date());
+  const deadlineInfo = computeDeadline({
+    deadline: project.deadline,
+    isCompleted: project.status === 'completed',
+  });
+  const statusInfo = computeProjectStatus(project.status);
 
   const insight = getOperationalInsight(stages, progress, project);
   const nextAction = getNextAction(project.id);
@@ -128,16 +135,12 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
     ? `Atualizado ${formatDistanceToNow(new Date(latestUpdate.createdAt), { locale: ptBR, addSuffix: true })}`
     : null;
 
-  /* Status config */
-  const statusLabels: Record<string, string> = {
-    active: 'Em andamento', cooling: 'Aguardando', risk: 'Atenção',
-    lost: 'Cancelado', completed: 'Concluído', paused: 'Pausado',
-  };
   const statusDot: Record<string, string> = {
     active: 'bg-status-success', completed: 'bg-status-success',
     cooling: 'bg-status-warning', paused: 'bg-muted-foreground/40',
     risk: 'bg-destructive', lost: 'bg-destructive',
   };
+  void statusDot;
   const statusIcon: Record<string, typeof Circle> = {
     active: CircleDot, completed: CheckCircle2,
     cooling: AlertTriangle, paused: PauseCircle,
@@ -228,10 +231,8 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
             {/* Deadline */}
             <div className="flex items-center gap-1 shrink-0">
               <Clock className="h-3 w-3 text-muted-foreground/40" />
-              <span className={`text-[11px] font-semibold tabular-nums ${
-                daysLeft < 0 ? 'text-destructive' : daysLeft < 30 ? 'text-status-warning' : 'text-muted-foreground'
-              }`}>
-                {daysLeft < 0 ? `${Math.abs(daysLeft)}d atraso` : daysLeft === 0 ? 'Hoje' : `${daysLeft}d`}
+              <span className={`text-[11px] font-semibold tabular-nums ${deadlineToneClass(deadlineInfo.tone)}`}>
+                {deadlineInfo.clientLabel}
               </span>
             </div>
           </div>
@@ -242,7 +243,7 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
               <StatusIcon className="h-2.5 w-2.5 text-muted-foreground/70" aria-hidden />
-              <span className="text-muted-foreground/60">{statusLabels[project.status] || project.status}</span>
+              <span className="text-muted-foreground/60">{statusInfo.clientLabel}</span>
             </span>
             {micro && (
               <>
