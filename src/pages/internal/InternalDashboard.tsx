@@ -15,6 +15,7 @@ import { ProgressRing } from '@/components/dashboard/ProgressRing';
 import { RadialGauge } from '@/components/dashboard/RadialGauge';
 import { StageMiniBars } from '@/components/dashboard/StageMiniBars';
 import { DeadlineHeatmap } from '@/components/dashboard/DeadlineHeatmap';
+import { ActivityHeatmap } from '@/components/dashboard/ActivityHeatmap';
 import { AIDiagnosticBlock } from '@/components/dashboard/AIDiagnosticBlock';
 import { PendingDecisions, type DecisionItem } from '@/components/dashboard/PendingDecisions';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
