@@ -207,9 +207,9 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
         </div>
       </div>
 
-      {/* Stage segments - primary visualization */}
+      {/* Stage narrative - current + next + link */}
       <div className="px-6 pb-7 pt-1">
-        <StageSegments stages={stages} />
+        <StageNarrative stages={stages} projectId={project.id} />
       </div>
 
       {/* Footer - insight + deadline */}
