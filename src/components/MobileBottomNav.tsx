@@ -11,7 +11,7 @@ interface NavItem {
 const internalItems: NavItem[] = [
   { label: 'Dashboard', icon: LayoutGrid, path: '/internal/dashboard' },
   { label: 'Projetos', icon: LayoutGrid, path: '/internal/projects' },
-  { label: 'Timeline', icon: CalendarDays, path: '/internal/timeline' },
+  { label: 'Atualizações', icon: CalendarDays, path: '/internal/timeline' },
   { label: 'Equipe', icon: Users, path: '/internal/team' },
   { label: 'Perfil', icon: User, path: '/internal/profile' },
 ];

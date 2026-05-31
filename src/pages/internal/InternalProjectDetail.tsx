@@ -179,7 +179,7 @@ const InternalProjectDetail = () => {
         <CollapsibleTrigger className="flex items-center justify-between w-full px-5 py-3.5 cursor-pointer hover:bg-accent/60 transition-colors group">
           <div className="flex items-center gap-2.5">
             <MessageSquare className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium text-foreground">Timeline do Projeto</span>
+            <span className="text-sm font-medium text-foreground">Atualizações</span>
             <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
               {timeline.length}
             </span>

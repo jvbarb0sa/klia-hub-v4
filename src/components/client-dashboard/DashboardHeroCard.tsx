@@ -134,7 +134,7 @@ export function DashboardHeroCard({ project }: Props) {
   const navLinks = [
     { icon: Briefcase,  label: 'Obras',       href: '/client/projects' },
     { icon: FolderOpen, label: 'Documentos',  href: '/client/documents' },
-    { icon: Calendar,   label: 'Cronograma',  href: '/client/timeline' },
+    { icon: Calendar,   label: 'Atualizações',  href: '/client/timeline' },
     { icon: Users,      label: 'Equipe',      href: '/client/team' },
   ];
 

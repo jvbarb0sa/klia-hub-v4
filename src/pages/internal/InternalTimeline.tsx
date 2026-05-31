@@ -58,8 +58,8 @@ const InternalTimeline = () => {
       <MobileTimelineFeed
         projects={filteredProjects}
         basePath="/internal/projects"
-        title="Timeline"
-        subtitle="Visão geral dos cronogramas"
+        title="Atualizações"
+        subtitle="Histórico de eventos das obras"
         headerExtra={filterSelect}
       />
     );
@@ -70,7 +70,7 @@ const InternalTimeline = () => {
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
         <div className="flex items-baseline gap-4 flex-wrap">
           <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
-            Timeline
+            Atualizações
           </h1>
           <div className="flex items-center gap-3 text-[12px] text-muted-foreground">
             <span><span className="font-mono-data text-foreground">{counts.total}</span> projetos</span>

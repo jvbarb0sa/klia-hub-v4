@@ -88,7 +88,7 @@ export function DashboardQuickAccess({
     { icon: Briefcase, label: 'Obras', value: activeProjects.length, href: '/client/projects' },
     { icon: Users, label: 'Equipe', value: activeProjects.length > 0 ? 1 : 0, href: '/client/team' },
     { icon: FolderOpen, label: 'Documentos', value: totalDocuments, href: '/client/documents', actionLabel: 'Abrir' },
-    { icon: Calendar, label: 'Cronograma', value: activeProjects.length, href: '/client/timeline', actionLabel: 'Ver' },
+    { icon: Calendar, label: 'Atualizações', value: activeProjects.length, href: '/client/timeline', actionLabel: 'Ver' },
   ];
 
   if (totalPendingApprovals > 0) {

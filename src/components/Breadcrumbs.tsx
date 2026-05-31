@@ -11,7 +11,7 @@ const routeLabels: Record<string, string> = {
   projects: 'Projetos',
   costs: 'Custos',
   team: 'Equipe',
-  timeline: 'Timeline',
+  timeline: 'Atualizações',
   users: 'Usuários',
   clients: 'Empresas',
   settings: 'Configurações',

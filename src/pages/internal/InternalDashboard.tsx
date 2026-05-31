@@ -612,7 +612,7 @@ const InternalDashboard = () => {
       >
         <SectionHeader
           icon={GanttChart}
-          title="Timeline das Obras"
+          title="Cronograma das Obras"
           action={
             <Link to="/internal/projects" className="text-[10px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group">
               Ver Gantt <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
