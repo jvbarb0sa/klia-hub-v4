@@ -5,7 +5,7 @@ import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
 import { ProfileAccountTab } from '@/components/profile/ProfileAccountTab';
 import { ProfilePreferencesTab } from '@/components/profile/ProfilePreferencesTab';
 import { ProfileSecurityTab } from '@/components/profile/ProfileSecurityTab';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 import { Settings, Shield, User } from 'lucide-react';
 import { motion } from 'framer-motion';
 

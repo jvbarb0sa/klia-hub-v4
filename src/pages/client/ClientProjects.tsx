@@ -10,7 +10,7 @@ import { ClientMiniGantt } from '@/components/clients/ClientMiniGantt';
 import { useCountUp } from '@/hooks/useCountUp';
 import { Briefcase, Search, TrendingUp, Clock, Shield, BarChart3, AlertCircle, ChevronDown } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 
 const statusTabs = [
   { key: 'all', label: 'Todas', icon: Briefcase },

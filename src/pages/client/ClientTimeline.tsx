@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { GanttChart } from '@/components/GanttChart';
 import { MobileTimelineFeed } from '@/components/MobileTimelineFeed';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { motion } from 'framer-motion';
 

@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useProjectStore } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';

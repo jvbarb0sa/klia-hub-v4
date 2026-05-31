@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { MentionTextarea } from '@/components/MentionTextarea';
 import { EmptyState } from '@/components/EmptyState';
 import { SuccessAnimation } from '@/components/SuccessAnimation';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 import { format, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
