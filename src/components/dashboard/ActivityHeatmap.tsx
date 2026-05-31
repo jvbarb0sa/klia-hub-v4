@@ -172,6 +172,31 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
     });
     const delta = prev30 === 0 ? (last30 > 0 ? 100 : 0) : Math.round(((last30 - prev30) / prev30) * 100);
 
+    // série diária dos últimos 30 dias (sparkline)
+    const last30Series: number[] = [];
+    for (let i = 29; i >= 0; i--) {
+      const d = subDays(today, i);
+      const b = buckets.get(fmtKey(d));
+      last30Series.push(b ? b.total : 0);
+    }
+
+    // últimos 7 dias pra dot-streak
+    const last7Series: { date: Date; total: number }[] = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = subDays(today, i);
+      const b = buckets.get(fmtKey(d));
+      last7Series.push({ date: d, total: b?.total ?? 0 });
+    }
+
+    // melhor streak histórico
+    let bestStreak = 0, run = 0;
+    for (let i = days - 1; i >= 0; i--) {
+      const d = subDays(today, i);
+      const b = buckets.get(fmtKey(d));
+      if (b && b.total > 0) { run++; if (run > bestStreak) bestStreak = run; }
+      else run = 0;
+    }
+
     return {
       weeks, totalCols,
       totals: { totalActivities, totalUpdates, totalStages, totalEvents, activeDays },
@@ -180,12 +205,19 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       bestWeekday,
       byWeek,
       streak,
+      bestStreak,
       delta,
       last30,
+      prev30,
+      last30Series,
+      last7Series,
     };
   }, [projects, updates, events, days]);
 
-  const { weeks, totalCols, totals, peak, byWeekday, bestWeekday, byWeek, streak, delta, last30 } = data;
+  const {
+    weeks, totalCols, totals, peak, byWeekday, bestWeekday, byWeek,
+    streak, bestStreak, delta, last30, prev30, last30Series, last7Series,
+  } = data;
 
   const levelClass = (lvl: DayBucket['level']) =>
     [
