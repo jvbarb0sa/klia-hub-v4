@@ -1,58 +1,95 @@
-# Activity Heatmap — Internal Dashboard
-
 ## Objetivo
-Card único, denso, no `InternalDashboard` mostrando a pulsação operacional dos últimos 12 meses: 52 colunas (semanas) × 7 linhas (dias), cada célula colorida pela intensidade de atividade do dia. Lê em ~1 segundo "quando o time mais entregou" e "onde teve buraco".
 
-## Onde entra
-`src/pages/internal/InternalDashboard.tsx`, em um novo card full-width logo abaixo da faixa de KPIs e antes do bloco de projetos. Substitui nada; soma um nível de leitura macro que hoje não existe.
+Hoje cada tela calcula e rotula percentuais (`progress`), prazos (`daysLeft`/atrasado/urgente) e status (rótulo, cor, tom) à sua maneira. O resultado é divergência visual e semântica entre Dashboard, Obras, Detalhe, Timeline e Resumo semanal — exatamente o que o mandato editorial proíbe. A entrega cria uma **fonte única** consumida por todas as telas, sem alterar regras de negócio nem schema.
 
-## Definição de "atividade" (por dia)
-Soma ponderada de 3 fontes já presentes no app:
+## Princípios
 
-| Fonte | Peso | Origem |
-|---|---|---|
-| Updates publicados | 1 | `updates.created_at` (hook `useUpdates`) |
-| Etapas concluídas | 2 | `stages` com `status='completed'` e `end_date` no dia |
-| Eventos da agenda concluídos/realizados | 1 | `calendar_events` com `starts_at` no dia |
+- Subtração antes de adição: nada de nova feature, só consolidação.
+- Zero mudanças em business logic, cálculo de checklist, ou Supabase. Apenas extração e reuso.
+- Vocabulário do Portal do Cliente preservado ("Atenção necessária", "Acima do prazo", sem termos financeiros).
+- Anti-AI UI: paleta semântica existente (`status-*`, `--status-warning`, `--status-risk`, etc.), sem novos gradientes ou cores.
 
-Peso maior pra conclusão de etapa porque é o evento de maior valor operacional. Cálculo 100% client-side em `useMemo`, sem nova query/RPC.
+## Arquitetura proposta
 
-## Componente
-Novo arquivo: `src/components/dashboard/ActivityHeatmap.tsx`
+Três módulos puros em `src/lib/` consumidos por hooks finos, sem estado:
 
-- Grid CSS `grid-cols-53 grid-rows-7`, células `w-[11px] h-[11px] rounded-[2px]`.
-- 5 níveis de intensidade calculados por quantil sobre os dias não-zero (não por max — evita 1 outlier achatar tudo). Cores via tokens:
-  - 0:  `bg-muted/40`
-  - 1: `bg-foreground/15`
-  - 2: `bg-foreground/30`
-  - 3: `bg-foreground/55`
-  - 4: `bg-foreground/85`
-- Labels de mês acima (jan, fev, mar…) alinhadas à 1ª semana de cada mês.
-- Labels de dia à esquerda (Seg, Qua, Sex apenas, pra não poluir).
-- Tooltip por célula (radix `Tooltip` já em uso): `"12 nov · 4 atividades (2 etapas concluídas, 1 update, 1 evento)"`.
-- Legenda inferior compacta: `Menos ▢▢▢▢▢ Mais`, alinhada à direita.
-- Footer com 3 mini-stats inline (totais 12m): `1.247 atividades · 89 etapas concluídas · pico em 14 nov`.
+```text
+src/lib/
+  projectProgress.ts   ← % por projeto/etapa, banda (low/mid/high/done)
+  projectDeadline.ts   ← daysLeft, bucket (ok/near/urgent/late), label PT-BR
+  projectStatus.ts     ← rótulo, tom semântico, hint (interno vs cliente)
+```
 
-## Card hospedeiro
-- Header denso (padrão DS v3): título `text-[13px] font-semibold "Atividade dos últimos 12 meses"` + subtítulo `text-[11px] text-muted-foreground "Updates, conclusões de etapas e eventos da agenda."`
-- Sem CTA, sem ícone-bolha em gradiente, sem decoração. Respeita Anti-AI UI Rules.
-- `border border-border rounded-[6px] bg-card p-5`.
+Cada módulo expõe:
 
-## Detalhes técnicos
-- Range: `subDays(today, 365)` → hoje, alinhado ao domingo anterior (53 colunas garantidas).
-- Estrutura: `Map<string /* yyyy-MM-dd */, { updates: number; stages: number; events: number; total: number; weighted: number }>`.
-- Quantis: `[0, 0.25, 0.5, 0.75, 0.95]` sobre array de `weighted` > 0.
-- Sem nova edge function, sem migração — usa hooks/stores existentes (`useProjectStore`, `useUpdates`, e — se disponível no Internal — `get_user_calendar` já chamado pela Agenda; caso não esteja na home, fallback graceful: usa apenas updates + etapas).
-- Performance: 365 células = trivial. `React.memo` no componente.
+1. Função pura `compute*(input)` → objeto normalizado.
+2. Helper de formatação (`formatDeadlineLabel`, `formatProgressLabel`).
+3. Tipo do resultado exportado (`ProgressInfo`, `DeadlineInfo`, `StatusInfo`).
 
-## Critérios de aceitação
-- Card renderiza com dados reais (zero mock).
-- Densidade ≥ 1 nível visível em pelo menos 30% das células num projeto ativo.
-- Tooltip funciona e mostra breakdown.
-- Zero gradiente decorativo, zero pílula colorida, zero CTA.
-- Mobile (`md:`): card mantém layout via scroll-X interno apenas no grid (não no card), labels de mês acima permanecem alinhadas.
+E um hook agregador opcional para casos comuns:
 
-## Fora do escopo
-- Filtro por projeto/usuário (pode vir num refino futuro).
-- Clique na célula abrindo a Timeline daquele dia (anotado como follow-up).
-- Versão no Portal do Cliente (vetado pelo Clarity Layer).
+```text
+src/hooks/useProjectVitals.ts
+  → { progress, deadline, status } para um projeto, já reativo ao
+    projectStore + checklistStore. Substitui chamadas espalhadas a
+    getProjectProgressWithChecklist + differenceInCalendarDays + StatusBadge.
+```
+
+### Contratos
+
+**ProgressInfo**
+- `value: number` (0–100, sempre arredondado)
+- `band: 'empty' | 'low' | 'mid' | 'high' | 'done'`
+- `label: string` (ex.: `"62%"`, `"Concluído"`, `"Sem etapas"`)
+
+**DeadlineInfo**
+- `daysLeft: number` (negativo = atrasado)
+- `bucket: 'ok' | 'near' | 'urgent' | 'late' | 'done'`
+- `tone: 'neutral' | 'warning' | 'risk' | 'success'`
+- `shortLabel: string` (ex.: `"12d"`, `"3d acima do prazo"`)
+- `contextLabel: string` (ex.: `"Dentro do prazo"`, `"Prazo crítico"`)
+- `clientLabel: string` (vocabulário suavizado: `"Acima do prazo"`)
+- Limites: late `<0`, urgent `0–6`, near `7–29`, ok `≥30`. Único lugar no código.
+
+**StatusInfo**
+- `key: ProjectStatus`
+- `label: string` (interno)
+- `clientLabel: string` (suavizado)
+- `tone: 'success' | 'warning' | 'risk' | 'neutral' | 'info'`
+- `tokenClass: string` (mesmas classes do `StatusBadge` atual)
+
+`StatusBadge` passa a ler de `projectStatus.ts` e ganha prop opcional `audience: 'internal' | 'client'` para alternar entre `label` e `clientLabel`.
+
+## Migração das telas
+
+Substituições mecânicas (sem mudar layout, só a origem do dado):
+
+- **Dashboard Internal** (`InternalDashboard.tsx`, `DeadlineRow.tsx`, `DeadlineHeatmap.tsx`, `ProjectCard.tsx`) → `useProjectVitals` + `formatDeadlineLabel`.
+- **Obras** (`InternalProjects.tsx`, `ProjectTableRow.tsx`, `ProjectMobileCard.tsx`, `ClientProjects.tsx`) → mesmos helpers; remove `differenceInCalendarDays` inline.
+- **Detalhe** (`InternalProjectDetail.tsx`, `ClientProjectDetail.tsx`, `ProjectDetailHero.tsx`, `DashboardHeroCard.tsx`, `DashboardProjectSpotlight.tsx`) → `useProjectVitals` no topo do componente; remove cálculos locais.
+- **Timeline** (`InternalTimeline.tsx`, `ClientTimeline.tsx`, `MobileTimelineFeed.tsx`) → `formatDeadlineLabel` para badges e `computeStatus` para tom.
+- **Resumo semanal** (`ClientWeeklySummary.tsx`, `send-weekly-reports`/edge function se reusar lógica) → mesma API; edge function recebe port estática JS equivalente (somente leitura, sem React).
+
+Cada arquivo perde imports de `date-fns` que só serviam para esse cálculo, perde branches `isLate/isUrgent` duplicados e usa o `tone`/`label` do helper. Visual não muda — só o ponto de verdade.
+
+## Testes
+
+- `src/test/lib/projectProgress.test.ts`: empty, sem etapas, parcial, completo, override de checklist.
+- `src/test/lib/projectDeadline.test.ts`: bordas dos buckets (−1, 0, 6, 7, 29, 30) e label PT-BR.
+- `src/test/lib/projectStatus.test.ts`: mapeamento interno vs cliente para todos os `ProjectStatus`.
+- Atualizar `design-system.test.ts` se houver assertions sobre rótulos.
+
+## Não-objetivos
+
+- Não tocar em schema, RLS, migrations ou edge functions além de reusar lógica em `send-weekly-reports`.
+- Não introduzir nova lib de estado, novo design token, nem refatorar `checklistStore` (continua sendo o cálculo canônico de progresso).
+- Não alterar o `ActivityHeatmap` (não usa nenhum desses três conceitos).
+- Não mexer em vocabulário financeiro do portal cliente além do que já é regra.
+
+## Critério de aceite
+
+1. `rg "differenceInCalendarDays.*deadline"` retorna apenas `src/lib/projectDeadline.ts`.
+2. `rg "getProjectProgressWithChecklist"` aparece só em `checklistStore.ts` e nos novos helpers/hook.
+3. Todas as 5 superfícies (Dashboard, Obras, Detalhe, Timeline, Resumo semanal) renderizam % e prazo idênticos para o mesmo projeto.
+4. Portal do cliente exibe `clientLabel` em todos os pontos; nenhum "atrasado" cru.
+5. Testes novos passam; testes existentes seguem verdes.
