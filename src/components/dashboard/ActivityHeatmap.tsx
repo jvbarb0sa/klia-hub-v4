@@ -1,8 +1,9 @@
-import { memo, useMemo } from 'react';
+import { memo, useMemo, useState } from 'react';
 import {
   addDays,
   differenceInCalendarDays,
   format,
+  isSameDay,
   startOfDay,
   startOfWeek,
   subDays,
@@ -22,24 +23,28 @@ interface DayBucket {
   total: number;
   weighted: number;
   level: 0 | 1 | 2 | 3 | 4;
+  isToday: boolean;
+  weekday: number; // 0 = dom
 }
 
 interface ActivityHeatmapProps {
   projects: Project[];
   updates: Update[];
-  /** Eventos opcionais (Agenda). Omissível — fallback usa só updates + etapas. */
   events?: Array<{ startsAt: Date | string }>;
-  /** dias para trás (default: 365) */
   days?: number;
 }
 
 const WEIGHTS = { updates: 1, stages: 2, events: 1 } as const;
+const CELL = 13; // px
+const GAP = 3;   // px
+const STEP = CELL + GAP;
+
+const WEEKDAY_LABEL = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 function fmtKey(d: Date): string {
   return format(d, 'yyyy-MM-dd');
 }
 
-/* Quantis nos dias ATIVOS (>0). Evita 1 outlier achatar tudo. */
 function quantiles(values: number[]): [number, number, number, number] {
   if (values.length === 0) return [1, 2, 3, 4];
   const sorted = [...values].sort((a, b) => a - b);
@@ -48,27 +53,27 @@ function quantiles(values: number[]): [number, number, number, number] {
 }
 
 function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: ActivityHeatmapProps) {
-  const { weeks, totals, peak } = useMemo(() => {
+  const [hover, setHover] = useState<{ col: number; row: number; cell: DayBucket } | null>(null);
+
+  const data = useMemo(() => {
     const today = startOfDay(new Date());
     const rangeStart = subDays(today, days - 1);
-    // alinhar ao domingo anterior para preencher coluna 0
     const gridStart = startOfWeek(rangeStart, { weekStartsOn: 0 });
     const totalCols = Math.ceil((differenceInCalendarDays(today, gridStart) + 1) / 7);
 
-    // bucket inicial: todos os dias do range
     const buckets = new Map<string, DayBucket>();
     for (let i = 0; i < totalCols * 7; i++) {
       const d = addDays(gridStart, i);
       if (d > today) continue;
       const k = fmtKey(d);
       buckets.set(k, {
-        date: d, key: k, updates: 0, stages: 0, events: 0, total: 0, weighted: 0, level: 0,
+        date: d, key: k, updates: 0, stages: 0, events: 0, total: 0, weighted: 0,
+        level: 0, isToday: isSameDay(d, today), weekday: d.getDay(),
       });
     }
 
     const inRange = (d: Date) => d >= rangeStart && d <= today;
 
-    // updates
     for (const u of updates) {
       const d = startOfDay(new Date(u.createdAt));
       if (!inRange(d)) continue;
@@ -76,7 +81,6 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       if (b) b.updates++;
     }
 
-    // etapas concluídas
     for (const p of projects) {
       const stages: Stage[] = getProjectStages(p.id);
       for (const s of stages) {
@@ -88,7 +92,6 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       }
     }
 
-    // eventos
     for (const ev of events) {
       const d = startOfDay(new Date(ev.startsAt));
       if (!inRange(d)) continue;
@@ -96,14 +99,12 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       if (b) b.events++;
     }
 
-    // pesos + total
     buckets.forEach((b) => {
       b.total = b.updates + b.stages + b.events;
       b.weighted =
         b.updates * WEIGHTS.updates + b.stages * WEIGHTS.stages + b.events * WEIGHTS.events;
     });
 
-    // quantis sobre dias ativos
     const active = Array.from(buckets.values()).filter((b) => b.weighted > 0).map((b) => b.weighted);
     const [q1, q2, q3, q4] = quantiles(active);
     buckets.forEach((b) => {
@@ -114,7 +115,7 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       else b.level = 4;
     });
 
-    // montar matriz semanas x 7 dias
+    // matriz
     const weeks: (DayBucket | null)[][] = [];
     for (let c = 0; c < totalCols; c++) {
       const col: (DayBucket | null)[] = [];
@@ -125,33 +126,77 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       weeks.push(col);
     }
 
-    // totais
+    // estatísticas
     let totalActivities = 0;
+    let totalUpdates = 0;
     let totalStages = 0;
-    let peakBucket: DayBucket | null = null;
+    let totalEvents = 0;
+    let activeDays = 0;
+    let peak: DayBucket | null = null;
+    const byWeekday = [0, 0, 0, 0, 0, 0, 0];
+    const byWeek: number[] = new Array(totalCols).fill(0);
+
     buckets.forEach((b) => {
       totalActivities += b.total;
+      totalUpdates += b.updates;
       totalStages += b.stages;
-      if (!peakBucket || b.weighted > peakBucket.weighted) peakBucket = b;
+      totalEvents += b.events;
+      if (b.total > 0) activeDays++;
+      if (!peak || b.weighted > peak.weighted) peak = b;
+      byWeekday[b.weekday] += b.total;
+    });
+    weeks.forEach((col, ci) => {
+      col.forEach((cell) => { if (cell) byWeek[ci] += cell.total; });
     });
 
+    // streak atual (dias consecutivos com atividade contando de hoje pra trás)
+    let streak = 0;
+    for (let i = 0; i < days; i++) {
+      const d = subDays(today, i);
+      const b = buckets.get(fmtKey(d));
+      if (b && b.total > 0) streak++;
+      else if (i > 0) break; // permite hoje vazio sem cortar
+      else continue;
+    }
+
+    // best weekday
+    let bestWeekday = 0;
+    byWeekday.forEach((v, i) => { if (v > byWeekday[bestWeekday]) bestWeekday = i; });
+
+    // delta últimos 30 vs 30 anteriores
+    let last30 = 0, prev30 = 0;
+    buckets.forEach((b) => {
+      const diff = differenceInCalendarDays(today, b.date);
+      if (diff >= 0 && diff < 30) last30 += b.total;
+      else if (diff >= 30 && diff < 60) prev30 += b.total;
+    });
+    const delta = prev30 === 0 ? (last30 > 0 ? 100 : 0) : Math.round(((last30 - prev30) / prev30) * 100);
+
     return {
-      weeks,
-      totals: { totalActivities, totalStages },
-      peak: peakBucket,
+      weeks, totalCols,
+      totals: { totalActivities, totalUpdates, totalStages, totalEvents, activeDays },
+      peak,
+      byWeekday,
+      bestWeekday,
+      byWeek,
+      streak,
+      delta,
+      last30,
     };
   }, [projects, updates, events, days]);
 
+  const { weeks, totalCols, totals, peak, byWeekday, bestWeekday, byWeek, streak, delta, last30 } = data;
+
   const levelClass = (lvl: DayBucket['level']) =>
     [
-      'bg-muted/40',
-      'bg-foreground/15',
-      'bg-foreground/30',
+      'bg-muted/30',
+      'bg-foreground/12',
+      'bg-foreground/28',
       'bg-foreground/55',
-      'bg-foreground/85',
+      'bg-foreground/90',
     ][lvl];
 
-  // labels de mês — exibe quando muda o mês na linha do topo (row 0)
+  // mês labels
   const monthLabels: { col: number; label: string }[] = [];
   let lastMonth = -1;
   weeks.forEach((col, idx) => {
@@ -164,104 +209,247 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
     }
   });
 
+  const maxWeekTotal = Math.max(1, ...byWeek);
+  const maxWeekdayTotal = Math.max(1, ...byWeekday);
+  const gridWidth = totalCols * STEP - GAP;
+
   return (
-    <section className="rounded-[6px] border border-border bg-card">
-      {/* header */}
-      <header className="px-5 py-3.5 border-b border-border/60 flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h3 className="text-[13px] font-semibold text-foreground tracking-tight">
-            Atividade dos últimos 12 meses
-          </h3>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
-            Updates publicados, etapas concluídas e eventos da agenda — agregados por dia.
-          </p>
+    <section className="rounded-[6px] border border-border bg-card overflow-hidden">
+      {/* ── HEADER COM HERO METRICS ── */}
+      <header className="px-5 pt-4 pb-3 border-b border-border/60">
+        <div className="flex items-end justify-between gap-6 flex-wrap">
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground/80">
+              Pulso operacional · 12 meses
+            </p>
+            <div className="flex items-baseline gap-3 mt-1.5">
+              <h2 className="text-[28px] font-semibold text-foreground tabular-nums leading-none tracking-tight">
+                {totals.totalActivities.toLocaleString('pt-BR')}
+              </h2>
+              <span className="text-[12px] text-muted-foreground">
+                atividades em <span className="text-foreground font-semibold tabular-nums">{totals.activeDays}</span> dias
+              </span>
+            </div>
+          </div>
+
+          {/* mini KPIs editoriais */}
+          <div className="flex items-stretch divide-x divide-border/60 -my-1">
+            <Metric label="Últimos 30d" value={last30.toLocaleString('pt-BR')} sub={
+              <span className={cn(
+                'tabular-nums font-semibold',
+                delta > 0 ? 'text-status-success' : delta < 0 ? 'text-destructive' : 'text-muted-foreground'
+              )}>
+                {delta > 0 ? '+' : ''}{delta}% vs 30d anteriores
+              </span>
+            } />
+            <Metric label="Streak" value={`${streak}d`} sub={
+              <span className="text-muted-foreground">
+                {streak === 0 ? 'sem atividade hoje' : 'dias consecutivos'}
+              </span>
+            } />
+            <Metric label="Pico" value={peak && peak.weighted > 0 ? format(peak.date, 'd MMM', { locale: ptBR }) : '—'} sub={
+              <span className="text-muted-foreground tabular-nums">
+                {peak && peak.weighted > 0 ? `${peak.total} ações` : 'sem registros'}
+              </span>
+            } />
+            <Metric label="Pico semanal" value={WEEKDAY_LABEL[bestWeekday]} sub={
+              <span className="text-muted-foreground tabular-nums">
+                {byWeekday[bestWeekday].toLocaleString('pt-BR')} no total
+              </span>
+            } />
+          </div>
         </div>
       </header>
 
-      {/* grid */}
-      <div className="px-5 pt-3 pb-2 overflow-x-auto">
-        <div className="inline-block min-w-full">
-          {/* labels de mês */}
-          <div className="relative h-3.5 ml-[26px]" style={{ width: weeks.length * 13 }}>
-            {monthLabels.map(({ col, label }) => (
-              <span
-                key={`${col}-${label}`}
-                className="absolute text-[9px] font-medium text-muted-foreground uppercase tracking-wider"
-                style={{ left: col * 13 }}
-              >
-                {label}
-              </span>
-            ))}
-          </div>
-
-          <div className="flex">
-            {/* labels de dia */}
-            <div className="flex flex-col gap-[2px] mr-1.5 text-[9px] text-muted-foreground/70 select-none">
-              {['', 'Seg', '', 'Qua', '', 'Sex', ''].map((d, i) => (
-                <span key={i} className="h-[11px] leading-[11px]">
-                  {d}
+      {/* ── BODY: GRID + WEEKDAY BARS ── */}
+      <div className="px-5 py-4 flex gap-5">
+        <div className="overflow-x-auto flex-1 min-w-0">
+          <div style={{ width: gridWidth + 28 }}>
+            {/* month labels */}
+            <div className="relative h-3.5 ml-[28px]" style={{ width: gridWidth }}>
+              {monthLabels.map(({ col, label }) => (
+                <span
+                  key={`${col}-${label}`}
+                  className="absolute text-[9px] font-bold uppercase tracking-[0.1em] text-muted-foreground/70"
+                  style={{ left: col * STEP }}
+                >
+                  {label}
                 </span>
               ))}
             </div>
 
-            {/* colunas */}
-            <div className="flex gap-[2px]">
-              {weeks.map((col, ci) => (
-                <div key={ci} className="flex flex-col gap-[2px]">
-                  {col.map((cell, ri) => {
-                    if (!cell) {
-                      return <span key={ri} className="w-[11px] h-[11px]" />;
-                    }
-                    const breakdown: string[] = [];
-                    if (cell.stages) breakdown.push(`${cell.stages} etapa${cell.stages > 1 ? 's' : ''} concluída${cell.stages > 1 ? 's' : ''}`);
-                    if (cell.updates) breakdown.push(`${cell.updates} update${cell.updates > 1 ? 's' : ''}`);
-                    if (cell.events) breakdown.push(`${cell.events} evento${cell.events > 1 ? 's' : ''}`);
-                    const title =
-                      cell.total === 0
-                        ? `${format(cell.date, "d 'de' MMM", { locale: ptBR })} · sem atividade`
-                        : `${format(cell.date, "d 'de' MMM", { locale: ptBR })} · ${cell.total} atividade${cell.total > 1 ? 's' : ''}${breakdown.length ? ` (${breakdown.join(', ')})` : ''}`;
-                    return (
-                      <span
-                        key={ri}
-                        title={title}
-                        className={cn(
-                          'w-[11px] h-[11px] rounded-[2px] transition-colors hover:ring-1 hover:ring-foreground/40 cursor-default',
-                          levelClass(cell.level),
-                        )}
-                      />
-                    );
-                  })}
-                </div>
-              ))}
+            <div className="flex mt-1">
+              {/* day labels */}
+              <div
+                className="flex flex-col mr-2 text-[9px] font-medium text-muted-foreground/60 select-none"
+                style={{ gap: GAP }}
+              >
+                {['', 'Seg', '', 'Qua', '', 'Sex', ''].map((d, i) => (
+                  <span key={i} className="leading-none" style={{ height: CELL }}>
+                    {d}
+                  </span>
+                ))}
+              </div>
+
+              {/* columns */}
+              <div className="flex" style={{ gap: GAP }}>
+                {weeks.map((col, ci) => (
+                  <div key={ci} className="flex flex-col" style={{ gap: GAP }}>
+                    {col.map((cell, ri) => {
+                      if (!cell) {
+                        return <span key={ri} style={{ width: CELL, height: CELL }} />;
+                      }
+                      const isHover = hover && (hover.col === ci || hover.row === ri);
+                      const isExact = hover && hover.col === ci && hover.row === ri;
+                      return (
+                        <span
+                          key={ri}
+                          onMouseEnter={() => setHover({ col: ci, row: ri, cell })}
+                          onMouseLeave={() => setHover(null)}
+                          className={cn(
+                            'rounded-[2px] transition-all duration-100 cursor-default',
+                            levelClass(cell.level),
+                            cell.isToday && 'ring-1 ring-foreground ring-offset-1 ring-offset-card',
+                            isExact && 'ring-1 ring-foreground/80 ring-offset-1 ring-offset-card scale-110',
+                            !isExact && isHover && 'opacity-100',
+                            hover && !isHover && 'opacity-40',
+                          )}
+                          style={{ width: CELL, height: CELL }}
+                        />
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* weekly trend ribbon */}
+            <div className="mt-3 ml-[28px]" style={{ width: gridWidth }}>
+              <div className="flex items-end" style={{ gap: GAP, height: 20 }}>
+                {byWeek.map((v, i) => (
+                  <span
+                    key={i}
+                    className={cn(
+                      'rounded-[1px] transition-colors',
+                      hover && hover.col === i ? 'bg-foreground' : 'bg-foreground/25',
+                    )}
+                    style={{
+                      width: CELL,
+                      height: Math.max(1, (v / maxWeekTotal) * 20),
+                    }}
+                  />
+                ))}
+              </div>
+              <p className="text-[9px] font-medium uppercase tracking-[0.1em] text-muted-foreground/60 mt-1">
+                Volume semanal
+              </p>
             </div>
           </div>
         </div>
+
+        {/* weekday bars side panel */}
+        <aside className="shrink-0 w-[140px] border-l border-border/60 pl-5 hidden md:block">
+          <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70 mb-2.5">
+            Por dia da semana
+          </p>
+          <div className="space-y-1.5">
+            {byWeekday.map((v, i) => {
+              const pct = (v / maxWeekdayTotal) * 100;
+              const isBest = i === bestWeekday && v > 0;
+              return (
+                <div key={i} className="flex items-center gap-2">
+                  <span className={cn(
+                    'text-[10px] font-medium w-6 tabular-nums',
+                    isBest ? 'text-foreground' : 'text-muted-foreground'
+                  )}>
+                    {WEEKDAY_LABEL[i]}
+                  </span>
+                  <div className="flex-1 h-[6px] bg-muted/40 rounded-[1px] overflow-hidden">
+                    <div
+                      className={cn(
+                        'h-full transition-all',
+                        isBest ? 'bg-foreground' : 'bg-foreground/40',
+                      )}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <span className="text-[10px] tabular-nums text-muted-foreground w-8 text-right">
+                    {v}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </aside>
       </div>
 
-      {/* footer: stats + legenda */}
-      <footer className="px-5 py-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[11px] text-muted-foreground tabular-nums">
-          <span className="text-foreground font-semibold">{totals.totalActivities.toLocaleString('pt-BR')}</span> atividades
-          {' · '}
-          <span className="text-foreground font-semibold">{totals.totalStages.toLocaleString('pt-BR')}</span> etapas concluídas
-          {peak && peak.weighted > 0 && (
+      {/* ── FOOTER: BREAKDOWN + HOVER DETAIL + LEGEND ── */}
+      <footer className="px-5 py-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        {/* hover OR composition */}
+        <div className="flex items-center gap-4 text-[11px] tabular-nums min-h-[16px]">
+          {hover ? (
             <>
-              {' · '}pico em{' '}
               <span className="text-foreground font-semibold">
-                {format(peak.date, "d 'de' MMM", { locale: ptBR })}
+                {format(hover.cell.date, "d 'de' MMMM, yyyy", { locale: ptBR })}
               </span>
+              {hover.cell.total === 0 ? (
+                <span className="text-muted-foreground">sem atividade</span>
+              ) : (
+                <span className="text-muted-foreground">
+                  {hover.cell.total} {hover.cell.total === 1 ? 'ação' : 'ações'}
+                  {hover.cell.stages > 0 && <> · <span className="text-foreground">{hover.cell.stages}</span> etapa{hover.cell.stages > 1 ? 's' : ''}</>}
+                  {hover.cell.updates > 0 && <> · <span className="text-foreground">{hover.cell.updates}</span> update{hover.cell.updates > 1 ? 's' : ''}</>}
+                  {hover.cell.events > 0 && <> · <span className="text-foreground">{hover.cell.events}</span> evento{hover.cell.events > 1 ? 's' : ''}</>}
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <BreakdownDot label="etapas" value={totals.totalStages} total={totals.totalActivities} weight="bg-foreground/90" />
+              <BreakdownDot label="updates" value={totals.totalUpdates} total={totals.totalActivities} weight="bg-foreground/55" />
+              <BreakdownDot label="eventos" value={totals.totalEvents} total={totals.totalActivities} weight="bg-foreground/28" />
             </>
           )}
-        </p>
+        </div>
+
         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
           <span>Menos</span>
           {([0, 1, 2, 3, 4] as const).map((lvl) => (
-            <span key={lvl} className={cn('w-[10px] h-[10px] rounded-[2px]', levelClass(lvl))} />
+            <span key={lvl} className={cn('rounded-[2px]', levelClass(lvl))} style={{ width: 11, height: 11 }} />
           ))}
           <span>Mais</span>
         </div>
       </footer>
     </section>
+  );
+}
+
+/* ── sub: hero metric ── */
+function Metric({ label, value, sub }: { label: string; value: string; sub: React.ReactNode }) {
+  return (
+    <div className="px-4 first:pl-0 last:pr-0 py-1">
+      <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70">
+        {label}
+      </p>
+      <p className="text-[15px] font-semibold text-foreground tabular-nums leading-tight mt-0.5">
+        {value}
+      </p>
+      <p className="text-[10px] mt-0.5 leading-tight">{sub}</p>
+    </div>
+  );
+}
+
+/* ── sub: breakdown chip ── */
+function BreakdownDot({ label, value, total, weight }: { label: string; value: number; total: number; weight: string }) {
+  const pct = total > 0 ? Math.round((value / total) * 100) : 0;
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className={cn('w-[8px] h-[8px] rounded-[1px]', weight)} />
+      <span className="text-muted-foreground">
+        <span className="text-foreground font-semibold">{value.toLocaleString('pt-BR')}</span> {label}
+        <span className="text-muted-foreground/60"> ({pct}%)</span>
+      </span>
+    </span>
   );
 }
 
