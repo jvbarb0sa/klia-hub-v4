@@ -10,6 +10,7 @@ import { DashboardHeroCard } from '@/components/client-dashboard/DashboardHeroCa
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardResponsibleCard } from '@/components/client-dashboard/DashboardResponsibleCard';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
 import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck, AlertTriangle } from 'lucide-react';
@@ -147,7 +148,7 @@ const ClientDashboard = () => {
   if (!ready) {
     return (
       <div className="min-h-full w-full bg-background">
-        <DashboardSkeleton />
+        <LoadingState audience="client" skeleton={<DashboardSkeleton />} />
       </div>
     );
   }
