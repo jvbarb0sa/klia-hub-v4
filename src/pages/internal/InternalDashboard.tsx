@@ -15,6 +15,7 @@ import { ProgressRing } from '@/components/dashboard/ProgressRing';
 import { RadialGauge } from '@/components/dashboard/RadialGauge';
 import { StageMiniBars } from '@/components/dashboard/StageMiniBars';
 import { DeadlineHeatmap } from '@/components/dashboard/DeadlineHeatmap';
+import { ActivityHeatmap } from '@/components/dashboard/ActivityHeatmap';
 import { AIDiagnosticBlock } from '@/components/dashboard/AIDiagnosticBlock';
 import { PendingDecisions, type DecisionItem } from '@/components/dashboard/PendingDecisions';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
@@ -354,6 +355,11 @@ const InternalDashboard = () => {
             icon={<Wallet />}
           />
         </motion.div>
+      </motion.div>
+
+      {/* ═══════════ 2.5 ACTIVITY HEATMAP (12 meses) ═══════════ */}
+      <motion.div variants={fadeUp} initial="hidden" animate="visible">
+        <ActivityHeatmap projects={projects} updates={updates} />
       </motion.div>
 
       {/* ═══════════ 3. ATTENTION TODAY ═══════════ */}

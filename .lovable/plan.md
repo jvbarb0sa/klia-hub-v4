@@ -1,77 +1,58 @@
-## Diagnóstico da tela atual (`SelectClientGate` + `SelectClientDialog`)
+# Activity Heatmap — Internal Dashboard
 
-Hoje a tela é uma "card-com-aviso-genérico-de-IA":
+## Objetivo
+Card único, denso, no `InternalDashboard` mostrando a pulsação operacional dos últimos 12 meses: 52 colunas (semanas) × 7 linhas (dias), cada célula colorida pela intensidade de atividade do dia. Lê em ~1 segundo "quando o time mais entregou" e "onde teve buraco".
 
-- **UX quebrada:** o usuário interno cai numa tela só para clicar em outro botão que abre um **dialog** que mostra a lista. São **2 cliques + modal por cima** para uma decisão única e óbvia.
-- **CTA laranja gigante** ocupando metade do card → viola `anti-ai-ui-rules` (CTA com peso decorativo, laranja sem intenção operacional).
-- **Ícone azulado dentro de quadrado cinza** no canto → padrão "AI empty state" — sem função, só decoração.
-- **Cópia paternalista** ("O Portal do Cliente só carrega dados de UM cliente por vez…") explicando arquitetura interna em vez de só pedir a ação.
-- **Sem busca, sem teclado, sem preview** — não é Linear/Vercel/Stripe, é template.
-- Card flutuando isolado em fundo cinza vazio → desperdício de viewport, sem densidade.
+## Onde entra
+`src/pages/internal/InternalDashboard.tsx`, em um novo card full-width logo abaixo da faixa de KPIs e antes do bloco de projetos. Substitui nada; soma um nível de leitura macro que hoje não existe.
 
-## Norte do refino (modo editorial, sem redesign)
+## Definição de "atividade" (por dia)
+Soma ponderada de 3 fontes já presentes no app:
 
-Aplicar `editorial-refinement-mandate` + `anti-ai-ui-rules` + `client-portal-baseline`:
-- Subtração antes de adição.
-- Zero laranja decorativo.
-- Densidade alta, hierarquia tipográfica curta.
-- Lista **inline na própria tela** (não abrir dialog em cima).
-- Tratar como um **command-palette/picker**, não um "alert card".
+| Fonte | Peso | Origem |
+|---|---|---|
+| Updates publicados | 1 | `updates.created_at` (hook `useUpdates`) |
+| Etapas concluídas | 2 | `stages` com `status='completed'` e `end_date` no dia |
+| Eventos da agenda concluídos/realizados | 1 | `calendar_events` com `starts_at` no dia |
 
-## Plano
+Peso maior pra conclusão de etapa porque é o evento de maior valor operacional. Cálculo 100% client-side em `useMemo`, sem nova query/RPC.
 
-### 1. `SelectClientGate.tsx` — vira o próprio picker (substitui o dialog intermediário)
+## Componente
+Novo arquivo: `src/components/dashboard/ActivityHeatmap.tsx`
 
-Layout em coluna centrada, largura `max-w-lg`, sem card decorativo flutuando:
+- Grid CSS `grid-cols-53 grid-rows-7`, células `w-[11px] h-[11px] rounded-[2px]`.
+- 5 níveis de intensidade calculados por quantil sobre os dias não-zero (não por max — evita 1 outlier achatar tudo). Cores via tokens:
+  - 0:  `bg-muted/40`
+  - 1: `bg-foreground/15`
+  - 2: `bg-foreground/30`
+  - 3: `bg-foreground/55`
+  - 4: `bg-foreground/85`
+- Labels de mês acima (jan, fev, mar…) alinhadas à 1ª semana de cada mês.
+- Labels de dia à esquerda (Seg, Qua, Sex apenas, pra não poluir).
+- Tooltip por célula (radix `Tooltip` já em uso): `"12 nov · 4 atividades (2 etapas concluídas, 1 update, 1 evento)"`.
+- Legenda inferior compacta: `Menos ▢▢▢▢▢ Mais`, alinhada à direita.
+- Footer com 3 mini-stats inline (totais 12m): `1.247 atividades · 89 etapas concluídas · pico em 14 nov`.
 
-```text
-┌─────────────────────────────────────────────┐
-│  Selecionar cliente                         │  ← H1 text-[15px] font-semibold
-│  Escolha o cliente que deseja visualizar.   │  ← text-[12px] muted
-│                                             │
-│  [🔎  Buscar cliente…                    ]  │  ← SearchInput h-9, autoFocus
-│                                             │
-│  ─────────────────────────────────────────  │
-│  Construtora ABC          João Silva     ›  │  ← linha h-10, hover bg-muted/40
-│  Engemax                  Maria Souza    ›  │
-│  Vértice Engenharia       Pedro Lima     ›  │
-│  …                                          │
-│  ─────────────────────────────────────────  │
-│                                             │
-│  ← Voltar ao Portal Interno     ⌘K · Esc    │  ← footer text-[11px]
-└─────────────────────────────────────────────┘
-```
+## Card hospedeiro
+- Header denso (padrão DS v3): título `text-[13px] font-semibold "Atividade dos últimos 12 meses"` + subtítulo `text-[11px] text-muted-foreground "Updates, conclusões de etapas e eventos da agenda."`
+- Sem CTA, sem ícone-bolha em gradiente, sem decoração. Respeita Anti-AI UI Rules.
+- `border border-border rounded-[6px] bg-card p-5`.
 
-Regras:
-- **Sem** o quadrado-com-ícone-shield (remover de vez — é estética de IA).
-- **Sem** CTA laranja. A própria linha do cliente é o CTA: 1 clique = entra.
-- **Sem** título "Selecione um cliente" em peso bold gigante; usar hierarquia plana do portal cliente baseline (text-[15px]).
-- Cópia enxuta: "Escolha o cliente que deseja visualizar." (sem explicar arquitetura).
-- Para cliente real com múltiplos vínculos: mesma tela, mesmo picker, só o título muda para "Escolha qual conta acessar".
-- "Voltar ao Portal Interno" vira link discreto no rodapé (não botão), só aparece para internos.
-- Atalhos: `↑/↓` navega, `Enter` confirma, `Esc` volta (interno) / no-op (cliente). Mostrar dica `↵` na linha em hover.
+## Detalhes técnicos
+- Range: `subDays(today, 365)` → hoje, alinhado ao domingo anterior (53 colunas garantidas).
+- Estrutura: `Map<string /* yyyy-MM-dd */, { updates: number; stages: number; events: number; total: number; weighted: number }>`.
+- Quantis: `[0, 0.25, 0.5, 0.75, 0.95]` sobre array de `weighted` > 0.
+- Sem nova edge function, sem migração — usa hooks/stores existentes (`useProjectStore`, `useUpdates`, e — se disponível no Internal — `get_user_calendar` já chamado pela Agenda; caso não esteja na home, fallback graceful: usa apenas updates + etapas).
+- Performance: 365 células = trivial. `React.memo` no componente.
 
-### 2. `SelectClientDialog.tsx` — mantém, mas usado só pelo `PortalSwitcher`
+## Critérios de aceitação
+- Card renderiza com dados reais (zero mock).
+- Densidade ≥ 1 nível visível em pelo menos 30% das células num projeto ativo.
+- Tooltip funciona e mostra breakdown.
+- Zero gradiente decorativo, zero pílula colorida, zero CTA.
+- Mobile (`md:`): card mantém layout via scroll-X interno apenas no grid (não no card), labels de mês acima permanecem alinhadas.
 
-O dialog continua existindo para o fluxo "trocar de cliente já dentro do portal" (acionado pelo `PortalSwitcher` na sidebar). Lá ele faz sentido (overlay sobre contexto). **Nenhuma alteração funcional**, apenas:
-- Remover o quadrado-ícone `ShieldAlert` do header (mesma razão anti-AI).
-- Encurtar a description default para uma linha.
-
-### 3. Não tocar
-
-- `PortalSwitcher`, `AuthProvider`, roteamento, lógica de `activeClientId`.
-- Cliente real com 1 vínculo continua nunca caindo no gate (já resolvido no `PortalSwitcher`).
-- Sem alteração em tokens, sem novo componente fora de `controls/` (reusa `SearchInput` da camada já criada na Rodada 1).
-
-## Arquivos afetados
-
-- `src/components/client/SelectClientGate.tsx` — reescrito (picker inline).
-- `src/components/SelectClientDialog.tsx` — limpeza visual mínima (remove ícone-quadrado, encurta copy).
-
-## Critério de aceite (rubrica ≥4/5)
-
-- Zero quadrado-ícone-decorativo, zero CTA laranja na tela.
-- 1 clique do gate até estar dentro do portal (antes: 2 cliques + modal).
-- Busca focada por padrão, teclado funcional (↑↓ Enter Esc).
-- Tipografia/densidade idênticas ao baseline do Portal do Cliente (text-[15px]/12px, radius 6px, h-9).
-- Passa leitura "não parece IA": sem decoração, sem laranja gratuito, sem cópia explicando arquitetura.
+## Fora do escopo
+- Filtro por projeto/usuário (pode vir num refino futuro).
+- Clique na célula abrindo a Timeline daquele dia (anotado como follow-up).
+- Versão no Portal do Cliente (vetado pelo Clarity Layer).
