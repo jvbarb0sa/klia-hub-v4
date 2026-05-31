@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useProjectStore } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -54,7 +54,7 @@ const ClientDocuments = () => {
     return docs;
   }, [clientDocuments, filter, search]);
 
-  if (!ready) return <PageSkeleton variant="table" />;
+  if (!ready) return <LoadingState variant="table" audience="client" />;
 
   return (
     <div className="p-5 md:p-7 flex flex-col gap-5">

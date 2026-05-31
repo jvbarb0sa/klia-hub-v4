@@ -10,7 +10,7 @@ import { ClientMiniGantt } from '@/components/clients/ClientMiniGantt';
 import { useCountUp } from '@/hooks/useCountUp';
 import { Briefcase, Search, TrendingUp, Clock, Shield, BarChart3, AlertCircle, ChevronDown } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 
 const statusTabs = [
   { key: 'all', label: 'Todas', icon: Briefcase },
@@ -163,7 +163,7 @@ const ClientProjects = () => {
 
   const visibleTabs = statusTabs.filter(t => t.key === 'all' || tabCounts[t.key] > 0);
 
-  if (!ready) return <PageSkeleton variant="cards" />;
+  if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
     <div className="px-5 pt-6 pb-2 space-y-7 md:p-8 md:space-y-6">

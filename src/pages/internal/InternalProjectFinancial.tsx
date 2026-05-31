@@ -15,7 +15,7 @@ import { EditCostDialog } from '@/components/EditCostDialog';
 import { CostStatusSelect } from '@/components/CostStatusSelect';
 import { StatusBadge } from '@/components/StatusBadge';
 import { ArrowLeft, CreditCard, FileSpreadsheet, Plus, Receipt } from 'lucide-react';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -70,7 +70,7 @@ const InternalProjectFinancial = () => {
       </div>
 
       {isLoading ? (
-        <PageSkeleton variant="financial" />
+        <LoadingState variant="financial" audience="internal" />
       ) : (
         <>
           {/* Financial Hero */}

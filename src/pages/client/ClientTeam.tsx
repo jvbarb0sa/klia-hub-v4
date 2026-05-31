@@ -4,7 +4,7 @@ import { useTeamStore } from '@/stores/teamStore';
 import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { StatusBadge } from '@/components/StatusBadge';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { useState, useMemo, useEffect } from 'react';
@@ -56,7 +56,7 @@ const ClientTeam = () => {
     };
   }, [clientTeam, activeLeaderIds, search]);
 
-  if (!ready) return <PageSkeleton variant="cards" />;
+  if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
     <div className="p-5 md:p-8 space-y-4">

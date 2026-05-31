@@ -1,50 +1,55 @@
 ## Problema
 
-`MiniGantt` (interno) e `ClientMiniGantt` (cliente) usam o mesmo padrão quebrado: o nome da obra é renderizado em `position: absolute` por cima da barra, alinhado ao `left` do início da timeline, com `truncate max-w-[120px]`.
+Hoje todo loading do app cai num skeleton que pode ficar visível indefinidamente: se a query trava (rede, RLS, edge function lenta) o usuário olha pulse infinito e não tem nem feedback nem ação. Não há prazo máximo, não há mensagem se demorar, e cada tela faz `if (loading) return <PageSkeleton/>` sem fallback.
 
-Resultado prático:
-- obras de duração curta têm barra com 3-5% de largura, mas o label tenta ocupar 120px → texto sobreposto à próxima linha, sobre o marcador "Hoje" ou cortado pelo container;
-- obras com nome longo ("Reforma elétrica subestação X — fase 2") ficam ilegíveis, viram "Reforma elétric…" mesmo quando a barra é larga;
-- quem está no Dashboard / Resumo só consegue ler o nome se passar o mouse — em mobile não existe hover.
+## Solução
 
-## Solução: lista de duas colunas
+Introduzir um envelope único de carregamento — `LoadingState` — que substitui as chamadas diretas a `PageSkeleton` e injeta três fases automáticas:
 
-Trocar o layout "label flutuando sobre a barra" por uma **linha em duas colunas**:
+1. **0 → 4s:** skeleton normal (o `PageSkeleton` atual, intacto).
+2. **4s → 12s:** mantém o skeleton e adiciona uma linha discreta no topo: "Ainda carregando…" com um spinner pequeno. Sem alarmar, só sinaliza que o app continua vivo.
+3. **>12s:** substitui o skeleton por um fallback sóbrio (Card único): título "Está demorando mais que o normal", linha de apoio e um botão **Tentar novamente** + botão secundário **Recarregar página**. Sem ícones grandes, sem ilustração — densidade Anti-AI.
 
-```text
-┌──────────────────────────────┬────────────────────────────────────────┐
-│  Nome da obra (truncate)     │  ▓▓▓▓▓░░░░░░░░░░  (gantt bar)          │
-│  micro: 62% · 12d             │                                        │
-└──────────────────────────────┴────────────────────────────────────────┘
-```
-
-- Coluna esquerda fixa (`w-[200px]` desktop, `w-[140px]` mobile), conteúdo em duas linhas: nome (truncate + tooltip se overflow) e micro-linha com `progress` + prazo via `formatDeadlineLabel` (fonte única já existente).
-- Coluna direita: trilho gantt ocupando o espaço restante, comportamento e cores atuais preservados. Marcador "Hoje" passa a viver apenas dentro da coluna do trilho (não atravessa o nome).
-- Tooltip da barra mantida para detalhes (datas exatas, status).
-- Nada de stepper — não cabe a gantt; nada de labels acumulados abaixo das barras (gera duas alturas de leitura e quebra densidade Anti-AI).
-
-Resultado: nome sempre legível, barra sempre proporcional ao tempo, sem sobreposição.
+Thresholds em constantes (`HINT_MS = 4000`, `TIMEOUT_MS = 12000`) ajustáveis por prop.
 
 ## Arquivos
 
-- `src/components/dashboard/MiniGantt.tsx` — reescrever layout interno (rota `/internal/...`).
-- `src/components/clients/ClientMiniGantt.tsx` — reescrever idêntico (rota `/client/...`, vocabulário cliente via `computeDeadline(...).clientLabel`).
-- Reuso obrigatório de `computeDeadline` (`src/lib/projectDeadline.ts`) — não duplicar `differenceInDays`.
+- **Novo:** `src/components/loading/LoadingState.tsx` — componente envelope; recebe `variant` (passa para `PageSkeleton`), `onRetry?`, `audience?: 'internal' | 'client'`, `hintMs?`, `timeoutMs?`.
+- **Novo:** `src/hooks/useLoadingPhase.ts` — hook puro que retorna `'skeleton' | 'hint' | 'timeout'` com base em dois `setTimeout`. Pausa quando aba está hidden (`document.visibilityState`) para não disparar timeout em tela escondida.
+- **Editar:** `src/components/PageSkeleton.tsx` — apenas exportar tipo `PageSkeletonVariant` para reuso. Sem mudança visual.
+- **Migrar consumidores:** trocar `<PageSkeleton variant="X" />` por `<LoadingState variant="X" onRetry={refetch} />` em:
+  - `src/components/DataProvider.tsx` (boot global, audience interno)
+  - `src/pages/internal/InternalProjectFinancial.tsx`
+  - `src/pages/client/ClientTimeline.tsx`
+  - `src/pages/client/ClientTickets.tsx`
+  - `src/pages/client/ClientTeam.tsx`
+  - `src/pages/client/ClientProjects.tsx`
+  - `src/pages/client/ClientDocuments.tsx`
+  - `src/pages/client/ClientProfile.tsx`
+  - `src/pages/client/ClientProjectDetail.tsx`
+  - `src/pages/client/ClientDashboard.tsx` (verificar uso do `DashboardSkeleton` — se houver fluxo idêntico, envolver)
+  Para telas `/client/*`, `audience="client"` (vocabulário suavizado).
+
+## Vocabulário
+
+- **Interno:** "Ainda carregando os dados…" / "Está demorando mais que o normal." / "Tentar novamente" / "Recarregar página".
+- **Cliente (`/client/*`):** "Ainda buscando informações…" / "Está demorando um pouco mais que o normal." / "Tentar novamente" / "Recarregar". Nada de "erro", "falha", "timeout" — atende a regra do Clarity Layer (reduzir incerteza sem assustar).
 
 ## Detalhes técnicos
 
-- Estrutura: `grid grid-cols-[140px_1fr] md:grid-cols-[200px_1fr] gap-3 items-center`.
-- Linha do nome: `truncate` + `Tooltip` ativado por hover/focus para revelar nome completo (acessível por teclado).
-- Trilho: `relative h-3 rounded-sm border`. Largura da barra interna = `widthPct` calculado sobre a largura do trilho (coluna direita), não mais sobre o container total — isso conserva proporção temporal.
-- Marcador "Hoje": linha vertical absoluta dentro do trilho, com `pointer-events-none`.
-- Mobile: na ordem `(name) / (bar)` na mesma linha mesmo em 360px (coluna 140px + 1fr cabe). Sem stack vertical adicional.
-- Altura por linha: 28px desktop, 32px mobile (alvo tocável continua respeitado pelo `<Link>` cobrindo a linha toda).
-- Preservar status colors atuais (overdue → destructive, risk → destructive/15, ok → primary). Sem novos tokens.
+- Hook usa um único `useEffect` com dois `setTimeout` registrados; cleanup obrigatório no unmount.
+- `onRetry` opcional: quando ausente, fallback mostra apenas "Recarregar página" (`window.location.reload()`).
+- Quando `document.visibilityState === 'hidden'`, pausar timers e retomar no `visibilitychange` para não inflar tempo em abas ocultas.
+- Sem dependência nova: usa `lucide-react` (Loader2 spin), `Card`, `Button` já existentes.
+- A11y: fallback recebe `role="status"` + `aria-live="polite"` para leitores de tela; spinner com `aria-label`.
+- Mantém o `PageSkeleton` atual como única fonte de visual do skeleton; não duplica markup.
+- `DashboardSkeleton.tsx` (cliente) permanece — apenas envolvido via `LoadingState` no consumidor, sem mexer no interno do componente.
 
 ## Aceite
 
-1. Nome nunca aparece truncado em < 12 caracteres visíveis em obras com timeline curta.
-2. Marcador "Hoje" nunca cruza o nome.
-3. Tooltip da barra continua entregando datas/percentual.
-4. Cliente recebe `clientLabel` (sem "Atrasado" cru).
-5. Funciona em 360px sem scroll-X.
+1. Após 4s, surge linha discreta "Ainda carregando…" acima do skeleton em qualquer página migrada.
+2. Após 12s, skeleton some e aparece fallback com botão **Tentar novamente** funcional (refaz a query) + **Recarregar**.
+3. Em `/client/*`, textos usam vocabulário suavizado.
+4. Tab oculta não dispara timeout: ao voltar para a aba, o cronômetro continua de onde parou.
+5. Nenhuma regressão visual quando o carregamento conclui em <4s — só o skeleton padrão é mostrado.
+6. Nenhum consumer ainda referencia `PageSkeleton` diretamente fora do `LoadingState` (exceto o próprio envelope).

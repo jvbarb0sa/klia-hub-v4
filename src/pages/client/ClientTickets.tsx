@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { PageSkeleton } from '@/components/PageSkeleton';
+import { LoadingState } from '@/components/loading/LoadingState';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
 } from '@/components/ui/dialog';
@@ -177,7 +177,7 @@ const ClientTickets = () => {
     closed: filtered.filter(t => t.status === 'resolved' || t.status === 'closed'),
   }), [filtered]);
 
-  if (!ready) return <PageSkeleton variant="cards" />;
+  if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
     <div className="p-5 md:p-8 space-y-4">
