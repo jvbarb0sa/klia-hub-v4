@@ -1,95 +1,50 @@
-## Objetivo
+## Problema
 
-Hoje cada tela calcula e rotula percentuais (`progress`), prazos (`daysLeft`/atrasado/urgente) e status (rótulo, cor, tom) à sua maneira. O resultado é divergência visual e semântica entre Dashboard, Obras, Detalhe, Timeline e Resumo semanal — exatamente o que o mandato editorial proíbe. A entrega cria uma **fonte única** consumida por todas as telas, sem alterar regras de negócio nem schema.
+`MiniGantt` (interno) e `ClientMiniGantt` (cliente) usam o mesmo padrão quebrado: o nome da obra é renderizado em `position: absolute` por cima da barra, alinhado ao `left` do início da timeline, com `truncate max-w-[120px]`.
 
-## Princípios
+Resultado prático:
+- obras de duração curta têm barra com 3-5% de largura, mas o label tenta ocupar 120px → texto sobreposto à próxima linha, sobre o marcador "Hoje" ou cortado pelo container;
+- obras com nome longo ("Reforma elétrica subestação X — fase 2") ficam ilegíveis, viram "Reforma elétric…" mesmo quando a barra é larga;
+- quem está no Dashboard / Resumo só consegue ler o nome se passar o mouse — em mobile não existe hover.
 
-- Subtração antes de adição: nada de nova feature, só consolidação.
-- Zero mudanças em business logic, cálculo de checklist, ou Supabase. Apenas extração e reuso.
-- Vocabulário do Portal do Cliente preservado ("Atenção necessária", "Acima do prazo", sem termos financeiros).
-- Anti-AI UI: paleta semântica existente (`status-*`, `--status-warning`, `--status-risk`, etc.), sem novos gradientes ou cores.
+## Solução: lista de duas colunas
 
-## Arquitetura proposta
-
-Três módulos puros em `src/lib/` consumidos por hooks finos, sem estado:
+Trocar o layout "label flutuando sobre a barra" por uma **linha em duas colunas**:
 
 ```text
-src/lib/
-  projectProgress.ts   ← % por projeto/etapa, banda (low/mid/high/done)
-  projectDeadline.ts   ← daysLeft, bucket (ok/near/urgent/late), label PT-BR
-  projectStatus.ts     ← rótulo, tom semântico, hint (interno vs cliente)
+┌──────────────────────────────┬────────────────────────────────────────┐
+│  Nome da obra (truncate)     │  ▓▓▓▓▓░░░░░░░░░░  (gantt bar)          │
+│  micro: 62% · 12d             │                                        │
+└──────────────────────────────┴────────────────────────────────────────┘
 ```
 
-Cada módulo expõe:
+- Coluna esquerda fixa (`w-[200px]` desktop, `w-[140px]` mobile), conteúdo em duas linhas: nome (truncate + tooltip se overflow) e micro-linha com `progress` + prazo via `formatDeadlineLabel` (fonte única já existente).
+- Coluna direita: trilho gantt ocupando o espaço restante, comportamento e cores atuais preservados. Marcador "Hoje" passa a viver apenas dentro da coluna do trilho (não atravessa o nome).
+- Tooltip da barra mantida para detalhes (datas exatas, status).
+- Nada de stepper — não cabe a gantt; nada de labels acumulados abaixo das barras (gera duas alturas de leitura e quebra densidade Anti-AI).
 
-1. Função pura `compute*(input)` → objeto normalizado.
-2. Helper de formatação (`formatDeadlineLabel`, `formatProgressLabel`).
-3. Tipo do resultado exportado (`ProgressInfo`, `DeadlineInfo`, `StatusInfo`).
+Resultado: nome sempre legível, barra sempre proporcional ao tempo, sem sobreposição.
 
-E um hook agregador opcional para casos comuns:
+## Arquivos
 
-```text
-src/hooks/useProjectVitals.ts
-  → { progress, deadline, status } para um projeto, já reativo ao
-    projectStore + checklistStore. Substitui chamadas espalhadas a
-    getProjectProgressWithChecklist + differenceInCalendarDays + StatusBadge.
-```
+- `src/components/dashboard/MiniGantt.tsx` — reescrever layout interno (rota `/internal/...`).
+- `src/components/clients/ClientMiniGantt.tsx` — reescrever idêntico (rota `/client/...`, vocabulário cliente via `computeDeadline(...).clientLabel`).
+- Reuso obrigatório de `computeDeadline` (`src/lib/projectDeadline.ts`) — não duplicar `differenceInDays`.
 
-### Contratos
+## Detalhes técnicos
 
-**ProgressInfo**
-- `value: number` (0–100, sempre arredondado)
-- `band: 'empty' | 'low' | 'mid' | 'high' | 'done'`
-- `label: string` (ex.: `"62%"`, `"Concluído"`, `"Sem etapas"`)
+- Estrutura: `grid grid-cols-[140px_1fr] md:grid-cols-[200px_1fr] gap-3 items-center`.
+- Linha do nome: `truncate` + `Tooltip` ativado por hover/focus para revelar nome completo (acessível por teclado).
+- Trilho: `relative h-3 rounded-sm border`. Largura da barra interna = `widthPct` calculado sobre a largura do trilho (coluna direita), não mais sobre o container total — isso conserva proporção temporal.
+- Marcador "Hoje": linha vertical absoluta dentro do trilho, com `pointer-events-none`.
+- Mobile: na ordem `(name) / (bar)` na mesma linha mesmo em 360px (coluna 140px + 1fr cabe). Sem stack vertical adicional.
+- Altura por linha: 28px desktop, 32px mobile (alvo tocável continua respeitado pelo `<Link>` cobrindo a linha toda).
+- Preservar status colors atuais (overdue → destructive, risk → destructive/15, ok → primary). Sem novos tokens.
 
-**DeadlineInfo**
-- `daysLeft: number` (negativo = atrasado)
-- `bucket: 'ok' | 'near' | 'urgent' | 'late' | 'done'`
-- `tone: 'neutral' | 'warning' | 'risk' | 'success'`
-- `shortLabel: string` (ex.: `"12d"`, `"3d acima do prazo"`)
-- `contextLabel: string` (ex.: `"Dentro do prazo"`, `"Prazo crítico"`)
-- `clientLabel: string` (vocabulário suavizado: `"Acima do prazo"`)
-- Limites: late `<0`, urgent `0–6`, near `7–29`, ok `≥30`. Único lugar no código.
+## Aceite
 
-**StatusInfo**
-- `key: ProjectStatus`
-- `label: string` (interno)
-- `clientLabel: string` (suavizado)
-- `tone: 'success' | 'warning' | 'risk' | 'neutral' | 'info'`
-- `tokenClass: string` (mesmas classes do `StatusBadge` atual)
-
-`StatusBadge` passa a ler de `projectStatus.ts` e ganha prop opcional `audience: 'internal' | 'client'` para alternar entre `label` e `clientLabel`.
-
-## Migração das telas
-
-Substituições mecânicas (sem mudar layout, só a origem do dado):
-
-- **Dashboard Internal** (`InternalDashboard.tsx`, `DeadlineRow.tsx`, `DeadlineHeatmap.tsx`, `ProjectCard.tsx`) → `useProjectVitals` + `formatDeadlineLabel`.
-- **Obras** (`InternalProjects.tsx`, `ProjectTableRow.tsx`, `ProjectMobileCard.tsx`, `ClientProjects.tsx`) → mesmos helpers; remove `differenceInCalendarDays` inline.
-- **Detalhe** (`InternalProjectDetail.tsx`, `ClientProjectDetail.tsx`, `ProjectDetailHero.tsx`, `DashboardHeroCard.tsx`, `DashboardProjectSpotlight.tsx`) → `useProjectVitals` no topo do componente; remove cálculos locais.
-- **Timeline** (`InternalTimeline.tsx`, `ClientTimeline.tsx`, `MobileTimelineFeed.tsx`) → `formatDeadlineLabel` para badges e `computeStatus` para tom.
-- **Resumo semanal** (`ClientWeeklySummary.tsx`, `send-weekly-reports`/edge function se reusar lógica) → mesma API; edge function recebe port estática JS equivalente (somente leitura, sem React).
-
-Cada arquivo perde imports de `date-fns` que só serviam para esse cálculo, perde branches `isLate/isUrgent` duplicados e usa o `tone`/`label` do helper. Visual não muda — só o ponto de verdade.
-
-## Testes
-
-- `src/test/lib/projectProgress.test.ts`: empty, sem etapas, parcial, completo, override de checklist.
-- `src/test/lib/projectDeadline.test.ts`: bordas dos buckets (−1, 0, 6, 7, 29, 30) e label PT-BR.
-- `src/test/lib/projectStatus.test.ts`: mapeamento interno vs cliente para todos os `ProjectStatus`.
-- Atualizar `design-system.test.ts` se houver assertions sobre rótulos.
-
-## Não-objetivos
-
-- Não tocar em schema, RLS, migrations ou edge functions além de reusar lógica em `send-weekly-reports`.
-- Não introduzir nova lib de estado, novo design token, nem refatorar `checklistStore` (continua sendo o cálculo canônico de progresso).
-- Não alterar o `ActivityHeatmap` (não usa nenhum desses três conceitos).
-- Não mexer em vocabulário financeiro do portal cliente além do que já é regra.
-
-## Critério de aceite
-
-1. `rg "differenceInCalendarDays.*deadline"` retorna apenas `src/lib/projectDeadline.ts`.
-2. `rg "getProjectProgressWithChecklist"` aparece só em `checklistStore.ts` e nos novos helpers/hook.
-3. Todas as 5 superfícies (Dashboard, Obras, Detalhe, Timeline, Resumo semanal) renderizam % e prazo idênticos para o mesmo projeto.
-4. Portal do cliente exibe `clientLabel` em todos os pontos; nenhum "atrasado" cru.
-5. Testes novos passam; testes existentes seguem verdes.
+1. Nome nunca aparece truncado em < 12 caracteres visíveis em obras com timeline curta.
+2. Marcador "Hoje" nunca cruza o nome.
+3. Tooltip da barra continua entregando datas/percentual.
+4. Cliente recebe `clientLabel` (sem "Atrasado" cru).
+5. Funciona em 360px sem scroll-X.
