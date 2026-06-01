@@ -248,8 +248,8 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
   return (
     <section className="rounded-[6px] border border-border bg-card overflow-hidden">
       {/* ── HEADER COM HERO METRICS ── */}
-      <header className="px-5 pt-4 pb-3 border-b border-border/60">
-        <div className="flex items-end justify-between gap-6 flex-wrap">
+      <header className="px-4 md:px-5 pt-4 pb-3 border-b border-border/60">
+        <div className="flex items-end justify-between gap-4 md:gap-6 flex-wrap">
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground/80">
               Pulso operacional · 12 meses
@@ -264,8 +264,8 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
             </div>
           </div>
 
-          {/* mini KPIs editoriais — com visualização inline + empty-states elegantes */}
-          <div className="flex items-stretch divide-x divide-border/60 -my-1">
+          {/* mini KPIs editoriais — grid 2x2 no mobile, strip horizontal no desktop */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 w-full md:w-auto md:flex md:items-stretch md:divide-x md:divide-border/60 md:-my-1 md:gap-0">
             <Metric
               label="Últimos 30d"
               value={last30.toLocaleString('pt-BR')}
@@ -332,8 +332,8 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       </header>
 
       {/* ── BODY: GRID + WEEKDAY BARS ── */}
-      <div className="px-5 py-4 flex gap-5">
-        <div className="overflow-x-auto flex-1 min-w-0">
+      <div className="px-4 md:px-5 py-4 flex gap-5">
+        <div className="overflow-x-auto flex-1 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div style={{ width: gridWidth + 28 }}>
             {/* month labels */}
             <div className="relative h-3.5 ml-[28px]" style={{ width: gridWidth }}>
@@ -454,7 +454,7 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       </div>
 
       {/* ── FOOTER: BREAKDOWN + HOVER DETAIL + LEGEND ── */}
-      <footer className="px-5 py-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <footer className="px-4 md:px-5 py-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         {/* hover OR composition */}
         <div className="flex items-center gap-4 text-[11px] tabular-nums min-h-[16px]">
           {hover ? (
@@ -499,7 +499,7 @@ function Metric({
   label, value, sub, viz,
 }: { label: string; value: string; sub: React.ReactNode; viz?: React.ReactNode }) {
   return (
-    <div className="px-4 first:pl-0 last:pr-0 py-1 min-w-[120px]">
+    <div className="md:px-4 md:first:pl-0 md:last:pr-0 md:py-1 md:min-w-[120px] min-w-0">
       <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70">
         {label}
       </p>
@@ -509,7 +509,7 @@ function Metric({
         </p>
         {viz ? <div className="flex-1 min-w-0">{viz}</div> : null}
       </div>
-      <p className="text-[10px] mt-1 leading-tight">{sub}</p>
+      <p className="text-[10px] mt-1 leading-tight truncate">{sub}</p>
     </div>
   );
 }
