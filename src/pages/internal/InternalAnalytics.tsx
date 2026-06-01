@@ -227,24 +227,39 @@ const InternalAnalytics = () => {
 
       {/* Tabs */}
       <Tabs defaultValue="overview" className="space-y-5">
-        <TabsList className="h-10">
-          <TabsTrigger value="overview" className="text-[12px] gap-1.5 px-4">
+        <TabsList className="h-10 w-full justify-start gap-1 overflow-x-auto rounded-[6px] border border-border bg-card p-1">
+          <TabsTrigger
+            value="overview"
+            className="h-8 gap-1.5 rounded-[4px] px-3 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border"
+          >
             <BarChart3 className="h-3.5 w-3.5" />
             Visão Geral
           </TabsTrigger>
-          <TabsTrigger value="performance" className="text-[12px] gap-1.5 px-4">
+          <TabsTrigger
+            value="performance"
+            className="h-8 gap-1.5 rounded-[4px] px-3 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border"
+          >
             <Activity className="h-3.5 w-3.5" />
             Performance
           </TabsTrigger>
-          <TabsTrigger value="scurve" className="text-[12px] gap-1.5 px-4">
+          <TabsTrigger
+            value="scurve"
+            className="h-8 gap-1.5 rounded-[4px] px-3 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border"
+          >
             <TrendingUp className="h-3.5 w-3.5" />
             Curva S
           </TabsTrigger>
-          <TabsTrigger value="abc" className="text-[12px] gap-1.5 px-4">
+          <TabsTrigger
+            value="abc"
+            className="h-8 gap-1.5 rounded-[4px] px-3 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border"
+          >
             <Scale className="h-3.5 w-3.5" />
             Curva ABC
           </TabsTrigger>
-          <TabsTrigger value="ai" className="text-[12px] gap-1.5 px-4">
+          <TabsTrigger
+            value="ai"
+            className="h-8 gap-1.5 rounded-[4px] px-3 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm data-[state=active]:ring-1 data-[state=active]:ring-border"
+          >
             <Sparkles className="h-3.5 w-3.5" />
             Análise IA
           </TabsTrigger>
