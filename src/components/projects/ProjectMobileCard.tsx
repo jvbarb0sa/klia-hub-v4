@@ -31,7 +31,7 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, delay: index * 0.04 }}
-      className="rounded-[8px] border border-border bg-card overflow-hidden relative"
+      className="rounded-[6px] border border-border bg-card overflow-hidden"
     >
       {/* Progress accent line */}
       <div className="h-[3px] bg-border">
@@ -48,21 +48,53 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
         />
       </div>
 
-      <Link
-        to={`/internal/projects/${project.id}`}
-        className="block px-4 py-3.5 active:bg-accent/40 transition-colors"
-      >
-        <div className="flex items-start justify-between mb-2.5">
-          <div className="min-w-0 flex-1 pr-8">
-            <h3 className="text-[13px] font-semibold text-foreground truncate">{project.name}</h3>
-            <p className="text-[11px] text-muted-foreground mt-0.5">{client?.company}</p>
-          </div>
-          <StatusBadge status={project.status} />
+      <div className="relative">
+        {/* Dropdown — top-right, fora do Link para não competir com tap */}
+        <div className="absolute top-2 right-2 z-10">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8">
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link to={`/internal/projects/${project.id}`}>
+                  <LayoutGrid className="h-4 w-4 mr-2" /> Ver projeto
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onEdit(project)}>
+                <Pencil className="h-4 w-4 mr-2" /> Editar
+              </DropdownMenuItem>
+              <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => onDelete(project)}>
+                <Trash2 className="h-4 w-4 mr-2" /> Excluir
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
+
+        <Link
+          to={`/internal/projects/${project.id}`}
+          className="block px-4 pt-4 pb-3.5 active:bg-accent/40 transition-colors"
+        >
+          {/* Row 1: título + reserva pro dropdown */}
+          <h3 className="text-[15px] font-semibold text-foreground leading-tight pr-10 truncate">
+            {project.name}
+          </h3>
+
+          {/* Row 2: cliente + status (status nunca colide com dropdown) */}
+          <div className="flex items-center justify-between gap-2 mt-1">
+            <p className="text-[12px] text-muted-foreground truncate min-w-0 flex-1">
+              {client?.company}
+            </p>
+            <div className="shrink-0">
+              <StatusBadge status={project.status} />
+            </div>
+          </div>
 
         {/* Mini stage segments */}
         {stages.length > 0 && (
-          <div className="flex gap-0.5 mb-2.5">
+          <div className="flex gap-0.5 mt-3 mb-2.5">
             {stages.map(stage => {
               const isCurrent = stage.id === project.currentStageId;
               return (
@@ -83,37 +115,21 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
           </div>
         )}
 
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-          <span className="tabular-nums">{format(new Date(project.deadline), 'dd/MM/yy')}</span>
-          {currentStage && (
-            <span className="truncate max-w-[120px] text-foreground/60">{currentStage.name}</span>
-          )}
-          <span className="tabular-nums font-medium text-foreground">{formatCurrency(project.budget)}</span>
-        </div>
-      </Link>
-
-      {/* Dropdown */}
-      <div className="absolute top-4 right-3">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-6 w-6">
-              <MoreHorizontal className="h-3.5 w-3.5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem asChild>
-              <Link to={`/internal/projects/${project.id}`}>
-                <LayoutGrid className="h-4 w-4 mr-2" /> Ver projeto
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onEdit(project)}>
-              <Pencil className="h-4 w-4 mr-2" /> Editar
-            </DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => onDelete(project)}>
-              <Trash2 className="h-4 w-4 mr-2" /> Excluir
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+          {/* Row 3: meta */}
+          <div className="flex items-center justify-between gap-2 text-[12px] mt-2">
+            <span className="tabular-nums text-muted-foreground shrink-0">
+              {format(new Date(project.deadline), 'dd/MM/yy')}
+            </span>
+            {currentStage && (
+              <span className="truncate text-muted-foreground min-w-0 flex-1 text-center px-2">
+                {currentStage.name}
+              </span>
+            )}
+            <span className="tabular-nums font-semibold text-foreground shrink-0">
+              {formatCurrency(project.budget)}
+            </span>
+          </div>
+        </Link>
       </div>
     </motion.div>
   );
