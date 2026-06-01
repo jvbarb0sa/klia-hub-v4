@@ -10,6 +10,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
+import { BuildIndicator } from '@/components/BuildIndicator';
 import logoWhite from '@/assets/logo-klia-white.svg';
 import { BrandLogo } from '@/components/BrandLogo';
 import PortalSwitcher from '@/components/PortalSwitcher';
