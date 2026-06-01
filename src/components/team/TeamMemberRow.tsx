@@ -50,13 +50,15 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
       {/* Avatar + presence */}
       <div className="relative shrink-0">
         <div className={cn(
-          "flex items-center justify-center w-11 h-11 md:w-7 md:h-7 rounded-[6px]",
-          isOnline ? "bg-emerald-500/8" : "bg-muted"
+          "flex items-center justify-center w-11 h-11 md:w-7 md:h-7 rounded-[6px] border",
+          isOnline
+            ? "bg-emerald-500/10 border-emerald-500/25"
+            : "bg-foreground/[0.045] border-border"
         )}>
           {member.avatar ? (
             <img src={member.avatar} alt={member.name} className="w-11 h-11 md:w-7 md:h-7 rounded-[6px] object-cover" />
           ) : (
-            <span className={cn("text-[13px] md:text-[10px] font-bold font-mono-data", isOnline ? "text-emerald-600" : "text-foreground")}>{initials}</span>
+            <span className={cn("text-[13px] md:text-[10px] font-bold font-mono-data tracking-tight", isOnline ? "text-emerald-700 dark:text-emerald-400" : "text-foreground/80")}>{initials}</span>
           )}
         </div>
         {isOnline && (
