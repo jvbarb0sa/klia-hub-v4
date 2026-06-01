@@ -454,9 +454,9 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       </div>
 
       {/* ── FOOTER: BREAKDOWN + HOVER DETAIL + LEGEND ── */}
-      <footer className="px-4 md:px-5 py-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <footer className="px-4 md:px-5 py-4 md:py-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 md:gap-y-2">
         {/* hover OR composition */}
-        <div className="flex items-center gap-4 text-[11px] tabular-nums min-h-[16px]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] md:text-[11px] tabular-nums min-h-[16px]">
           {hover ? (
             <>
               <span className="text-foreground font-semibold">
@@ -482,10 +482,10 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-1.5 text-[11px] md:text-[10px] text-muted-foreground">
           <span>Menos</span>
           {([0, 1, 2, 3, 4] as const).map((lvl) => (
-            <span key={lvl} className={cn('rounded-[2px]', levelClass(lvl))} style={{ width: 11, height: 11 }} />
+            <span key={lvl} className={cn('rounded-[2px] w-[13px] h-[13px] md:w-[11px] md:h-[11px]', levelClass(lvl))} />
           ))}
           <span>Mais</span>
         </div>
