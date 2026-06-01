@@ -162,14 +162,14 @@ export function OperationalIntelligence() {
       aria-label="Inteligência Operacional"
       className="rounded-[6px] border border-border bg-card overflow-hidden"
     >
-      <header className="px-5 py-3.5 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
-            <Activity className="h-3.5 w-3.5 text-muted-foreground" />
+      <header className="px-5 py-4 md:py-3.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 md:gap-2.5 min-w-0">
+          <div className="h-8 w-8 md:h-7 md:w-7 rounded-md bg-secondary flex items-center justify-center shrink-0">
+            <Activity className="h-4 w-4 md:h-3.5 md:w-3.5 text-muted-foreground" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-[13px] font-semibold text-foreground leading-tight">Inteligência Operacional</h3>
-            <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+            <h3 className="text-[15px] md:text-[13px] font-semibold text-foreground leading-tight">Inteligência Operacional</h3>
+            <p className="text-[12px] md:text-[11px] text-muted-foreground mt-1 md:mt-0.5 leading-snug md:truncate">
               Sinais automáticos sobre projetos, aprovações e comunicação que exigem atenção.
             </p>
           </div>
@@ -195,25 +195,25 @@ export function OperationalIntelligence() {
             <motion.article
               key={agent.key}
               variants={fadeUp}
-              className="px-5 py-4 flex flex-col gap-3"
+              className="px-5 py-5 md:py-4 flex flex-col gap-3.5 md:gap-3"
             >
               {/* Header */}
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-2.5 min-w-0">
+                <div className="flex items-start gap-3 md:gap-2.5 min-w-0">
                   <div className={cn(
-                    'h-7 w-7 rounded-md bg-secondary flex items-center justify-center shrink-0 ring-1 ring-inset',
+                    'h-8 w-8 md:h-7 md:w-7 rounded-md bg-secondary flex items-center justify-center shrink-0 ring-1 ring-inset',
                     agent.severity === 'normal' ? 'ring-border' : tone.ring,
                   )}>
-                    <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+                    <Icon className="h-4 w-4 md:h-3.5 md:w-3.5 text-muted-foreground" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[12px] font-semibold text-foreground truncate">{agent.name}</p>
-                    <p className="text-[10px] text-muted-foreground truncate mt-0.5">{agent.scope}</p>
+                    <p className="text-[14px] md:text-[12px] font-semibold text-foreground truncate">{agent.name}</p>
+                    <p className="text-[12px] md:text-[10px] text-muted-foreground truncate mt-1 md:mt-0.5">{agent.scope}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className={cn('h-1.5 w-1.5 rounded-full', tone.dot, agent.severity === 'critical' && 'animate-pulse')} />
-                  <span className={cn('text-[9px] font-bold uppercase tracking-wider', tone.text)}>
+                  <span className={cn('h-2 w-2 md:h-1.5 md:w-1.5 rounded-full', tone.dot, agent.severity === 'critical' && 'animate-pulse')} />
+                  <span className={cn('text-[10.5px] md:text-[9px] font-bold uppercase tracking-wider', tone.text)}>
                     {tone.label}
                   </span>
                 </div>
@@ -222,28 +222,28 @@ export function OperationalIntelligence() {
               {/* Metric */}
               <div className="flex items-baseline gap-2">
                 <span className={cn(
-                  'text-[22px] font-display font-semibold tabular-nums leading-none',
+                  'text-[26px] md:text-[22px] font-display font-semibold tabular-nums leading-none',
                   agent.total === 0 ? 'text-muted-foreground/60' : 'text-foreground',
                 )}>
                   {agent.total}
                 </span>
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
+                <span className="text-[11px] md:text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">
                   {agent.total === 1 ? 'sinal' : 'sinais'}
                 </span>
               </div>
 
               {/* Summary */}
-              <p className="text-[12px] text-foreground/90 leading-snug">
+              <p className="text-[14px] md:text-[12px] text-foreground/90 leading-snug">
                 {agent.summary}
               </p>
 
               {/* Signal chips */}
               {agent.signals.length > 0 && (
-                <ul className="flex flex-wrap gap-1.5">
+                <ul className="flex flex-wrap gap-2 md:gap-1.5">
                   {agent.signals.map((s, i) => (
                     <li
                       key={i}
-                      className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded-[4px] border border-border bg-background text-[10px] text-muted-foreground"
+                      className="inline-flex items-center gap-1.5 px-2 py-1 md:px-1.5 md:py-0.5 rounded-[4px] border border-border bg-background text-[12px] md:text-[10px] text-muted-foreground"
                     >
                       <span className="font-mono-data tabular-nums text-foreground font-semibold">{s.count}</span>
                       <span className="truncate max-w-[140px]">{s.label}</span>
@@ -253,20 +253,20 @@ export function OperationalIntelligence() {
               )}
 
               {/* Footer: CTA + timestamp */}
-              <div className="flex items-center justify-between mt-auto pt-1">
+              <div className="flex items-center justify-between mt-auto pt-2 md:pt-1 gap-2">
                 <Link
                   to={agent.cta.href}
                   className={cn(
-                    'group inline-flex items-center gap-1 text-[11px] font-semibold transition-colors',
+                    'group inline-flex items-center gap-1 text-[13px] md:text-[11px] font-semibold transition-colors',
                     agent.total === 0
                       ? 'text-muted-foreground hover:text-foreground'
                       : 'text-foreground hover:text-primary',
                   )}
                 >
                   {agent.cta.label}
-                  <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight className="h-3.5 w-3.5 md:h-3 md:w-3 group-hover:translate-x-0.5 transition-transform" />
                 </Link>
-                <span className="text-[9px] text-muted-foreground/70 font-mono-data uppercase tracking-wider">
+                <span className="text-[10.5px] md:text-[9px] text-muted-foreground/70 font-mono-data uppercase tracking-wider text-right">
                   análise {formatDistanceToNow(agent.analyzedAt, { addSuffix: true, locale: ptBR })}
                 </span>
               </div>

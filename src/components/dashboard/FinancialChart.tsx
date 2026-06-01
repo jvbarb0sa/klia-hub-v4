@@ -97,13 +97,13 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
 
   return (
     <div className="panel overflow-hidden mb-7" ref={chartRef}>
-      <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <TrendingUp className="h-3.5 w-3.5 text-foreground/40" />
-          <h2 className="text-[14px] font-semibold text-foreground">Evolução Financeira</h2>
+      <div className="px-5 py-4 md:py-3.5 border-b border-border flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <TrendingUp className="h-4 w-4 md:h-3.5 md:w-3.5 text-foreground/40 shrink-0" />
+          <h2 className="text-[15px] md:text-[14px] font-semibold text-foreground truncate">Evolução Financeira</h2>
         </div>
-        <div className="flex items-center gap-4">
-          {/* Summary KPIs */}
+        <div className="flex items-center gap-4 shrink-0">
+          {/* Summary KPIs (desktop) */}
           <div className="hidden sm:flex items-center gap-3 mr-2">
             <span className="text-[11px] text-muted-foreground">
               Realizado: <span className="font-semibold text-foreground">{formatCurrency(totalSpent)}</span>
@@ -112,7 +112,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
               {budgetPct}%
             </span>
           </div>
-          {/* Legend */}
+          {/* Legend (desktop) */}
           <div className="hidden md:flex items-center gap-4">
             <div className="flex items-center gap-1.5">
               <div className="w-2.5 h-2.5 rounded-full" style={{ background: 'hsl(var(--navy))' }} />
@@ -128,6 +128,19 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
             </div>
           </div>
           <ChartExportButton chartRef={chartRef} filename="evolucao-financeira" title="Evolução Financeira" />
+        </div>
+      </div>
+      {/* Mobile KPI strip — gráfico nunca aparece sem número */}
+      <div className="sm:hidden px-5 py-3.5 border-b border-border grid grid-cols-2 gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-[10.5px] uppercase tracking-wider text-muted-foreground font-semibold">Realizado</span>
+          <span className="text-[15px] font-semibold text-foreground tabular-nums leading-tight">{formatCurrency(totalSpent)}</span>
+        </div>
+        <div className="flex flex-col gap-1 items-end text-right">
+          <span className="text-[10.5px] uppercase tracking-wider text-muted-foreground font-semibold">% Orçamento</span>
+          <span className={`text-[15px] font-semibold tabular-nums leading-tight ${budgetPct > 90 ? 'text-destructive' : budgetPct > 70 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+            {budgetPct}%
+          </span>
         </div>
       </div>
       <div className="px-2 pt-4 pb-2">
@@ -148,13 +161,13 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
               dataKey="month"
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', opacity: 0.6 }}
+              tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', opacity: 0.7 }}
               dy={8}
             />
             <YAxis
               axisLine={false}
               tickLine={false}
-              tick={{ fontSize: 10, fill: 'hsl(var(--muted-foreground))', opacity: 0.6 }}
+              tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))', opacity: 0.7 }}
               tickFormatter={(v) => v >= 1000000 ? `${(v / 1000000).toFixed(1)}M` : v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)}
               width={50}
             />
@@ -170,6 +183,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
                 label={{ value: 'Hoje', position: 'top', fontSize: 9, fill: 'hsl(var(--muted-foreground))', opacity: 0.6 }}
               />
             )}
+            {/* Mobile-only inline legend */}
             {/* Budget ceiling */}
             <ReferenceLine
               y={totalBudget}
