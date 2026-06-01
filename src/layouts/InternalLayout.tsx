@@ -10,6 +10,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
+import { BuildIndicator } from '@/components/BuildIndicator';
 import logoWhite from '@/assets/logo-klia-white.svg';
 import { BrandLogo } from '@/components/BrandLogo';
 import PortalSwitcher from '@/components/PortalSwitcher';
@@ -353,6 +354,7 @@ function InternalDesktopHeader() {
     <header className="hidden md:flex h-[52px] border-b border-border bg-card shrink-0 items-center justify-between px-7 gap-4"
       style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
     >
+      <BuildIndicator />
       <div className="flex-1" />
       <div className="flex items-center gap-3">
         <CommandPalette basePath="/internal" />
