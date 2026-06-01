@@ -87,18 +87,18 @@ export default function InternalProfile() {
   return (
     <>
       <div className="min-h-full bg-background">
-        <div className="px-4 py-6 md:px-9 md:py-8">
+        <div className="px-4 py-6 md:px-9 md:py-8 pb-24 md:pb-8">
           {/* Title */}
-          <h1 className="text-[20px] font-semibold tracking-[-0.01em] text-foreground mb-5">Minha conta</h1>
+          <h1 className="text-[22px] md:text-[20px] font-semibold tracking-[-0.01em] text-foreground mb-5">Minha conta</h1>
 
-          {/* Tabs */}
-          <div className="border-b border-border mb-6">
-            <div className="flex">
+          {/* Tabs — scroll horizontal no mobile, sem quebra */}
+          <div className="border-b border-border mb-6 -mx-4 md:mx-0">
+            <div className="flex overflow-x-auto no-scrollbar px-4 md:px-0">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-1.5 h-9 px-3 text-[13px] -mb-px border-b transition-colors ${
+                  className={`flex items-center gap-1.5 h-10 md:h-9 px-3 text-[13px] whitespace-nowrap shrink-0 -mb-px border-b transition-colors ${
                     activeTab === tab.key
                       ? 'font-medium text-foreground border-b-foreground'
                       : 'text-muted-foreground border-b-transparent hover:text-foreground'
@@ -162,7 +162,7 @@ export default function InternalProfile() {
               </SectionCard>
 
               {/* Empresa — faixa densa read-only */}
-              <div className="flex items-center gap-3 px-1 pt-2 text-[12px] text-muted-foreground">
+              <div className="flex items-center gap-2.5 flex-wrap md:flex-nowrap px-1 pt-2 text-[12px] text-muted-foreground">
                 <div className="h-6 w-6 rounded-[4px] bg-muted flex items-center justify-center border border-border overflow-hidden shrink-0">
                   {logoUrl ? (
                     <img src={logoUrl} alt="" className="h-full w-full object-cover" />
@@ -170,11 +170,11 @@ export default function InternalProfile() {
                     <span className="text-[9px] font-semibold text-muted-foreground">KL</span>
                   )}
                 </div>
-                <span className="text-foreground font-medium">{companyData.name}</span>
-                <span className="text-border">·</span>
-                <span className="font-mono-data">{companyData.cnpj}</span>
-                <span className="text-border">·</span>
-                <span>{companyData.contact}</span>
+                <span className="text-foreground font-medium truncate">{companyData.name}</span>
+                <span className="text-border hidden md:inline">·</span>
+                <span className="font-mono-data shrink-0">{companyData.cnpj}</span>
+                <span className="text-border hidden md:inline">·</span>
+                <span className="truncate min-w-0">{companyData.contact}</span>
               </div>
             </div>
           )}
