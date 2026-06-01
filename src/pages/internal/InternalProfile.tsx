@@ -93,7 +93,7 @@ export default function InternalProfile() {
 
           {/* Tabs — scroll horizontal no mobile, sem quebra */}
           <div className="border-b border-border mb-6 -mx-4 md:mx-0">
-            <div className="flex overflow-x-auto no-scrollbar px-4 md:px-0">
+            <div className="flex overflow-x-auto px-4 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
