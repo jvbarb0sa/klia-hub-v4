@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
-import { Activity, Bell, Camera, ChevronDown, Clock, Lock, Mail, Settings, Globe, Monitor, Moon, Plug, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
+import { Activity, Bell, Camera, Clock, Lock, Mail, Settings, Globe, Monitor, Moon, Plug, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
 import AuditTab from '@/components/compliance/AuditTab';
 import IntegrationsTab from '@/components/settings/IntegrationsTab';
 
