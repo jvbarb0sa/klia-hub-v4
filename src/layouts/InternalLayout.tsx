@@ -334,9 +334,9 @@ function InternalSidebar() {
 
 function InternalMobileHeader() {
   return (
-    <MobileHeader>
+    <MobileHeader variant="dark">
       <div className="flex items-center justify-between px-4 py-3">
-        <BrandLogo className="h-5 w-auto" />
+        <img src={logoWhite} alt="KLIA Hub" className="h-5 w-auto" />
         <div className="flex items-center gap-2">
           <CommandPalette basePath="/internal" />
           <NotificationDropdown basePath="/internal" />
