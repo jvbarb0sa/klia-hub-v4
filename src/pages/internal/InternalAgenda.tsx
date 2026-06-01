@@ -625,11 +625,14 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
   ];
 
   return (
-    <div className={cn(
-      'inline-flex items-center gap-1 p-1 h-9',
-      'bg-muted',
-      'rounded-[6px] border border-border',
-    )}>
+    <div
+      role="tablist"
+      className={cn(
+        'inline-flex items-center gap-0.5 p-1 h-10',
+        'bg-card rounded-[6px] border border-border',
+      )}
+      aria-label="Alternar visualização da agenda"
+    >
       {options.map((opt) => {
         const Icon = opt.icon;
         const active = value === opt.value;
@@ -639,11 +642,11 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              'flex items-center gap-1.5 h-7 px-3 rounded-[6px]',
-              'text-[12.5px] font-medium transition-all duration-150',
+              'flex items-center gap-1.5 h-8 px-3.5 rounded-[6px]',
+              'text-[12.5px] font-medium transition-colors duration-150',
               active
-                ? 'bg-background text-foreground shadow-sm border border-border'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'bg-background text-foreground border border-border'
+                : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'
             )}
             aria-pressed={active}
           >
@@ -780,11 +783,13 @@ function FiltersPopover({
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           className={cn(
-            'h-8 gap-1.5 px-2.5 text-[12px]',
-            activeFilterCount > 0 ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+            'h-10 gap-1.5 rounded-[6px] border-border bg-card px-3 text-[12.5px] shadow-none',
+            activeFilterCount > 0
+              ? 'text-foreground hover:bg-muted/50'
+              : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'
           )}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
