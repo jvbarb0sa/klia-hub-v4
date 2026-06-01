@@ -43,20 +43,20 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
   return (
     <div
       onClick={() => onSpotlight(member)}
-      className="group flex flex-col gap-2 px-3 py-3 md:grid md:grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] md:items-center md:gap-3 md:py-0 md:h-12 border-b border-border last:border-b-0 cursor-pointer hover:bg-muted/40 transition-colors"
+      className="group flex flex-col gap-3 px-4 py-4 md:grid md:grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] md:items-center md:gap-3 md:px-3 md:py-0 md:h-12 border-b border-border last:border-b-0 cursor-pointer hover:bg-muted/40 transition-colors active:bg-muted/60"
     >
       {/* Mobile row 1: avatar + name/role + menu */}
-      <div className="flex items-center gap-3 md:contents">
+      <div className="flex items-start gap-3 md:contents md:items-center">
       {/* Avatar + presence */}
       <div className="relative shrink-0">
         <div className={cn(
-          "flex items-center justify-center w-9 h-9 md:w-7 md:h-7 rounded-[6px]",
+          "flex items-center justify-center w-11 h-11 md:w-7 md:h-7 rounded-[6px]",
           isOnline ? "bg-emerald-500/8" : "bg-muted"
         )}>
           {member.avatar ? (
-            <img src={member.avatar} alt={member.name} className="w-9 h-9 md:w-7 md:h-7 rounded-[6px] object-cover" />
+            <img src={member.avatar} alt={member.name} className="w-11 h-11 md:w-7 md:h-7 rounded-[6px] object-cover" />
           ) : (
-            <span className={cn("text-[11px] md:text-[10px] font-bold font-mono-data", isOnline ? "text-emerald-600" : "text-foreground")}>{initials}</span>
+            <span className={cn("text-[13px] md:text-[10px] font-bold font-mono-data", isOnline ? "text-emerald-600" : "text-foreground")}>{initials}</span>
           )}
         </div>
         {isOnline && (
@@ -65,16 +65,16 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
       </div>
 
       {/* Name + role */}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[14px] md:text-[13px] font-semibold md:font-medium text-foreground" title={member.name}>{member.name}</p>
-        <p className="truncate text-[12px] md:text-[11px] text-muted-foreground" title={member.role}>{member.role}</p>
+      <div className="min-w-0 flex-1 pt-0.5 md:pt-0">
+        <p className="truncate text-[15px] leading-tight md:text-[13px] md:leading-normal font-semibold md:font-medium text-foreground" title={member.name}>{member.name}</p>
+        <p className="truncate text-[13px] md:text-[11px] text-muted-foreground mt-0.5 md:mt-0" title={member.role}>{member.role}</p>
       </div>
       {/* Mobile-only menu trigger inside row 1 */}
-      <div onClick={(e) => e.stopPropagation()} className="md:hidden">
+      <div onClick={(e) => e.stopPropagation()} className="md:hidden -mr-2">
         <DropdownMenu onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild>
-            <button className="h-9 w-9 rounded-md flex items-center justify-center hover:bg-muted" aria-label="Mais ações">
-              <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+            <button className="h-11 w-11 rounded-md flex items-center justify-center hover:bg-muted active:bg-muted/80" aria-label="Mais ações">
+              <MoreHorizontal className="h-[18px] w-[18px] text-muted-foreground" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44">
@@ -94,28 +94,28 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
         <a
           href={`mailto:${member.email}`}
           onClick={(e) => e.stopPropagation()}
-          className="min-w-0 flex items-center gap-1.5 text-[12px] md:text-[11px] text-muted-foreground hover:text-foreground pl-12 md:pl-0"
+          className="min-w-0 flex items-center gap-2 text-[13px] md:text-[11px] text-muted-foreground hover:text-foreground pl-[56px] md:pl-0"
           style={{ textDecoration: 'none' }}
         >
-          <Mail className="h-3 w-3 shrink-0" />
+          <Mail className="h-3.5 w-3.5 md:h-3 md:w-3 shrink-0" />
           <span className="truncate" title={member.email}>{member.email}</span>
         </a>
       ) : (
-        <span className="min-w-0 flex items-center gap-1.5 text-[12px] md:text-[11px] text-status-warning/90 pl-12 md:pl-0" title={member.email || 'Sem e-mail'}>
-          <AlertCircle className="h-3 w-3 shrink-0" />
+        <span className="min-w-0 flex items-center gap-2 text-[13px] md:text-[11px] text-status-warning/90 pl-[56px] md:pl-0" title={member.email || 'Sem e-mail'}>
+          <AlertCircle className="h-3.5 w-3.5 md:h-3 md:w-3 shrink-0" />
           <span className="truncate">{member.email ? 'E-mail inválido' : 'Sem e-mail'}</span>
         </span>
       )}
 
       {/* Indicadores */}
       {hasAnyActivity ? (
-        <div className="flex flex-wrap items-center justify-start md:justify-end gap-1.5 pl-12 md:pl-0">
+        <div className="flex flex-wrap items-center justify-start md:justify-end gap-1.5 pl-[56px] md:pl-0">
           <MetricBadge value={active} label={active === 1 ? 'Ativa' : 'Ativas'} tone={isOverloaded ? 'warning' : active > 0 ? 'primary' : 'muted'} />
           <MetricBadge value={completed} label={completed === 1 ? 'Feita' : 'Feitas'} tone={completed > 0 ? 'neutral' : 'muted'} />
           <MetricBadge value={projectCount} label={projectCount === 1 ? 'Projeto' : 'Projetos'} tone={projectCount > 0 ? 'neutral' : 'muted'} />
         </div>
       ) : (
-        <span className="text-left md:text-right text-[11px] text-muted-foreground/70 italic pl-12 md:pl-0">Sem etapas ativas</span>
+        <span className="text-left md:text-right text-[12px] md:text-[11px] text-muted-foreground/70 italic pl-[56px] md:pl-0">Sem etapas ativas</span>
       )}
 
       {/* Actions menu — desktop only (mobile lives in row 1) */}
@@ -155,7 +155,7 @@ function MetricBadge({ value, label, tone }: { value: number; label: string; ton
   }[tone];
   return (
     <span className={cn(
-      "inline-flex items-center gap-1 h-6 px-2 rounded-[4px] border text-[10px] font-medium",
+      "inline-flex items-center gap-1 h-7 md:h-6 px-2.5 md:px-2 rounded-[4px] border text-[12px] md:text-[10px] font-medium",
       toneCls
     )}>
       <span className="font-mono-data tabular-nums font-semibold">{value}</span>
