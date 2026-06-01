@@ -97,7 +97,7 @@ export function SignalsCenter({ full = false }: SignalsCenterProps) {
       {signals.length > 0 && (
         <>
           <Separator />
-          <div className="px-4 md:px-5 py-2 flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="px-3 md:px-5 py-2 md:py-2 flex items-center gap-1.5 md:gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {chips.map(chip => {
               const isActive = filter === chip.key;
               const disabled = chip.count === 0 && chip.key !== 'all';
@@ -119,7 +119,7 @@ export function SignalsCenter({ full = false }: SignalsCenterProps) {
                   key={chip.key}
                   onClick={() => setFilter(chip.key)}
                   className={cn(
-                    'inline-flex items-center gap-1.5 px-2 py-1 rounded-[4px] text-[11px] font-semibold transition-colors shrink-0',
+                    'inline-flex items-center gap-1.5 px-3 md:px-2 h-9 md:h-auto md:py-1 rounded-[4px] text-[12px] md:text-[11px] font-semibold transition-colors shrink-0',
                     isActive
                       ? 'bg-foreground text-background'
                       : 'text-muted-foreground hover:text-foreground hover:bg-accent/50',
@@ -127,7 +127,7 @@ export function SignalsCenter({ full = false }: SignalsCenterProps) {
                 >
                   {chip.label}
                   <span className={cn(
-                    'tabular-nums font-mono-data text-[10px]',
+                    'tabular-nums font-mono-data text-[11px] md:text-[10px]',
                     isActive ? 'text-background/80' : 'text-muted-foreground',
                   )}>
                     {chip.count}
@@ -170,12 +170,12 @@ export function SignalsCenter({ full = false }: SignalsCenterProps) {
             >
               <Link
                 to={s.href}
-                className="group flex items-start gap-3 px-4 md:px-5 py-3 hover:bg-accent/40 active:bg-accent/60 transition-colors"
+                className="group flex items-start gap-3 px-4 md:px-5 py-4 md:py-3 hover:bg-accent/40 active:bg-accent/60 transition-colors"
               >
                 {/* Severity dot */}
                 <span
                   className={cn(
-                    'mt-1.5 h-1.5 w-1.5 rounded-full shrink-0',
+                    'mt-2 md:mt-1.5 h-2 w-2 md:h-1.5 md:w-1.5 rounded-full shrink-0',
                     SEVERITY_DOT[s.severity],
                     s.severity === 'critical' && 'animate-pulse',
                   )}
@@ -185,29 +185,29 @@ export function SignalsCenter({ full = false }: SignalsCenterProps) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline gap-2 flex-wrap">
                     <span className={cn(
-                      'text-[9px] font-bold uppercase tracking-wider shrink-0',
+                      'text-[10.5px] md:text-[9px] font-bold uppercase tracking-wider shrink-0',
                       SEVERITY_TEXT[s.severity],
                     )}>
                       {SEVERITY_LABEL[s.severity]}
                     </span>
-                    <span className="text-[9px] uppercase tracking-wider text-muted-foreground font-semibold shrink-0">
+                    <span className="text-[10.5px] md:text-[9px] uppercase tracking-wider text-muted-foreground font-semibold shrink-0">
                       · {CATEGORY_LABEL[s.category]}
                     </span>
                   </div>
-                  <p className="text-[13px] font-semibold text-foreground mt-0.5 leading-snug">
+                  <p className="text-[15px] md:text-[13px] font-semibold text-foreground mt-1 md:mt-0.5 leading-snug">
                     {s.title}
                   </p>
-                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                  <p className="text-[13px] md:text-[11px] text-muted-foreground mt-1 md:mt-0.5 leading-snug">
                     {s.impact}
                   </p>
-                  <p className="text-[11px] text-foreground/90 mt-1 leading-snug">
+                  <p className="text-[13px] md:text-[11px] text-foreground/90 mt-1.5 md:mt-1 leading-snug">
                     <span className="text-muted-foreground">Próxima ação · </span>
                     {s.nextAction}
                   </p>
                 </div>
 
                 {/* CTA */}
-                <ArrowRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
+                <ArrowRight className="hidden md:block h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0 mt-1" />
               </Link>
             </motion.li>
           ))}
