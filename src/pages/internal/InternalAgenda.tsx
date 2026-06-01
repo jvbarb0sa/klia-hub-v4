@@ -626,6 +626,7 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
 
   return (
     <div
+      role="tablist"
       className={cn(
         'inline-flex items-center gap-0.5 p-1 h-10',
         'bg-card rounded-[6px] border border-border',
@@ -645,7 +646,7 @@ function ViewSwitcher({ value, onChange }: { value: CalendarViewMode; onChange: 
               'text-[12.5px] font-medium transition-colors duration-150',
               active
                 ? 'bg-background text-foreground border border-border'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                : 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'
             )}
             aria-pressed={active}
           >
