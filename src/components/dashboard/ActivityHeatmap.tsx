@@ -248,24 +248,24 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
   return (
     <section className="rounded-[6px] border border-border bg-card overflow-hidden">
       {/* ── HEADER COM HERO METRICS ── */}
-      <header className="px-4 md:px-5 pt-4 pb-3 border-b border-border/60">
-        <div className="flex items-end justify-between gap-4 md:gap-6 flex-wrap">
+      <header className="px-4 md:px-5 pt-5 pb-4 md:pt-4 md:pb-3 border-b border-border/60">
+        <div className="flex items-end justify-between gap-5 md:gap-6 flex-wrap">
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground/80">
+            <p className="text-[11px] md:text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground/80">
               Pulso operacional · 12 meses
             </p>
-            <div className="flex items-baseline gap-3 mt-1.5">
-              <h2 className="text-[28px] font-semibold text-foreground tabular-nums leading-none tracking-tight">
+            <div className="flex items-baseline gap-3 mt-2 md:mt-1.5">
+              <h2 className="text-[32px] md:text-[28px] font-semibold text-foreground tabular-nums leading-none tracking-tight">
                 {totals.totalActivities.toLocaleString('pt-BR')}
               </h2>
-              <span className="text-[12px] text-muted-foreground">
+              <span className="text-[13px] md:text-[12px] text-muted-foreground">
                 atividades em <span className="text-foreground font-semibold tabular-nums">{totals.activeDays}</span> dias
               </span>
             </div>
           </div>
 
           {/* mini KPIs editoriais — grid 2x2 no mobile, strip horizontal no desktop */}
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3 w-full md:w-auto md:flex md:items-stretch md:divide-x md:divide-border/60 md:-my-1 md:gap-0">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-5 w-full pt-1 md:pt-0 md:w-auto md:flex md:items-stretch md:divide-x md:divide-border/60 md:-my-1 md:gap-0">
             <Metric
               label="Últimos 30d"
               value={last30.toLocaleString('pt-BR')}
@@ -332,7 +332,7 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       </header>
 
       {/* ── BODY: GRID + WEEKDAY BARS ── */}
-      <div className="px-4 md:px-5 py-4 flex gap-5">
+      <div className="px-4 md:px-5 py-4 md:py-4 flex gap-5">
         <div className="overflow-x-auto flex-1 min-w-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div style={{ width: gridWidth + 28 }}>
             {/* month labels */}
