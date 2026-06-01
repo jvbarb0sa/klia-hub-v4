@@ -47,12 +47,12 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
 
   return (
     <div className="bg-card border border-border rounded-[6px]">
-      <div className="flex items-center justify-between px-4 h-9 border-b border-border">
-        <div className="flex items-baseline gap-2">
+      <div className="flex flex-col gap-1 md:flex-row md:items-center md:justify-between px-4 py-2 md:py-0 md:h-9 border-b border-border">
+        <div className="flex items-baseline gap-2 flex-wrap">
           <h3 className="text-[12px] font-semibold text-foreground">Carga da equipe</h3>
           <span className="text-[11px] text-muted-foreground">Etapas por membro</span>
         </div>
-        <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-3 text-[10px] text-muted-foreground flex-wrap">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-[2px] bg-primary inline-block" /> Ativas
           </span>
@@ -71,9 +71,9 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
           const activePct = (r.active / maxTotal) * 100;
           const othersPct = (others / maxTotal) * 100;
           return (
-            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_minmax(120px,140px)_minmax(160px,1fr)] items-center gap-3 px-4 h-8">
-              <span className="truncate text-[12px] text-foreground" title={r.name}>{r.name}</span>
-              <span className="text-[11px] font-mono-data tabular-nums">
+            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(120px,140px)_minmax(160px,1fr)] items-center gap-x-3 gap-y-1 px-4 py-2 md:py-0 md:h-8">
+              <span className="truncate text-[13px] md:text-[12px] text-foreground" title={r.name}>{r.name}</span>
+              <span className="text-[11px] font-mono-data tabular-nums text-right md:text-left">
                 <span className={cn(isOver ? "text-status-warning font-semibold" : r.active > 0 ? "text-foreground" : "text-muted-foreground/50")}>
                   {r.active}
                 </span>
@@ -81,7 +81,7 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
                 <span className="text-foreground">{r.total}</span>
                 <span className="text-muted-foreground"> total{r.total !== 1 ? 'is' : ''}</span>
               </span>
-              <div className="relative h-2 w-full bg-muted/40 rounded-[2px] overflow-hidden">
+              <div className="relative h-2 w-full bg-muted/40 rounded-[2px] overflow-hidden col-span-2 md:col-span-1">
                 <div className="absolute inset-y-0 left-0 flex">
                   <div
                     className={cn("h-full", isOver ? "bg-status-warning" : "bg-primary")}
