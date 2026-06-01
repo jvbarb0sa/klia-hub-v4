@@ -447,33 +447,28 @@ const InternalDashboard = () => {
               <motion.div key={p.id} variants={fadeUp}>
                 <Link
                   to={`/internal/projects/${p.id}`}
-                  className="group flex items-center gap-4 px-5 py-4 hover:bg-accent/40 active:scale-[0.998] transition-all border-b border-border/30 last:border-b-0"
+                  className="group flex items-center gap-3.5 md:gap-4 px-4 md:px-5 py-4 md:py-4 hover:bg-accent/40 active:bg-accent/60 md:active:scale-[0.998] transition-all border-b border-border/30 last:border-b-0"
                 >
                   {/* Progress ring */}
                   <ProgressRing value={p.progress} color={ringColor} />
 
                   {/* Name + Client + Insight + Stage bars */}
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="text-[13px] font-semibold text-foreground truncate">{p.name}</p>
+                    <div className="flex items-center gap-2 flex-wrap md:flex-nowrap">
+                      <p className="text-[14px] md:text-[13px] font-semibold text-foreground truncate leading-tight">{p.name}</p>
                       <PriorityBadge priority={p.priority} />
                     </div>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <p className="text-[11px] text-muted-foreground">{p.client?.company}</p>
-                      {p.insight && (
-                        <>
-                          <span className="text-muted-foreground/30">·</span>
-                          <p className={`text-[10px] font-medium ${
-                            p.insight.tone === 'warning' ? 'text-status-warning'
-                            : p.insight.tone === 'positive' ? 'text-status-success'
-                            : 'text-muted-foreground'
-                          }`}>
-                            {p.insight.text}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                    <StageMiniBars stages={p.stages} className="mt-2 max-w-[200px]" />
+                    <p className="text-[12px] md:text-[11px] text-muted-foreground truncate mt-1 md:mt-0.5">{p.client?.company}</p>
+                    {p.insight && (
+                      <p className={`text-[12px] md:text-[10px] font-medium mt-1 md:mt-0.5 leading-snug ${
+                        p.insight.tone === 'warning' ? 'text-status-warning'
+                        : p.insight.tone === 'positive' ? 'text-status-success'
+                        : 'text-muted-foreground'
+                      }`}>
+                        {p.insight.text}
+                      </p>
+                    )}
+                    <StageMiniBars stages={p.stages} className="mt-2.5 md:mt-2 max-w-[220px]" />
                   </div>
 
                   {/* Next step */}
@@ -492,7 +487,7 @@ const InternalDashboard = () => {
                     </span>
                   </div>
 
-                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/20 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+                  <ArrowRight className="hidden md:block h-3.5 w-3.5 text-muted-foreground/20 group-hover:text-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
                 </Link>
               </motion.div>
             );
