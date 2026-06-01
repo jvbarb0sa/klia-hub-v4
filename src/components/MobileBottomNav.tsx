@@ -36,9 +36,7 @@ export function MobileBottomNav({ portal }: MobileBottomNavProps) {
     <nav
       className={cn(
         'md:hidden fixed bottom-0 left-0 right-0 z-nav backdrop-blur-lg border-t',
-        portal === 'client'
-          ? 'bg-sidebar/95 border-sidebar-border'
-          : 'bg-card/95 border-border'
+        'bg-sidebar/95 border-sidebar-border'
       )}
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
@@ -47,7 +45,7 @@ export function MobileBottomNav({ portal }: MobileBottomNavProps) {
           const isActive = location.pathname === item.path ||
             (item.path !== '/internal/dashboard' && location.pathname.startsWith(item.path));
 
-          const isDark = portal === 'client';
+          const isDark = true;
           return (
             <Link
               key={item.path}
