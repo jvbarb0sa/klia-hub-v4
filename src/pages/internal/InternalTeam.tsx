@@ -170,9 +170,9 @@ const InternalTeam = () => {
           <TeamWorkloadChart members={teamMembers} stages={stages} overloadThreshold={OVERLOAD_THRESHOLD} />
 
           {/* Toolbar — wrap em mobile */}
-          <div className="flex flex-col md:flex-row md:items-stretch md:h-9 rounded-[6px] border border-border bg-background overflow-hidden divide-y md:divide-y-0 md:divide-x divide-border">
+          <div className="flex flex-col md:flex-row md:items-stretch md:h-9 rounded-[6px] border border-border bg-card overflow-hidden divide-y md:divide-y-0 md:divide-x divide-border">
             <div className="relative flex items-center h-11 md:h-auto flex-1 md:min-w-[220px] md:max-w-[420px] pl-2.5">
-              <Search className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
+              <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <Input
                 placeholder="Buscar por nome, cargo ou e-mail"
                 value={search}
