@@ -89,19 +89,28 @@ export function MobileTimelineFeed({ projects, basePath, title, subtitle, header
                 </div>
               </div>
 
-              {/* Stages, compact vertical list */}
-              <div className="px-4 pb-3 pt-2">
-                <div className="space-y-2">
+              {/* Stages — lista densa com respiro e divisores */}
+              {stages.length > 0 && (
+                <div className="px-4 pb-3 pt-3 border-t border-border/60 divide-y divide-border/40">
                   {stages.map((stage) => {
                     const stageProgress = getStageProgressWithChecklist(stage);
+                    const isActive = stage.status === 'in_progress';
+                    const isDone = stage.status === 'completed';
                     return (
-                      <div key={stage.id} className="flex items-center gap-3">
+                      <div key={stage.id} className="flex items-center gap-3 py-2">
                         <div className={cn('h-2 w-2 rounded-full shrink-0', statusColor[stage.status])} />
-                        <span className="text-xs text-muted-foreground flex-1 truncate">{stage.name}</span>
-                        <span className="text-[10px] font-mono-data text-muted-foreground">{stageProgress}%</span>
-                        <div className="w-12 h-1 bg-muted rounded-full overflow-hidden">
+                        <span className={cn(
+                          'text-[13px] flex-1 truncate leading-snug',
+                          isDone || isActive ? 'text-foreground' : 'text-muted-foreground'
+                        )}>
+                          {stage.name}
+                        </span>
+                        <span className="text-[12px] font-mono-data tabular-nums text-muted-foreground shrink-0 w-10 text-right">
+                          {stageProgress}%
+                        </span>
+                        <div className="w-14 h-1.5 bg-muted rounded-full overflow-hidden shrink-0">
                           <div
-                            className={cn('h-full rounded-full', statusColor[stage.status])}
+                            className={cn('h-full rounded-full transition-all', statusColor[stage.status])}
                             style={{ width: `${stageProgress}%` }}
                           />
                         </div>
@@ -109,7 +118,7 @@ export function MobileTimelineFeed({ projects, basePath, title, subtitle, header
                     );
                   })}
                 </div>
-              </div>
+              )}
             </div>
           );
         })}
