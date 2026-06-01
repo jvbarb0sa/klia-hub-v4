@@ -34,7 +34,7 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
       className="rounded-[6px] border border-border bg-card overflow-hidden"
     >
       {/* Progress accent line */}
-      <div className="h-[3px] bg-border">
+      <div className="h-[4px] bg-border">
         <div
           className="h-full transition-all duration-500"
           style={{
@@ -50,7 +50,7 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
 
       <div className="relative">
         {/* Dropdown — top-right, fora do Link para não competir com tap */}
-        <div className="absolute top-2 right-2 z-10">
+        <div className="absolute top-3 right-3 z-10">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -75,16 +75,16 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
 
         <Link
           to={`/internal/projects/${project.id}`}
-          className="block px-4 pt-4 pb-3.5 active:bg-accent/40 transition-colors"
+          className="block px-5 pt-5 pb-5 active:bg-accent/40 transition-colors"
         >
           {/* Row 1: título + reserva pro dropdown */}
-          <h3 className="text-[15px] font-semibold text-foreground leading-tight pr-10 truncate">
+          <h3 className="text-[17px] font-semibold text-foreground leading-tight tracking-[-0.01em] pr-10 truncate">
             {project.name}
           </h3>
 
           {/* Row 2: cliente + status (status nunca colide com dropdown) */}
-          <div className="flex items-center justify-between gap-2 mt-1">
-            <p className="text-[12px] text-muted-foreground truncate min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2 mt-1.5">
+            <p className="text-[13px] text-muted-foreground truncate min-w-0 flex-1">
               {client?.company}
             </p>
             <div className="shrink-0">
@@ -94,13 +94,13 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
 
         {/* Mini stage segments */}
         {stages.length > 0 && (
-          <div className="flex gap-0.5 mt-3 mb-2.5">
+          <div className="flex gap-[3px] mt-4 mb-3.5">
             {stages.map(stage => {
               const isCurrent = stage.id === project.currentStageId;
               return (
                 <div
                   key={stage.id}
-                  className="h-[3px] flex-1 rounded-full"
+                  className="h-[5px] flex-1 rounded-full"
                   style={{
                     background: stage.status === 'completed'
                       ? 'hsl(var(--chart-2))'
@@ -116,12 +116,12 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
         )}
 
           {/* Row 3: meta */}
-          <div className="flex items-center justify-between gap-2 text-[12px] mt-2">
+          <div className="flex items-center justify-between gap-2 text-[13px] mt-3">
             <span className="tabular-nums text-muted-foreground shrink-0">
               {format(new Date(project.deadline), 'dd/MM/yy')}
             </span>
             {currentStage && (
-              <span className="truncate text-muted-foreground min-w-0 flex-1 text-center px-2">
+              <span className="truncate text-muted-foreground/80 min-w-0 flex-1 text-center px-2 text-[12px]">
                 {currentStage.name}
               </span>
             )}
