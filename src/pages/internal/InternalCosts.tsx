@@ -244,16 +244,16 @@ const InternalCosts = () => {
 
       {/* Filters — toolbar única, densa, sem chips coloridos */}
       {costs.length > 0 && (
-        <div className="flex items-stretch h-9 rounded-[6px] border border-border bg-background overflow-hidden">
+        <div className="flex items-stretch h-9 rounded-[6px] border border-border bg-card overflow-hidden">
           {/* Search */}
-          <div className="relative flex items-center flex-1 min-w-[220px] max-w-[420px] pl-2.5">
-            <Search className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
+          <div className="relative flex items-center flex-1 min-w-[220px] max-w-[420px] pl-2.5 bg-card">
+            <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0 pointer-events-none" />
             <Input
               type="text"
               placeholder="Buscar custo ou fornecedor"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-full border-0 bg-transparent text-xs px-2 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+              className="h-full border-0 bg-transparent text-xs px-2 placeholder:text-muted-foreground/75 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
             />
           </div>
 
@@ -261,7 +261,7 @@ const InternalCosts = () => {
 
           {/* Project */}
           <Select value={projectFilter || '__all__'} onValueChange={(v) => setProjectFilter(v === '__all__' ? null : v)}>
-            <SelectTrigger className="w-[170px] h-full text-xs bg-transparent border-0 rounded-none px-3 focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/30">
+            <SelectTrigger className="w-[170px] h-full text-xs bg-transparent border-0 rounded-none px-3 text-foreground focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/40 data-[state=open]:bg-muted/40">
               <SelectValue placeholder="Todos os projetos" />
             </SelectTrigger>
             <SelectContent>
@@ -276,7 +276,7 @@ const InternalCosts = () => {
 
           {/* Category */}
           <Select value={categoryFilter ?? '__all__'} onValueChange={(v) => setCategoryFilter(v === '__all__' ? null : (v as CostCategory))}>
-            <SelectTrigger className="w-[150px] h-full text-xs bg-transparent border-0 rounded-none px-3 focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/30">
+            <SelectTrigger className="w-[150px] h-full text-xs bg-transparent border-0 rounded-none px-3 text-foreground focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/40 data-[state=open]:bg-muted/40">
               <SelectValue placeholder="Todas categorias" />
             </SelectTrigger>
             <SelectContent>
@@ -300,7 +300,7 @@ const InternalCosts = () => {
                   className={`h-7 px-2.5 text-[11px] rounded-[4px] transition-colors ${
                     active
                       ? 'bg-foreground text-background'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
                   }`}
                 >
                   {opt.label}
