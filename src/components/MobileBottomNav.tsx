@@ -1,6 +1,6 @@
 import { useLocation, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { Home, LayoutGrid, MoreHorizontal, ShieldCheck, User, Users, CalendarDays, LifeBuoy } from 'lucide-react';
+import { Home, LayoutGrid, MoreHorizontal, ShieldCheck, User, Users, CalendarDays, LifeBuoy, HardHat, Building2, Gauge } from 'lucide-react';
 
 interface NavItem {
   label: string;
@@ -9,8 +9,8 @@ interface NavItem {
 }
 
 const internalItems: NavItem[] = [
-  { label: 'Dashboard', icon: LayoutGrid, path: '/internal/dashboard' },
-  { label: 'Projetos', icon: LayoutGrid, path: '/internal/projects' },
+  { label: 'Dashboard', icon: Gauge, path: '/internal/dashboard' },
+  { label: 'Projetos', icon: HardHat, path: '/internal/projects' },
   { label: 'Atualizações', icon: CalendarDays, path: '/internal/timeline' },
   { label: 'Equipe', icon: Users, path: '/internal/team' },
   { label: 'Perfil', icon: User, path: '/internal/profile' },
@@ -18,7 +18,7 @@ const internalItems: NavItem[] = [
 
 const clientItems: NavItem[] = [
   { label: 'Resumo', icon: Home, path: '/client/dashboard' },
-  { label: 'Obras', icon: LayoutGrid, path: '/client/projects' },
+  { label: 'Obras', icon: Building2, path: '/client/projects' },
   { label: 'Aprovações', icon: ShieldCheck, path: '/client/approvals' },
   { label: 'Chamados', icon: LifeBuoy, path: '/client/tickets' },
   { label: 'Mais', icon: MoreHorizontal, path: '/client/profile' },
