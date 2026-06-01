@@ -500,16 +500,16 @@ function Metric({
 }: { label: string; value: string; sub: React.ReactNode; viz?: React.ReactNode }) {
   return (
     <div className="md:px-4 md:first:pl-0 md:last:pr-0 md:py-1 md:min-w-[120px] min-w-0">
-      <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70">
+      <p className="text-[10.5px] md:text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70">
         {label}
       </p>
-      <div className="flex items-baseline gap-2 mt-0.5">
-        <p className="text-[15px] font-semibold text-foreground tabular-nums leading-tight">
+      <div className="flex items-baseline gap-2 mt-1.5 md:mt-0.5">
+        <p className="text-[19px] md:text-[15px] font-semibold text-foreground tabular-nums leading-none md:leading-tight">
           {value}
         </p>
         {viz ? <div className="flex-1 min-w-0">{viz}</div> : null}
       </div>
-      <p className="text-[10px] mt-1 leading-tight truncate">{sub}</p>
+      <p className="text-[12px] md:text-[10px] mt-1.5 md:mt-1 leading-snug md:leading-tight truncate">{sub}</p>
     </div>
   );
 }
