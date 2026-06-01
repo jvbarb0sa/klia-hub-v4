@@ -432,10 +432,10 @@ export default function InternalAgenda() {
         <div className="flex items-center justify-between gap-4 flex-wrap">
           {/* LEFT: Temporal context + navigation */}
           <div className="flex items-center gap-2 min-w-0">
-            <div className="inline-flex items-center bg-muted rounded-[6px] border border-border p-0.5">
+            <div className="inline-flex items-center bg-card rounded-[6px] border border-border shadow-sm p-0.5">
               <button
                 onClick={goPrevious}
-                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
                 aria-label="Anterior"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -445,7 +445,7 @@ export default function InternalAgenda() {
               </span>
               <button
                 onClick={goNext}
-                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
                 aria-label="Próximo"
               >
                 <ChevronRight className="h-4 w-4" />
