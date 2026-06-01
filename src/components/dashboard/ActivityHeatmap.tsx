@@ -499,7 +499,7 @@ function Metric({
   label, value, sub, viz,
 }: { label: string; value: string; sub: React.ReactNode; viz?: React.ReactNode }) {
   return (
-    <div className="px-4 first:pl-0 last:pr-0 py-1 min-w-[120px]">
+    <div className="md:px-4 md:first:pl-0 md:last:pr-0 md:py-1 md:min-w-[120px] min-w-0">
       <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70">
         {label}
       </p>
@@ -509,7 +509,7 @@ function Metric({
         </p>
         {viz ? <div className="flex-1 min-w-0">{viz}</div> : null}
       </div>
-      <p className="text-[10px] mt-1 leading-tight">{sub}</p>
+      <p className="text-[10px] mt-1 leading-tight truncate">{sub}</p>
     </div>
   );
 }
