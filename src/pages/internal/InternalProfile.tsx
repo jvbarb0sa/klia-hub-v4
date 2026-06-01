@@ -408,7 +408,7 @@ export default function InternalProfile() {
 
 function SectionCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="bg-card border border-border rounded-[6px] p-6">
+    <div className="bg-card border border-border rounded-[6px] p-5 md:p-6">
       {children}
     </div>
   );
@@ -429,9 +429,9 @@ function SectionRow({ left, right }: { left: React.ReactNode; right: React.React
 
 function InfoRow({ label, value, last }: { label: string; value: string; last?: boolean }) {
   return (
-    <div className={`flex items-center justify-between py-3 ${last ? '' : 'border-b border-border/50'}`}>
-      <span className="text-[13px] font-medium text-muted-foreground">{label}</span>
-      <span className="text-sm font-medium text-foreground">{value}</span>
+    <div className={`flex items-center justify-between gap-3 py-3 ${last ? '' : 'border-b border-border/50'}`}>
+      <span className="text-[13px] font-medium text-muted-foreground shrink-0">{label}</span>
+      <span className="text-sm font-medium text-foreground text-right truncate min-w-0">{value}</span>
     </div>
   );
 }
