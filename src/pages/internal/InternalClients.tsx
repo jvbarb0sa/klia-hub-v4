@@ -451,8 +451,13 @@ export default function InternalClients() {
       {/* Search + Segmented filter */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar empresa, contato ou email..." className="pl-9 h-8 text-[13px]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar empresa, contato ou email..."
+            className="pl-9 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
+          />
         </div>
         <div className="inline-flex h-8 items-center rounded-[6px] border border-border bg-card p-0.5 self-start sm:self-auto overflow-x-auto">
           {filterChips.map((chip) => {
