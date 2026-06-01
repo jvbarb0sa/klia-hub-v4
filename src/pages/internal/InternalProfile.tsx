@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
-import { Activity, Bell, Camera, ChevronDown, Clock, Lock, Mail, Settings, Globe, Monitor, Moon, Plug, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
+import { Activity, Bell, Camera, Clock, Lock, Mail, Settings, Globe, Monitor, Moon, Plug, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
 import AuditTab from '@/components/compliance/AuditTab';
 import IntegrationsTab from '@/components/settings/IntegrationsTab';
 
@@ -91,21 +91,29 @@ export default function InternalProfile() {
           {/* Title */}
           <h1 className="text-[22px] md:text-[20px] font-semibold tracking-[-0.01em] text-foreground mb-5">Minha conta</h1>
 
-          {/* Mobile: select nativo — Desktop: tabs horizontais */}
-          <div className="md:hidden mb-5">
-            <label className="sr-only" htmlFor="profile-section">Seção</label>
-            <div className="relative">
-              <select
-                id="profile-section"
-                value={activeTab}
-                onChange={(e) => setActiveTab(e.target.value as typeof activeTab)}
-                className="w-full h-11 pl-3 pr-9 text-[15px] bg-card border border-border rounded-[6px] text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-ring/40"
-              >
-                {tabs.map(tab => (
-                  <option key={tab.key} value={tab.key}>{tab.label}</option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+          {/* Mobile: chip grid (sem scroll-X) — Desktop: tabs horizontais */}
+          <div className="md:hidden mb-5" role="tablist" aria-label="Seções da conta">
+            <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-[6px] border border-border bg-card">
+              {tabs.map(tab => {
+                const active = activeTab === tab.key;
+                const isLast = tabs.length % 2 === 1 && tab.key === tabs[tabs.length - 1].key;
+                return (
+                  <button
+                    key={tab.key}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`${isLast ? 'col-span-2' : ''} flex items-center justify-center gap-2 h-11 px-3 rounded-[6px] text-[13.5px] font-medium transition-colors ${
+                      active
+                        ? 'bg-foreground text-background'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/50 active:bg-muted'
+                    }`}
+                  >
+                    <tab.icon className={`h-4 w-4 ${active ? '' : 'text-muted-foreground'}`} />
+                    <span className="truncate">{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
