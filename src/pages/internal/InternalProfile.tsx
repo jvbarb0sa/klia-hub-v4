@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
-import { Activity, Bell, Camera, Clock, Lock, Mail, Settings, Globe, Monitor, Moon, Plug, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
+import { Activity, Bell, Camera, ChevronDown, Clock, Lock, Mail, Settings, Globe, Monitor, Moon, Plug, Shield, LogOut, Smartphone, Sun, Trash2, User } from 'lucide-react';
 import AuditTab from '@/components/compliance/AuditTab';
 import IntegrationsTab from '@/components/settings/IntegrationsTab';
 
@@ -91,14 +91,31 @@ export default function InternalProfile() {
           {/* Title */}
           <h1 className="text-[22px] md:text-[20px] font-semibold tracking-[-0.01em] text-foreground mb-5">Minha conta</h1>
 
-          {/* Tabs — scroll horizontal no mobile, sem quebra */}
-          <div className="border-b border-border mb-6 -mx-4 md:mx-0">
-            <div className="flex overflow-x-auto px-4 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* Mobile: select nativo — Desktop: tabs horizontais */}
+          <div className="md:hidden mb-5">
+            <label className="sr-only" htmlFor="profile-section">Seção</label>
+            <div className="relative">
+              <select
+                id="profile-section"
+                value={activeTab}
+                onChange={(e) => setActiveTab(e.target.value as typeof activeTab)}
+                className="w-full h-11 pl-3 pr-9 text-[15px] bg-card border border-border rounded-[6px] text-foreground appearance-none focus:outline-none focus:ring-2 focus:ring-ring/40"
+              >
+                {tabs.map(tab => (
+                  <option key={tab.key} value={tab.key}>{tab.label}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            </div>
+          </div>
+
+          <div className="hidden md:block border-b border-border mb-6">
+            <div className="flex">
               {tabs.map(tab => (
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-1.5 h-10 md:h-9 px-3 text-[13px] whitespace-nowrap shrink-0 -mb-px border-b transition-colors ${
+                  className={`flex items-center gap-1.5 h-9 px-3 text-[13px] whitespace-nowrap shrink-0 -mb-px border-b transition-colors ${
                     activeTab === tab.key
                       ? 'font-medium text-foreground border-b-foreground'
                       : 'text-muted-foreground border-b-transparent hover:text-foreground'
