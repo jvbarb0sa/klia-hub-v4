@@ -5,6 +5,7 @@ import { UserAvatar } from '@/components/UserAvatar';
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { MobileHeader } from '@/components/MobileHeader';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
+import { BuildIndicator } from '@/components/BuildIndicator';
 import logoWhite from '@/assets/logo-klia-white.svg';
 import { BrandLogo } from '@/components/BrandLogo';
 import ClientOnboarding from '@/components/ClientOnboarding';
