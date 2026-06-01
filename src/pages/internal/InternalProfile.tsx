@@ -316,72 +316,66 @@ export default function InternalProfile() {
                 <SectionTitle>Acesso</SectionTitle>
                 <p className="text-muted-foreground text-[13px] mt-1 mb-5">Gerencie suas credenciais de acesso.</p>
 
-                <div className="flex items-center justify-between py-3.5">
-                  <div className="flex items-center gap-3">
-                    <Lock className="h-4 w-4 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm font-medium text-foreground">Senha</p>
-                      <p className="text-xs text-muted-foreground/70">Última alteração: nunca</p>
+                <div className="flex items-center justify-between gap-3 rounded-[6px] border border-border bg-muted/30 px-3.5 py-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="h-9 w-9 rounded-[6px] border border-border bg-card flex items-center justify-center shrink-0">
+                      <Lock className="h-4 w-4 text-foreground/70" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-medium text-foreground leading-tight">Senha</p>
+                      <p className="text-[12px] text-muted-foreground mt-0.5">Última alteração: nunca</p>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>Alterar senha</Button>
+                  <Button variant="outline" size="sm" className="shrink-0" onClick={() => setPasswordDialogOpen(true)}>Alterar</Button>
                 </div>
               </SectionCard>
 
               <SectionCard>
-                <SectionTitle>Dispositivos conectados</SectionTitle>
-                <p className="text-muted-foreground text-[13px] mt-1 mb-5">Sessões ativas na sua conta.</p>
+                <div className="flex items-start justify-between gap-3 mb-5">
+                  <div>
+                    <SectionTitle>Dispositivos conectados</SectionTitle>
+                    <p className="text-muted-foreground text-[13px] mt-1">{sessions.length} {sessions.length === 1 ? 'sessão ativa' : 'sessões ativas'} na sua conta.</p>
+                  </div>
+                </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr className="border-b border-border/50">
-                        <th className="text-left py-2 text-[11px] font-medium text-muted-foreground">Navegador</th>
-                        <th className="text-left py-2 text-[11px] font-medium text-muted-foreground">Dispositivo</th>
-                        <th className="text-left py-2 text-[11px] font-medium text-muted-foreground">Status</th>
-                        <th className="text-right py-2 text-[11px] font-medium text-muted-foreground">Ação</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sessions.map(s => (
-                        <tr key={s.id} className="border-b border-border/30">
-                          <td className="py-3 text-[13px] font-medium text-foreground">
-                            <div className="flex items-center gap-2">
-                              <s.icon className="h-4 w-4 text-muted-foreground" />
-                              {s.browser}
-                            </div>
-                          </td>
-                          <td className="py-3 text-[13px] text-muted-foreground">{s.device}</td>
-                          <td className="py-3">
-                            {s.current ? (
-                              <span className="inline-flex items-center gap-1.5 text-[12px] text-foreground">
-                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                                Dispositivo atual
-                              </span>
-                            ) : (
-                              <span className="text-[12px] text-muted-foreground">{s.lastActive}</span>
-                            )}
-                          </td>
-                          <td className="py-3 text-right">
-                            {!s.current && (
-                              <button
-                                onClick={() => toast({ title: 'Sessão encerrada' })}
-                                className="transition-colors bg-transparent border-none cursor-pointer text-destructive text-[13px] font-medium"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="space-y-2">
+                  {sessions.map(s => (
+                    <div
+                      key={s.id}
+                      className="flex items-center gap-3 rounded-[6px] border border-border bg-muted/30 px-3.5 py-3"
+                    >
+                      <div className="h-9 w-9 rounded-[6px] border border-border bg-card flex items-center justify-center shrink-0">
+                        <s.icon className="h-4 w-4 text-foreground/70" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <p className="text-[13.5px] font-medium text-foreground leading-tight truncate">{s.browser} · {s.device}</p>
+                          {s.current && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[10.5px] font-medium uppercase tracking-wide shrink-0">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                              Atual
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[12px] text-muted-foreground mt-0.5">{s.current ? 'Sessão em uso agora' : `Ativa ${s.lastActive.toLowerCase()}`}</p>
+                      </div>
+                      {!s.current && (
+                        <button
+                          onClick={() => toast({ title: 'Sessão encerrada' })}
+                          aria-label="Encerrar sessão"
+                          className="h-9 w-9 rounded-[6px] border border-border bg-card hover:bg-destructive/10 hover:border-destructive/30 hover:text-destructive text-muted-foreground transition-colors flex items-center justify-center shrink-0"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
                 </div>
 
                 {sessions.filter(s => !s.current).length > 0 && (
-                  <div className="pt-4">
+                  <div className="pt-4 mt-4 border-t border-border/50">
                     <button
-                      className="flex items-center gap-1.5 transition-colors bg-transparent border-none text-[13px] font-semibold text-destructive cursor-pointer"
+                      className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[6px] text-[13px] font-medium text-destructive hover:bg-destructive/10 transition-colors"
                       onClick={() => toast({ title: 'Todas as sessões foram encerradas' })}
                     >
                       <LogOut className="h-3.5 w-3.5" />Encerrar outras sessões
