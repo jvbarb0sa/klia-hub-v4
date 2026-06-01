@@ -269,7 +269,7 @@ const InternalDashboard = () => {
   }
 
   return (
-    <div className="p-5 md:p-7 space-y-5">
+    <div className="p-5 md:p-7 space-y-7 md:space-y-5">
 
       {/* ═══════════ 1. CONTEXT STRIP ═══════════ */}
       <motion.div

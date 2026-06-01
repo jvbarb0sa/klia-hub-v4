@@ -155,7 +155,7 @@ const ClientDashboard = () => {
 
   return (
     <div className="min-h-full w-full bg-background">
-      <div className="flex w-full flex-col gap-5 px-5 pt-6 pb-2 md:gap-5 md:p-7">
+      <div className="flex w-full flex-col gap-7 px-5 pt-6 pb-2 md:gap-5 md:p-7">
         <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-6">
           <div className="min-w-0">
             <h1 className="text-[22px] font-semibold tracking-[-0.01em] leading-tight text-foreground md:text-[28px] md:tracking-[-0.02em] md:leading-none">
