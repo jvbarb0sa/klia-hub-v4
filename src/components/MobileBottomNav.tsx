@@ -35,7 +35,10 @@ export function MobileBottomNav({ portal }: MobileBottomNavProps) {
   return (
     <nav
       className={cn(
-        'md:hidden fixed bottom-0 left-0 right-0 z-nav bg-card/95 backdrop-blur-lg border-t border-border'
+        'md:hidden fixed bottom-0 left-0 right-0 z-nav backdrop-blur-lg border-t',
+        portal === 'client'
+          ? 'bg-sidebar/95 border-sidebar-border'
+          : 'bg-card/95 border-border'
       )}
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
@@ -44,6 +47,7 @@ export function MobileBottomNav({ portal }: MobileBottomNavProps) {
           const isActive = location.pathname === item.path ||
             (item.path !== '/internal/dashboard' && location.pathname.startsWith(item.path));
 
+          const isDark = portal === 'client';
           return (
             <Link
               key={item.path}
@@ -51,13 +55,13 @@ export function MobileBottomNav({ portal }: MobileBottomNavProps) {
               className={cn(
                 'flex flex-col items-center justify-center flex-1 gap-1 min-w-0 px-1 transition-all duration-150 active:scale-90',
                 isActive
-                  ? 'text-primary'
-                  : 'text-muted-foreground'
+                  ? isDark ? 'text-white' : 'text-primary'
+                  : isDark ? 'text-white/55' : 'text-muted-foreground'
               )}
             >
               <div className={cn(
                 'relative flex items-center justify-center w-8 h-8 rounded-[6px] transition-all duration-200',
-                isActive && 'bg-primary/10'
+                isActive && (isDark ? 'bg-white/10' : 'bg-primary/10')
               )}>
                 <item.icon className={cn('h-[18px] w-[18px]', isActive && 'stroke-[2.5]')} />
               </div>

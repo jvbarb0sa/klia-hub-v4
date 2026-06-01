@@ -7,7 +7,6 @@ import { MobileHeader } from '@/components/MobileHeader';
 import { NotificationDropdown } from '@/components/NotificationDropdown';
 import { BuildIndicator } from '@/components/BuildIndicator';
 import logoWhite from '@/assets/logo-klia-white.svg';
-import { BrandLogo } from '@/components/BrandLogo';
 import ClientOnboarding from '@/components/ClientOnboarding';
 import ClientTour from '@/components/ClientTour';
 import { useAuth } from '@/components/AuthProvider';
@@ -318,14 +317,17 @@ export default function ClientLayout() {
 
         <div className="flex min-w-0 max-w-full flex-1 flex-col">
           <SimulationBanner />
-          <MobileHeader>
+          <MobileHeader variant="dark">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <BrandLogo className="h-5 w-auto shrink-0" />
-                <span className="h-4 w-px bg-border" aria-hidden />
-                <p className="truncate text-[13px] font-semibold text-foreground">{currentSectionTitle}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <img src={logoWhite} alt="KLIA Hub" className="h-[18px] w-auto shrink-0" />
+                <span
+                  className="truncate font-mono-data text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55"
+                >
+                  {currentSectionTitle}
+                </span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 [&_button]:text-white/85 [&_svg]:text-white/85">
                 <NotificationDropdown basePath="/client" />
               </div>
             </div>
