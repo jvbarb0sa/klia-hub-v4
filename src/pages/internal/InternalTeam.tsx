@@ -264,7 +264,7 @@ const InternalTeam = () => {
               ))}
             </div>
           ) : (
-            <div className="rounded-[6px] border border-border bg-background overflow-hidden">
+            <div className="rounded-[6px] border border-border bg-card overflow-hidden">
               {/* Header de colunas — desktop only */}
               <div className="hidden md:grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span className="w-7" aria-hidden />
