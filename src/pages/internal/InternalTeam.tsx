@@ -132,14 +132,14 @@ const InternalTeam = () => {
   const spotlightStages = spotlightMember ? (memberStagesMap[spotlightMember.id] || []) : [];
 
   return (
-    <div className="p-5 md:p-7 space-y-6">
+    <div className="p-5 md:p-7 space-y-6 pb-24 md:pb-7">
       <motion.div
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28 }}
-        className="flex items-end justify-between border-b border-border pb-3"
+        className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between border-b border-border pb-3"
       >
-        <div>
+        <div className="min-w-0">
           <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Equipe</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
             <span className="tabular-nums text-foreground">{teamMembers.length}</span> membros
@@ -159,8 +159,8 @@ const InternalTeam = () => {
             )}
           </p>
         </div>
-        <Button size="sm" onClick={() => setOpen(true)} className="h-7 gap-1.5 rounded-[6px] text-[12px]">
-          <Plus className="h-3.5 w-3.5" /> Adicionar membro
+        <Button size="sm" onClick={() => setOpen(true)} className="h-9 md:h-7 w-full md:w-auto gap-1.5 rounded-[6px] text-[13px] md:text-[12px] shrink-0">
+          <Plus className="h-4 w-4 md:h-3.5 md:w-3.5" /> Adicionar membro
         </Button>
       </motion.div>
 
@@ -169,23 +169,21 @@ const InternalTeam = () => {
           {/* Workload Distribution Chart */}
           <TeamWorkloadChart members={teamMembers} stages={stages} overloadThreshold={OVERLOAD_THRESHOLD} />
 
-          {/* Toolbar única */}
-          <div className="flex items-stretch h-9 rounded-[6px] border border-border bg-background overflow-hidden">
-            <div className="relative flex items-center flex-1 min-w-[220px] max-w-[420px] pl-2.5">
+          {/* Toolbar — wrap em mobile */}
+          <div className="flex flex-col md:flex-row md:items-stretch md:h-9 rounded-[6px] border border-border bg-background overflow-hidden divide-y md:divide-y-0 md:divide-x divide-border">
+            <div className="relative flex items-center h-11 md:h-auto flex-1 md:min-w-[220px] md:max-w-[420px] pl-2.5">
               <Search className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
               <Input
                 placeholder="Buscar por nome, cargo ou e-mail"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="h-full border-0 bg-transparent text-xs px-2 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+                className="h-full border-0 bg-transparent text-[16px] md:text-xs px-2 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
               />
             </div>
 
             {uniqueRoles.length > 1 && (
-              <>
-                <div className="w-px bg-border" />
-                <Select value={roleFilter ?? '__all__'} onValueChange={(v) => setRoleFilter(v === '__all__' ? null : v)}>
-                  <SelectTrigger className="w-[180px] h-full text-xs bg-transparent border-0 rounded-none px-3 focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/40">
+              <Select value={roleFilter ?? '__all__'} onValueChange={(v) => setRoleFilter(v === '__all__' ? null : v)}>
+                  <SelectTrigger className="w-full md:w-[180px] h-11 md:h-full text-[13px] md:text-xs bg-transparent border-0 rounded-none px-3 focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/40">
                     <SelectValue placeholder="Todos os cargos" />
                   </SelectTrigger>
                   <SelectContent>
@@ -208,32 +206,28 @@ const InternalTeam = () => {
                     })}
                   </SelectContent>
                 </Select>
-              </>
             )}
 
-            <div className="ml-auto flex items-center">
+            <div className="md:ml-auto flex items-center h-11 md:h-auto">
               {hasFilters && (
                 <>
-                  <div className="w-px bg-border" />
-                  <span className="h-full flex items-center px-3 text-[11px] text-muted-foreground font-mono-data tabular-nums">
+                  <span className="h-full flex items-center px-3 text-[11px] text-muted-foreground font-mono-data tabular-nums border-r border-border md:border-l">
                     {filteredMembers.length}<span className="text-muted-foreground/40 mx-1">/</span>{teamMembers.length}
                   </span>
-                  <div className="w-px bg-border" />
                   <button
                     onClick={clearFilters}
-                    className="h-full px-3 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 flex items-center gap-1"
+                    className="h-full px-3 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 flex items-center gap-1 border-r border-border"
                   >
                     <X className="h-3 w-3" /> Limpar
                   </button>
                 </>
               )}
-              <div className="w-px bg-border" />
-              <div className="flex items-center px-1">
+              <div className="flex items-center px-1 ml-auto md:ml-0">
                 <button
                   onClick={() => setViewMode('list')}
                   aria-label="Visualização em lista"
                   className={cn(
-                    "h-7 w-7 rounded-[4px] flex items-center justify-center transition-colors",
+                    "h-9 w-9 md:h-7 md:w-7 rounded-[4px] flex items-center justify-center transition-colors",
                     viewMode === 'list' ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                   )}
                 >
@@ -243,7 +237,7 @@ const InternalTeam = () => {
                   onClick={() => setViewMode('grid')}
                   aria-label="Visualização em grade"
                   className={cn(
-                    "h-7 w-7 rounded-[4px] flex items-center justify-center transition-colors",
+                    "h-9 w-9 md:h-7 md:w-7 rounded-[4px] flex items-center justify-center transition-colors",
                     viewMode === 'grid' ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
                   )}
                 >
@@ -271,8 +265,8 @@ const InternalTeam = () => {
             </div>
           ) : (
             <div className="rounded-[6px] border border-border bg-background overflow-hidden">
-              {/* Header de colunas */}
-              <div className="grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {/* Header de colunas — desktop only */}
+              <div className="hidden md:grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span className="w-7" aria-hidden />
                 <span>Membro</span>
                 <span>Contato</span>
