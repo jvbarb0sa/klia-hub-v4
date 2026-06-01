@@ -46,19 +46,19 @@ export function InternalDashboardHero({
       className="relative overflow-hidden bg-card border border-border"
       style={{ borderRadius: 16 }}
     >
-      <div className="px-6 py-5 md:px-7 md:py-6">
-        <p className="text-muted-foreground" style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 8 }}>
+      <div className="px-6 py-6 md:px-7 md:py-6">
+        <p className="text-muted-foreground text-[11px] md:text-[10px]" style={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: 10 }}>
           {today}
         </p>
-        <h1 className="text-foreground" style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+        <h1 className="text-foreground text-[26px] md:text-[28px]" style={{ fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
           {getGreeting()}, {firstName}
         </h1>
-        <p className="text-muted-foreground" style={{ fontSize: 13, marginTop: 6, maxWidth: 512 }}>{subtitle}</p>
+        <p className="text-muted-foreground text-[14px] md:text-[13px] leading-snug md:leading-normal" style={{ marginTop: 8, maxWidth: 512 }}>{subtitle}</p>
 
         {onlineCount > 0 && (
-          <div className="flex items-center gap-2 mt-4">
+          <div className="flex items-center gap-2 mt-5 md:mt-4">
             <div className="h-2 w-2 rounded-full animate-pulse" style={{ background: '#10b981' }} />
-            <p className="text-muted-foreground" style={{ fontSize: 11 }}>
+            <p className="text-muted-foreground text-[12px] md:text-[11px]">
               <span className="text-foreground" style={{ fontWeight: 600 }}>{onlineCount}</span>{' '}
               {onlineCount === 1 ? 'profissional online' : 'profissionais online'}
             </p>

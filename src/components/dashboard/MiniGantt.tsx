@@ -25,7 +25,7 @@ function MiniGanttImpl({ items }: { items: GanttItem[] }) {
 
   return (
     <TooltipProvider>
-      <div className="space-y-1.5">
+      <div className="space-y-3 md:space-y-1.5">
         {items.map(item => {
           const start = new Date(item.startDate).getTime();
           const end = new Date(item.deadline).getTime();
@@ -55,13 +55,13 @@ function MiniGanttImpl({ items }: { items: GanttItem[] }) {
             <Link
               key={item.id}
               to={`/internal/projects/${item.id}`}
-              className="group grid grid-cols-[140px_1fr] md:grid-cols-[200px_1fr] items-center gap-3 py-1 rounded-sm hover:bg-muted/40 transition-colors"
+              className="group grid grid-cols-[110px_1fr] md:grid-cols-[200px_1fr] items-center gap-3 py-2 md:py-1 rounded-sm hover:bg-muted/40 active:bg-muted/60 transition-colors min-h-[44px] md:min-h-0"
             >
               {/* Left column: name + meta */}
               <div className="min-w-0">
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <div className="text-xs font-medium text-foreground truncate">
+                    <div className="text-[13px] md:text-xs font-medium text-foreground truncate leading-tight">
                       {item.name}
                     </div>
                   </TooltipTrigger>
@@ -69,13 +69,13 @@ function MiniGanttImpl({ items }: { items: GanttItem[] }) {
                     {item.name}
                   </TooltipContent>
                 </Tooltip>
-                <div className="text-[10px] text-muted-foreground truncate tabular-nums">
+                <div className="text-[12px] md:text-[10px] text-muted-foreground truncate tabular-nums mt-0.5">
                   {item.progress}% · {deadline.shortLabel}
                 </div>
               </div>
 
               {/* Right column: gantt track */}
-              <div className="relative h-3">
+              <div className="relative h-4 md:h-3">
                 {/* Today marker inside the track only */}
                 <div
                   className="absolute top-0 bottom-0 w-px bg-primary/40 pointer-events-none z-10"
@@ -83,7 +83,7 @@ function MiniGanttImpl({ items }: { items: GanttItem[] }) {
                 />
                 {/* Bar track */}
                 <div
-                  className={cn('absolute top-1/2 -translate-y-1/2 h-2.5 rounded-sm border', trackColor)}
+                  className={cn('absolute top-1/2 -translate-y-1/2 h-3 md:h-2.5 rounded-sm border', trackColor)}
                   style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                 >
                   <Tooltip>
