@@ -230,11 +230,16 @@ export default function InternalUsers() {
       {/* Filters row */}
       <div className="flex flex-col md:flex-row gap-2">
         <div className="relative md:max-w-xs flex-1">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar nome, email ou empresa" className="pl-8 h-8 text-[13px] rounded-[6px]" />
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar nome, email ou empresa"
+            className="pl-8 h-8 text-[13px] rounded-[6px] bg-card border-border placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
+          />
         </div>
         <Select value={companyFilter} onValueChange={setCompanyFilter}>
-          <SelectTrigger className="w-full md:w-[200px] h-8 text-[13px] rounded-[6px]">
+          <SelectTrigger className="w-full md:w-[200px] h-8 text-[13px] rounded-[6px] bg-card border-border">
             <Building2 className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
             <SelectValue placeholder="Empresa" />
           </SelectTrigger>
@@ -246,7 +251,7 @@ export default function InternalUsers() {
           </SelectContent>
         </Select>
         <Select value={roleFilter} onValueChange={setRoleFilter}>
-          <SelectTrigger className="w-full md:w-[160px] h-8 text-[13px] rounded-[6px]">
+          <SelectTrigger className="w-full md:w-[160px] h-8 text-[13px] rounded-[6px] bg-card border-border">
             <ShieldCheck className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
             <SelectValue placeholder="Tipo" />
           </SelectTrigger>
