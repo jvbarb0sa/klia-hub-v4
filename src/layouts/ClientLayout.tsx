@@ -335,6 +335,7 @@ export default function ClientLayout() {
             className="hidden h-[52px] shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-7 md:flex"
             style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
           >
+            <BuildIndicator />
             <div className="flex-1" />
 
             <div className="flex items-center gap-3">
