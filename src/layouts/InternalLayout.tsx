@@ -44,12 +44,12 @@ const suprimentosItems = [
 const comunicacaoItems = [
   { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
   { title: 'Equipe', url: '/internal/team', icon: Users },
-  { title: 'Social Hub', url: '/internal/social-hub', icon: Megaphone },
+  { title: 'Social Hub', url: '/internal/social-hub', icon: Megaphone, comingSoon: true },
 ];
 
 const ferramentasItems = [
-  { title: 'Criador de propostas', url: '/internal/proposals', icon: FileText },
-  { title: 'Leitor de projetos', url: '/internal/project-reader', icon: BookOpen },
+  { title: 'Criador de propostas', url: '/internal/proposals', icon: FileText, comingSoon: true },
+  { title: 'Leitor de projetos', url: '/internal/project-reader', icon: BookOpen, comingSoon: true },
 ];
 
 const inteligenciaItems = [
