@@ -117,7 +117,9 @@ export function CommandPalette({ basePath }: CommandPaletteProps) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 h-[34px] px-3 text-[13px] rounded-lg border transition-all duration-150 max-w-[240px] w-full bg-white/[0.06] border-white/10 text-white/55 hover:text-white hover:border-white/20 md:bg-accent md:border-border md:text-muted-foreground md:hover:text-foreground md:hover:border-foreground/20"
+        aria-label="Abrir busca global"
+        title="Buscar (⌘K)"
+        className="flex items-center gap-2 h-[34px] px-3 text-[13px] rounded-lg border transition-all duration-150 max-w-[240px] w-full bg-white/[0.06] border-white/10 text-white/55 hover:text-white hover:border-white/20 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background outline-none md:bg-accent md:border-border md:text-muted-foreground md:hover:text-foreground md:hover:border-foreground/20"
       >
         <span className="flex-1 text-left truncate">Buscar...</span>
         <kbd className="hidden md:inline-flex items-center gap-0.5 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
