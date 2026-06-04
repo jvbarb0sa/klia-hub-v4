@@ -133,7 +133,7 @@ export function DashboardNextAction() {
 
       <Link
         to={rec.href}
-        className={`group block rounded-[6px] border border-border border-l-2 ${accent} bg-card px-5 py-4 transition-colors hover:bg-accent/40`}
+        className={`group block rounded-[6px] border border-border/50 border-l-2 ${accent} bg-card/60 backdrop-blur-md px-5 py-4 transition-colors hover:bg-accent/40`}
       >
         <div className="flex items-start gap-3">
           <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
