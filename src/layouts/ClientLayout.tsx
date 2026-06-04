@@ -340,22 +340,24 @@ export default function ClientLayout() {
           >
             <BuildIndicator />
             <div className="flex-1" />
-            <div className="max-w-md w-full">
-              <CommandPalette basePath="/client" />
-            </div>
 
-            <div className="flex items-center gap-3">
-              <div data-tour="header-notifications">
-                <NotificationDropdown basePath="/client" />
+            <div className="flex items-center gap-4">
+              <div className="max-w-[200px] w-full hidden sm:block">
+                <CommandPalette basePath="/client" />
               </div>
-              <Link to="/client/profile" data-tour="header-profile">
-                <UserAvatar
-                  avatarUrl={profile?.avatar_url}
-                  name={profile?.full_name}
-                  className="h-9 w-9 cursor-pointer rounded-full"
-                  initialsClassName="text-[11px]"
-                />
-              </Link>
+              <div className="flex items-center gap-3">
+                <div data-tour="header-notifications">
+                  <NotificationDropdown basePath="/client" />
+                </div>
+                <Link to="/client/profile" data-tour="header-profile">
+                  <UserAvatar
+                    avatarUrl={profile?.avatar_url}
+                    name={profile?.full_name}
+                    className="h-9 w-9 cursor-pointer rounded-full"
+                    initialsClassName="text-[11px]"
+                  />
+                </Link>
+              </div>
             </div>
           </header>
 
