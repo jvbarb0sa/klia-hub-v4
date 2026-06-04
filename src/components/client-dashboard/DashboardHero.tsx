@@ -112,7 +112,7 @@ export function DashboardHero({
 
   return (
     <motion.div
-      className="relative overflow-hidden bg-card border border-border"
+      className="relative overflow-hidden bg-card/60 backdrop-blur-xl border border-border/50"
       style={{
         width: '100%',
         borderRadius: 6,
