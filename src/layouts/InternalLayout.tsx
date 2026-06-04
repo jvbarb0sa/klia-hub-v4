@@ -35,10 +35,10 @@ const operacaoItems = [
 ];
 
 const suprimentosItems = [
-  { title: 'Materiais', url: '/internal/materials', icon: PackageSearch },
-  { title: 'Compras', url: '/internal/purchases', icon: ShoppingCart },
-  { title: 'Estoque', url: '/internal/inventory', icon: Boxes },
-  { title: 'Importar proposta', url: '/internal/proposals/import', icon: FileInput },
+  { title: 'Materiais', url: '/internal/materials', icon: PackageSearch, comingSoon: true },
+  { title: 'Compras', url: '/internal/purchases', icon: ShoppingCart, comingSoon: true },
+  { title: 'Estoque', url: '/internal/inventory', icon: Boxes, comingSoon: true },
+  { title: 'Importar proposta', url: '/internal/proposals/import', icon: FileInput, comingSoon: true },
 ];
 
 const comunicacaoItems = [
@@ -67,7 +67,7 @@ function shouldShowSocialHubNewTag() {
   return Date.now() <= socialHubNewTagExpiresAt;
 }
 
-type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat' };
+type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat'; comingSoon?: boolean };
 
 function MenuBadge({ count }: { count: number; accent?: boolean }) {
   if (!count) return null;
@@ -127,6 +127,11 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
           {!collapsed && showSocialHubNewTag && (
             <span className="rounded-[6px] border border-primary/70 bg-primary/25 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none text-primary">
               new
+            </span>
+          )}
+          {!collapsed && item.comingSoon && (
+            <span className="rounded-[6px] border border-white/20 bg-white/5 px-1.5 py-0.5 text-[8px] font-bold uppercase leading-none text-white/40">
+              em breve
             </span>
           )}
           {!collapsed && badgeCount !== undefined && <MenuBadge count={badgeCount} accent={badgeAccent} />}
