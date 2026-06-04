@@ -9,6 +9,7 @@ import { DashboardProjectSpotlight } from '@/components/client-dashboard/Dashboa
 import { DashboardHeroCard } from '@/components/client-dashboard/DashboardHeroCard';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardResponsibleCard } from '@/components/client-dashboard/DashboardResponsibleCard';
+import { DashboardNextAction } from '@/components/client-dashboard/DashboardNextAction';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { LoadingState } from '@/components/loading/LoadingState';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
@@ -191,6 +192,7 @@ const ClientDashboard = () => {
 
         {spotlightProject ? (
           <motion.div {...pageMotion} className="w-full space-y-5">
+            <DashboardNextAction />
             <DashboardHeroCard project={spotlightProject} />
             <div className="hidden md:block">
               <DashboardProjectSpotlight
