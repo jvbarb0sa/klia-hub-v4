@@ -339,7 +339,8 @@ export default function ClientLayout() {
             style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
           >
             <BuildIndicator />
-            <div className="flex-1 max-w-md mx-auto">
+            <div className="flex-1" />
+            <div className="max-w-md w-full">
               <CommandPalette basePath="/client" />
             </div>
 
