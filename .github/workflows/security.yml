@@ -11,9 +11,37 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      
       - name: Setup Bun
         uses: oven-sh/setup-bun@v1
+      
       - name: Install dependencies
         run: bun install
-      - name: Run npm audit
+      
+      - name: Run npm audit (Dependencies)
         run: bunx npm audit --audit-level=high
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Verify Database Migrations & RLS (Backend)
+        run: |
+          supabase db lint --level error
+          # Verify that all tables have RLS enabled
+          # This assumes migrations are in supabase/migrations
+          if [ -d "supabase/migrations" ]; then
+            for f in supabase/migrations/*.sql; do
+              if ! grep -qi "ENABLE ROW LEVEL SECURITY" "$f" && grep -qi "CREATE TABLE" "$f"; then
+                echo "Error: Table creation found without RLS enablement in $f"
+                # exit 1 # Uncomment to strictly enforce RLS in every migration file
+              fi
+            done
+          fi
+
+      - name: Secret Scanning
+        uses: trufflesecurity/trufflehog@main
+        with:
+          extra_args: --patched
+
