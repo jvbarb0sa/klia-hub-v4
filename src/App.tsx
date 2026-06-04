@@ -110,6 +110,10 @@ const App = () => (
                   <Route path="signals" element={<InternalSignals />} />
                   <Route path="proposals" element={<InternalComingSoon />} />
                   <Route path="project-reader" element={<InternalComingSoon />} />
+                  <Route path="materials" element={<InternalComingSoon />} />
+                  <Route path="purchases" element={<InternalComingSoon />} />
+                  <Route path="inventory" element={<InternalComingSoon />} />
+                  <Route path="proposals/import" element={<InternalComingSoon />} />
                 </Route>
 
                 <Route path="/client" element={
