@@ -11,6 +11,7 @@ import ClientOnboarding from '@/components/ClientOnboarding';
 import ClientTour from '@/components/ClientTour';
 import { useAuth } from '@/components/AuthProvider';
 import PortalSwitcher from '@/components/PortalSwitcher';
+import { CommandPalette } from '@/components/CommandPalette';
 import { useProjectStore } from '@/stores/projectStore';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { SelectClientGate } from '@/components/client/SelectClientGate';
@@ -338,7 +339,9 @@ export default function ClientLayout() {
             style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
           >
             <BuildIndicator />
-            <div className="flex-1" />
+            <div className="flex-1 max-w-md mx-auto">
+              <CommandPalette basePath="/client" />
+            </div>
 
             <div className="flex items-center gap-3">
               <div data-tour="header-notifications">
