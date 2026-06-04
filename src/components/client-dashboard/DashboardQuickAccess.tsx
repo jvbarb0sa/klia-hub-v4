@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Project } from '@/types';
-import { Calendar, CheckSquare, FolderOpen, Users, Briefcase, ArrowRight } from 'lucide-react';
+import { Calendar, CheckSquare, FolderOpen, Users, Briefcase, ArrowRight, LifeBuoy } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useCountUp } from '@/hooks/useCountUp';
 
@@ -88,6 +88,7 @@ export function DashboardQuickAccess({
     { icon: Briefcase, label: 'Obras', value: activeProjects.length, href: '/client/projects' },
     { icon: Users, label: 'Equipe', value: activeProjects.length > 0 ? 1 : 0, href: '/client/team' },
     { icon: FolderOpen, label: 'Documentos', value: totalDocuments, href: '/client/documents', actionLabel: 'Abrir' },
+    { icon: LifeBuoy, label: 'Chamados', value: 0, href: '/client/tickets', actionLabel: 'Ajuda' },
     { icon: Calendar, label: 'Atualizações', value: activeProjects.length, href: '/client/timeline', actionLabel: 'Ver' },
   ];
 
