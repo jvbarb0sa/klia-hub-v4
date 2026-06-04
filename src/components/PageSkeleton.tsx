@@ -1,6 +1,7 @@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
+import { motion } from 'framer-motion';
 
 interface PageSkeletonProps {
   variant?: 'dashboard' | 'table' | 'cards' | 'detail' | 'financial' | 'timeline' | 'profile' | 'chat';
@@ -84,6 +85,7 @@ function SkeletonCardGrid({ count = 4 }: { count?: number }) {
 
 /* ── Variant layouts ── */
 export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
+  const content = (() => {
   if (variant === 'dashboard') {
     return (
       <div className="p-4 md:p-7 space-y-6">
@@ -301,6 +303,18 @@ export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
       <SkeletonHeader />
       <SkeletonTableRows rows={6} />
     </div>
+  );
+  })();
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 5 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+    >
+      {content}
+    </motion.div>
   );
 }
 
