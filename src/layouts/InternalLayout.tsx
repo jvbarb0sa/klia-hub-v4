@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
@@ -32,6 +32,13 @@ const operacaoItems = [
   { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
   { title: 'Atualizações', url: '/internal/timeline', icon: LineChart },
   { title: 'Custos', url: '/internal/costs', icon: Calculator },
+];
+
+const suprimentosItems = [
+  { title: 'Materiais', url: '/internal/materials', icon: PackageSearch },
+  { title: 'Compras', url: '/internal/purchases', icon: ShoppingCart },
+  { title: 'Estoque', url: '/internal/inventory', icon: Boxes },
+  { title: 'Importar proposta', url: '/internal/proposals/import', icon: FileInput },
 ];
 
 const comunicacaoItems = [
@@ -255,6 +262,7 @@ function InternalSidebar() {
         <SidebarContent className="pt-1 kl-sidebar-scroll">
           <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
           <NavSection label="Operação" items={operacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+          <NavSection label="Suprimentos" items={suprimentosItems} collapsed={collapsed} badgeCounts={badgeCounts} />
           <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
           <NavSection label="Ferramentas" items={ferramentasItems} collapsed={collapsed} badgeCounts={badgeCounts} />
           <NavSection label="Inteligência" items={inteligenciaItems} collapsed={collapsed} badgeCounts={badgeCounts} />
