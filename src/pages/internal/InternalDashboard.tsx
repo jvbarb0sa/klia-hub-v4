@@ -191,7 +191,7 @@ const InternalDashboard = () => {
     }
 
     if ((pendingApprovalsCount || 0) > 0) {
-      attentionItems.push({ label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects', type: 'medium', category: 'Decisões' });
+      attentionItems.push({ label: `${pendingApprovalsCount || 0} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects', type: 'medium', category: 'Decisões' });
     }
 
     // Nível: BAIXO (Configuração e planejamento)
