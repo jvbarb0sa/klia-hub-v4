@@ -320,7 +320,7 @@ const InternalDashboard = () => {
           {todayCalls.length > 0 && (
             <span className="flex items-center gap-1.5">
               <Calendar className="h-3 w-3" />
-              <span className="text-foreground font-semibold">{todayCalls.length}</span> hoje
+              <span className="text-foreground font-semibold">{(todayCalls?.length || 0)}</span> hoje
             </span>
           )}
         </div>
