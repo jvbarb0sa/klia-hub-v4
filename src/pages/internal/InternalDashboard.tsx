@@ -836,7 +836,7 @@ const InternalDashboard = () => {
               {(upcomingCalls?.length || 0) > 0 && (
                 <div>
                   <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mb-1.5">Próximos</p>
-                  {upcomingCalls.map(c => (
+                  {(upcomingCalls || []).map(c => (
                     <div key={c.id} className="flex items-center gap-2.5 py-1.5">
                       <div className="h-6 w-6 rounded-md bg-secondary flex items-center justify-center shrink-0">
                         <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" />
