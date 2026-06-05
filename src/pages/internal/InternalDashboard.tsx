@@ -160,8 +160,8 @@ const InternalDashboard = () => {
     const onTimeCount = (enrichedProjects || []).filter(p => p.priority === 'normal').length;
     const belowExpected = (enrichedProjects || []).filter(p => p.priority === 'attention').length;
 
-    const scheduledCalls = calls.filter(c => c.status === 'scheduled');
-    const todayCalls = scheduledCalls.filter(c => isToday(new Date(c.date)));
+    const scheduledCalls = (calls || []).filter(c => c.status === 'scheduled');
+    const todayCalls = scheduledCalls.filter(c => c.date && isToday(new Date(c.date)));
     const upcomingCalls = scheduledCalls
       .filter(c => !isToday(new Date(c.date)) && new Date(c.date) > today)
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
