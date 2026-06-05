@@ -671,7 +671,7 @@ const InternalDashboard = () => {
                 Mostrar mais (+{Math.min(5, decisionItems.length - decisionsLimit)})
               </button>
             )}
-            {pendingApprovalsCount === 0 && pendingCosts.length === 0 && (
+            {(pendingApprovalsCount || 0) === 0 && (pendingCosts || []).length === 0 && (
               <div className="py-4 text-center">
                 <CheckCircle2 className="h-5 w-5 text-status-success/40 mx-auto mb-1.5" />
                 <p className="text-[11px] text-muted-foreground">Nenhuma decisão pendente</p>
