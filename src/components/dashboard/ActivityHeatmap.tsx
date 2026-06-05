@@ -75,7 +75,8 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
 
     const inRange = (d: Date) => d >= rangeStart && d <= today;
 
-    for (const u of updates) {
+    for (const u of (updates || [])) {
+      if (!u?.createdAt) continue;
       const d = startOfDay(new Date(u.createdAt));
       if (!inRange(d)) continue;
       const b = buckets.get(fmtKey(d));
