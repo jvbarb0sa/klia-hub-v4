@@ -165,7 +165,8 @@ const InternalDashboard = () => {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 3);
 
-    const attentionItems: { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low'; category: string }[] = [];
+    type AttentionItem = { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low'; category: string };
+    const attentionItems: AttentionItem[] = [];
     const riskIds = new Set(riskProjects.map(r => r.id));
     
     // Nível: CRÍTICO (Ação imediata necessária)
