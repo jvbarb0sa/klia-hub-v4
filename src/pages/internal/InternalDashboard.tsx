@@ -126,11 +126,11 @@ const InternalDashboard = () => {
 
   // ── Data calculations (memoizadas: re-rodam só quando store muda) ──
   const {
-    activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
-    enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
-    todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
-    recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
-    decisionItems, ganttItems, heatmapItems, hasLoadedAllStores
+    activeProjects = [], riskProjects = [], pendingCosts = [], totalBudget = 0, totalSpent = 0,
+    enrichedProjects = [], needsAttention = [], avgProgress = 0, onTimeCount = 0, belowExpected = 0,
+    todayCalls = [], upcomingCalls = [], attentionItems = [], overloadedMembers = [], unassignedStages = [],
+    recentUpdates = [], projectMap = new Map(), budgetPercent = 0, progressInterpretation = '', budgetInterpretation = '',
+    decisionItems = [], ganttItems = [], heatmapItems = [], hasLoadedAllStores = false
   } = useMemo(() => {
     // Flag to check if critical stores are at least empty arrays (not null/undefined)
     const hasLoadedAllStores = !!projects && !!costs && !!updates && !!calls;
