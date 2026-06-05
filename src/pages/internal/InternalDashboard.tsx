@@ -122,6 +122,8 @@ const InternalDashboard = () => {
   const [todayCallsLimit, setTodayCallsLimit] = useState(5);
   const [decisionsLimit, setDecisionsLimit] = useState(5);
 
+  type AttentionItem = { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low'; category: string };
+
   // ── Data calculations (memoizadas: re-rodam só quando store muda) ──
   const {
     activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
@@ -146,13 +148,14 @@ const InternalDashboard = () => {
       const insight = getOperationalInsight(stages, progress, p);
       return { ...p, stages, progress, priority, nextStep, client, daysLeft, insight };
     }).sort((a, b) => {
-      const order: Record<Priority, number> = { risk: 0, attention: 1, normal: 2 };
-      return order[a.priority] - order[b.priority];
+      const order: Record<string, number> = { risk: 0, attention: 1, normal: 2 };
+      const pA = order[a.priority] ?? 2;
+      const pB = order[b.priority] ?? 2;
+      return pA - pB;
     });
 
-    const needsAttention = enrichedProjects.filter(p => p.priority !== 'normal');
-    const avgProgress = activeProjects.length > 0
-      ? enrichedProjects.reduce((s, p) => s + p.progress, 0) / activeProjects.length
+    const avgProgress = (activeProjects?.length || 0) > 0
+      ? (enrichedProjects || []).reduce((s, p) => s + (p.progress || 0), 0) / (activeProjects?.length || 1)
       : 0;
     const onTimeCount = enrichedProjects.filter(p => p.priority === 'normal').length;
     const belowExpected = enrichedProjects.filter(p => p.priority === 'attention').length;
@@ -164,7 +167,7 @@ const InternalDashboard = () => {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 3);
 
-    const attentionItems: { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low'; category: string }[] = [];
+    const attentionItems: AttentionItem[] = [];
     const riskIds = new Set(riskProjects.map(r => r.id));
     
     // Nível: CRÍTICO (Ação imediata necessária)
@@ -196,9 +199,9 @@ const InternalDashboard = () => {
     // Ordenação final por severidade e depois por categoria
     attentionItems.sort((a, b) => {
       const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
-      if (severityOrder[a.type] !== severityOrder[b.type]) {
-        return severityOrder[a.type] - severityOrder[b.type];
-      }
+      const sA = severityOrder[a.type] ?? 99;
+      const sB = severityOrder[b.type] ?? 99;
+      if (sA !== sB) return sA - sB;
       return a.category.localeCompare(b.category);
     });
 
@@ -304,8 +307,8 @@ const InternalDashboard = () => {
             Painel operacional
           </h1>
           <p className="text-[12px] text-muted-foreground mt-0.5 truncate">
-            {firstName} · {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · {activeProjects.length} obra{activeProjects.length !== 1 ? 's' : ''} ativa{activeProjects.length !== 1 ? 's' : ''}
-            {needsAttention.length > 0 && ` · ${needsAttention.length} exige${needsAttention.length > 1 ? 'm' : ''} atenção`}
+            {firstName} · {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · {(activeProjects?.length || 0)} obra{(activeProjects?.length || 0) !== 1 ? 's' : ''} ativa{(activeProjects?.length || 0) !== 1 ? 's' : ''}
+            {(needsAttention?.length || 0) > 0 && ` · ${(needsAttention?.length || 0)} exige${(needsAttention?.length || 0) > 1 ? 'm' : ''} atenção`}
           </p>
         </div>
         <div className="hidden md:flex items-center gap-3 text-[11px] text-muted-foreground font-mono-data shrink-0">
@@ -315,10 +318,10 @@ const InternalDashboard = () => {
               <span className="text-foreground font-semibold">{onlineUsers.size}</span> online
             </span>
           )}
-          {todayCalls.length > 0 && (
+          {(todayCalls?.length || 0) > 0 && (
             <span className="flex items-center gap-1.5">
               <Calendar className="h-3 w-3" />
-              <span className="text-foreground font-semibold">{todayCalls.length}</span> hoje
+              <span className="text-foreground font-semibold">{(todayCalls?.length || 0)}</span> hoje
             </span>
           )}
         </div>
@@ -334,10 +337,10 @@ const InternalDashboard = () => {
         <motion.div variants={fadeUp}>
           <SmartKpiCard
             label="Obras Ativas"
-            value={String(activeProjects.length)}
-            rawValue={activeProjects.length}
-            interpretation={onTimeCount === activeProjects.length ? 'Todas no prazo' : `${onTimeCount} no prazo`}
-            interpretationTone={onTimeCount === activeProjects.length ? 'positive' : 'neutral'}
+            value={String(activeProjects?.length || 0)}
+            rawValue={activeProjects?.length || 0}
+            interpretation={onTimeCount === (activeProjects.length || 0) ? 'Todas no prazo' : `${onTimeCount} no prazo`}
+            interpretationTone={onTimeCount === (activeProjects.length || 0) ? 'positive' : 'neutral'}
             href="/internal/projects"
             icon={<Briefcase />}
           />
@@ -345,11 +348,11 @@ const InternalDashboard = () => {
         <motion.div variants={fadeUp}>
           <SmartKpiCard
             label="Em Risco"
-            value={String(riskProjects.length)}
-            rawValue={riskProjects.length}
-            interpretation={riskProjects.length === 0 ? 'Nenhuma obra crítica' : 'Requer ação imediata'}
-            interpretationTone={riskProjects.length === 0 ? 'positive' : 'warning'}
-            alert={riskProjects.length > 0}
+            value={String(riskProjects?.length || 0)}
+            rawValue={riskProjects?.length || 0}
+            interpretation={(riskProjects?.length || 0) === 0 ? 'Nenhuma obra crítica' : 'Requer ação imediata'}
+            interpretationTone={(riskProjects?.length || 0) === 0 ? 'positive' : 'warning'}
+            alert={(riskProjects?.length || 0) > 0}
             icon={<Shield />}
           />
         </motion.div>
@@ -385,33 +388,34 @@ const InternalDashboard = () => {
 
       {/* ═══════════ 3. ATTENTION TODAY ═══════════ */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible">
-        {attentionItems.length > 0 ? (
+        {(attentionItems?.length || 0) > 0 ? (
           <div className="rounded-[6px] border border-border bg-card overflow-hidden">
             <SectionHeader
               icon={Zap}
               title="Atenção Hoje"
               action={
                 <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
-                  {attentionItems.length} {attentionItems.length === 1 ? 'item' : 'itens'}
+                  {(attentionItems?.length || 0)} {(attentionItems?.length || 0) === 1 ? 'item' : 'itens'}
                 </Badge>
               }
             />
             <Separator />
             <div>
               {Object.entries(
-                attentionItems.slice(0, attentionLimit).reduce((acc, item) => {
-                  if (!acc[item.category]) acc[item.category] = [];
-                  acc[item.category].push(item);
+                (attentionItems || []).slice(0, attentionLimit).reduce((acc, item) => {
+                  const cat = item.category || 'Outros';
+                  if (!acc[cat]) acc[cat] = [];
+                  acc[cat].push(item);
                   return acc;
-                }, {} as Record<string, typeof attentionItems>)
-              ).map(([category, items], catIdx) => (
+                }, {} as Record<string, AttentionItem[]>)
+              ).map(([category, items]) => (
                 <div key={category}>
                   <div className="bg-muted/30 px-5 py-1.5 border-b border-border/40">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
                       {category}
                     </span>
                   </div>
-                  {items.map((item, i) => (
+                  {(items as AttentionItem[]).map((item, i) => (
                     <Link
                       key={`${category}-${i}`}
                       to={item.href}
@@ -453,13 +457,13 @@ const InternalDashboard = () => {
                   ))}
                 </div>
               ))}
-              {attentionItems.length > attentionLimit && (
+              {(attentionItems?.length || 0) > attentionLimit && (
                 <button
                   type="button"
                   onClick={() => setAttentionLimit(l => l + 5)}
                   className="w-full px-5 py-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/40"
                 >
-                  Mostrar mais (+{Math.min(5, attentionItems.length - attentionLimit)})
+                  Mostrar mais (+{Math.min(5, (attentionItems?.length || 0) - attentionLimit)})
                 </button>
               )}
             </div>
