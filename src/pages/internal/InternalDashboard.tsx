@@ -192,7 +192,7 @@ const InternalDashboard = () => {
     }
 
     // Nível: BAIXO (Configuração e planejamento)
-    enrichedProjects.filter(p => p.stages.length === 0).forEach(p => {
+    (enrichedProjects || []).filter(p => (p.stages || []).length === 0).forEach(p => {
       attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'low', category: 'Setup' });
     });
 
