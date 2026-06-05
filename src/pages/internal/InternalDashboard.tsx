@@ -156,6 +156,7 @@ const InternalDashboard = () => {
       return pA - pB;
     });
 
+    const needsAttention = (enrichedProjects || []).filter(p => p.priority !== 'normal');
     const avgProgress = (activeProjects?.length || 0) > 0
       ? (enrichedProjects || []).reduce((s, p) => s + (p.progress || 0), 0) / (activeProjects?.length || 1)
       : 0;
