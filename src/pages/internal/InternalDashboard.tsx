@@ -456,7 +456,7 @@ const InternalDashboard = () => {
                   ))}
                 </div>
               ))}
-              {attentionItems.length > attentionLimit && (
+              {(attentionItems?.length || 0) > attentionLimit && (
                 <button
                   type="button"
                   onClick={() => setAttentionLimit(l => l + 5)}
