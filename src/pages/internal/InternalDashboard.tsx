@@ -176,7 +176,7 @@ const InternalDashboard = () => {
     });
 
     // Nível: ALTO (Atrasos e prazos estourados)
-    enrichedProjects.filter(p => p.daysLeft < 0).forEach(p => {
+    (enrichedProjects || []).filter(p => p.daysLeft < 0).forEach(p => {
       if (!riskIds.has(p.id)) {
         attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'high', category: 'Prazos' });
       }
