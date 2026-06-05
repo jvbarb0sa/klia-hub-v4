@@ -387,7 +387,7 @@ const InternalDashboard = () => {
 
       {/* ═══════════ 3. ATTENTION TODAY ═══════════ */}
       <motion.div variants={fadeUp} initial="hidden" animate="visible">
-        {attentionItems.length > 0 ? (
+        {(attentionItems?.length || 0) > 0 ? (
           <div className="rounded-[6px] border border-border bg-card overflow-hidden">
             <SectionHeader
               icon={Zap}
