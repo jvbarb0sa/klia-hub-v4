@@ -218,8 +218,8 @@ const InternalDashboard = () => {
       (p.stages || []).filter(s => s.status === 'in_progress' && !s.leaderId)
     );
 
-    const recentUpdates = [...updates]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const recentUpdates = [...(updates || [])]
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 
     const projectMap = new Map(projects.map(p => [p.id, p.name]));
     const budgetPercent = totalBudget > 0 ? Math.min(Math.round((totalSpent / totalBudget) * 100), 100) : 0;
