@@ -72,6 +72,7 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <PWAUpdater />
         <BrowserRouter>
           <AuthProvider>
             <Suspense fallback={<SuspenseFallback />}>
