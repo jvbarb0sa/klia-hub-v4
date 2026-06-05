@@ -113,7 +113,7 @@ const InternalDashboard = () => {
 
   // Estabiliza `today` por sessão de render para não invalidar memos a cada paint.
   const today = useMemo(() => new Date(), []);
-  const firstName = profile?.full_name?.split(' ')[0] || 'Gestor';
+  const firstName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'Gestor';
 
   // ── Limites de paginação client-side (incrementais) ──
   const [attentionLimit, setAttentionLimit] = useState(5);
