@@ -901,7 +901,7 @@ const InternalDashboard = () => {
                       </Badge>
                     </div>
                   ))}
-                  {recentUpdates.length > updatesLimit && (
+                  {(recentUpdates?.length || 0) > updatesLimit && (
                     <button
                       type="button"
                       onClick={() => setUpdatesLimit(l => l + 5)}
