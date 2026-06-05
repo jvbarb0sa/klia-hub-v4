@@ -338,8 +338,8 @@ const InternalDashboard = () => {
             label="Obras Ativas"
             value={String(activeProjects.length)}
             rawValue={activeProjects.length}
-            interpretation={onTimeCount === activeProjects.length ? 'Todas no prazo' : `${onTimeCount} no prazo`}
-            interpretationTone={onTimeCount === activeProjects.length ? 'positive' : 'neutral'}
+            interpretation={onTimeCount === (activeProjects.length || 0) ? 'Todas no prazo' : `${onTimeCount} no prazo`}
+            interpretationTone={onTimeCount === (activeProjects.length || 0) ? 'positive' : 'neutral'}
             href="/internal/projects"
             icon={<Briefcase />}
           />
