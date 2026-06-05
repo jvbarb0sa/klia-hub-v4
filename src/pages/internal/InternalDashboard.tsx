@@ -140,7 +140,7 @@ const InternalDashboard = () => {
     const totalBudget = (projects || []).reduce((s, p) => s + (p.budget || 0), 0);
     const totalSpent = (projects || []).reduce((s, p) => s + getProjectSpent(p.id), 0);
 
-    const enrichedProjects = activeProjects.map(p => {
+    const enrichedProjects = (activeProjects || []).map(p => {
       const stages = getProjectStages(p.id);
       const progress = getProjectProgressWithChecklist(p.id);
       const priority = getProjectPriority(p, progress, stages);
