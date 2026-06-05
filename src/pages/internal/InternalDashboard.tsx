@@ -967,7 +967,7 @@ const InternalDashboard = () => {
             {(unassignedStages?.length || 0) > 0 && (
               <HealthMetric label="Etapas sem líder" value={String((unassignedStages?.length || 0))} tone="risk" icon={<Target className="h-3 w-3" />} />
             )}
-            {overloadedMembers.length === 0 && unassignedStages.length === 0 && (
+            {(overloadedMembers?.length || 0) === 0 && (unassignedStages?.length || 0) === 0 && (
               <div className="flex items-center gap-2 pt-2">
                 <div className="h-6 w-6 rounded-md bg-status-success/10 flex items-center justify-center">
                   <CheckCircle2 className="h-3 w-3 text-status-success" />
