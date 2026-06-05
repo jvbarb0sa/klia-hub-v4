@@ -715,7 +715,7 @@ const InternalDashboard = () => {
           title="Localização das Obras"
           action={
             <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
-              {projects.filter(p => p.latitude != null).length} localizadas
+              {(projects || []).filter(p => p.latitude != null).length} localizadas
             </Badge>
           }
         />
