@@ -122,6 +122,8 @@ const InternalDashboard = () => {
   const [todayCallsLimit, setTodayCallsLimit] = useState(5);
   const [decisionsLimit, setDecisionsLimit] = useState(5);
 
+  type AttentionItem = { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low'; category: string };
+
   // ── Data calculations (memoizadas: re-rodam só quando store muda) ──
   const {
     activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
