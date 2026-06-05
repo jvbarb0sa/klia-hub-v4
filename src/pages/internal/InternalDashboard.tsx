@@ -307,7 +307,7 @@ const InternalDashboard = () => {
           </h1>
           <p className="text-[12px] text-muted-foreground mt-0.5 truncate">
             {firstName} · {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · {(activeProjects?.length || 0)} obra{(activeProjects?.length || 0) !== 1 ? 's' : ''} ativa{(activeProjects?.length || 0) !== 1 ? 's' : ''}
-            {needsAttention.length > 0 && ` · ${needsAttention.length} exige${needsAttention.length > 1 ? 'm' : ''} atenção`}
+            {(needsAttention?.length || 0) > 0 && ` · ${(needsAttention?.length || 0)} exige${(needsAttention?.length || 0) > 1 ? 'm' : ''} atenção`}
           </p>
         </div>
         <div className="hidden md:flex items-center gap-3 text-[11px] text-muted-foreground font-mono-data shrink-0">
