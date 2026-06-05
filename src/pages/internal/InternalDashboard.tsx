@@ -134,11 +134,11 @@ const InternalDashboard = () => {
   } = useMemo(() => {
     // Flag to check if critical stores are at least empty arrays (not null/undefined)
     const hasLoadedAllStores = !!projects && !!costs && !!updates && !!calls;
-    const activeProjects = projects.filter(p => p.status === 'active' || p.status === 'risk');
-    const riskProjects = projects.filter(p => p.status === 'risk');
-    const pendingCosts = costs.filter(c => c.status === 'pending');
-    const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
-    const totalSpent = projects.reduce((s, p) => s + getProjectSpent(p.id), 0);
+    const activeProjects = (projects || []).filter(p => p.status === 'active' || p.status === 'risk');
+    const riskProjects = (projects || []).filter(p => p.status === 'risk');
+    const pendingCosts = (costs || []).filter(c => c.status === 'pending');
+    const totalBudget = (projects || []).reduce((s, p) => s + (p.budget || 0), 0);
+    const totalSpent = (projects || []).reduce((s, p) => s + getProjectSpent(p.id), 0);
 
     const enrichedProjects = activeProjects.map(p => {
       const stages = getProjectStages(p.id);
