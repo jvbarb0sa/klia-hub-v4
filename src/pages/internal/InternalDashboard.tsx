@@ -164,35 +164,42 @@ const InternalDashboard = () => {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 3);
 
-    const attentionItems: { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low' }[] = [];
+    const attentionItems: { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low'; category: string }[] = [];
     const riskIds = new Set(riskProjects.map(r => r.id));
     
     // Nível: CRÍTICO (Ação imediata necessária)
     riskProjects.forEach(p => {
-      attentionItems.push({ label: `${p.name} em risco crítico`, context: 'Intervenção imediata necessária', href: `/internal/projects/${p.id}`, type: 'critical' });
+      attentionItems.push({ label: `${p.name} em risco crítico`, context: 'Intervenção imediata necessária', href: `/internal/projects/${p.id}`, type: 'critical', category: 'Projetos' });
     });
 
     // Nível: ALTO (Atrasos e prazos estourados)
     enrichedProjects.filter(p => p.daysLeft < 0).forEach(p => {
       if (!riskIds.has(p.id)) {
-        attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'high' });
+        attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'high', category: 'Prazos' });
       }
     });
 
     // Nível: MÉDIO (Financeiro e decisões)
     if (pendingCosts.length > 0) {
-      attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'medium' });
+      attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'medium', category: 'Financeiro' });
+    }
+
+    if (pendingApprovalsCount > 0) {
+      attentionItems.push({ label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects', type: 'medium', category: 'Decisões' });
     }
 
     // Nível: BAIXO (Configuração e planejamento)
     enrichedProjects.filter(p => p.stages.length === 0).forEach(p => {
-      attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'low' });
+      attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'low', category: 'Setup' });
     });
 
-    // Ordenação final por severidade
+    // Ordenação final por severidade e depois por categoria
     attentionItems.sort((a, b) => {
       const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
-      return severityOrder[a.type] - severityOrder[b.type];
+      if (severityOrder[a.type] !== severityOrder[b.type]) {
+        return severityOrder[a.type] - severityOrder[b.type];
+      }
+      return a.category.localeCompare(b.category);
     });
 
     const stagesByLeader = new Map<string, number>();
@@ -391,45 +398,60 @@ const InternalDashboard = () => {
             />
             <Separator />
             <div>
-              {attentionItems.slice(0, attentionLimit).map((item, i) => (
-                <Link
-                  key={i}
-                  to={item.href}
-                  className={`group flex items-center gap-3.5 px-5 py-3 hover:bg-accent/50 active:scale-[0.998] transition-all border-b border-border/40 last:border-b-0 ${
-                    item.type === 'critical' ? 'bg-destructive/5' : ''
-                  }`}
-                >
-                  <div className={`w-2.5 h-2.5 rounded-full shrink-0 shadow-sm ${
-                    item.type === 'critical' ? 'bg-destructive animate-pulse' : 
-                    item.type === 'high' ? 'bg-status-warning' : 
-                    item.type === 'medium' ? 'bg-blue-500' : 
-                    'bg-slate-400'
-                  }`} />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className={`text-[13px] font-semibold truncate ${
-                        item.type === 'critical' ? 'text-destructive' : 'text-foreground'
-                      }`}>
-                        {item.label}
-                      </p>
-                      <Badge 
-                        variant="outline" 
-                        className={`text-[8px] h-3.5 px-1 uppercase tracking-tighter ${
-                          item.type === 'critical' ? 'border-destructive/30 text-destructive bg-destructive/5' :
-                          item.type === 'high' ? 'border-status-warning/30 text-status-warning bg-status-warning/5' :
-                          item.type === 'medium' ? 'border-blue-500/30 text-blue-500 bg-blue-500/5' :
-                          'border-slate-400/30 text-slate-400'
-                        }`}
-                      >
-                        {item.type === 'critical' ? 'Crítico' : 
-                         item.type === 'high' ? 'Alto' : 
-                         item.type === 'medium' ? 'Médio' : 'Baixo'}
-                      </Badge>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{item.context}</p>
+              {Object.entries(
+                attentionItems.slice(0, attentionLimit).reduce((acc, item) => {
+                  if (!acc[item.category]) acc[item.category] = [];
+                  acc[item.category].push(item);
+                  return acc;
+                }, {} as Record<string, typeof attentionItems>)
+              ).map(([category, items], catIdx) => (
+                <div key={category}>
+                  <div className="bg-muted/30 px-5 py-1.5 border-b border-border/40">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
+                      {category}
+                    </span>
                   </div>
-                  <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
-                </Link>
+                  {items.map((item, i) => (
+                    <Link
+                      key={`${category}-${i}`}
+                      to={item.href}
+                      className={`group flex items-center gap-3.5 px-5 py-3 hover:bg-accent/50 active:scale-[0.998] transition-all border-b border-border/40 last:border-b-0 ${
+                        item.type === 'critical' ? 'bg-destructive/5' : ''
+                      }`}
+                    >
+                      <div className={`w-2.5 h-2.5 rounded-full shrink-0 shadow-sm ${
+                        item.type === 'critical' ? 'bg-destructive animate-pulse' : 
+                        item.type === 'high' ? 'bg-status-warning' : 
+                        item.type === 'medium' ? 'bg-blue-500' : 
+                        'bg-slate-400'
+                      }`} />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className={`text-[13px] font-semibold truncate ${
+                            item.type === 'critical' ? 'text-destructive' : 'text-foreground'
+                          }`}>
+                            {item.label}
+                          </p>
+                          <Badge 
+                            variant="outline" 
+                            className={`text-[8px] h-3.5 px-1 uppercase tracking-tighter ${
+                              item.type === 'critical' ? 'border-destructive/30 text-destructive bg-destructive/5' :
+                              item.type === 'high' ? 'border-status-warning/30 text-status-warning bg-status-warning/5' :
+                              item.type === 'medium' ? 'border-blue-500/30 text-blue-500 bg-blue-500/5' :
+                              'border-slate-400/30 text-slate-400'
+                            }`}
+                          >
+                            {item.type === 'critical' ? 'Crítico' : 
+                             item.type === 'high' ? 'Alto' : 
+                             item.type === 'medium' ? 'Médio' : 'Baixo'}
+                          </Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">{item.context}</p>
+                      </div>
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </Link>
+                  ))}
+                </div>
               ))}
               {attentionItems.length > attentionLimit && (
                 <button
