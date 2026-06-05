@@ -575,7 +575,7 @@ const InternalDashboard = () => {
               </motion.div>
             );
           })}
-          {enrichedProjects.length > projectsLimit && (
+          {(enrichedProjects || []).length > projectsLimit && (
             <button
               type="button"
               onClick={() => setProjectsLimit(l => l + 6)}
