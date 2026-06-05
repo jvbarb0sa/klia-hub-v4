@@ -168,7 +168,7 @@ const InternalDashboard = () => {
       .slice(0, 3);
 
     const attentionItems: AttentionItem[] = [];
-    const riskIds = new Set(riskProjects.map(r => r.id));
+    const riskIds = new Set((riskProjects || []).map(r => r.id));
     
     // Nível: CRÍTICO (Ação imediata necessária)
     riskProjects.forEach(p => {
