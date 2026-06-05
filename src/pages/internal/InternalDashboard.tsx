@@ -402,12 +402,12 @@ const InternalDashboard = () => {
             <Separator />
             <div>
               {Object.entries(
-                (attentionItems || []).slice(0, attentionLimit).reduce((acc: Record<string, AttentionItem[]>, item) => {
+                (attentionItems || []).slice(0, attentionLimit).reduce((acc, item) => {
                   const cat = item.category || 'Outros';
                   if (!acc[cat]) acc[cat] = [];
                   acc[cat].push(item);
                   return acc;
-                }, {})
+                }, {} as Record<string, AttentionItem[]>)
               ).map(([category, items]) => (
                 <div key={category}>
                   <div className="bg-muted/30 px-5 py-1.5 border-b border-border/40">
