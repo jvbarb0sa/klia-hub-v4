@@ -282,6 +282,15 @@ const InternalDashboard = () => {
     };
   }, [projects, costs, updates, calls, teamMembers, today, pendingApprovalsCount]);
 
+  if (!hasLoadedAllStores) {
+    return (
+      <div className="p-7 flex flex-col items-center justify-center min-h-[400px]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-4" />
+        <p className="text-sm text-muted-foreground italic">Iniciando motor operacional...</p>
+      </div>
+    );
+  }
+
   if (!projects || projects.length === 0) {
     return (
       <div className="p-7">
