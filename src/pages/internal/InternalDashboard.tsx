@@ -280,7 +280,7 @@ const InternalDashboard = () => {
     };
   }, [projects, costs, updates, calls, teamMembers, today, pendingApprovalsCount]);
 
-  if (projects.length === 0) {
+  if (!projects || projects.length === 0) {
     return (
       <div className="p-7">
         <EmptyState
