@@ -196,9 +196,9 @@ const InternalDashboard = () => {
     // Ordenação final por severidade e depois por categoria
     attentionItems.sort((a, b) => {
       const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
-      if (severityOrder[a.type] !== severityOrder[b.type]) {
-        return severityOrder[a.type] - severityOrder[b.type];
-      }
+      const sA = severityOrder[a.type] ?? 99;
+      const sB = severityOrder[b.type] ?? 99;
+      if (sA !== sB) return sA - sB;
       return a.category.localeCompare(b.category);
     });
 
