@@ -317,7 +317,7 @@ const InternalDashboard = () => {
               <span className="text-foreground font-semibold">{onlineUsers.size}</span> online
             </span>
           )}
-          {todayCalls.length > 0 && (
+          {(todayCalls?.length || 0) > 0 && (
             <span className="flex items-center gap-1.5">
               <Calendar className="h-3 w-3" />
               <span className="text-foreground font-semibold">{(todayCalls?.length || 0)}</span> hoje
