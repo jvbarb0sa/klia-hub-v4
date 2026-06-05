@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     mode === "development" && componentTagger(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       devOptions: {
         enabled: false,
       },
@@ -129,9 +129,14 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
+        entryFileNames: `assets/[name]-[hash]-${Date.now()}.js`,
+        chunkFileNames: `assets/[name]-[hash]-${Date.now()}.js`,
+        assetFileNames: `assets/[name]-[hash]-${Date.now()}.[ext]`,
         manualChunks(id) {
           if (id.includes('node_modules/recharts')) return 'recharts';
           if (id.includes('node_modules/date-fns')) return 'date-fns';
+          if (id.includes('node_modules/lucide-react')) return 'lucide-react';
+          if (id.includes('node_modules/framer-motion')) return 'framer-motion';
         },
       },
     },
