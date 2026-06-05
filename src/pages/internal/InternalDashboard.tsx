@@ -959,13 +959,13 @@ const InternalDashboard = () => {
           />
           <Separator />
           <div className="px-5 py-4 space-y-1">
-            <HealthMetric label="Profissionais cadastrados" value={String(teamMembers.length)} icon={<Users className="h-3 w-3" />} />
-            <HealthMetric label="Online agora" value={String(onlineUsers.size)} tone="positive" icon={<Activity className="h-3 w-3" />} />
-            {overloadedMembers.length > 0 && (
-              <HealthMetric label="Sobrecarga" value={`${overloadedMembers.length} membros`} tone="warning" icon={<AlertTriangle className="h-3 w-3" />} />
+            <HealthMetric label="Profissionais cadastrados" value={String(teamMembers?.length || 0)} icon={<Users className="h-3 w-3" />} />
+            <HealthMetric label="Online agora" value={String(onlineUsers?.size || 0)} tone="positive" icon={<Activity className="h-3 w-3" />} />
+            {(overloadedMembers?.length || 0) > 0 && (
+              <HealthMetric label="Sobrecarga" value={`${(overloadedMembers?.length || 0)} membros`} tone="warning" icon={<AlertTriangle className="h-3 w-3" />} />
             )}
-            {unassignedStages.length > 0 && (
-              <HealthMetric label="Etapas sem líder" value={String(unassignedStages.length)} tone="risk" icon={<Target className="h-3 w-3" />} />
+            {(unassignedStages?.length || 0) > 0 && (
+              <HealthMetric label="Etapas sem líder" value={String((unassignedStages?.length || 0))} tone="risk" icon={<Target className="h-3 w-3" />} />
             )}
             {overloadedMembers.length === 0 && unassignedStages.length === 0 && (
               <div className="flex items-center gap-2 pt-2">
