@@ -278,7 +278,7 @@ const InternalDashboard = () => {
       enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
       todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
       recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
-      decisionItems, ganttItems, heatmapItems,
+      decisionItems, ganttItems, heatmapItems, hasLoadedAllStores
     };
   }, [projects, costs, updates, calls, teamMembers, today, pendingApprovalsCount]);
 
