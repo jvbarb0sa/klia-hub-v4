@@ -157,8 +157,8 @@ const InternalDashboard = () => {
     const avgProgress = (activeProjects?.length || 0) > 0
       ? (enrichedProjects || []).reduce((s, p) => s + (p.progress || 0), 0) / (activeProjects?.length || 1)
       : 0;
-    const onTimeCount = enrichedProjects.filter(p => p.priority === 'normal').length;
-    const belowExpected = enrichedProjects.filter(p => p.priority === 'attention').length;
+    const onTimeCount = (enrichedProjects || []).filter(p => p.priority === 'normal').length;
+    const belowExpected = (enrichedProjects || []).filter(p => p.priority === 'attention').length;
 
     const scheduledCalls = calls.filter(c => c.status === 'scheduled');
     const todayCalls = scheduledCalls.filter(c => isToday(new Date(c.date)));
