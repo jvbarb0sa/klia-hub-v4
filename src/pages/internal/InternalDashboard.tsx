@@ -786,7 +786,7 @@ const InternalDashboard = () => {
                       {(pendingCosts || []).length} custos pendentes
                     </p>
                     <p className="text-[10px] text-muted-foreground tabular-nums">
-                      {formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0))}
+                      {formatCurrency((pendingCosts || []).reduce((s, c) => s + (c.amount || 0), 0))}
                     </p>
                   </div>
                   <span className="text-[10px] font-semibold text-status-warning">
