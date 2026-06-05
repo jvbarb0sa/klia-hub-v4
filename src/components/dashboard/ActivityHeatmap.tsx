@@ -57,9 +57,10 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
 
   const data = useMemo(() => {
     const today = startOfDay(new Date());
-    const rangeStart = subDays(today, days - 1);
+    const safeDays = Math.max(1, days || 365);
+    const rangeStart = subDays(today, safeDays - 1);
     const gridStart = startOfWeek(rangeStart, { weekStartsOn: 0 });
-    const totalCols = Math.ceil((differenceInCalendarDays(today, gridStart) + 1) / 7);
+    const totalCols = Math.max(1, Math.ceil((differenceInCalendarDays(today, gridStart) + 1) / 7));
 
     const buckets = new Map<string, DayBucket>();
     for (let i = 0; i < totalCols * 7; i++) {
@@ -74,17 +75,19 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
 
     const inRange = (d: Date) => d >= rangeStart && d <= today;
 
-    for (const u of updates) {
+    for (const u of (updates || [])) {
+      if (!u?.createdAt) continue;
       const d = startOfDay(new Date(u.createdAt));
       if (!inRange(d)) continue;
       const b = buckets.get(fmtKey(d));
       if (b) b.updates++;
     }
 
-    for (const p of projects) {
-      const stages: Stage[] = getProjectStages(p.id);
+    for (const p of (projects || [])) {
+      if (!p?.id) continue;
+      const stages: Stage[] = getProjectStages(p.id) || [];
       for (const s of stages) {
-        if (s.status !== 'completed' || !s.endDate) continue;
+        if (!s || s.status !== 'completed' || !s.endDate) continue;
         const d = startOfDay(new Date(s.endDate));
         if (!inRange(d)) continue;
         const b = buckets.get(fmtKey(d));
@@ -92,7 +95,8 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       }
     }
 
-    for (const ev of events) {
+    for (const ev of (events || [])) {
+      if (!ev?.startsAt) continue;
       const d = startOfDay(new Date(ev.startsAt));
       if (!inRange(d)) continue;
       const b = buckets.get(fmtKey(d));

@@ -54,23 +54,28 @@ const fadeUp = {
 type Priority = 'risk' | 'attention' | 'normal';
 
 function getProjectPriority(project: Project, progress: number, stages: Stage[]): Priority {
+  if (!project) return 'normal';
   if (project.status === 'risk') return 'risk';
-  const daysLeft = differenceInDays(new Date(project.deadline), new Date());
-  if (daysLeft < 0) return 'risk';
-  const blocked = stages.some(s => s.status === 'blocked');
-  if (blocked || daysLeft < 14 || project.status === 'cooling') return 'attention';
+  const deadline = project.deadline ? new Date(project.deadline) : null;
+  if (deadline) {
+    const daysLeft = differenceInDays(deadline, new Date());
+    if (daysLeft < 0) return 'risk';
+    if (daysLeft < 14) return 'attention';
+  }
+  const blocked = (stages || []).some(s => s?.status === 'blocked');
+  if (blocked || project.status === 'cooling') return 'attention';
   return 'normal';
 }
 
 function getNextStep(project: Project, stages: Stage[], progress: number): string {
-  if (stages.length === 0) return 'Definir etapas';
+  if (!stages || stages.length === 0) return 'Definir etapas';
   if (progress === 0) return 'Iniciar primeira etapa';
-  const blocked = stages.find(s => s.status === 'blocked');
+  const blocked = stages.find(s => s?.status === 'blocked');
   if (blocked) return `Desbloquear: ${blocked.name}`;
-  const inProg = stages.find(s => s.status === 'in_progress');
+  const inProg = stages.find(s => s?.status === 'in_progress');
   if (inProg) return `Avançar: ${inProg.name}`;
   if (progress === 100) return 'Finalizar projeto';
-  const next = stages.find(s => s.status === 'pending');
+  const next = stages.find(s => s?.status === 'pending');
   if (next) return `Iniciar: ${next.name}`;
   return 'Revisar cronograma';
 }
@@ -113,7 +118,7 @@ const InternalDashboard = () => {
 
   // Estabiliza `today` por sessão de render para não invalidar memos a cada paint.
   const today = useMemo(() => new Date(), []);
-  const firstName = profile?.full_name?.split(' ')[0] || 'Gestor';
+  const firstName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'Gestor';
 
   // ── Limites de paginação client-side (incrementais) ──
   const [attentionLimit, setAttentionLimit] = useState(5);
@@ -126,25 +131,27 @@ const InternalDashboard = () => {
 
   // ── Data calculations (memoizadas: re-rodam só quando store muda) ──
   const {
-    activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
-    enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
-    todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
-    recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
-    decisionItems, ganttItems, heatmapItems,
+    activeProjects = [], riskProjects = [], pendingCosts = [], totalBudget = 0, totalSpent = 0,
+    enrichedProjects = [], needsAttention = [], avgProgress = 0, onTimeCount = 0, belowExpected = 0,
+    todayCalls = [], upcomingCalls = [], attentionItems = [], overloadedMembers = [], unassignedStages = [],
+    recentUpdates = [], projectMap = new Map(), budgetPercent = 0, progressInterpretation = '', budgetInterpretation = '',
+    decisionItems = [], ganttItems = [], heatmapItems = [], hasLoadedAllStores = false
   } = useMemo(() => {
-    const activeProjects = projects.filter(p => p.status === 'active' || p.status === 'risk');
-    const riskProjects = projects.filter(p => p.status === 'risk');
-    const pendingCosts = costs.filter(c => c.status === 'pending');
-    const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
-    const totalSpent = projects.reduce((s, p) => s + getProjectSpent(p.id), 0);
+    // Flag to check if critical stores are at least empty arrays (not null/undefined)
+    const hasLoadedAllStores = !!projects && !!costs && !!updates && !!calls;
+    const activeProjects = (projects || []).filter(p => p.status === 'active' || p.status === 'risk');
+    const riskProjects = (projects || []).filter(p => p.status === 'risk');
+    const pendingCosts = (costs || []).filter(c => c.status === 'pending');
+    const totalBudget = (projects || []).reduce((s, p) => s + (p.budget || 0), 0);
+    const totalSpent = (projects || []).reduce((s, p) => s + getProjectSpent(p.id), 0);
 
-    const enrichedProjects = activeProjects.map(p => {
-      const stages = getProjectStages(p.id);
-      const progress = getProjectProgressWithChecklist(p.id);
+    const enrichedProjects = (activeProjects || []).map(p => {
+      const stages = getProjectStages(p.id) || [];
+      const progress = getProjectProgressWithChecklist(p.id) || 0;
       const priority = getProjectPriority(p, progress, stages);
       const nextStep = getNextStep(p, stages, progress);
-      const client = getClient(p.clientId);
-      const daysLeft = differenceInDays(new Date(p.deadline), today);
+      const client = p.clientId ? getClient(p.clientId) : null;
+      const daysLeft = p.deadline ? differenceInDays(new Date(p.deadline), today) : 0;
       const insight = getOperationalInsight(stages, progress, p);
       return { ...p, stages, progress, priority, nextStep, client, daysLeft, insight };
     }).sort((a, b) => {
@@ -154,45 +161,46 @@ const InternalDashboard = () => {
       return pA - pB;
     });
 
+    const needsAttention = (enrichedProjects || []).filter(p => p.priority !== 'normal');
     const avgProgress = (activeProjects?.length || 0) > 0
       ? (enrichedProjects || []).reduce((s, p) => s + (p.progress || 0), 0) / (activeProjects?.length || 1)
       : 0;
-    const onTimeCount = enrichedProjects.filter(p => p.priority === 'normal').length;
-    const belowExpected = enrichedProjects.filter(p => p.priority === 'attention').length;
+    const onTimeCount = (enrichedProjects || []).filter(p => p.priority === 'normal').length;
+    const belowExpected = (enrichedProjects || []).filter(p => p.priority === 'attention').length;
 
-    const scheduledCalls = calls.filter(c => c.status === 'scheduled');
-    const todayCalls = scheduledCalls.filter(c => isToday(new Date(c.date)));
+    const scheduledCalls = (calls || []).filter(c => c.status === 'scheduled');
+    const todayCalls = scheduledCalls.filter(c => c.date && isToday(new Date(c.date)));
     const upcomingCalls = scheduledCalls
-      .filter(c => !isToday(new Date(c.date)) && new Date(c.date) > today)
+      .filter(c => c.date && !isToday(new Date(c.date)) && new Date(c.date) > today)
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 3);
 
     const attentionItems: AttentionItem[] = [];
-    const riskIds = new Set(riskProjects.map(r => r.id));
+    const riskIds = new Set((riskProjects || []).map(r => r.id));
     
     // Nível: CRÍTICO (Ação imediata necessária)
-    riskProjects.forEach(p => {
+    (riskProjects || []).forEach(p => {
       attentionItems.push({ label: `${p.name} em risco crítico`, context: 'Intervenção imediata necessária', href: `/internal/projects/${p.id}`, type: 'critical', category: 'Projetos' });
     });
 
     // Nível: ALTO (Atrasos e prazos estourados)
-    enrichedProjects.filter(p => p.daysLeft < 0).forEach(p => {
+    (enrichedProjects || []).filter(p => p.daysLeft < 0).forEach(p => {
       if (!riskIds.has(p.id)) {
         attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'high', category: 'Prazos' });
       }
     });
 
     // Nível: MÉDIO (Financeiro e decisões)
-    if (pendingCosts.length > 0) {
-      attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'medium', category: 'Financeiro' });
+    if ((pendingCosts || []).length > 0) {
+      attentionItems.push({ label: `${(pendingCosts || []).length} custos aguardando aprovação`, context: formatCurrency((pendingCosts || []).reduce((s, c) => s + (c.amount || 0), 0)), href: '/internal/costs', type: 'medium', category: 'Financeiro' });
     }
 
-    if (pendingApprovalsCount > 0) {
-      attentionItems.push({ label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects', type: 'medium', category: 'Decisões' });
+    if ((pendingApprovalsCount || 0) > 0) {
+      attentionItems.push({ label: `${pendingApprovalsCount || 0} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects', type: 'medium', category: 'Decisões' });
     }
 
     // Nível: BAIXO (Configuração e planejamento)
-    enrichedProjects.filter(p => p.stages.length === 0).forEach(p => {
+    (enrichedProjects || []).filter(p => (p.stages || []).length === 0).forEach(p => {
       attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'low', category: 'Setup' });
     });
 
@@ -206,20 +214,22 @@ const InternalDashboard = () => {
     });
 
     const stagesByLeader = new Map<string, number>();
-    enrichedProjects.forEach(p => {
-      p.stages.filter(s => s.status === 'in_progress').forEach(s => {
-        stagesByLeader.set(s.leaderId, (stagesByLeader.get(s.leaderId) || 0) + 1);
+    (enrichedProjects || []).forEach(p => {
+      (p.stages || []).filter(s => s.status === 'in_progress').forEach(s => {
+        if (s.leaderId) {
+          stagesByLeader.set(s.leaderId, (stagesByLeader.get(s.leaderId) || 0) + 1);
+        }
       });
     });
-    const overloadedMembers = teamMembers.filter(m => (stagesByLeader.get(m.id) || 0) > 3);
-    const unassignedStages = enrichedProjects.flatMap(p =>
-      p.stages.filter(s => s.status === 'in_progress' && !s.leaderId)
+    const overloadedMembers = (teamMembers || []).filter(m => (stagesByLeader.get(m.id) || 0) > 3);
+    const unassignedStages = (enrichedProjects || []).flatMap(p =>
+      (p.stages || []).filter(s => s.status === 'in_progress' && !s.leaderId)
     );
 
-    const recentUpdates = [...updates]
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const recentUpdates = [...(updates || [])]
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 
-    const projectMap = new Map(projects.map(p => [p.id, p.name]));
+    const projectMap = new Map((projects || []).map(p => [p.id, p.name]));
     const budgetPercent = totalBudget > 0 ? Math.min(Math.round((totalSpent / totalBudget) * 100), 100) : 0;
 
     const progressInterpretation = avgProgress >= 60
@@ -235,7 +245,7 @@ const InternalDashboard = () => {
       : 'Consumo sob controle';
 
     // Pré-slicar/ordenar dados pesados que ficam memoizados.
-    const ganttItems = enrichedProjects.slice(0, 6).map(p => ({
+    const ganttItems = (enrichedProjects || []).slice(0, 6).map(p => ({
       id: p.id,
       name: p.name,
       startDate: p.startDate,
@@ -244,7 +254,7 @@ const InternalDashboard = () => {
       status: p.status,
     }));
 
-    const heatmapItems = enrichedProjects
+    const heatmapItems = (enrichedProjects || [])
       .map(p => ({
         id: p.id,
         name: p.name,
@@ -252,19 +262,19 @@ const InternalDashboard = () => {
         progress: p.progress,
         daysLeft: p.daysLeft,
       }))
-      .sort((a, b) => a.daysLeft - b.daysLeft)
+      .sort((a, b) => (a.daysLeft || 0) - (b.daysLeft || 0))
       .slice(0, 6);
 
     // Decisões pendentes consolidadas (eram calculadas 2× no JSX).
     const decisionItems: DecisionItem[] = [];
-    if (pendingApprovalsCount > 0) {
-      decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
+    if ((pendingApprovalsCount || 0) > 0) {
+      decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount || 0} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
     }
-    if (pendingCosts.length > 0) {
-      decisionItems.push({ type: 'cost', label: `${pendingCosts.length} custos pendentes`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs' });
+    if ((pendingCosts || []).length > 0) {
+      decisionItems.push({ type: 'cost', label: `${(pendingCosts || []).length} custos pendentes`, context: formatCurrency((pendingCosts || []).reduce((s, c) => s + (c.amount || 0), 0)), href: '/internal/costs' });
     }
-    enrichedProjects.forEach(p => {
-      p.stages.filter(s => s.status === 'blocked').forEach(s => {
+    (enrichedProjects || []).forEach(p => {
+      (p.stages || []).filter(s => s.status === 'blocked').forEach(s => {
         decisionItems.push({ type: 'blocked', label: `${s.name} bloqueada`, context: p.name, href: `/internal/projects/${p.id}` });
       });
     });
@@ -274,11 +284,20 @@ const InternalDashboard = () => {
       enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
       todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
       recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
-      decisionItems, ganttItems, heatmapItems,
+      decisionItems, ganttItems, heatmapItems, hasLoadedAllStores
     };
   }, [projects, costs, updates, calls, teamMembers, today, pendingApprovalsCount]);
 
-  if (projects.length === 0) {
+  if (!hasLoadedAllStores) {
+    return (
+      <div className="p-7 flex flex-col items-center justify-center min-h-[400px]">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-4" />
+        <p className="text-sm text-muted-foreground italic">Iniciando motor operacional...</p>
+      </div>
+    );
+  }
+
+  if (!projects || projects.length === 0) {
     return (
       <div className="p-7">
         <EmptyState
@@ -312,7 +331,7 @@ const InternalDashboard = () => {
           </p>
         </div>
         <div className="hidden md:flex items-center gap-3 text-[11px] text-muted-foreground font-mono-data shrink-0">
-          {onlineUsers.size > 0 && (
+          {onlineUsers && onlineUsers.size > 0 && (
             <span className="flex items-center gap-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
               <span className="text-foreground font-semibold">{onlineUsers.size}</span> online
@@ -500,7 +519,7 @@ const InternalDashboard = () => {
         />
         <Separator />
         <motion.div variants={stagger} initial="hidden" animate="visible">
-          {enrichedProjects.slice(0, projectsLimit).map((p) => {
+          {(enrichedProjects || []).slice(0, projectsLimit).map((p) => {
             const ringColor = p.priority === 'risk'
               ? 'hsl(var(--destructive))'
               : p.priority === 'attention'
@@ -556,13 +575,13 @@ const InternalDashboard = () => {
               </motion.div>
             );
           })}
-          {enrichedProjects.length > projectsLimit && (
+          {(enrichedProjects || []).length > projectsLimit && (
             <button
               type="button"
               onClick={() => setProjectsLimit(l => l + 6)}
               className="w-full px-5 py-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/30"
             >
-              Mostrar mais (+{Math.min(6, enrichedProjects.length - projectsLimit)})
+              Mostrar mais (+{Math.min(6, (enrichedProjects || []).length - projectsLimit)})
             </button>
           )}
         </motion.div>
@@ -618,7 +637,7 @@ const InternalDashboard = () => {
           <div className="px-4 py-3">
             <AIDiagnosticBlock
               projects={activeProjects}
-              stages={activeProjects.flatMap(p => getProjectStages(p.id))}
+              stages={(activeProjects || []).flatMap(p => getProjectStages(p.id) || [])}
               avgProgress={avgProgress}
               totalBudget={totalBudget}
               totalSpent={totalSpent}
@@ -652,7 +671,7 @@ const InternalDashboard = () => {
                 Mostrar mais (+{Math.min(5, decisionItems.length - decisionsLimit)})
               </button>
             )}
-            {pendingApprovalsCount === 0 && pendingCosts.length === 0 && (
+            {(pendingApprovalsCount || 0) === 0 && (pendingCosts || []).length === 0 && (
               <div className="py-4 text-center">
                 <CheckCircle2 className="h-5 w-5 text-status-success/40 mx-auto mb-1.5" />
                 <p className="text-[11px] text-muted-foreground">Nenhuma decisão pendente</p>
@@ -696,7 +715,7 @@ const InternalDashboard = () => {
           title="Localização das Obras"
           action={
             <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
-              {projects.filter(p => p.latitude != null).length} localizadas
+              {(projects || []).filter(p => p.latitude != null).length} localizadas
             </Badge>
           }
         />
@@ -764,10 +783,10 @@ const InternalDashboard = () => {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-[11px] font-semibold text-status-warning">
-                      {pendingCosts.length} custos pendentes
+                      {(pendingCosts || []).length} custos pendentes
                     </p>
                     <p className="text-[10px] text-muted-foreground tabular-nums">
-                      {formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0))}
+                      {formatCurrency((pendingCosts || []).reduce((s, c) => s + (c.amount || 0), 0))}
                     </p>
                   </div>
                   <span className="text-[10px] font-semibold text-status-warning">
@@ -789,48 +808,48 @@ const InternalDashboard = () => {
             <SectionHeader icon={Calendar} title="Agenda" />
             <Separator />
             <div className="px-5 py-3 space-y-2.5">
-              {todayCalls.length > 0 && (
+              {(todayCalls?.length || 0) > 0 && (
                 <div>
                   <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mb-1.5">Hoje</p>
-                  {todayCalls.slice(0, todayCallsLimit).map(c => (
+                  {(todayCalls || []).slice(0, todayCallsLimit).map(c => (
                     <div key={c.id} className="flex items-center gap-2.5 py-1.5">
                       <div className="h-6 w-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                         <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                       </div>
                       <p className="text-[12px] font-medium text-foreground truncate flex-1">{c.title}</p>
                       <Badge variant="outline" className="text-[10px] tabular-nums px-1.5 py-0">
-                        {format(new Date(c.date), 'HH:mm')}
+                        {c.date ? format(new Date(c.date), 'HH:mm') : '--:--'}
                       </Badge>
                     </div>
                   ))}
-                  {todayCalls.length > todayCallsLimit && (
+                  {(todayCalls?.length || 0) > todayCallsLimit && (
                     <button
                       type="button"
                       onClick={() => setTodayCallsLimit(l => l + 5)}
                       className="w-full mt-1 py-1 text-[10.5px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
                     >
-                      Mostrar mais (+{Math.min(5, todayCalls.length - todayCallsLimit)})
+                      Mostrar mais (+{Math.min(5, (todayCalls?.length || 0) - todayCallsLimit)})
                     </button>
                   )}
                 </div>
               )}
-              {upcomingCalls.length > 0 && (
+              {(upcomingCalls?.length || 0) > 0 && (
                 <div>
                   <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mb-1.5">Próximos</p>
-                  {upcomingCalls.map(c => (
+                  {(upcomingCalls || []).map(c => (
                     <div key={c.id} className="flex items-center gap-2.5 py-1.5">
                       <div className="h-6 w-6 rounded-md bg-secondary flex items-center justify-center shrink-0">
                         <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" />
                       </div>
                       <p className="text-[12px] text-foreground truncate flex-1">{c.title}</p>
                       <Badge variant="outline" className="text-[10px] tabular-nums px-1.5 py-0">
-                        {format(new Date(c.date), "dd MMM", { locale: ptBR })}
+                        {c.date ? format(new Date(c.date), "dd MMM", { locale: ptBR }) : '---'}
                       </Badge>
                     </div>
                   ))}
                 </div>
               )}
-              {todayCalls.length === 0 && upcomingCalls.length === 0 && (
+              {(todayCalls?.length || 0) === 0 && (upcomingCalls?.length || 0) === 0 && (
                 <div className="py-6 text-center">
                   <Calendar className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
                   <p className="text-[12px] text-muted-foreground">Nenhum compromisso</p>
@@ -858,17 +877,17 @@ const InternalDashboard = () => {
             />
             <Separator />
             <div>
-              {recentUpdates.length === 0 ? (
+              {(recentUpdates?.length || 0) === 0 ? (
                 <div className="px-5 py-6 text-center">
                   <Activity className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
                   <p className="text-[12px] text-muted-foreground">Nenhuma atividade</p>
                 </div>
               ) : (
                 <div>
-                  {recentUpdates.slice(0, updatesLimit).map((u, i) => (
+                  {(recentUpdates || []).slice(0, updatesLimit).map((u, i) => (
                     <div
                       key={u.id}
-                      className={`flex items-start gap-3 px-5 py-2.5 ${i < Math.min(recentUpdates.length, updatesLimit) - 1 ? 'border-b border-border/30' : ''}`}
+                      className={`flex items-start gap-3 px-5 py-2.5 ${i < Math.min((recentUpdates?.length || 0), updatesLimit) - 1 ? 'border-b border-border/30' : ''}`}
                     >
                       <div className="h-1.5 w-1.5 rounded-full bg-primary mt-2 shrink-0" />
                       <div className="flex-1 min-w-0">
@@ -882,7 +901,7 @@ const InternalDashboard = () => {
                       </Badge>
                     </div>
                   ))}
-                  {recentUpdates.length > updatesLimit && (
+                  {(recentUpdates?.length || 0) > updatesLimit && (
                     <button
                       type="button"
                       onClick={() => setUpdatesLimit(l => l + 5)}
@@ -913,13 +932,13 @@ const InternalDashboard = () => {
           <SectionHeader icon={TrendingUp} title="Saúde Operacional" />
           <Separator />
           <div className="px-5 py-4 space-y-1">
-            <HealthMetric label="Obras ativas" value={String(activeProjects.length)} icon={<Briefcase className="h-3 w-3" />} />
-            <HealthMetric label="No prazo" value={String(onTimeCount)} tone="positive" icon={<CheckCircle2 className="h-3 w-3" />} />
-            <HealthMetric label="Atenção" value={String(belowExpected)} tone={belowExpected > 0 ? 'warning' : 'positive'} icon={<AlertTriangle className="h-3 w-3" />} />
-            <HealthMetric label="Em risco" value={String(riskProjects.length)} tone={riskProjects.length > 0 ? 'risk' : 'positive'} icon={<Shield className="h-3 w-3" />} />
-            <HealthMetric label="Progresso médio" value={`${Math.round(avgProgress)}%`} icon={<BarChart3 className="h-3 w-3" />} />
-            {pendingCosts.length > 0 && (
-              <HealthMetric label="Bloqueio financeiro" value={`${pendingCosts.length} pendentes`} tone="warning" icon={<Wallet className="h-3 w-3" />} />
+            <HealthMetric label="Obras ativas" value={String(activeProjects?.length || 0)} icon={<Briefcase className="h-3 w-3" />} />
+            <HealthMetric label="No prazo" value={String(onTimeCount || 0)} tone="positive" icon={<CheckCircle2 className="h-3 w-3" />} />
+            <HealthMetric label="Atenção" value={String(belowExpected || 0)} tone={(belowExpected || 0) > 0 ? 'warning' : 'positive'} icon={<AlertTriangle className="h-3 w-3" />} />
+            <HealthMetric label="Em risco" value={String(riskProjects?.length || 0)} tone={(riskProjects?.length || 0) > 0 ? 'risk' : 'positive'} icon={<Shield className="h-3 w-3" />} />
+            <HealthMetric label="Progresso médio" value={`${Math.round(avgProgress || 0)}%`} icon={<BarChart3 className="h-3 w-3" />} />
+            {(pendingCosts?.length || 0) > 0 && (
+              <HealthMetric label="Bloqueio financeiro" value={`${(pendingCosts?.length || 0)} pendentes`} tone="warning" icon={<Wallet className="h-3 w-3" />} />
             )}
           </div>
         </motion.div>
@@ -940,15 +959,15 @@ const InternalDashboard = () => {
           />
           <Separator />
           <div className="px-5 py-4 space-y-1">
-            <HealthMetric label="Profissionais cadastrados" value={String(teamMembers.length)} icon={<Users className="h-3 w-3" />} />
-            <HealthMetric label="Online agora" value={String(onlineUsers.size)} tone="positive" icon={<Activity className="h-3 w-3" />} />
-            {overloadedMembers.length > 0 && (
-              <HealthMetric label="Sobrecarga" value={`${overloadedMembers.length} membros`} tone="warning" icon={<AlertTriangle className="h-3 w-3" />} />
+            <HealthMetric label="Profissionais cadastrados" value={String(teamMembers?.length || 0)} icon={<Users className="h-3 w-3" />} />
+            <HealthMetric label="Online agora" value={String(onlineUsers?.size || 0)} tone="positive" icon={<Activity className="h-3 w-3" />} />
+            {(overloadedMembers?.length || 0) > 0 && (
+              <HealthMetric label="Sobrecarga" value={`${(overloadedMembers?.length || 0)} membros`} tone="warning" icon={<AlertTriangle className="h-3 w-3" />} />
             )}
-            {unassignedStages.length > 0 && (
-              <HealthMetric label="Etapas sem líder" value={String(unassignedStages.length)} tone="risk" icon={<Target className="h-3 w-3" />} />
+            {(unassignedStages?.length || 0) > 0 && (
+              <HealthMetric label="Etapas sem líder" value={String((unassignedStages?.length || 0))} tone="risk" icon={<Target className="h-3 w-3" />} />
             )}
-            {overloadedMembers.length === 0 && unassignedStages.length === 0 && (
+            {(overloadedMembers?.length || 0) === 0 && (unassignedStages?.length || 0) === 0 && (
               <div className="flex items-center gap-2 pt-2">
                 <div className="h-6 w-6 rounded-md bg-status-success/10 flex items-center justify-center">
                   <CheckCircle2 className="h-3 w-3 text-status-success" />
