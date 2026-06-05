@@ -7,7 +7,7 @@ import { RefreshCw } from 'lucide-react';
 export function PWAUpdater() {
   const {
     offlineReady: [offlineReady, setOfflineReady],
-    needUpdate: [needUpdate, setNeedUpdate],
+    needRefresh: [needUpdate, setNeedUpdate],
     updateServiceWorker,
   } = useRegisterSW({
     onRegistered(r) {
