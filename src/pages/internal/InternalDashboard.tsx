@@ -146,8 +146,10 @@ const InternalDashboard = () => {
       const insight = getOperationalInsight(stages, progress, p);
       return { ...p, stages, progress, priority, nextStep, client, daysLeft, insight };
     }).sort((a, b) => {
-      const order: Record<Priority, number> = { risk: 0, attention: 1, normal: 2 };
-      return order[a.priority] - order[b.priority];
+      const order: Record<string, number> = { risk: 0, attention: 1, normal: 2 };
+      const pA = order[a.priority] ?? 2;
+      const pB = order[b.priority] ?? 2;
+      return pA - pB;
     });
 
     const needsAttention = enrichedProjects.filter(p => p.priority !== 'normal');
