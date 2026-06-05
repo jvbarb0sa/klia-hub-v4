@@ -130,8 +130,10 @@ const InternalDashboard = () => {
     enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
     todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
     recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
-    decisionItems, ganttItems, heatmapItems,
+    decisionItems, ganttItems, heatmapItems, hasLoadedAllStores
   } = useMemo(() => {
+    // Flag to check if critical stores are at least empty arrays (not null/undefined)
+    const hasLoadedAllStores = !!projects && !!costs && !!updates && !!calls;
     const activeProjects = projects.filter(p => p.status === 'active' || p.status === 'risk');
     const riskProjects = projects.filter(p => p.status === 'risk');
     const pendingCosts = costs.filter(c => c.status === 'pending');
