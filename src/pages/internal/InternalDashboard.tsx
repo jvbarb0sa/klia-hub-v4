@@ -395,13 +395,37 @@ const InternalDashboard = () => {
                 <Link
                   key={i}
                   to={item.href}
-                  className="group flex items-center gap-3.5 px-5 py-3 hover:bg-accent/50 active:scale-[0.998] transition-all border-b border-border/40 last:border-b-0"
+                  className={`group flex items-center gap-3.5 px-5 py-3 hover:bg-accent/50 active:scale-[0.998] transition-all border-b border-border/40 last:border-b-0 ${
+                    item.type === 'critical' ? 'bg-destructive/5' : ''
+                  }`}
                 >
-                  <div className={`w-2 h-2 rounded-full shrink-0 ${
-                    item.type === 'risk' ? 'bg-destructive animate-pulse' : item.type === 'warning' ? 'bg-status-warning' : 'bg-primary'
+                  <div className={`w-2.5 h-2.5 rounded-full shrink-0 shadow-sm ${
+                    item.type === 'critical' ? 'bg-destructive animate-pulse' : 
+                    item.type === 'high' ? 'bg-status-warning' : 
+                    item.type === 'medium' ? 'bg-blue-500' : 
+                    'bg-slate-400'
                   }`} />
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-semibold text-foreground truncate">{item.label}</p>
+                    <div className="flex items-center gap-2">
+                      <p className={`text-[13px] font-semibold truncate ${
+                        item.type === 'critical' ? 'text-destructive' : 'text-foreground'
+                      }`}>
+                        {item.label}
+                      </p>
+                      <Badge 
+                        variant="outline" 
+                        className={`text-[8px] h-3.5 px-1 uppercase tracking-tighter ${
+                          item.type === 'critical' ? 'border-destructive/30 text-destructive bg-destructive/5' :
+                          item.type === 'high' ? 'border-status-warning/30 text-status-warning bg-status-warning/5' :
+                          item.type === 'medium' ? 'border-blue-500/30 text-blue-500 bg-blue-500/5' :
+                          'border-slate-400/30 text-slate-400'
+                        }`}
+                      >
+                        {item.type === 'critical' ? 'Crítico' : 
+                         item.type === 'high' ? 'Alto' : 
+                         item.type === 'medium' ? 'Médio' : 'Baixo'}
+                      </Badge>
+                    </div>
                     <p className="text-[11px] text-muted-foreground mt-0.5">{item.context}</p>
                   </div>
                   <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/30 group-hover:text-muted-foreground group-hover:translate-x-0.5 transition-all shrink-0" />
