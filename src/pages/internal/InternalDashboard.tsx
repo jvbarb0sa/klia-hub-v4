@@ -822,7 +822,7 @@ const InternalDashboard = () => {
                       </Badge>
                     </div>
                   ))}
-                  {todayCalls.length > todayCallsLimit && (
+                  {(todayCalls?.length || 0) > todayCallsLimit && (
                     <button
                       type="button"
                       onClick={() => setTodayCallsLimit(l => l + 5)}
