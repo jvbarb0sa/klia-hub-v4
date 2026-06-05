@@ -405,7 +405,7 @@ const InternalDashboard = () => {
                   if (!acc[item.category]) acc[item.category] = [];
                   acc[item.category].push(item);
                   return acc;
-                }, {} as Record<string, typeof attentionItems>)
+                }, {} as Record<string, (typeof attentionItems)[number][]>)
               ).map(([category, items]) => (
                 <div key={category}>
                   <div className="bg-muted/30 px-5 py-1.5 border-b border-border/40">
