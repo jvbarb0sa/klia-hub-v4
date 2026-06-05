@@ -221,7 +221,7 @@ const InternalDashboard = () => {
     const recentUpdates = [...(updates || [])]
       .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 
-    const projectMap = new Map(projects.map(p => [p.id, p.name]));
+    const projectMap = new Map((projects || []).map(p => [p.id, p.name]));
     const budgetPercent = totalBudget > 0 ? Math.min(Math.round((totalSpent / totalBudget) * 100), 100) : 0;
 
     const progressInterpretation = avgProgress >= 60
