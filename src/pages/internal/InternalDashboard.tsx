@@ -519,7 +519,7 @@ const InternalDashboard = () => {
         />
         <Separator />
         <motion.div variants={stagger} initial="hidden" animate="visible">
-          {enrichedProjects.slice(0, projectsLimit).map((p) => {
+          {(enrichedProjects || []).slice(0, projectsLimit).map((p) => {
             const ringColor = p.priority === 'risk'
               ? 'hsl(var(--destructive))'
               : p.priority === 'attention'
