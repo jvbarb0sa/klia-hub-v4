@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DataProvider } from "@/components/DataProvider";
 import { AuthProvider } from "@/components/AuthProvider";
+import { PWAUpdater } from "@/components/PWAUpdater";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 // Public / auth pages — lazy
