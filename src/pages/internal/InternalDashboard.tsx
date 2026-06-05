@@ -877,7 +877,7 @@ const InternalDashboard = () => {
             />
             <Separator />
             <div>
-              {recentUpdates.length === 0 ? (
+              {(recentUpdates?.length || 0) === 0 ? (
                 <div className="px-5 py-6 text-center">
                   <Activity className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
                   <p className="text-[12px] text-muted-foreground">Nenhuma atividade</p>
