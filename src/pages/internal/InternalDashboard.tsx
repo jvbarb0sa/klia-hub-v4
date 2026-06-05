@@ -849,7 +849,7 @@ const InternalDashboard = () => {
                   ))}
                 </div>
               )}
-              {todayCalls.length === 0 && upcomingCalls.length === 0 && (
+              {(todayCalls?.length || 0) === 0 && (upcomingCalls?.length || 0) === 0 && (
                 <div className="py-6 text-center">
                   <Calendar className="h-5 w-5 text-muted-foreground/30 mx-auto mb-2" />
                   <p className="text-[12px] text-muted-foreground">Nenhum compromisso</p>
