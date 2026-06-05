@@ -351,7 +351,7 @@ const InternalDashboard = () => {
             rawValue={riskProjects?.length || 0}
             interpretation={(riskProjects?.length || 0) === 0 ? 'Nenhuma obra crítica' : 'Requer ação imediata'}
             interpretationTone={(riskProjects?.length || 0) === 0 ? 'positive' : 'warning'}
-            alert={riskProjects.length > 0}
+            alert={(riskProjects?.length || 0) > 0}
             icon={<Shield />}
           />
         </motion.div>
