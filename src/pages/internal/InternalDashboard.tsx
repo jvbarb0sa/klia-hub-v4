@@ -171,7 +171,7 @@ const InternalDashboard = () => {
     const riskIds = new Set((riskProjects || []).map(r => r.id));
     
     // Nível: CRÍTICO (Ação imediata necessária)
-    riskProjects.forEach(p => {
+    (riskProjects || []).forEach(p => {
       attentionItems.push({ label: `${p.name} em risco crítico`, context: 'Intervenção imediata necessária', href: `/internal/projects/${p.id}`, type: 'critical', category: 'Projetos' });
     });
 
