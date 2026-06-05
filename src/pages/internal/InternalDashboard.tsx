@@ -406,7 +406,7 @@ const InternalDashboard = () => {
                   acc[item.category].push(item);
                   return acc;
                 }, {} as Record<string, typeof attentionItems>)
-              ).map(([category, items], catIdx) => (
+              ).map(([category, items]) => (
                 <div key={category}>
                   <div className="bg-muted/30 px-5 py-1.5 border-b border-border/40">
                     <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/70">
