@@ -164,35 +164,42 @@ const InternalDashboard = () => {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 3);
 
-    const attentionItems: { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low' }[] = [];
+    const attentionItems: { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low'; category: string }[] = [];
     const riskIds = new Set(riskProjects.map(r => r.id));
     
     // Nível: CRÍTICO (Ação imediata necessária)
     riskProjects.forEach(p => {
-      attentionItems.push({ label: `${p.name} em risco crítico`, context: 'Intervenção imediata necessária', href: `/internal/projects/${p.id}`, type: 'critical' });
+      attentionItems.push({ label: `${p.name} em risco crítico`, context: 'Intervenção imediata necessária', href: `/internal/projects/${p.id}`, type: 'critical', category: 'Projetos' });
     });
 
     // Nível: ALTO (Atrasos e prazos estourados)
     enrichedProjects.filter(p => p.daysLeft < 0).forEach(p => {
       if (!riskIds.has(p.id)) {
-        attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'high' });
+        attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'high', category: 'Prazos' });
       }
     });
 
     // Nível: MÉDIO (Financeiro e decisões)
     if (pendingCosts.length > 0) {
-      attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'medium' });
+      attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'medium', category: 'Financeiro' });
+    }
+
+    if (pendingApprovalsCount > 0) {
+      attentionItems.push({ label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects', type: 'medium', category: 'Decisões' });
     }
 
     // Nível: BAIXO (Configuração e planejamento)
     enrichedProjects.filter(p => p.stages.length === 0).forEach(p => {
-      attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'low' });
+      attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'low', category: 'Setup' });
     });
 
-    // Ordenação final por severidade
+    // Ordenação final por severidade e depois por categoria
     attentionItems.sort((a, b) => {
       const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
-      return severityOrder[a.type] - severityOrder[b.type];
+      if (severityOrder[a.type] !== severityOrder[b.type]) {
+        return severityOrder[a.type] - severityOrder[b.type];
+      }
+      return a.category.localeCompare(b.category);
     });
 
     const stagesByLeader = new Map<string, number>();
