@@ -811,7 +811,7 @@ const InternalDashboard = () => {
               {(todayCalls?.length || 0) > 0 && (
                 <div>
                   <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mb-1.5">Hoje</p>
-                  {todayCalls.slice(0, todayCallsLimit).map(c => (
+                  {(todayCalls || []).slice(0, todayCallsLimit).map(c => (
                     <div key={c.id} className="flex items-center gap-2.5 py-1.5">
                       <div className="h-6 w-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                         <div className="h-1.5 w-1.5 rounded-full bg-primary" />
