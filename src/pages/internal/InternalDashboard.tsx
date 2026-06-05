@@ -336,8 +336,8 @@ const InternalDashboard = () => {
         <motion.div variants={fadeUp}>
           <SmartKpiCard
             label="Obras Ativas"
-            value={String(activeProjects.length)}
-            rawValue={activeProjects.length}
+            value={String(activeProjects?.length || 0)}
+            rawValue={activeProjects?.length || 0}
             interpretation={onTimeCount === (activeProjects.length || 0) ? 'Todas no prazo' : `${onTimeCount} no prazo`}
             interpretationTone={onTimeCount === (activeProjects.length || 0) ? 'positive' : 'neutral'}
             href="/internal/projects"
