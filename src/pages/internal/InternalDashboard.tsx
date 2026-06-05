@@ -887,7 +887,7 @@ const InternalDashboard = () => {
                   {(recentUpdates || []).slice(0, updatesLimit).map((u, i) => (
                     <div
                       key={u.id}
-                      className={`flex items-start gap-3 px-5 py-2.5 ${i < Math.min(recentUpdates.length, updatesLimit) - 1 ? 'border-b border-border/30' : ''}`}
+                      className={`flex items-start gap-3 px-5 py-2.5 ${i < Math.min((recentUpdates?.length || 0), updatesLimit) - 1 ? 'border-b border-border/30' : ''}`}
                     >
                       <div className="h-1.5 w-1.5 rounded-full bg-primary mt-2 shrink-0" />
                       <div className="flex-1 min-w-0">
