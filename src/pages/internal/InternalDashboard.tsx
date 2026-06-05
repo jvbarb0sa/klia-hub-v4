@@ -401,7 +401,8 @@ const InternalDashboard = () => {
             <Separator />
             <div>
               {Object.entries(
-                attentionItems.slice(0, attentionLimit).reduce((acc, item) => {
+                (attentionItems || []).slice(0, attentionLimit).reduce((acc, item) => {
+                  if (!item?.category) return acc;
                   if (!acc[item.category]) acc[item.category] = [];
                   acc[item.category].push(item);
                   return acc;
