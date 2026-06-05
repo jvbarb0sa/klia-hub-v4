@@ -164,21 +164,35 @@ const InternalDashboard = () => {
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 3);
 
-    const attentionItems: { label: string; context: string; href: string; type: 'risk' | 'warning' | 'action' }[] = [];
+    const attentionItems: { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low' }[] = [];
     const riskIds = new Set(riskProjects.map(r => r.id));
+    
+    // Nível: CRÍTICO (Ação imediata necessária)
     riskProjects.forEach(p => {
-      attentionItems.push({ label: `${p.name} em risco`, context: 'Requer ação imediata', href: `/internal/projects/${p.id}`, type: 'risk' });
+      attentionItems.push({ label: `${p.name} em risco crítico`, context: 'Intervenção imediata necessária', href: `/internal/projects/${p.id}`, type: 'critical' });
     });
+
+    // Nível: ALTO (Atrasos e prazos estourados)
     enrichedProjects.filter(p => p.daysLeft < 0).forEach(p => {
       if (!riskIds.has(p.id)) {
-        attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'risk' });
+        attentionItems.push({ label: `${p.name} - prazo ultrapassado`, context: `${Math.abs(p.daysLeft)} dias de atraso`, href: `/internal/projects/${p.id}`, type: 'high' });
       }
     });
+
+    // Nível: MÉDIO (Financeiro e decisões)
     if (pendingCosts.length > 0) {
-      attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'warning' });
+      attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'medium' });
     }
+
+    // Nível: BAIXO (Configuração e planejamento)
     enrichedProjects.filter(p => p.stages.length === 0).forEach(p => {
-      attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'action' });
+      attentionItems.push({ label: `${p.name} sem etapas definidas`, context: 'Cronograma não configurado', href: `/internal/projects/${p.id}`, type: 'low' });
+    });
+
+    // Ordenação final por severidade
+    attentionItems.sort((a, b) => {
+      const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+      return severityOrder[a.type] - severityOrder[b.type];
     });
 
     const stagesByLeader = new Map<string, number>();
