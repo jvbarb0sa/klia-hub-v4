@@ -932,13 +932,13 @@ const InternalDashboard = () => {
           <SectionHeader icon={TrendingUp} title="Saúde Operacional" />
           <Separator />
           <div className="px-5 py-4 space-y-1">
-            <HealthMetric label="Obras ativas" value={String(activeProjects.length)} icon={<Briefcase className="h-3 w-3" />} />
-            <HealthMetric label="No prazo" value={String(onTimeCount)} tone="positive" icon={<CheckCircle2 className="h-3 w-3" />} />
-            <HealthMetric label="Atenção" value={String(belowExpected)} tone={belowExpected > 0 ? 'warning' : 'positive'} icon={<AlertTriangle className="h-3 w-3" />} />
-            <HealthMetric label="Em risco" value={String(riskProjects.length)} tone={riskProjects.length > 0 ? 'risk' : 'positive'} icon={<Shield className="h-3 w-3" />} />
-            <HealthMetric label="Progresso médio" value={`${Math.round(avgProgress)}%`} icon={<BarChart3 className="h-3 w-3" />} />
-            {pendingCosts.length > 0 && (
-              <HealthMetric label="Bloqueio financeiro" value={`${pendingCosts.length} pendentes`} tone="warning" icon={<Wallet className="h-3 w-3" />} />
+            <HealthMetric label="Obras ativas" value={String(activeProjects?.length || 0)} icon={<Briefcase className="h-3 w-3" />} />
+            <HealthMetric label="No prazo" value={String(onTimeCount || 0)} tone="positive" icon={<CheckCircle2 className="h-3 w-3" />} />
+            <HealthMetric label="Atenção" value={String(belowExpected || 0)} tone={(belowExpected || 0) > 0 ? 'warning' : 'positive'} icon={<AlertTriangle className="h-3 w-3" />} />
+            <HealthMetric label="Em risco" value={String(riskProjects?.length || 0)} tone={(riskProjects?.length || 0) > 0 ? 'risk' : 'positive'} icon={<Shield className="h-3 w-3" />} />
+            <HealthMetric label="Progresso médio" value={`${Math.round(avgProgress || 0)}%`} icon={<BarChart3 className="h-3 w-3" />} />
+            {(pendingCosts?.length || 0) > 0 && (
+              <HealthMetric label="Bloqueio financeiro" value={`${(pendingCosts?.length || 0)} pendentes`} tone="warning" icon={<Wallet className="h-3 w-3" />} />
             )}
           </div>
         </motion.div>
