@@ -808,7 +808,7 @@ const InternalDashboard = () => {
             <SectionHeader icon={Calendar} title="Agenda" />
             <Separator />
             <div className="px-5 py-3 space-y-2.5">
-              {todayCalls.length > 0 && (
+              {(todayCalls?.length || 0) > 0 && (
                 <div>
                   <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mb-1.5">Hoje</p>
                   {todayCalls.slice(0, todayCallsLimit).map(c => (
