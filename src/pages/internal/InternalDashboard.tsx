@@ -190,7 +190,7 @@ const InternalDashboard = () => {
       attentionItems.push({ label: `${(pendingCosts || []).length} custos aguardando aprovação`, context: formatCurrency((pendingCosts || []).reduce((s, c) => s + (c.amount || 0), 0)), href: '/internal/costs', type: 'medium', category: 'Financeiro' });
     }
 
-    if (pendingApprovalsCount > 0) {
+    if ((pendingApprovalsCount || 0) > 0) {
       attentionItems.push({ label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects', type: 'medium', category: 'Decisões' });
     }
 
