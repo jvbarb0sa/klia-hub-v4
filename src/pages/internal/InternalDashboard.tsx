@@ -828,7 +828,7 @@ const InternalDashboard = () => {
                       onClick={() => setTodayCallsLimit(l => l + 5)}
                       className="w-full mt-1 py-1 text-[10.5px] font-semibold text-muted-foreground hover:text-foreground transition-colors"
                     >
-                      Mostrar mais (+{Math.min(5, todayCalls.length - todayCallsLimit)})
+                      Mostrar mais (+{Math.min(5, (todayCalls?.length || 0) - todayCallsLimit)})
                     </button>
                   )}
                 </div>
