@@ -54,11 +54,16 @@ const fadeUp = {
 type Priority = 'risk' | 'attention' | 'normal';
 
 function getProjectPriority(project: Project, progress: number, stages: Stage[]): Priority {
+  if (!project) return 'normal';
   if (project.status === 'risk') return 'risk';
-  const daysLeft = differenceInDays(new Date(project.deadline), new Date());
-  if (daysLeft < 0) return 'risk';
-  const blocked = stages.some(s => s.status === 'blocked');
-  if (blocked || daysLeft < 14 || project.status === 'cooling') return 'attention';
+  const deadline = project.deadline ? new Date(project.deadline) : null;
+  if (deadline) {
+    const daysLeft = differenceInDays(deadline, new Date());
+    if (daysLeft < 0) return 'risk';
+    if (daysLeft < 14) return 'attention';
+  }
+  const blocked = (stages || []).some(s => s?.status === 'blocked');
+  if (blocked || project.status === 'cooling') return 'attention';
   return 'normal';
 }
 
