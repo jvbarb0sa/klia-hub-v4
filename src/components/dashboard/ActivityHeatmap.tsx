@@ -57,9 +57,10 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
 
   const data = useMemo(() => {
     const today = startOfDay(new Date());
-    const rangeStart = subDays(today, days - 1);
+    const safeDays = Math.max(1, days || 365);
+    const rangeStart = subDays(today, safeDays - 1);
     const gridStart = startOfWeek(rangeStart, { weekStartsOn: 0 });
-    const totalCols = Math.ceil((differenceInCalendarDays(today, gridStart) + 1) / 7);
+    const totalCols = Math.max(1, Math.ceil((differenceInCalendarDays(today, gridStart) + 1) / 7));
 
     const buckets = new Map<string, DayBucket>();
     for (let i = 0; i < totalCols * 7; i++) {
