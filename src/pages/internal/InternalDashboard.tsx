@@ -206,14 +206,16 @@ const InternalDashboard = () => {
     });
 
     const stagesByLeader = new Map<string, number>();
-    enrichedProjects.forEach(p => {
-      p.stages.filter(s => s.status === 'in_progress').forEach(s => {
-        stagesByLeader.set(s.leaderId, (stagesByLeader.get(s.leaderId) || 0) + 1);
+    (enrichedProjects || []).forEach(p => {
+      (p.stages || []).filter(s => s.status === 'in_progress').forEach(s => {
+        if (s.leaderId) {
+          stagesByLeader.set(s.leaderId, (stagesByLeader.get(s.leaderId) || 0) + 1);
+        }
       });
     });
-    const overloadedMembers = teamMembers.filter(m => (stagesByLeader.get(m.id) || 0) > 3);
-    const unassignedStages = enrichedProjects.flatMap(p =>
-      p.stages.filter(s => s.status === 'in_progress' && !s.leaderId)
+    const overloadedMembers = (teamMembers || []).filter(m => (stagesByLeader.get(m.id) || 0) > 3);
+    const unassignedStages = (enrichedProjects || []).flatMap(p =>
+      (p.stages || []).filter(s => s.status === 'in_progress' && !s.leaderId)
     );
 
     const recentUpdates = [...updates]
