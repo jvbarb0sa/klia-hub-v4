@@ -843,7 +843,7 @@ const InternalDashboard = () => {
                       </div>
                       <p className="text-[12px] text-foreground truncate flex-1">{c.title}</p>
                       <Badge variant="outline" className="text-[10px] tabular-nums px-1.5 py-0">
-                        {format(new Date(c.date), "dd MMM", { locale: ptBR })}
+                        {c.date ? format(new Date(c.date), "dd MMM", { locale: ptBR }) : '---'}
                       </Badge>
                     </div>
                   ))}
