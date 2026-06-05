@@ -240,7 +240,7 @@ const InternalDashboard = () => {
       : 'Consumo sob controle';
 
     // Pré-slicar/ordenar dados pesados que ficam memoizados.
-    const ganttItems = enrichedProjects.slice(0, 6).map(p => ({
+    const ganttItems = (enrichedProjects || []).slice(0, 6).map(p => ({
       id: p.id,
       name: p.name,
       startDate: p.startDate,
@@ -249,7 +249,7 @@ const InternalDashboard = () => {
       status: p.status,
     }));
 
-    const heatmapItems = enrichedProjects
+    const heatmapItems = (enrichedProjects || [])
       .map(p => ({
         id: p.id,
         name: p.name,
@@ -257,7 +257,7 @@ const InternalDashboard = () => {
         progress: p.progress,
         daysLeft: p.daysLeft,
       }))
-      .sort((a, b) => a.daysLeft - b.daysLeft)
+      .sort((a, b) => (a.daysLeft || 0) - (b.daysLeft || 0))
       .slice(0, 6);
 
     // Decisões pendentes consolidadas (eram calculadas 2× no JSX).
