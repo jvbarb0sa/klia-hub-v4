@@ -394,7 +394,7 @@ const InternalDashboard = () => {
               title="Atenção Hoje"
               action={
                 <Badge variant="outline" className="text-[10px] font-semibold tabular-nums">
-                  {attentionItems.length} {attentionItems.length === 1 ? 'item' : 'itens'}
+                  {(attentionItems?.length || 0)} {(attentionItems?.length || 0) === 1 ? 'item' : 'itens'}
                 </Badge>
               }
             />
