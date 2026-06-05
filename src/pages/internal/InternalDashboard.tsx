@@ -141,12 +141,12 @@ const InternalDashboard = () => {
     const totalSpent = (projects || []).reduce((s, p) => s + getProjectSpent(p.id), 0);
 
     const enrichedProjects = (activeProjects || []).map(p => {
-      const stages = getProjectStages(p.id);
-      const progress = getProjectProgressWithChecklist(p.id);
+      const stages = getProjectStages(p.id) || [];
+      const progress = getProjectProgressWithChecklist(p.id) || 0;
       const priority = getProjectPriority(p, progress, stages);
       const nextStep = getNextStep(p, stages, progress);
-      const client = getClient(p.clientId);
-      const daysLeft = differenceInDays(new Date(p.deadline), today);
+      const client = p.clientId ? getClient(p.clientId) : null;
+      const daysLeft = p.deadline ? differenceInDays(new Date(p.deadline), today) : 0;
       const insight = getOperationalInsight(stages, progress, p);
       return { ...p, stages, progress, priority, nextStep, client, daysLeft, insight };
     }).sort((a, b) => {
