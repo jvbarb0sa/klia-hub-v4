@@ -183,8 +183,8 @@ const InternalDashboard = () => {
     });
 
     // Nível: MÉDIO (Financeiro e decisões)
-    if (pendingCosts.length > 0) {
-      attentionItems.push({ label: `${pendingCosts.length} custos aguardando aprovação`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs', type: 'medium', category: 'Financeiro' });
+    if ((pendingCosts || []).length > 0) {
+      attentionItems.push({ label: `${(pendingCosts || []).length} custos aguardando aprovação`, context: formatCurrency((pendingCosts || []).reduce((s, c) => s + (c.amount || 0), 0)), href: '/internal/costs', type: 'medium', category: 'Financeiro' });
     }
 
     if (pendingApprovalsCount > 0) {
