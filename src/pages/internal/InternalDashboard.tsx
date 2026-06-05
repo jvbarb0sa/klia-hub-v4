@@ -833,7 +833,7 @@ const InternalDashboard = () => {
                   )}
                 </div>
               )}
-              {upcomingCalls.length > 0 && (
+              {(upcomingCalls?.length || 0) > 0 && (
                 <div>
                   <p className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mb-1.5">Próximos</p>
                   {upcomingCalls.map(c => (
