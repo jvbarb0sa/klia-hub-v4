@@ -415,7 +415,7 @@ const InternalDashboard = () => {
                       {category}
                     </span>
                   </div>
-                  {items.map((item, i) => (
+                  {(items as AttentionItem[]).map((item, i) => (
                     <Link
                       key={`${category}-${i}`}
                       to={item.href}
