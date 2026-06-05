@@ -262,11 +262,11 @@ const InternalDashboard = () => {
     if (pendingApprovalsCount > 0) {
       decisionItems.push({ type: 'approval', label: `${pendingApprovalsCount} aprovação(ões) pendente(s)`, context: 'Aguardando resposta do cliente', href: '/internal/projects' });
     }
-    if (pendingCosts.length > 0) {
-      decisionItems.push({ type: 'cost', label: `${pendingCosts.length} custos pendentes`, context: formatCurrency(pendingCosts.reduce((s, c) => s + c.amount, 0)), href: '/internal/costs' });
+    if ((pendingCosts || []).length > 0) {
+      decisionItems.push({ type: 'cost', label: `${(pendingCosts || []).length} custos pendentes`, context: formatCurrency((pendingCosts || []).reduce((s, c) => s + (c.amount || 0), 0)), href: '/internal/costs' });
     }
-    enrichedProjects.forEach(p => {
-      p.stages.filter(s => s.status === 'blocked').forEach(s => {
+    (enrichedProjects || []).forEach(p => {
+      (p.stages || []).filter(s => s.status === 'blocked').forEach(s => {
         decisionItems.push({ type: 'blocked', label: `${s.name} bloqueada`, context: p.name, href: `/internal/projects/${p.id}` });
       });
     });
