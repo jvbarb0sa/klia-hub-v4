@@ -637,7 +637,7 @@ const InternalDashboard = () => {
           <div className="px-4 py-3">
             <AIDiagnosticBlock
               projects={activeProjects}
-              stages={activeProjects.flatMap(p => getProjectStages(p.id))}
+              stages={(activeProjects || []).flatMap(p => getProjectStages(p.id) || [])}
               avgProgress={avgProgress}
               totalBudget={totalBudget}
               totalSpent={totalSpent}
