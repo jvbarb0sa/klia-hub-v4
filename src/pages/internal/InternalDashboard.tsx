@@ -462,7 +462,7 @@ const InternalDashboard = () => {
                   onClick={() => setAttentionLimit(l => l + 5)}
                   className="w-full px-5 py-2.5 text-[11px] font-semibold text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors border-t border-border/40"
                 >
-                  Mostrar mais (+{Math.min(5, attentionItems.length - attentionLimit)})
+                  Mostrar mais (+{Math.min(5, (attentionItems?.length || 0) - attentionLimit)})
                 </button>
               )}
             </div>
