@@ -68,14 +68,14 @@ function getProjectPriority(project: Project, progress: number, stages: Stage[])
 }
 
 function getNextStep(project: Project, stages: Stage[], progress: number): string {
-  if (stages.length === 0) return 'Definir etapas';
+  if (!stages || stages.length === 0) return 'Definir etapas';
   if (progress === 0) return 'Iniciar primeira etapa';
-  const blocked = stages.find(s => s.status === 'blocked');
+  const blocked = stages.find(s => s?.status === 'blocked');
   if (blocked) return `Desbloquear: ${blocked.name}`;
-  const inProg = stages.find(s => s.status === 'in_progress');
+  const inProg = stages.find(s => s?.status === 'in_progress');
   if (inProg) return `Avançar: ${inProg.name}`;
   if (progress === 100) return 'Finalizar projeto';
-  const next = stages.find(s => s.status === 'pending');
+  const next = stages.find(s => s?.status === 'pending');
   if (next) return `Iniciar: ${next.name}`;
   return 'Revisar cronograma';
 }
