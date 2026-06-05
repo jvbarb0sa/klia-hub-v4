@@ -83,10 +83,11 @@ function ActivityHeatmapImpl({ projects, updates, events = [], days = 365 }: Act
       if (b) b.updates++;
     }
 
-    for (const p of projects) {
-      const stages: Stage[] = getProjectStages(p.id);
+    for (const p of (projects || [])) {
+      if (!p?.id) continue;
+      const stages: Stage[] = getProjectStages(p.id) || [];
       for (const s of stages) {
-        if (s.status !== 'completed' || !s.endDate) continue;
+        if (!s || s.status !== 'completed' || !s.endDate) continue;
         const d = startOfDay(new Date(s.endDate));
         if (!inRange(d)) continue;
         const b = buckets.get(fmtKey(d));
