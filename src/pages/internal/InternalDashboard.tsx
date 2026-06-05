@@ -349,8 +349,8 @@ const InternalDashboard = () => {
             label="Em Risco"
             value={String(riskProjects?.length || 0)}
             rawValue={riskProjects?.length || 0}
-            interpretation={riskProjects.length === 0 ? 'Nenhuma obra crítica' : 'Requer ação imediata'}
-            interpretationTone={riskProjects.length === 0 ? 'positive' : 'warning'}
+            interpretation={(riskProjects?.length || 0) === 0 ? 'Nenhuma obra crítica' : 'Requer ação imediata'}
+            interpretationTone={(riskProjects?.length || 0) === 0 ? 'positive' : 'warning'}
             alert={riskProjects.length > 0}
             icon={<Shield />}
           />
