@@ -312,21 +312,14 @@ const InternalDashboard = () => {
 
 
   return (
-    <div className="p-5 md:p-7 space-y-7 md:space-y-5">
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={stagger}
+      className="p-4 md:p-8 space-y-6 md:space-y-8 max-w-[1600px] mx-auto overflow-x-hidden md:overflow-x-visible pb-24 md:pb-8"
+    >
+      <div className="flex items-center justify-between gap-4 pb-1">
 
-      {/* ═══════════ 1. CONTEXT STRIP ═══════════ */}
-      <motion.div
-        className="flex items-center justify-between gap-4 pb-1"
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.25 }}
-      >
-      <motion.div
-        initial="hidden"
-        animate="visible"
-        variants={stagger}
-        className="p-4 md:p-8 space-y-6 md:space-y-8 max-w-[1600px] mx-auto overflow-x-hidden md:overflow-x-visible pb-24 md:pb-8"
-      >
         <div className="flex items-center justify-between gap-4 pb-1">
           <div className="min-w-0">
             <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
@@ -356,8 +349,8 @@ const InternalDashboard = () => {
 
         {/* ═══════════ 2. SMART KPI CARDS ═══════════ */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <motion.div variants={fadeUp}>
 
-        <motion.div variants={fadeUp}>
           <SmartKpiCard
             label="Obras Ativas"
             value={String(activeProjects?.length || 0)}
