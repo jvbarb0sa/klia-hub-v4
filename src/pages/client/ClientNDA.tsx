@@ -43,11 +43,8 @@ export default function ClientNDA() {
     return <LoadingState audience="client" />;
   }
 
-  // Se por algum motivo cair aqui sem ser portal cliente, redireciona pro dashboard interno
-  if (activePortal !== 'client') {
-    navigate('/internal/dashboard');
-    return null;
-  }
+  // Se por algum motivo cair aqui sem ser portal cliente, ignora (internal pode assinar NDA de teste ou ver o layout)
+
 
 
   return (
