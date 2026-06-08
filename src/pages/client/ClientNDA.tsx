@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, ShieldCheck, Download, CheckCircle2, AlertTriangle, Loader2 } from 'lucide-react';
+import { FileText, ShieldCheck, Download, CheckCircle2, AlertTriangle, Loader2, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/AuthProvider';
 import { LoadingState } from '@/components/loading/LoadingState';
+import { useNavigate } from 'react-router-dom';
+
 
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
@@ -11,10 +13,12 @@ const fadeUp = {
 };
 
 export default function ClientNDA() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, activePortal } = useAuth();
   const [ready, setReady] = useState(false);
   const [signing, setSigning] = useState(false);
   const [signed, setSigned] = useState(false);
+  const navigate = useNavigate();
+
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);
@@ -34,16 +38,29 @@ export default function ClientNDA() {
     return <LoadingState audience="client" />;
   }
 
+  // Se por algum motivo cair aqui sem ser portal cliente, redireciona pro dashboard interno
+  if (activePortal !== 'client') {
+    navigate('/internal/dashboard');
+    return null;
+  }
+
+
   return (
     <div className="p-5 md:p-8 max-w-4xl mx-auto space-y-6">
-      <motion.header {...fadeUp} className="space-y-1">
-        <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
-          Termo de Confidencialidade (NDA)
-        </h1>
-        <p className="text-[13px] text-muted-foreground">
-          Por favor, revise e assine o termo para liberar o acesso total aos documentos técnicos.
-        </p>
-      </motion.header>
+      <div className="flex items-center gap-4">
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="h-8 w-8 p-0 rounded-full">
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <motion.header {...fadeUp} className="space-y-1">
+          <h1 className="text-[22px] md:text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
+            Termo de Confidencialidade (NDA)
+          </h1>
+          <p className="text-[12px] md:text-[13px] text-muted-foreground">
+            Por favor, revise e assine o termo para liberar o acesso total aos documentos técnicos.
+          </p>
+        </motion.header>
+      </div>
+
 
       <motion.div {...fadeUp} className="panel overflow-hidden border-border bg-card">
         <div className="bg-muted/30 px-6 py-4 border-b border-border flex items-center justify-between">
