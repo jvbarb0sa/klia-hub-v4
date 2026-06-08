@@ -15,6 +15,8 @@ import {
 } from '@/stores/projectStore';
 import { RefreshCw } from 'lucide-react';
 import { LoadingState } from '@/components/loading/LoadingState';
+import { Progress } from '@/components/ui/progress';
+
 
 interface DataProviderProps {
   children: React.ReactNode;
@@ -94,8 +96,19 @@ export function DataProvider({ children }: DataProviderProps) {
   };
 
   if (isLoading) {
-    return <LoadingState variant="dashboard" audience="internal" onRetry={handleRetry} />;
+    const successCount = queries.filter(q => q.isSuccess).length;
+    const progress = (successCount / queries.length) * 100;
+    
+    return (
+      <div className="min-h-screen flex flex-col bg-background">
+        <div className="fixed top-0 left-0 right-0 z-50">
+          <Progress value={progress} className="h-1 rounded-none bg-transparent" />
+        </div>
+        <LoadingState variant="dashboard" audience={activePortal === 'client' ? 'client' : 'internal'} onRetry={handleRetry} />
+      </div>
+    );
   }
+
 
   if (hasError) {
     return (
