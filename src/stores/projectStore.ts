@@ -13,6 +13,8 @@ let costs: Cost[] = [];
 let payments: StorePayment[] = [];
 const listeners: Set<() => void> = new Set();
 let version = 0;
+let loading = true;
+
 
 function emit() {
   version++;
@@ -32,7 +34,7 @@ function getSnapshot() {
 function dedup<T extends { id: string }>(arr: T[]): T[] {
   return Array.from(new Map(arr.map(i => [i.id, i])).values());
 }
-export function hydrateProjects(data: Project[]) { projects = dedup(data); emit(); }
+export function hydrateProjects(data: Project[]) { projects = dedup(data); loading = false; emit(); }
 export function hydrateStages(data: Stage[]) { stages = dedup(data); emit(); }
 export function hydrateCalls(data: Call[]) { calls = dedup(data); emit(); }
 export function hydrateComments(data: Comment[]) { comments = dedup(data); emit(); }
@@ -41,10 +43,11 @@ export function hydrateUpdates(data: Update[]) { updates = dedup(data); emit(); 
 export function hydrateCosts(data: Cost[]) { costs = dedup(data); emit(); }
 export function hydratePayments(data: StorePayment[]) { payments = dedup(data); emit(); }
 
+
 // Hook: call to subscribe to changes
 export function useProjectStore() {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
-  return { projects, calls, comments, documents, updates, costs };
+  return { projects, calls, comments, documents, updates, costs, loading };
 }
 
 // Getters (always current)
