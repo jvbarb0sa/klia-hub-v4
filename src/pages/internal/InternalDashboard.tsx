@@ -2,6 +2,8 @@ import { differenceInDays, format, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { lazy, Suspense, useMemo, useState } from 'react';
+import { LoadingState } from '@/components/loading/LoadingState';
+
 import { getProjectStages, getProjectSpent } from '@/stores/projectStore';
 import { formatCurrency } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
@@ -98,6 +100,13 @@ function SectionHeader({ icon: Icon, title, action }: { icon: React.ElementType;
   }
 
   return (
+    <motion.div
+      initial="hidden"
+      animate="visible"
+      variants={stagger}
+      className="p-4 md:p-8 space-y-6 md:space-y-8 max-w-[1600px] mx-auto overflow-x-hidden md:overflow-x-visible pb-24 md:pb-8"
+    >
+
 
     <div className="px-5 py-3.5 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
@@ -144,7 +153,7 @@ const InternalDashboard = () => {
     decisionItems = [], ganttItems = [], heatmapItems = [], hasLoadedAllStores = false
   } = useMemo(() => {
     // Flag to check if critical stores are at least empty arrays (not null/undefined)
-    const hasLoadedAllStores = !!projects && !!costs && !!updates && !!calls;
+    const hasLoadedAllStores = !!projects && !!costs && !!updates && !!calls && !storeLoading;
     const activeProjects = (projects || []).filter(p => p.status === 'active' || p.status === 'risk');
     const riskProjects = (projects || []).filter(p => p.status === 'risk');
     const pendingCosts = (costs || []).filter(c => c.status === 'pending');
