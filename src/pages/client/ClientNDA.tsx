@@ -22,17 +22,22 @@ export default function ClientNDA() {
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);
+    // Verifica se já assinou no localStorage (mock persistência simples)
+    if (localStorage.getItem(`nda_signed_${user?.id}`)) {
+      setSigned(true);
+    }
     return () => clearTimeout(t);
-  }, []);
+  }, [user?.id]);
 
   const handleSign = () => {
     setSigning(true);
-    // Simulação de assinatura
     setTimeout(() => {
       setSigning(false);
       setSigned(true);
+      localStorage.setItem(`nda_signed_${user?.id}`, 'true');
     }, 1500);
   };
+
 
   if (loading || !ready) {
     return <LoadingState audience="client" />;

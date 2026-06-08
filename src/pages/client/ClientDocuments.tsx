@@ -1,4 +1,6 @@
+import { useAuth } from '@/components/AuthProvider';
 import { motion } from 'framer-motion';
+
 import { useProjectStore } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
 import { LoadingState } from '@/components/loading/LoadingState';
