@@ -17,6 +17,8 @@ const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Activate = lazy(() => import("./pages/Activate"));
 const DesignSystem = lazy(() => import("./pages/DesignSystem"));
 const Install = lazy(() => import("./pages/Install"));
+const ClientNDA = lazy(() => import("./pages/client/ClientNDA"));
+
 
 // Layouts — lazy
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
@@ -137,6 +139,8 @@ const App = () => (
                   <Route path="approvals" element={<ClientApprovalsPage />} />
                   <Route path="settings" element={<ClientSettings />} />
                   <Route path="profile" element={<ClientProfile />} />
+                  <Route path="nda" element={<ClientNDA />} />
+
                 </Route>
 
                 <Route path="*" element={<NotFound />} />
