@@ -5,7 +5,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { LoadingState } from '@/components/loading/LoadingState';
 
 import { getProjectStages, getProjectSpent } from '@/stores/projectStore';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, cn } from '@/lib/utils';
 import { useProjectStore } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { getTeamMembers } from '@/stores/teamStore';
@@ -123,19 +123,15 @@ const InternalDashboard = () => {
   const firstName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'Gestor';
 
   const [attentionLimit, setAttentionLimit] = useState(5);
-  const [projectsLimit, setProjectsLimit] = useState(6);
-  const [updatesLimit, setUpdatesLimit] = useState(5);
-  const [todayCallsLimit, setTodayCallsLimit] = useState(5);
-  const [decisionsLimit, setDecisionsLimit] = useState(5);
 
   type AttentionItem = { label: string; context: string; href: string; type: 'critical' | 'high' | 'medium' | 'low'; category: string };
 
   const {
     activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
-    enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
-    todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
-    recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
-    decisionItems, ganttItems, heatmapItems, hasLoadedAllStores
+    enrichedProjects, needsAttention, avgProgress, onTimeCount,
+    todayCalls, attentionItems, overloadedMembers, unassignedStages,
+    projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
+    decisionItems, ganttItems, heatmapItems, hasLoadedAllStores, allStages
   } = useMemo(() => {
     const hasLoadedAllStores = !!projects && !!costs && !!updates && !!calls && !storeLoading;
     const activeProjects = (projects || []).filter(p => p.status === 'active' || p.status === 'risk');
@@ -143,9 +139,12 @@ const InternalDashboard = () => {
     const pendingCosts = (costs || []).filter(c => c.status === 'pending');
     const totalBudget = (projects || []).reduce((s, p) => s + (p.budget || 0), 0);
     const totalSpent = (projects || []).reduce((s, p) => s + getProjectSpent(p.id), 0);
+    
+    let allStagesArr: Stage[] = [];
 
     const enrichedProjects = (activeProjects || []).map(p => {
       const stages = getProjectStages(p.id) || [];
+      allStagesArr = [...allStagesArr, ...stages];
       const progress = getProjectProgressWithChecklist(p.id) || 0;
       const priority = getProjectPriority(p, progress, stages);
       const nextStep = getNextStep(p, stages, progress);
@@ -165,14 +164,9 @@ const InternalDashboard = () => {
       ? (enrichedProjects || []).reduce((s, p) => s + (p.progress || 0), 0) / (activeProjects?.length || 1)
       : 0;
     const onTimeCount = (enrichedProjects || []).filter(p => p.priority === 'normal').length;
-    const belowExpected = (enrichedProjects || []).filter(p => p.priority === 'attention').length;
 
     const scheduledCalls = (calls || []).filter(c => c.status === 'scheduled');
     const todayCalls = scheduledCalls.filter(c => c.date && isToday(new Date(c.date)));
-    const upcomingCalls = scheduledCalls
-      .filter(c => c.date && !isToday(new Date(c.date)) && new Date(c.date) > today)
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .slice(0, 3);
 
     const attentionItems: AttentionItem[] = [];
     const riskIds = new Set((riskProjects || []).map(r => r.id));
@@ -219,9 +213,6 @@ const InternalDashboard = () => {
     const unassignedStages = (enrichedProjects || []).flatMap(p =>
       (p.stages || []).filter(s => s.status === 'in_progress' && !s.leaderId)
     );
-
-    const recentUpdates = [...(updates || [])]
-      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
 
     const projectMap = new Map((projects || []).map(p => [p.id, p.name]));
     const budgetPercent = totalBudget > 0 ? Math.min(Math.round((totalSpent / totalBudget) * 100), 100) : 0;
@@ -273,10 +264,10 @@ const InternalDashboard = () => {
 
     return {
       activeProjects, riskProjects, pendingCosts, totalBudget, totalSpent,
-      enrichedProjects, needsAttention, avgProgress, onTimeCount, belowExpected,
-      todayCalls, upcomingCalls, attentionItems, overloadedMembers, unassignedStages,
-      recentUpdates, projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
-      decisionItems, ganttItems, heatmapItems, hasLoadedAllStores
+      enrichedProjects, needsAttention, avgProgress, onTimeCount,
+      todayCalls, attentionItems, overloadedMembers, unassignedStages,
+      projectMap, budgetPercent, progressInterpretation, budgetInterpretation,
+      decisionItems, ganttItems, heatmapItems, hasLoadedAllStores, allStages: allStagesArr
     };
   }, [projects, costs, updates, calls, teamMembers, today, pendingApprovalsCount, storeLoading]);
 
@@ -332,7 +323,6 @@ const InternalDashboard = () => {
         </div>
       </div>
 
-      {/* ═══════════ 2. SMART KPI CARDS ═══════════ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <motion.div variants={fadeUp}>
           <SmartKpiCard
@@ -381,13 +371,11 @@ const InternalDashboard = () => {
         </motion.div>
       </div>
 
-      {/* ═══════════ 2.5 ACTIVITY HEATMAP (12 meses) ═══════════ */}
-      <motion.div variants={fadeUp} initial="hidden" animate="visible">
+      <motion.div variants={fadeUp}>
         <ActivityHeatmap projects={projects} updates={updates} />
       </motion.div>
 
-      {/* ═══════════ 3. TOP GRID: ATENÇÃO + HEATMAP + DIAGNÓSTICO ═══════════ */}
-      <motion.div className="grid grid-cols-1 lg:grid-cols-3 gap-5" variants={stagger}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <motion.div variants={fadeUp} className="lg:col-span-2 space-y-5">
           <div className="rounded-[6px] border border-border bg-card overflow-hidden">
             <SectionHeader
@@ -428,7 +416,13 @@ const InternalDashboard = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <SignalsCenter />
-            <AIDiagnosticBlock />
+            <AIDiagnosticBlock 
+              projects={projects} 
+              stages={allStages} 
+              avgProgress={avgProgress} 
+              totalBudget={totalBudget} 
+              totalSpent={totalSpent} 
+            />
           </div>
         </motion.div>
 
@@ -449,15 +443,16 @@ const InternalDashboard = () => {
             </div>
           </div>
         </motion.div>
-      </motion.div>
+      </div>
 
-      {/* ═══════════ 4. BOTTOM GRID: DECISIONS + TEAM ═══════════ */}
-      <motion.div className="grid grid-cols-1 lg:grid-cols-3 gap-5" variants={stagger}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <motion.div variants={fadeUp} className="lg:col-span-2">
           <div className="rounded-[6px] border border-border bg-card overflow-hidden h-full">
             <SectionHeader icon={Brain} title="Decisões Pendentes" />
             <Separator />
-            <PendingDecisions items={decisionItems} limit={decisionsLimit} setLimit={setDecisionsLimit} />
+            <div className="p-5">
+              <PendingDecisions items={decisionItems} />
+            </div>
           </div>
         </motion.div>
 
@@ -493,12 +488,11 @@ const InternalDashboard = () => {
             </div>
           </div>
         </motion.div>
-      </motion.div>
+      </div>
     </motion.div>
   );
 };
 
-/* ── Health Metric Row ── */
 function HealthMetric({
   label,
   value,
