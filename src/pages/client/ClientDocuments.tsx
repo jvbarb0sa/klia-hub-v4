@@ -1,4 +1,6 @@
+import { useAuth } from '@/components/AuthProvider';
 import { motion } from 'framer-motion';
+
 import { useProjectStore } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
 import { LoadingState } from '@/components/loading/LoadingState';
@@ -6,7 +8,9 @@ import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Upload, Search, FileText } from 'lucide-react';
+import { Upload, Search, FileText, ShieldAlert } from 'lucide-react';
+import { Link } from 'react-router-dom';
+
 
 const container = {
   animate: { transition: { staggerChildren: 0.02 } },
@@ -17,16 +21,22 @@ const fadeUp = {
 };
 
 const ClientDocuments = () => {
+  const { user } = useAuth();
   const { documents, projects } = useProjectStore();
   const clientProjects = projects;
   const clientProjectIds = clientProjects.map(p => p.id);
   const clientDocuments = documents.filter(d => clientProjectIds.includes(d.projectId));
   const [ready, setReady] = useState(false);
+  const [hasNDA, setHasNDA] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 120);
+    if (localStorage.getItem(`nda_signed_${user?.id}`)) {
+      setHasNDA(true);
+    }
     return () => clearTimeout(t);
-  }, []);
+  }, [user?.id]);
+
 
   const [filter, setFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
@@ -56,7 +66,29 @@ const ClientDocuments = () => {
 
   if (!ready) return <LoadingState variant="table" audience="client" />;
 
+  if (!hasNDA) {
+    return (
+      <div className="p-5 md:p-7 flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6">
+        <div className="h-16 w-16 bg-amber-100 dark:bg-amber-950/30 rounded-full flex items-center justify-center">
+          <ShieldAlert className="h-8 w-8 text-amber-600" />
+        </div>
+        <div className="space-y-2 max-w-md">
+          <h2 className="text-xl font-semibold text-foreground">Acesso Restrito</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Para visualizar e baixar documentos técnicos e contratos, é necessário assinar o Termo de Confidencialidade (NDA) da KL Engenharia.
+          </p>
+        </div>
+        <Button asChild className="gap-2">
+          <Link to="/client/nda">
+            Ver Termo e Assinar
+          </Link>
+        </Button>
+      </div>
+    );
+  }
+
   return (
+
     <div className="p-5 md:p-7 flex flex-col gap-5">
       <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
         <div className="min-w-0">
