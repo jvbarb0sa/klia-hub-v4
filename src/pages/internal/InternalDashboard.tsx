@@ -93,7 +93,12 @@ function PriorityBadge({ priority }: { priority: Priority }) {
 
 /* ── Section Header ── */
 function SectionHeader({ icon: Icon, title, action }: { icon: React.ElementType; title: string; action?: React.ReactNode }) {
+  if (storeLoading || !hasLoadedAllStores) {
+    return <LoadingState variant="dashboard" audience="internal" />;
+  }
+
   return (
+
     <div className="px-5 py-3.5 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
         <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
@@ -110,7 +115,8 @@ function SectionHeader({ icon: Icon, title, action }: { icon: React.ElementType;
 const InternalDashboard = () => {
   useChecklistStore();
   const navigate = useNavigate();
-  const { projects, calls, costs, updates } = useProjectStore();
+  const { projects, calls, costs, updates, loading: storeLoading } = useProjectStore();
+
   const { user, profile } = useAuth();
   const onlineUsers = usePresence(user?.id);
   const teamMembers = getTeamMembers();
