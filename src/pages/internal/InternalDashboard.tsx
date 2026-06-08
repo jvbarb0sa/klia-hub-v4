@@ -321,38 +321,42 @@ const InternalDashboard = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
       >
-        <div className="min-w-0">
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
-            Painel operacional
-          </h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5 truncate">
-            {firstName} · {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · {(activeProjects?.length || 0)} obra{(activeProjects?.length || 0) !== 1 ? 's' : ''} ativa{(activeProjects?.length || 0) !== 1 ? 's' : ''}
-            {(needsAttention?.length || 0) > 0 && ` · ${(needsAttention?.length || 0)} exige${(needsAttention?.length || 0) > 1 ? 'm' : ''} atenção`}
-          </p>
-        </div>
-        <div className="hidden md:flex items-center gap-3 text-[11px] text-muted-foreground font-mono-data shrink-0">
-          {onlineUsers && onlineUsers.size > 0 && (
-            <span className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
-              <span className="text-foreground font-semibold">{onlineUsers.size}</span> online
-            </span>
-          )}
-          {(todayCalls?.length || 0) > 0 && (
-            <span className="flex items-center gap-1.5">
-              <Calendar className="h-3 w-3" />
-              <span className="text-foreground font-semibold">{(todayCalls?.length || 0)}</span> hoje
-            </span>
-          )}
-        </div>
-      </motion.div>
-
-      {/* ═══════════ 2. SMART KPI CARDS ═══════════ */}
       <motion.div
-        className="grid grid-cols-2 lg:grid-cols-4 gap-3"
-        variants={stagger}
         initial="hidden"
         animate="visible"
+        variants={stagger}
+        className="p-4 md:p-8 space-y-6 md:space-y-8 max-w-[1600px] mx-auto overflow-x-hidden md:overflow-x-visible pb-24 md:pb-8"
       >
+        <div className="flex items-center justify-between gap-4 pb-1">
+          <div className="min-w-0">
+            <h1 className="text-[15px] font-semibold text-foreground tracking-tight">
+              Painel operacional
+            </h1>
+            <p className="text-[12px] text-muted-foreground mt-0.5 truncate">
+              {firstName} · {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })} · {(activeProjects?.length || 0)} obra{(activeProjects?.length || 0) !== 1 ? 's' : ''} ativa{(activeProjects?.length || 0) !== 1 ? 's' : ''}
+              {(needsAttention?.length || 0) > 0 && ` · ${(needsAttention?.length || 0)} exige${(needsAttention?.length || 0) > 1 ? 'm' : ''} atenção`}
+            </p>
+          </div>
+
+          <div className="hidden md:flex items-center gap-3 text-[11px] text-muted-foreground font-mono-data shrink-0">
+            {onlineUsers && onlineUsers.size > 0 && (
+              <span className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-status-success" />
+                <span className="text-foreground font-semibold">{onlineUsers.size}</span> online
+              </span>
+            )}
+            {(todayCalls?.length || 0) > 0 && (
+              <span className="flex items-center gap-1.5">
+                <Calendar className="h-3 w-3" />
+                <span className="text-foreground font-semibold">{(todayCalls?.length || 0)}</span> hoje
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* ═══════════ 2. SMART KPI CARDS ═══════════ */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+
         <motion.div variants={fadeUp}>
           <SmartKpiCard
             label="Obras Ativas"
