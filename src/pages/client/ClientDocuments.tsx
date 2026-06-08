@@ -21,18 +21,22 @@ const fadeUp = {
 };
 
 const ClientDocuments = () => {
+  const { user } = useAuth();
   const { documents, projects } = useProjectStore();
   const clientProjects = projects;
   const clientProjectIds = clientProjects.map(p => p.id);
   const clientDocuments = documents.filter(d => clientProjectIds.includes(d.projectId));
   const [ready, setReady] = useState(false);
-  const [hasNDA, setHasNDA] = useState(false); // Simulação de status de NDA
-
+  const [hasNDA, setHasNDA] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 120);
+    if (localStorage.getItem(`nda_signed_${user?.id}`)) {
+      setHasNDA(true);
+    }
     return () => clearTimeout(t);
-  }, []);
+  }, [user?.id]);
+
 
   const [filter, setFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
