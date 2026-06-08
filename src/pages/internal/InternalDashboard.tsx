@@ -95,19 +95,7 @@ function PriorityBadge({ priority }: { priority: Priority }) {
 
 /* ── Section Header ── */
 function SectionHeader({ icon: Icon, title, action }: { icon: React.ElementType; title: string; action?: React.ReactNode }) {
-  if (storeLoading || !hasLoadedAllStores) {
-    return <LoadingState variant="dashboard" audience="internal" />;
-  }
-
   return (
-    <motion.div
-      initial="hidden"
-      animate="visible"
-      variants={stagger}
-      className="p-4 md:p-8 space-y-6 md:space-y-8 max-w-[1600px] mx-auto overflow-x-hidden md:overflow-x-visible pb-24 md:pb-8"
-    >
-
-
     <div className="px-5 py-3.5 flex items-center justify-between">
       <div className="flex items-center gap-2.5">
         <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center">
@@ -119,6 +107,7 @@ function SectionHeader({ icon: Icon, title, action }: { icon: React.ElementType;
     </div>
   );
 }
+
 
 /* ── Main ── */
 const InternalDashboard = () => {
@@ -303,13 +292,8 @@ const InternalDashboard = () => {
     };
   }, [projects, costs, updates, calls, teamMembers, today, pendingApprovalsCount]);
 
-  if (!hasLoadedAllStores) {
-    return (
-      <div className="p-7 flex flex-col items-center justify-center min-h-[400px]">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-4" />
-        <p className="text-sm text-muted-foreground italic">Iniciando motor operacional...</p>
-      </div>
-    );
+  if (storeLoading || !hasLoadedAllStores) {
+    return <LoadingState variant="dashboard" audience="internal" />;
   }
 
   if (!projects || projects.length === 0) {
@@ -325,6 +309,7 @@ const InternalDashboard = () => {
       </div>
     );
   }
+
 
   return (
     <div className="p-5 md:p-7 space-y-7 md:space-y-5">
