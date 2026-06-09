@@ -369,6 +369,3 @@ export default function ClientWeeklySummary() {
     </div>
   );
 }
-    </div>
-  );
-}
