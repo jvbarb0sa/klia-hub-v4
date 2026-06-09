@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
-import { endOfWeek, format, isWithinInterval, startOfWeek, subWeeks } from 'date-fns';
+import { endOfWeek, format, isWithinInterval, startOfWeek, subWeeks, startOfMonth, endOfMonth, eachWeekOfInterval } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag, TrendingUp } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag, TrendingUp, Calendar, ChevronDown, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   useProjectStore,
@@ -15,6 +15,8 @@ import {
   getProjectUpdates,
 } from '@/stores/projectStore';
 import { supabase } from '@/integrations/supabase/client';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
 
 type Approval = { id: string; title: string; project_id: string; created_at: string };
 
@@ -118,6 +120,7 @@ export default function ClientWeeklySummary() {
   useProjectStore();
   const [offset, setOffset] = useState(0); // 0 = current week, 1 = last week
   const { start, end } = useWeekRange(offset);
+  const { start: prevStart, end: prevEnd } = useWeekRange(offset + 1);
 
   const projects = getStoreProjects();
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
@@ -138,23 +141,32 @@ export default function ClientWeeklySummary() {
     staleTime: 30_000,
   });
 
-  const inRange = (d: string | Date) => {
+  const inRange = (d: string | Date, s: Date, e: Date) => {
     const dt = typeof d === 'string' ? new Date(d) : d;
-    return isWithinInterval(dt, { start, end });
+    return isWithinInterval(dt, { start: s, end: e });
   };
 
-  // O que avançou
+  // Current window data
   const stagesCompleted = allStages
-    .filter(s => s.status === 'completed' && s.endDate && inRange(s.endDate))
+    .filter(s => s.status === 'completed' && s.endDate && inRange(s.endDate, start, end))
     .map(s => ({ stage: s, project: projectsById.get(s.projectId) }))
     .filter(x => x.project);
 
   const docsReleased = allDocuments
-    .filter(d => projectsById.has(d.projectId) && inRange(d.uploadedAt))
+    .filter(d => projectsById.has(d.projectId) && inRange(d.uploadedAt, start, end))
     .map(d => ({ doc: d, project: projectsById.get(d.projectId)! }));
 
   const visibleUpdatesThisWeek = activeProjects
-    .flatMap(p => getProjectUpdates(p.id).filter(u => u.isClientVisible && inRange(u.createdAt)).map(u => ({ u, p })));
+    .flatMap(p => getProjectUpdates(p.id).filter(u => u.isClientVisible && inRange(u.createdAt, start, end)).map(u => ({ u, p })));
+
+  // Previous window data for comparison
+  const prevStagesCompleted = allStages.filter(s => s.status === 'completed' && s.endDate && inRange(s.endDate, prevStart, prevEnd)).length;
+  const prevDocsReleased = allDocuments.filter(d => projectsById.has(d.projectId) && inRange(d.uploadedAt, prevStart, prevEnd)).length;
+  const prevUpdates = activeProjects.flatMap(p => getProjectUpdates(p.id).filter(u => u.isClientVisible && inRange(u.createdAt, prevStart, prevEnd))).length;
+
+  const currentActivity = stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length;
+  const prevActivity = prevStagesCompleted + prevDocsReleased + prevUpdates;
+  const activityDiff = currentActivity - prevActivity;
 
   // Em andamento
   const stagesInProgress = activeProjects.flatMap(p =>
@@ -166,7 +178,7 @@ export default function ClientWeeklySummary() {
     .map(a => ({ a, project: projectsById.get(a.project_id) }))
     .filter(x => x.project);
 
-  // Próximos passos: primeira pending de cada obra
+  // Próximos passos
   const nextSteps = activeProjects
     .map(p => {
       const stages = getProjectStages(p.id).sort((a, b) => a.order - b.order);
@@ -193,24 +205,77 @@ export default function ClientWeeklySummary() {
   const advancedCount = stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length;
   const hasData = total > 0;
 
+  // Quick select generator (last 8 weeks)
+  const quickWeeks = useMemo(() => {
+    return Array.from({ length: 8 }).map((_, i) => {
+      const { start: s, end: e } = {
+        start: startOfWeek(subWeeks(new Date(), i), { weekStartsOn: 1 }),
+        end: endOfWeek(subWeeks(new Date(), i), { weekStartsOn: 1 })
+      };
+      return {
+        offset: i,
+        label: i === 0 ? 'Esta semana' : i === 1 ? 'Semana passada' : `Há ${i} semanas`,
+        range: `${format(s, 'dd/MM')} - ${format(e, 'dd/MM')}`
+      };
+    });
+  }, []);
+
   return (
     <div className="p-5 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-24 md:pb-8">
-      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-4">
+      <motion.div {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between border-b border-border pb-6 gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
             <TrendingUp className="h-3 w-3" />
             <span>{periodLabel}</span>
+            {activityDiff !== 0 && (
+              <span className={cn(
+                "ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold",
+                activityDiff > 0 ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"
+              )}>
+                {activityDiff > 0 ? `+${activityDiff}` : activityDiff} em relação à anterior
+              </span>
+            )}
           </div>
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Resumo semanal</h1>
           <p className="text-[12px] text-muted-foreground">
             {format(start, "dd MMM", { locale: ptBR })} – {format(end, "dd MMM yyyy", { locale: ptBR })} · <span className="tabular-nums text-foreground">{total}</span> {total === 1 ? 'item' : 'itens'} no período
           </p>
         </div>
-        <div className="flex items-center gap-1">
+        
+        <div className="flex items-center gap-2">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className="h-9 gap-2 text-xs font-medium border-border/60">
+                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                Selecionar Período
+                <ChevronDown className="h-3 w-3 text-muted-foreground" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-56 p-2" align="end">
+              <div className="space-y-1">
+                <p className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Semanas Recentes</p>
+                {quickWeeks.map((w) => (
+                  <button
+                    key={w.offset}
+                    onClick={() => setOffset(w.offset)}
+                    className={cn(
+                      "w-full text-left px-2 py-2 rounded-md transition-colors",
+                      offset === w.offset ? "bg-primary/10 text-primary" : "hover:bg-accent"
+                    )}
+                  >
+                    <p className="text-xs font-semibold">{w.label}</p>
+                    <p className="text-[10px] text-muted-foreground">{w.range}</p>
+                  </button>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg border border-border/40">
             <button
               type="button"
               onClick={() => setOffset(o => o + 1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground hover:shadow-sm"
               aria-label="Semana anterior"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -219,11 +284,12 @@ export default function ClientWeeklySummary() {
               type="button"
               onClick={() => setOffset(o => Math.max(0, o - 1))}
               disabled={offset === 0}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Próxima semana"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
+          </div>
         </div>
       </motion.div>
 
@@ -327,7 +393,7 @@ export default function ClientWeeklySummary() {
                 ))}
               </SummaryBlock>
 
-              <SummaryBlock
+              <CollapsibleBlock
                 label="Em execução"
                 count={stagesInProgress.length}
                 icon={Activity}
@@ -342,30 +408,94 @@ export default function ClientWeeklySummary() {
                     href={`/client/projects/${project.id}`}
                   />
                 ))}
-              </SummaryBlock>
+              </CollapsibleBlock>
             </div>
 
             <div className="space-y-6">
-              <SummaryBlock
+              <CollapsibleBlock
                 label="Próximas etapas"
                 count={nextSteps.length}
                 icon={Flag}
                 empty="Sem próximas etapas planejadas."
               >
                 {nextSteps.map(({ stage, project }) => (
-                  <Row
-                    key={stage.id}
-                    primary={stage.name}
-                    secondary={project.name}
-                    meta={stage.startDate ? format(new Date(stage.startDate), "dd MMM", { locale: ptBR }) : undefined}
-                    href={`/client/projects/${project.id}`}
-                  />
+                  <li key={stage.id} className="group list-none">
+                    <div className="flex flex-col gap-2 px-4 py-3 hover:bg-accent/40 transition-colors">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[12px] font-medium text-foreground">{stage.name}</p>
+                          <p className="truncate text-[11px] text-muted-foreground">{project.name}</p>
+                        </div>
+                        {stage.startDate && (
+                          <span className="text-[10px] tabular-nums text-muted-foreground/60 shrink-0">
+                            {format(new Date(stage.startDate), "dd MMM", { locale: ptBR })}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to={`/client/projects/${project.id}`}
+                          className="text-[10px] font-bold text-primary flex items-center gap-1 hover:underline"
+                        >
+                          <MessageSquare className="h-3 w-3" />
+                          Tirar dúvida
+                        </Link>
+                        <span className="text-muted-foreground/20 text-[10px]">|</span>
+                        <span className="text-[10px] text-muted-foreground italic">
+                          Previsto: {stage.startDate ? format(new Date(stage.startDate), "dd MMM") : 'A definir'}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
                 ))}
-              </SummaryBlock>
+              </CollapsibleBlock>
             </div>
           </div>
         </>
       )}
     </div>
+  );
+}
+
+function CollapsibleBlock({
+  label,
+  count,
+  icon: Icon,
+  empty,
+  children,
+}: {
+  label: string;
+  count: number;
+  icon: typeof CheckCircle2;
+  empty: string;
+  children: React.ReactNode;
+}) {
+  const [isOpen, setIsOpen] = useState(true);
+
+  return (
+    <section className="space-y-2">
+      <header className="flex items-center justify-between px-0.5">
+        <button 
+          onClick={() => setIsOpen(!isOpen)}
+          className="flex items-center gap-2 group"
+        >
+          <Icon className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <h3 className="text-[12px] font-semibold tracking-tight text-foreground uppercase letter-spacing-wide" style={{ letterSpacing: '0.04em' }}>{label}</h3>
+          <ChevronDown className={cn("h-3 w-3 text-muted-foreground transition-transform", !isOpen && "-rotate-90")} />
+        </button>
+        <span className="text-[10px] tabular-nums text-muted-foreground/60">
+          {count.toString().padStart(2, '0')}
+        </span>
+      </header>
+      {isOpen && (
+        <div className="overflow-hidden rounded-[6px] border bg-card border-border">
+          {count === 0 ? (
+            <p className="px-4 py-3 text-[11px] text-muted-foreground">{empty}</p>
+          ) : (
+            <ul className="divide-y divide-border/60">{children}</ul>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
