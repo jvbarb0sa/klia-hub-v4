@@ -163,9 +163,17 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
           {/* Header: Name + Status + Progress */}
           <div className="flex items-start justify-between gap-3 mb-4">
             <div className="min-w-0 flex-1">
-              <h3 className="text-[15px] font-semibold text-foreground truncate leading-tight tracking-[-0.02em]">
-                {project.name}
-              </h3>
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="text-[15px] font-semibold text-foreground truncate leading-tight tracking-[-0.02em]">
+                  {project.name}
+                </h3>
+                {project.status === 'risk' && (
+                  <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-status-warning/10 text-status-warning text-[9px] font-bold uppercase tracking-wider animate-pulse">
+                    <AlertTriangle className="h-2.5 w-2.5" />
+                    Risco
+                  </span>
+                )}
+              </div>
               {stageLabel && (
                 <div className="flex items-center gap-1.5 mt-1.5">
                   <div
