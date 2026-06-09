@@ -136,6 +136,7 @@ const ClientProjectDetail = () => {
   };
 
   const tabConfig = [
+    { value: 'updates', label: 'Atualizações', icon: MessageSquare, count: timeline.length },
     { value: 'gallery', label: 'Galeria', icon: Camera, badge: newPhotosCount > 0 ? newPhotosCount : undefined, badgeColor: 'bg-primary' },
     { value: 'documents', label: 'Documentos', icon: FileText, count: documents.length },
     { value: 'calls', label: 'Chamadas', icon: Phone, count: projectCalls.length },
