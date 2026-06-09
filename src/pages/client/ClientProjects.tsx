@@ -78,7 +78,7 @@ const ClientProjects = () => {
   useChecklistStore();
   const [tab, setTab] = useState<string>('all');
   const [search, setSearch] = useState('');
-  const [showGantt, setShowGantt] = useState(false);
+  const [showGantt, setShowGantt] = useState(true);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
