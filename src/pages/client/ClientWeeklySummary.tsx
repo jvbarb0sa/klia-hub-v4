@@ -227,127 +227,148 @@ export default function ClientWeeklySummary() {
         </div>
       </motion.div>
 
-      {/* Executive strip */}
-      <motion.div {...fadeUp} className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {kpis.map(k => {
-          const Icon = k.icon;
-          const toneDot = k.tone === 'priority' ? 'bg-amber-500' : k.tone === 'positive' ? 'bg-emerald-500' : 'bg-muted-foreground/40';
-          const toneText = k.tone === 'priority' ? 'text-amber-600 dark:text-amber-400' : k.tone === 'positive' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground';
-          return (
-            <div
-              key={k.label}
-              className={cn(
-                'rounded-[6px] border bg-card px-4 py-3.5',
-                k.tone === 'priority' && k.value > 0 ? 'border-l-[3px] border-l-amber-500 border-amber-400/60 dark:border-amber-500/40' : 'border-border',
-              )}
+      {/* Empty State / Vácuo de Informação */}
+      {!hasData && (
+        <motion.div {...fadeUp} className="flex flex-col items-center justify-center py-20 px-4 text-center border rounded-xl bg-accent/5">
+          <div className="h-12 w-12 rounded-full bg-accent flex items-center justify-center mb-4">
+            <Activity className="h-6 w-6 text-muted-foreground" />
+          </div>
+          <h2 className="text-lg font-semibold text-foreground">Sem atividades nesta janela</h2>
+          <p className="text-sm text-muted-foreground max-w-xs mt-1 mb-6">
+            Não houve movimentações registradas para o período selecionado.
+          </p>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setOffset(o => o + 1)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity"
             >
-              <div className="flex items-start justify-between gap-2">
-                <p className="text-[11px] uppercase tracking-[0.04em] font-medium text-muted-foreground">{k.label}</p>
-                <Icon className="h-3.5 w-3.5 text-muted-foreground/50 shrink-0" />
+              <ChevronLeft className="h-4 w-4" />
+              Ver semana anterior
+            </button>
+            <Link
+              to="/client/projects"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-background text-foreground text-sm font-medium hover:bg-accent transition-colors"
+            >
+              Ver meus projetos
+            </Link>
+          </div>
+        </motion.div>
+      )}
+
+      {hasData && (
+        <>
+          {/* Hero Section: Priority Actions (Depende de você) */}
+          {pendingApprovals.length > 0 && (
+            <motion.div {...fadeUp} className="space-y-4">
+              <div className="flex items-center gap-2 px-1">
+                <ShieldCheck className="h-4 w-4 text-amber-500" />
+                <h2 className="text-sm font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  Ações Prioritárias
+                </h2>
               </div>
-              <p className="text-[26px] font-semibold tabular-nums tracking-tight leading-none mt-2 text-foreground">{k.value}</p>
-              <div className="flex items-center gap-1.5 mt-2">
-                <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', toneDot)} />
-                <p className={cn('text-[11px] leading-snug', toneText)}>{k.hint}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {pendingApprovals.map(({ a, project }) => (
+                  <div key={a.id} className="group relative overflow-hidden rounded-xl border border-amber-200 bg-amber-50/50 p-5 dark:border-amber-900/50 dark:bg-amber-900/10 hover:shadow-md transition-all">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="space-y-1">
+                        <p className="text-[10px] uppercase tracking-wider text-amber-600 dark:text-amber-500 font-bold">{project?.name}</p>
+                        <h3 className="text-base font-semibold text-foreground leading-snug">{a.title}</h3>
+                        <p className="text-xs text-muted-foreground mt-1">Aprovação pendente desde {format(new Date(a.created_at), "dd 'de' MMMM", { locale: ptBR })}</p>
+                      </div>
+                      <Link 
+                        to={`/client/projects/${a.project_id}?tab=approvals`}
+                        className="flex-shrink-0 h-10 px-4 rounded-lg bg-amber-500 text-white text-sm font-semibold flex items-center gap-2 hover:bg-amber-600 transition-colors shadow-sm"
+                      >
+                        Revisar e Aprovar
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </div>
+                  </div>
+                ))}
               </div>
+            </motion.div>
+          )}
+
+          {/* Contextual Grid for other items */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="lg:col-span-2 space-y-6">
+              <SummaryBlock
+                label="O que avançou"
+                count={stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length}
+                icon={CheckCircle2}
+                empty="Nada concluído nesta janela."
+              >
+                {stagesCompleted.map(({ stage, project }) => (
+                  <Row
+                    key={`s-${stage.id}`}
+                    primary={`Etapa concluída: ${stage.name}`}
+                    secondary={project!.name}
+                    meta={format(new Date(stage.endDate), "dd MMM", { locale: ptBR })}
+                    href={`/client/projects/${project!.id}`}
+                  />
+                ))}
+                {docsReleased.map(({ doc, project }) => (
+                  <Row
+                    key={`d-${doc.id}`}
+                    primary={`Documento liberado: ${doc.name}`}
+                    secondary={project.name}
+                    meta={format(new Date(doc.uploadedAt), "dd MMM", { locale: ptBR })}
+                    href="/client/documents"
+                  />
+                ))}
+                {visibleUpdatesThisWeek.map(({ u, p }) => (
+                  <Row
+                    key={`u-${u.id}`}
+                    primary={u.title}
+                    secondary={p.name}
+                    meta={format(new Date(u.createdAt), "dd MMM", { locale: ptBR })}
+                    href={`/client/projects/${p.id}`}
+                  />
+                ))}
+              </SummaryBlock>
+
+              <SummaryBlock
+                label="Em execução"
+                count={stagesInProgress.length}
+                icon={Activity}
+                empty="Nenhuma etapa em execução no momento."
+              >
+                {stagesInProgress.map(({ stage, project }) => (
+                  <Row
+                    key={stage.id}
+                    primary={stage.name}
+                    secondary={project.name}
+                    meta={`${stage.progress}%`}
+                    href={`/client/projects/${project.id}`}
+                  />
+                ))}
+              </SummaryBlock>
             </div>
-          );
-        })}
-      </motion.div>
 
-      {/* Two-column layout: priority left, context right */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="space-y-5">
-          <SummaryBlock
-            label="Depende de você"
-            count={pendingApprovals.length}
-            icon={ShieldCheck}
-            empty="Nada depende de você agora."
-            tone="priority"
-          >
-            {pendingApprovals.map(({ a, project }) => (
-              <Row
-                key={a.id}
-                primary={`Aprovação: ${a.title}`}
-                secondary={project!.name}
-                meta={format(new Date(a.created_at), "dd MMM", { locale: ptBR })}
-                href={`/client/projects/${a.project_id}?tab=approvals`}
-              />
-            ))}
-          </SummaryBlock>
-
-          <SummaryBlock
-          label="O que avançou"
-          count={stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length}
-          icon={CheckCircle2}
-          empty="Nada concluído nesta janela. A obra segue em execução."
-        >
-          {stagesCompleted.map(({ stage, project }) => (
-            <Row
-              key={`s-${stage.id}`}
-              primary={`Etapa concluída: ${stage.name}`}
-              secondary={project!.name}
-              meta={format(new Date(stage.endDate), "dd MMM", { locale: ptBR })}
-              href={`/client/projects/${project!.id}`}
-            />
-          ))}
-          {docsReleased.map(({ doc, project }) => (
-            <Row
-              key={`d-${doc.id}`}
-              primary={`Documento liberado: ${doc.name}`}
-              secondary={project.name}
-              meta={format(new Date(doc.uploadedAt), "dd MMM", { locale: ptBR })}
-              href="/client/documents"
-            />
-          ))}
-          {visibleUpdatesThisWeek.map(({ u, p }) => (
-            <Row
-              key={`u-${u.id}`}
-              primary={u.title}
-              secondary={p.name}
-              meta={format(new Date(u.createdAt), "dd MMM", { locale: ptBR })}
-              href={`/client/projects/${p.id}`}
-            />
-          ))}
-          </SummaryBlock>
-        </div>
-
-        <div className="space-y-5">
-          <SummaryBlock
-          label="O que está em andamento"
-          count={stagesInProgress.length}
-          icon={Activity}
-          empty="Nenhuma etapa em execução no momento."
-        >
-          {stagesInProgress.map(({ stage, project }) => (
-            <Row
-              key={stage.id}
-              primary={stage.name}
-              secondary={project.name}
-              meta={`${stage.progress}%`}
-              href={`/client/projects/${project.id}`}
-            />
-          ))}
-          </SummaryBlock>
-
-          <SummaryBlock
-          label="Próximos passos"
-          count={nextSteps.length}
-          icon={Flag}
-          empty="Sem próximas etapas planejadas."
-        >
-          {nextSteps.map(({ stage, project }) => (
-            <Row
-              key={stage.id}
-              primary={stage.name}
-              secondary={project.name}
-              meta={stage.startDate ? format(new Date(stage.startDate), "dd MMM", { locale: ptBR }) : undefined}
-              href={`/client/projects/${project.id}`}
-            />
-          ))}
-          </SummaryBlock>
-        </div>
-      </div>
+            <div className="space-y-6">
+              <SummaryBlock
+                label="Próximas etapas"
+                count={nextSteps.length}
+                icon={Flag}
+                empty="Sem próximas etapas planejadas."
+              >
+                {nextSteps.map(({ stage, project }) => (
+                  <Row
+                    key={stage.id}
+                    primary={stage.name}
+                    secondary={project.name}
+                    meta={stage.startDate ? format(new Date(stage.startDate), "dd MMM", { locale: ptBR }) : undefined}
+                    href={`/client/projects/${project.id}`}
+                  />
+                ))}
+              </SummaryBlock>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
     </div>
   );
 }
