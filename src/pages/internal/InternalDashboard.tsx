@@ -11,7 +11,7 @@ import { usePresence } from '@/hooks/usePresence';
 import { useOperationalSignals } from '@/hooks/useOperationalSignals';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { EmptyState } from '@/components/EmptyState';
-import { CommandStrip } from '@/components/dashboard/CommandStrip';
+import { CommandStrip, type CommandKpi } from '@/components/dashboard/CommandStrip';
 import { CriticalMissions } from '@/components/dashboard/CriticalMissions';
 import { ActiveBottlenecks } from '@/components/dashboard/ActiveBottlenecks';
 import { PendingDecisions } from '@/components/dashboard/PendingDecisions';
@@ -38,7 +38,7 @@ const InternalDashboard = () => {
     const riskProjects = projects.filter(p => p.status === 'risk');
     
     // Command Strip Items
-    const kpis = [
+    const kpis: CommandKpi[] = [
       { label: 'Obras em Risco', value: riskProjects.length, tone: riskProjects.length > 0 ? 'critical' : 'default', href: '/internal/projects' },
       { label: 'Decisões Pendentes', value: pendingApprovalsCount, tone: pendingApprovalsCount > 0 ? 'attention' : 'default', href: '/internal/projects' },
       { label: 'Vencidos', value: signals.filter(s => s.id.startsWith('overdue')).length, tone: 'critical' },

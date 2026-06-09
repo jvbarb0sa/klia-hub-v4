@@ -1,14 +1,14 @@
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
 
-interface Kpi {
+export interface CommandKpi {
   label: string;
   value: string | number;
   tone?: 'default' | 'critical' | 'attention';
   href?: string;
 }
 
-export function CommandStrip({ items }: { items: Kpi[] }) {
+export function CommandStrip({ items }: { items: CommandKpi[] }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
       {items.map((item, i) => (
