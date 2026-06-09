@@ -227,15 +227,17 @@ const ClientProjects = () => {
             tone={avgProgress >= 50 ? 'positive' : 'neutral'}
           />
           <KpiChip
-            label={nearestDeadline !== undefined && nearestDeadline < 0 ? 'Acima do prazo' : 'Prazo mais próx.'}
-            value={nearestDeadline !== undefined ? Math.abs(nearestDeadline) : 0}
+            label={nearestDeadline !== undefined && nearestDeadline < 0 ? 'Atraso Crítico' : 'Próxima Entrega'}
+            value={nearestDeadline !== undefined ? (nearestDeadline < 0 ? `+${Math.abs(nearestDeadline)}` : nearestDeadline) : 0}
             suffix={nearestDeadline !== undefined ? 'd' : ''}
             tone={nearestDeadline !== undefined && nearestDeadline < 0 ? 'warning' : 'neutral'}
+            subValue={nearestDeadline !== undefined && nearestDeadline < 0 ? 'dias de atraso' : 'faltam'}
           />
           <KpiChip
-            label="Atenção necessária"
-            value={riskProjects.length}
-            tone={riskProjects.length > 0 ? 'warning' : 'positive'}
+            label="Ação Requerida"
+            value={tabCounts.pending}
+            tone={tabCounts.pending > 0 ? 'warning' : 'positive'}
+            subValue={tabCounts.pending > 0 ? 'obras travadas' : 'fluxo normal'}
           />
         </motion.div>
 
