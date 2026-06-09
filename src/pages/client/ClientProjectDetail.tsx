@@ -161,7 +161,7 @@ const ClientProjectDetail = () => {
       {/* Main Content Area: Tabbed interface */}
       <motion.div variants={fadeUp}>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="mb-6 w-full md:w-auto h-auto p-1.5 gap-1.5 bg-muted/30 border border-border/40 rounded-xl overflow-x-auto no-scrollbar flex-nowrap justify-start">
+          <TabsList className="mb-6 w-full md:w-auto h-auto p-1 gap-1.5 bg-muted/40 border border-border/40 rounded-xl overflow-x-auto no-scrollbar flex-nowrap justify-start">
             {tabConfig.map(tab => {
               const isActive = activeTab === tab.value;
               return (
@@ -169,30 +169,28 @@ const ClientProjectDetail = () => {
                   key={tab.value}
                   value={tab.value}
                   className={cn(
-                    'flex items-center gap-2.5 relative py-2.5 px-4.5 transition-all duration-200 active:scale-[0.97] rounded-lg whitespace-nowrap min-w-fit border border-transparent',
+                    'flex items-center gap-2 relative py-2 px-3.5 transition-all duration-200 active:scale-[0.97] rounded-lg whitespace-nowrap min-w-fit border border-transparent',
                     isActive 
-                      ? 'bg-background text-foreground shadow-sm border-border/60 ring-1 ring-border/10' 
-                      : 'text-muted-foreground/90 hover:text-foreground hover:bg-background/60 hover:border-border/30'
+                      ? 'bg-background text-foreground shadow-sm border-border/50 ring-1 ring-black/[0.03]' 
+                      : 'text-muted-foreground/80 hover:text-foreground hover:bg-background/50'
                   )}
                 >
-                  <div className={cn(
-                    'flex items-center justify-center rounded-md p-1 transition-colors',
-                    isActive ? 'bg-primary/15 text-primary' : 'bg-muted/60 text-muted-foreground group-hover:bg-muted/80'
-                  )}>
-                    <tab.icon className="h-3.5 w-3.5" />
-                  </div>
+                  <tab.icon className={cn(
+                    "h-[15px] w-[15px] shrink-0 transition-colors",
+                    isActive ? "text-primary" : "text-muted-foreground/70"
+                  )} />
                   <span className="text-[13px] font-medium">{tab.label}</span>
                   {tab.count !== undefined && (
                     <span className={cn(
-                      'text-[10px] px-1.5 py-0.5 rounded-full font-mono-data font-bold leading-none',
-                      isActive ? 'bg-primary/15 text-primary' : 'bg-muted/60 text-muted-foreground/80'
+                      'text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full font-bold px-1.5 transition-colors',
+                      isActive ? 'bg-primary/10 text-primary' : 'bg-muted-foreground/10 text-muted-foreground'
                     )}>
                       {tab.count}
                     </span>
                   )}
                   {tab.badge && (
                     <span className={cn(
-                      'flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white shadow-sm animate-pulse',
+                      'flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-background',
                       tab.badgeColor
                     )}>
                       {tab.badge}
