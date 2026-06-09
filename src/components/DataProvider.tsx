@@ -42,6 +42,7 @@ export function DataProvider({ children }: DataProviderProps) {
 
   const queries = [clientsQ, teamQ, projectsQ, stagesQ, updatesQ, commentsQ, documentsQ, callsQ, costsQ, paymentsQ];
   const isLoading = queries.some(q => q.isLoading);
+  const isFetching = queries.some(q => q.isFetching);
   const hasError = queries.some(q => q.error);
 
   // Escopo do Portal do Cliente:
@@ -50,7 +51,7 @@ export function DataProvider({ children }: DataProviderProps) {
   // - Fase 1 (UI): clients/comments ainda passam por post-filter como defesa em camadas.
 
   useEffect(() => {
-    if (!isLoading && !hasError &&
+    if (!isLoading && !isFetching && !hasError &&
         clientsQ.data && teamQ.data && projectsQ.data && stagesQ.data &&
         updatesQ.data && commentsQ.data && documentsQ.data && callsQ.data && costsQ.data && paymentsQ.data) {
       const scopedClients = isClientScope
@@ -87,7 +88,7 @@ export function DataProvider({ children }: DataProviderProps) {
       hydratePayments(scopedPayments);
       setHydrated(true);
     }
-  }, [isLoading, hasError, clientsQ.data, teamQ.data, projectsQ.data, stagesQ.data,
+  }, [isLoading, isFetching, hasError, clientsQ.data, teamQ.data, projectsQ.data, stagesQ.data,
       updatesQ.data, commentsQ.data, documentsQ.data, callsQ.data, costsQ.data, paymentsQ.data,
       isClientScope, activeClientId]);
 
@@ -95,7 +96,7 @@ export function DataProvider({ children }: DataProviderProps) {
     queries.forEach(q => q.refetch());
   };
 
-  if (isLoading) {
+  if (isLoading || (isFetching && !hydrated)) {
     const successCount = queries.filter(q => q.isSuccess).length;
     const progress = (successCount / queries.length) * 100;
     
