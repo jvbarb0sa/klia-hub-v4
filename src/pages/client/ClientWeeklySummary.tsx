@@ -120,6 +120,7 @@ export default function ClientWeeklySummary() {
   useProjectStore();
   const [offset, setOffset] = useState(0); // 0 = current week, 1 = last week
   const { start, end } = useWeekRange(offset);
+  const { start: prevStart, end: prevEnd } = useWeekRange(offset + 1);
 
   const projects = getStoreProjects();
   const activeProjects = projects.filter(p => !['completed', 'lost'].includes(p.status));
@@ -140,23 +141,32 @@ export default function ClientWeeklySummary() {
     staleTime: 30_000,
   });
 
-  const inRange = (d: string | Date) => {
+  const inRange = (d: string | Date, s: Date, e: Date) => {
     const dt = typeof d === 'string' ? new Date(d) : d;
-    return isWithinInterval(dt, { start, end });
+    return isWithinInterval(dt, { start: s, end: e });
   };
 
-  // O que avançou
+  // Current window data
   const stagesCompleted = allStages
-    .filter(s => s.status === 'completed' && s.endDate && inRange(s.endDate))
+    .filter(s => s.status === 'completed' && s.endDate && inRange(s.endDate, start, end))
     .map(s => ({ stage: s, project: projectsById.get(s.projectId) }))
     .filter(x => x.project);
 
   const docsReleased = allDocuments
-    .filter(d => projectsById.has(d.projectId) && inRange(d.uploadedAt))
+    .filter(d => projectsById.has(d.projectId) && inRange(d.uploadedAt, start, end))
     .map(d => ({ doc: d, project: projectsById.get(d.projectId)! }));
 
   const visibleUpdatesThisWeek = activeProjects
-    .flatMap(p => getProjectUpdates(p.id).filter(u => u.isClientVisible && inRange(u.createdAt)).map(u => ({ u, p })));
+    .flatMap(p => getProjectUpdates(p.id).filter(u => u.isClientVisible && inRange(u.createdAt, start, end)).map(u => ({ u, p })));
+
+  // Previous window data for comparison
+  const prevStagesCompleted = allStages.filter(s => s.status === 'completed' && s.endDate && inRange(s.endDate, prevStart, prevEnd)).length;
+  const prevDocsReleased = allDocuments.filter(d => projectsById.has(d.projectId) && inRange(d.uploadedAt, prevStart, prevEnd)).length;
+  const prevUpdates = activeProjects.flatMap(p => getProjectUpdates(p.id).filter(u => u.isClientVisible && inRange(u.createdAt, prevStart, prevEnd))).length;
+
+  const currentActivity = stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length;
+  const prevActivity = prevStagesCompleted + prevDocsReleased + prevUpdates;
+  const activityDiff = currentActivity - prevActivity;
 
   // Em andamento
   const stagesInProgress = activeProjects.flatMap(p =>
@@ -168,7 +178,7 @@ export default function ClientWeeklySummary() {
     .map(a => ({ a, project: projectsById.get(a.project_id) }))
     .filter(x => x.project);
 
-  // Próximos passos: primeira pending de cada obra
+  // Próximos passos
   const nextSteps = activeProjects
     .map(p => {
       const stages = getProjectStages(p.id).sort((a, b) => a.order - b.order);
@@ -194,6 +204,21 @@ export default function ClientWeeklySummary() {
 
   const advancedCount = stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length;
   const hasData = total > 0;
+
+  // Quick select generator (last 8 weeks)
+  const quickWeeks = useMemo(() => {
+    return Array.from({ length: 8 }).map((_, i) => {
+      const { start: s, end: e } = {
+        start: startOfWeek(subWeeks(new Date(), i), { weekStartsOn: 1 }),
+        end: endOfWeek(subWeeks(new Date(), i), { weekStartsOn: 1 })
+      };
+      return {
+        offset: i,
+        label: i === 0 ? 'Esta semana' : i === 1 ? 'Semana passada' : `Há ${i} semanas`,
+        range: `${format(s, 'dd/MM')} - ${format(e, 'dd/MM')}`
+      };
+    });
+  }, []);
 
   return (
     <div className="p-5 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-24 md:pb-8">
