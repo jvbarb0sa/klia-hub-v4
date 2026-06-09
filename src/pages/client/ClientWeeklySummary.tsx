@@ -275,23 +275,24 @@ export default function ClientWeeklySummary() {
             </PopoverContent>
           </Popover>
 
-          <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg border border-border/40">
+          <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-lg border border-slate-300 shadow-sm">
             <button
               type="button"
               onClick={() => setOffset(o => o + 1)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground hover:shadow-sm"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm"
               aria-label="Semana anterior"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-4 w-4" />
             </button>
+            <div className="w-[1px] h-4 bg-slate-300 mx-0.5" />
             <button
               type="button"
               onClick={() => setOffset(o => Math.max(0, o - 1))}
               disabled={offset === 0}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Próxima semana"
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
