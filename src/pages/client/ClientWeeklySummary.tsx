@@ -15,6 +15,8 @@ import {
   getProjectUpdates,
 } from '@/stores/projectStore';
 import { supabase } from '@/integrations/supabase/client';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
 
 type Approval = { id: string; title: string; project_id: string; created_at: string };
 
