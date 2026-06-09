@@ -161,7 +161,7 @@ const ClientProjectDetail = () => {
       {/* Main Content Area: Tabbed interface */}
       <motion.div variants={fadeUp}>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="mb-6 w-full h-11 p-1 gap-1 bg-muted/30 border border-border/50 rounded-[10px] overflow-x-auto no-scrollbar flex-nowrap justify-start">
+          <TabsList className="mb-6 w-full h-12 p-1 gap-1 bg-background border border-border/50 rounded-xl overflow-x-auto no-scrollbar flex-nowrap justify-start shadow-none">
             {tabConfig.map(tab => {
               const isActive = activeTab === tab.value;
               return (
@@ -169,26 +169,26 @@ const ClientProjectDetail = () => {
                   key={tab.value}
                   value={tab.value}
                   className={cn(
-                    'flex items-center gap-2 h-9 px-3.5 transition-all duration-200 rounded-md whitespace-nowrap min-w-fit border border-transparent outline-none focus-visible:ring-1 focus-visible:ring-primary/20',
+                    'flex items-center gap-2 h-10 px-4 transition-all duration-200 rounded-lg whitespace-nowrap min-w-fit border border-transparent outline-none focus-visible:ring-1 focus-visible:ring-primary/20',
                     isActive 
-                      ? 'bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05)] border-border/40' 
-                      : 'text-muted-foreground hover:text-foreground hover:bg-background/40'
+                      ? 'bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)] border-border/40' 
+                      : 'text-[#4B5563] dark:text-muted-foreground hover:text-foreground hover:bg-muted/50'
                   )}
                 >
                   <tab.icon className={cn(
-                    "h-4 w-4 shrink-0 transition-colors",
-                    isActive ? "text-primary" : "text-muted-foreground/60"
+                    "h-[18px] w-[18px] shrink-0 transition-colors",
+                    isActive ? "text-primary" : "text-[#6B7280] dark:text-muted-foreground/60"
                   )} />
                   <span className={cn(
-                    "text-[13px] font-medium tracking-tight",
-                    isActive ? "text-foreground" : "text-muted-foreground"
+                    "text-[13.5px] font-semibold tracking-tight",
+                    isActive ? "text-foreground" : ""
                   )}>{tab.label}</span>
                   {(tab.count !== undefined || tab.badge !== undefined) && (
                     <span className={cn(
                       'text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full font-bold px-1.5 transition-colors ml-0.5',
                       isActive 
                         ? 'bg-primary/10 text-primary' 
-                        : 'bg-muted/80 text-muted-foreground/80'
+                        : 'bg-muted text-[#6B7280] dark:text-muted-foreground/80'
                     )}>
                       {tab.count ?? tab.badge}
                     </span>
