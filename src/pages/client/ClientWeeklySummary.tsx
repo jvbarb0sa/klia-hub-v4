@@ -182,19 +182,16 @@ export default function ClientWeeklySummary() {
       ? 'Semana passada'
       : `${offset} semanas atrás`;
 
+  const total =
+    stagesCompleted.length +
+    docsReleased.length +
+    visibleUpdatesThisWeek.length +
+    stagesInProgress.length +
+    pendingApprovals.length +
+    nextSteps.length;
+
   const advancedCount = stagesCompleted.length + docsReleased.length + visibleUpdatesThisWeek.length;
-
   const hasData = total > 0;
-
-  // Auto-switch to last week if current is empty and we haven't manually navigated yet
-  // Using a separate effect would be better for persistence, but for now we can just show a suggestion
-  
-  const kpis = [
-    { label: 'Depende de você', value: pendingApprovals.length, icon: ShieldCheck, tone: pendingApprovals.length > 0 ? 'priority' as const : 'neutral' as const, hint: pendingApprovals.length > 0 ? 'Aprovações pendentes' : 'Nada pendente' },
-    { label: 'Avançou', value: advancedCount, icon: CheckCircle2, tone: 'positive' as const, hint: advancedCount === 0 ? 'Sem entregas na janela' : `${stagesCompleted.length} etapa(s) · ${docsReleased.length} doc(s)` },
-    { label: 'Em andamento', value: stagesInProgress.length, icon: Activity, tone: 'neutral' as const, hint: stagesInProgress.length === 0 ? 'Sem execução ativa' : 'Etapas em execução' },
-    { label: 'Próximas etapas', value: nextSteps.length, icon: Flag, tone: 'neutral' as const, hint: nextSteps.length === 0 ? 'Nada planejado' : 'Por obra ativa' },
-  ];
 
   return (
     <div className="p-5 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-24 md:pb-8">
