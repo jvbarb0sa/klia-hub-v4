@@ -156,7 +156,7 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
     >
       <Link
         to={`/client/projects/${project.id}`}
- className="group block bg-card border border-border rounded-[6px] overflow-hidden transition-[border-color,background-color] duration-150 ease-out hover:border-border/70 hover:border-border/80 hover:bg-muted/40 active:scale-[0.985]"
+        className="group block bg-card border border-border rounded-lg overflow-hidden transition-all duration-200 ease-out hover:border-primary/30 hover:shadow-lg hover:shadow-primary/[0.03] active:scale-[0.985]"
       >
         {/* Top section */}
         <div style={{ padding: '20px 24px 16px' }}>
@@ -256,7 +256,7 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between bg-secondary/40 border-t border-border/50" style={{ padding: '10px 24px' }}>
+        <div className="flex items-center justify-between bg-muted/30 group-hover:bg-primary/[0.03] border-t border-border/50 transition-colors duration-200" style={{ padding: '10px 24px' }}>
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
               <StatusIcon className="h-2.5 w-2.5 text-muted-foreground/70" aria-hidden />
