@@ -202,11 +202,18 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
     ? entry.content.slice(0, CONTENT_TRUNCATE_LENGTH) + '…'
     : entry.content;
 
+  const isCritical = entry.type === 'stage_change' || /atraso|bloqueio|urgente/i.test(entry.title) || /atraso|bloqueio|urgente/i.test(entry.content);
+
   return (
     <div className={cn(
-      'group relative rounded-lg border border-border/50 bg-card p-4 transition-all duration-200',
-      'hover:border-border hover:shadow-sm'
+      'group relative rounded-lg border p-4 transition-all duration-200',
+      isCritical 
+        ? 'border-status-warning/40 bg-status-warning/5 shadow-[0_0_12px_-4px_rgba(245,158,11,0.1)]' 
+        : 'border-border/50 bg-card hover:border-border hover:shadow-sm'
     )}>
+      {isCritical && (
+        <div className="absolute -left-px top-4 bottom-4 w-[3px] bg-status-warning rounded-r-full" />
+      )}
       <div className="flex gap-3.5">
         {/* Icon */}
         <div className={cn('w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5', config.iconBg)}>
