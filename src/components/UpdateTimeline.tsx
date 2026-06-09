@@ -15,8 +15,8 @@ interface UpdateTimelineProps {
 }
 
 const typeConfig: Record<TimelineEntryType, { icon: typeof MessageSquare; label: string; badge: string; iconBg: string; iconColor: string; badgeBg: string; badgeText: string }> = {
-  update:       { icon: MessageSquare, label: 'Atualizações', badge: 'Atualização', iconBg: 'bg-blue-500/10',    iconColor: 'text-blue-500',    badgeBg: 'bg-blue-500/10',    badgeText: 'text-blue-600' },
-  stage_change: { icon: Layers,        label: 'Etapas',        badge: 'Etapa',        iconBg: 'bg-primary/10',     iconColor: 'text-primary',     badgeBg: 'bg-primary/10',     badgeText: 'text-primary' },
+  update:       { icon: MessageSquare, label: 'Feed',        badge: 'Atualização', iconBg: 'bg-blue-500/10',    iconColor: 'text-blue-500',    badgeBg: 'bg-blue-500/10',    badgeText: 'text-blue-600' },
+  stage_change: { icon: Layers,        label: 'Marcos',      badge: 'Etapa',        iconBg: 'bg-primary/10',     iconColor: 'text-primary',     badgeBg: 'bg-primary/10',     badgeText: 'text-primary' },
   document:     { icon: FileText,      label: 'Documentos',    badge: 'Documento',    iconBg: 'bg-amber-500/10',   iconColor: 'text-amber-500',   badgeBg: 'bg-amber-500/10',   badgeText: 'text-amber-600 dark:text-amber-400' },
   call:         { icon: Phone,         label: 'Chamadas',      badge: 'Chamada',      iconBg: 'bg-violet-500/10',  iconColor: 'text-violet-500',  badgeBg: 'bg-violet-500/10',  badgeText: 'text-violet-600 dark:text-violet-400' },
   checklist:    { icon: CheckSquare,   label: 'Checklist',     badge: 'Checklist',    iconBg: 'bg-emerald-500/10', iconColor: 'text-emerald-500', badgeBg: 'bg-emerald-500/10', badgeText: 'text-emerald-600' },
@@ -202,11 +202,18 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
     ? entry.content.slice(0, CONTENT_TRUNCATE_LENGTH) + '…'
     : entry.content;
 
+  const isCritical = entry.type === 'stage_change' || /atraso|bloqueio|urgente/i.test(entry.title) || /atraso|bloqueio|urgente/i.test(entry.content);
+
   return (
     <div className={cn(
-      'group relative rounded-lg border border-border/50 bg-card p-4 transition-all duration-200',
-      'hover:border-border hover:shadow-sm'
+      'group relative rounded-lg border p-4 transition-all duration-200',
+      isCritical 
+        ? 'border-status-warning/40 bg-status-warning/5 shadow-[0_0_12px_-4px_rgba(245,158,11,0.1)]' 
+        : 'border-border/50 bg-card hover:border-border hover:shadow-sm'
     )}>
+      {isCritical && (
+        <div className="absolute -left-px top-4 bottom-4 w-[3px] bg-status-warning rounded-r-full" />
+      )}
       <div className="flex gap-3.5">
         {/* Icon */}
         <div className={cn('w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5', config.iconBg)}>

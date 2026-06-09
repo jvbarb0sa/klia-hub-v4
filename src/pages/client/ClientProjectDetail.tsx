@@ -52,7 +52,7 @@ const ClientProjectDetail = () => {
   const project = getStoreProjects().find(p => p.id === id);
 
   const tabParam = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(tabParam || 'documents');
+  const [activeTab, setActiveTab] = useState(tabParam || 'updates');
 
   useEffect(() => {
     if (tabParam) setActiveTab(tabParam);
@@ -136,6 +136,7 @@ const ClientProjectDetail = () => {
   };
 
   const tabConfig = [
+    { value: 'updates', label: 'Atualizações', icon: MessageSquare, count: timeline.length },
     { value: 'gallery', label: 'Galeria', icon: Camera, badge: newPhotosCount > 0 ? newPhotosCount : undefined, badgeColor: 'bg-primary' },
     { value: 'documents', label: 'Documentos', icon: FileText, count: documents.length },
     { value: 'calls', label: 'Chamadas', icon: Phone, count: projectCalls.length },
@@ -157,70 +158,7 @@ const ClientProjectDetail = () => {
         />
       </motion.div>
 
-      {/* Localização da obra */}
-      {project.latitude != null && project.longitude != null && (
-        <motion.div variants={fadeUp}>
-          <ProjectLocationMap project={project} />
-        </motion.div>
-      )}
-
-      {/* Checklist read-only */}
-      {stages.some(s => s.checklist && s.checklist.length > 0) && (
-        <motion.div variants={fadeUp}>
-          <Collapsible className="rounded-[6px] border border-border bg-card overflow-hidden">
-            <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2.5 cursor-pointer hover:bg-accent/40 transition-colors group">
-              <div className="flex items-center gap-2">
-                <ClipboardList className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[13px] font-medium text-foreground">Checklist das etapas</span>
-                <span className="text-[11px] text-muted-foreground tabular-nums">
-                  {stages.filter(s => s.checklist && s.checklist.length > 0).length}
-                </span>
-              </div>
-              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <div className="border-t border-border px-4 py-4">
-                <ClientStageChecklist stages={stages} />
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
-        </motion.div>
-      )}
-
-      {/* Timeline - collapsible */}
-      <motion.div variants={fadeUp}>
-        <Collapsible className="rounded-[6px] border border-border bg-card overflow-hidden">
-          <CollapsibleTrigger className="flex items-center justify-between w-full px-4 py-2.5 cursor-pointer hover:bg-accent/40 transition-colors group">
-            <div className="flex items-center gap-2">
-              <MessageSquare className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-[13px] font-medium text-foreground">Atualizações</span>
-              <span className="text-[11px] text-muted-foreground tabular-nums">
-                {timeline.length}
-              </span>
-            </div>
-            <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform duration-200 group-data-[state=open]:rotate-180" />
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <div className="border-t border-border px-4 py-4">
-              <UpdateTimeline entries={timeline} />
-              <div className="mt-4 md:mt-6 pt-4 border-t border-border">
-                <p className="text-sm font-medium text-foreground mb-2">Comentário</p>
-                <MentionTextarea
-                  value={comment}
-                  onChange={setComment}
-                  members={getTeamMembers()}
-                  placeholder="Escreva sua dúvida ou use @ para mencionar..."
-                  rows={3}
-                  className="mb-3"
-                />
-                <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment}>Enviar</Button>
-              </div>
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-      </motion.div>
-
-      {/* Secondary tabs - premium pattern */}
+      {/* Main Content Area: Tabbed interface */}
       <motion.div variants={fadeUp}>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="mb-6 w-full md:w-auto h-auto p-1 gap-1 bg-muted/50 border border-border/50 rounded-lg overflow-x-auto no-scrollbar flex-nowrap justify-start">
@@ -264,6 +202,37 @@ const ClientProjectDetail = () => {
               );
             })}
           </TabsList>
+
+          <TabsContent value="updates">
+            <motion.div className="space-y-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+              {/* Quick Comment box at top for faster access */}
+              <div className="panel p-4 md:p-6 border-primary/20 bg-primary/5">
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                    <MessageSquare className="h-3.5 w-3.5 text-primary" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-foreground">Dúvida ou feedback rápido?</h3>
+                </div>
+                <MentionTextarea
+                  value={comment}
+                  onChange={setComment}
+                  members={getTeamMembers()}
+                  placeholder="Escreva sua mensagem aqui. Use @ para marcar alguém da equipe..."
+                  rows={2}
+                  className="mb-3 bg-background/50 border-primary/10 focus-visible:ring-primary/20"
+                />
+                <div className="flex justify-end">
+                  <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment} className="px-6">
+                    Enviar Mensagem
+                  </Button>
+                </div>
+              </div>
+
+              <div className="panel p-4 md:p-6">
+                <UpdateTimeline entries={timeline} />
+              </div>
+            </motion.div>
+          </TabsContent>
 
           <TabsContent value="gallery">
             <motion.div className="panel p-4 md:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
@@ -337,6 +306,25 @@ const ClientProjectDetail = () => {
             </motion.div>
           </TabsContent>
         </Tabs>
+      </motion.div>
+
+      {/* Technical/Support Info Section (Map & Checklist) */}
+      <motion.div variants={fadeUp} className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+        {project.latitude != null && project.longitude != null && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider ml-1">Localização</h3>
+            <ProjectLocationMap project={project} />
+          </div>
+        )}
+        
+        {stages.some(s => s.checklist && s.checklist.length > 0) && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider ml-1">Progresso por Checklist</h3>
+            <div className="panel p-4 bg-card border border-border rounded-lg">
+              <ClientStageChecklist stages={stages} />
+            </div>
+          </div>
+        )}
       </motion.div>
 
       <ProjectCallDialog
