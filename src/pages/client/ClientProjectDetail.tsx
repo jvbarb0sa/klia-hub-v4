@@ -161,7 +161,7 @@ const ClientProjectDetail = () => {
       {/* Main Content Area: Tabbed interface */}
       <motion.div variants={fadeUp}>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="mb-6 w-full h-11 p-1 gap-1 bg-muted/30 border border-border/50 rounded-[10px] overflow-x-auto no-scrollbar flex-nowrap justify-start">
+          <TabsList className="mb-6 w-full h-11 p-1 gap-1 bg-card border border-border/50 rounded-[10px] overflow-x-auto no-scrollbar flex-nowrap justify-start shadow-sm">
             {tabConfig.map(tab => {
               const isActive = activeTab === tab.value;
               return (
