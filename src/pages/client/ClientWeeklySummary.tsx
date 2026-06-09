@@ -393,7 +393,7 @@ export default function ClientWeeklySummary() {
                 ))}
               </SummaryBlock>
 
-              <SummaryBlock
+              <CollapsibleBlock
                 label="Em execução"
                 count={stagesInProgress.length}
                 icon={Activity}
@@ -408,30 +408,94 @@ export default function ClientWeeklySummary() {
                     href={`/client/projects/${project.id}`}
                   />
                 ))}
-              </SummaryBlock>
+              </CollapsibleBlock>
             </div>
 
             <div className="space-y-6">
-              <SummaryBlock
+              <CollapsibleBlock
                 label="Próximas etapas"
                 count={nextSteps.length}
                 icon={Flag}
                 empty="Sem próximas etapas planejadas."
               >
                 {nextSteps.map(({ stage, project }) => (
-                  <Row
-                    key={stage.id}
-                    primary={stage.name}
-                    secondary={project.name}
-                    meta={stage.startDate ? format(new Date(stage.startDate), "dd MMM", { locale: ptBR }) : undefined}
-                    href={`/client/projects/${project.id}`}
-                  />
+                  <li key={stage.id} className="group list-none">
+                    <div className="flex flex-col gap-2 px-4 py-3 hover:bg-accent/40 transition-colors">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-[12px] font-medium text-foreground">{stage.name}</p>
+                          <p className="truncate text-[11px] text-muted-foreground">{project.name}</p>
+                        </div>
+                        {stage.startDate && (
+                          <span className="text-[10px] tabular-nums text-muted-foreground/60 shrink-0">
+                            {format(new Date(stage.startDate), "dd MMM", { locale: ptBR })}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to={`/client/projects/${project.id}`}
+                          className="text-[10px] font-bold text-primary flex items-center gap-1 hover:underline"
+                        >
+                          <MessageSquare className="h-3 w-3" />
+                          Tirar dúvida
+                        </Link>
+                        <span className="text-muted-foreground/20 text-[10px]">|</span>
+                        <span className="text-[10px] text-muted-foreground italic">
+                          Previsto: {stage.startDate ? format(new Date(stage.startDate), "dd MMM") : 'A definir'}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
                 ))}
-              </SummaryBlock>
+              </CollapsibleBlock>
             </div>
           </div>
         </>
       )}
     </div>
+  );
+}
+
+function CollapsibleBlock({
+  label,
+  count,
+  icon: Icon,
+  empty,
+  children,
+}: {
+  label: string;
+  count: number;
+  icon: typeof CheckCircle2;
+  empty: string;
+  children: React.ReactNode;
+}) {
+  const [isOpen, setIsOpen] = useState(true);
+
+  return (
+    <section className="space-y-2">
+      <header className="flex items-center justify-between px-0.5">
+        <button 
+          onClick={() => setIsOpen(!isOpen)}
+          className="flex items-center gap-2 group"
+        >
+          <Icon className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+          <h3 className="text-[12px] font-semibold tracking-tight text-foreground uppercase letter-spacing-wide" style={{ letterSpacing: '0.04em' }}>{label}</h3>
+          <ChevronDown className={cn("h-3 w-3 text-muted-foreground transition-transform", !isOpen && "-rotate-90")} />
+        </button>
+        <span className="text-[10px] tabular-nums text-muted-foreground/60">
+          {count.toString().padStart(2, '0')}
+        </span>
+      </header>
+      {isOpen && (
+        <div className="overflow-hidden rounded-[6px] border bg-card border-border">
+          {count === 0 ? (
+            <p className="px-4 py-3 text-[11px] text-muted-foreground">{empty}</p>
+          ) : (
+            <ul className="divide-y divide-border/60">{children}</ul>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
