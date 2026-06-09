@@ -308,6 +308,25 @@ const ClientProjectDetail = () => {
         </Tabs>
       </motion.div>
 
+      {/* Technical/Support Info Section (Map & Checklist) */}
+      <motion.div variants={fadeUp} className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+        {project.latitude != null && project.longitude != null && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider ml-1">Localização</h3>
+            <ProjectLocationMap project={project} />
+          </div>
+        )}
+        
+        {stages.some(s => s.checklist && s.checklist.length > 0) && (
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider ml-1">Progresso por Checklist</h3>
+            <div className="panel p-4 bg-card border border-border rounded-lg">
+              <ClientStageChecklist stages={stages} />
+            </div>
+          </div>
+        )}
+      </motion.div>
+
       <ProjectCallDialog
         open={callDialogOpen}
         onOpenChange={setCallDialogOpen}
