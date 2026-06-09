@@ -215,15 +215,25 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
             <StageSegments projectId={project.id} />
           </div>
 
-          {/* Next action */}
-          {nextAction && (
+          {/* Next action / Contexto de bloqueio */}
+          {project.status === 'risk' || currentStage?.status === 'blocked' ? (
+            <div className="mb-3 p-2 rounded bg-status-warning/5 border border-status-warning/20 flex items-start gap-2">
+              <AlertTriangle className="h-3 w-3 text-status-warning mt-0.5 shrink-0" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[10px] text-status-warning font-bold uppercase tracking-wider leading-none">Atenção Necessária</p>
+                <p className="text-[11px] text-foreground/80 mt-1 leading-tight font-medium">
+                  {currentStage?.status === 'blocked' ? `Etapa "${currentStage.name}" está bloqueada.` : 'Obra requer revisão imediata da equipe.'}
+                </p>
+              </div>
+            </div>
+          ) : nextAction ? (
             <div className="mb-3 flex items-center gap-1.5">
               <div className="h-1 w-1 rounded-full bg-primary shrink-0" />
               <span className="text-[10px] text-primary font-medium truncate">
                 Próximo: {nextAction}
               </span>
             </div>
-          )}
+          ) : null}
 
           {/* Insight + Deadline row */}
           <div className="flex items-center justify-between gap-3">
