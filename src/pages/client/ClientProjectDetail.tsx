@@ -52,7 +52,7 @@ const ClientProjectDetail = () => {
   const project = getStoreProjects().find(p => p.id === id);
 
   const tabParam = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(tabParam || 'documents');
+  const [activeTab, setActiveTab] = useState(tabParam || 'updates');
 
   useEffect(() => {
     if (tabParam) setActiveTab(tabParam);
