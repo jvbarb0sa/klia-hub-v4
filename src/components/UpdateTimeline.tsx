@@ -15,8 +15,8 @@ interface UpdateTimelineProps {
 }
 
 const typeConfig: Record<TimelineEntryType, { icon: typeof MessageSquare; label: string; badge: string; iconBg: string; iconColor: string; badgeBg: string; badgeText: string }> = {
-  update:       { icon: MessageSquare, label: 'Atualizações', badge: 'Atualização', iconBg: 'bg-blue-500/10',    iconColor: 'text-blue-500',    badgeBg: 'bg-blue-500/10',    badgeText: 'text-blue-600' },
-  stage_change: { icon: Layers,        label: 'Etapas',        badge: 'Etapa',        iconBg: 'bg-primary/10',     iconColor: 'text-primary',     badgeBg: 'bg-primary/10',     badgeText: 'text-primary' },
+  update:       { icon: MessageSquare, label: 'Feed',        badge: 'Atualização', iconBg: 'bg-blue-500/10',    iconColor: 'text-blue-500',    badgeBg: 'bg-blue-500/10',    badgeText: 'text-blue-600' },
+  stage_change: { icon: Layers,        label: 'Marcos',      badge: 'Etapa',        iconBg: 'bg-primary/10',     iconColor: 'text-primary',     badgeBg: 'bg-primary/10',     badgeText: 'text-primary' },
   document:     { icon: FileText,      label: 'Documentos',    badge: 'Documento',    iconBg: 'bg-amber-500/10',   iconColor: 'text-amber-500',   badgeBg: 'bg-amber-500/10',   badgeText: 'text-amber-600 dark:text-amber-400' },
   call:         { icon: Phone,         label: 'Chamadas',      badge: 'Chamada',      iconBg: 'bg-violet-500/10',  iconColor: 'text-violet-500',  badgeBg: 'bg-violet-500/10',  badgeText: 'text-violet-600 dark:text-violet-400' },
   checklist:    { icon: CheckSquare,   label: 'Checklist',     badge: 'Checklist',    iconBg: 'bg-emerald-500/10', iconColor: 'text-emerald-500', badgeBg: 'bg-emerald-500/10', badgeText: 'text-emerald-600' },
