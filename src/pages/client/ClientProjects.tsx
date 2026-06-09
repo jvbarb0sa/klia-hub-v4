@@ -9,6 +9,7 @@ import { ClientProjectCompactCard } from '@/components/clients/ClientProjectComp
 import { ClientMiniGantt } from '@/components/clients/ClientMiniGantt';
 import { useCountUp } from '@/hooks/useCountUp';
 import { Briefcase, Search, TrendingUp, Clock, Shield, BarChart3, AlertCircle, ChevronDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { LoadingState } from '@/components/loading/LoadingState';
 
