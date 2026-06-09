@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
-import { endOfWeek, format, isWithinInterval, startOfWeek, subWeeks } from 'date-fns';
+import { endOfWeek, format, isWithinInterval, startOfWeek, subWeeks, startOfMonth, endOfMonth, eachWeekOfInterval } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag, TrendingUp } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag, TrendingUp, Calendar, ChevronDown, MessageSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   useProjectStore,
