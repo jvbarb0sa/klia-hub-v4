@@ -245,10 +245,14 @@ export default function ClientWeeklySummary() {
         <div className="flex items-center gap-2">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 gap-2 text-xs font-medium border-border/60">
-                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-9 gap-2 text-[13px] font-semibold border-slate-400/50 hover:border-slate-500 hover:bg-slate-50 transition-all text-slate-800 shadow-sm"
+              >
+                <Calendar className="h-4 w-4 text-slate-600" />
                 Selecionar Período
-                <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-56 p-2" align="end">
