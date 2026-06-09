@@ -200,7 +200,7 @@ export default function ClientWeeklySummary() {
   ];
 
   return (
-    <div className="p-5 md:p-8 space-y-6 max-w-[1400px] mx-auto">
+    <div className="p-5 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-24 md:pb-8">
       <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
