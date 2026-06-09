@@ -36,15 +36,20 @@ function KpiChip({
   sparkData,
   sparkColor,
   tone,
+  subValue,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   suffix?: string;
   sparkData?: number[];
   sparkColor?: string;
   tone?: 'warning' | 'positive' | 'neutral';
+  subValue?: string;
 }) {
-  const animated = useCountUp(value);
+  const numericValue = typeof value === 'number' ? value : 0;
+  const animated = useCountUp(numericValue);
+  const displayValue = typeof value === 'number' ? animated : value;
+  
   const toneText =
     tone === 'warning' ? 'text-status-warning'
     : tone === 'positive' ? 'text-status-success'
@@ -53,12 +58,19 @@ function KpiChip({
   return (
     <div className="flex items-center justify-between gap-3 px-4 py-3 min-w-0">
       <div className="min-w-0">
-        <p className="text-[11px] font-medium text-muted-foreground">
+        <p className="text-[11px] font-medium text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">
           {label}
         </p>
-        <p className={`mt-1 text-[18px] font-semibold leading-none ${toneText}`}>
-          {animated}<span className="text-[12px] font-medium text-muted-foreground ml-0.5">{suffix || ''}</span>
-        </p>
+        <div className="flex items-baseline gap-1.5 mt-1 overflow-hidden">
+          <p className={`text-[18px] font-semibold leading-none shrink-0 ${toneText}`}>
+            {displayValue}<span className="text-[12px] font-medium text-muted-foreground ml-0.5">{suffix || ''}</span>
+          </p>
+          {subValue && (
+            <span className="text-[10px] text-muted-foreground/60 truncate font-medium">
+              {subValue}
+            </span>
+          )}
+        </div>
       </div>
       {sparkData && sparkData.length >= 2 && (
         <Sparkline
