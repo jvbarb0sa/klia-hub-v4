@@ -245,10 +245,14 @@ export default function ClientWeeklySummary() {
         <div className="flex items-center gap-2">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className="h-9 gap-2 text-xs font-medium border-border/60">
-                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="h-9 gap-2 text-[13px] font-semibold border-slate-400/50 hover:border-slate-500 hover:bg-slate-50 transition-all text-slate-800 shadow-sm"
+              >
+                <Calendar className="h-4 w-4 text-slate-600" />
                 Selecionar Período
-                <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-56 p-2" align="end">
@@ -271,23 +275,24 @@ export default function ClientWeeklySummary() {
             </PopoverContent>
           </Popover>
 
-          <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg border border-border/40">
+          <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-lg border border-slate-300 shadow-sm">
             <button
               type="button"
               onClick={() => setOffset(o => o + 1)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground hover:shadow-sm"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm"
               aria-label="Semana anterior"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-4 w-4" />
             </button>
+            <div className="w-[1px] h-4 bg-slate-300 mx-0.5" />
             <button
               type="button"
               onClick={() => setOffset(o => Math.max(0, o - 1))}
               disabled={offset === 0}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Próxima semana"
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
