@@ -222,22 +222,60 @@ export default function ClientWeeklySummary() {
 
   return (
     <div className="p-5 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-24 md:pb-8">
-      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-4">
+      <motion.div {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between border-b border-border pb-6 gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
             <TrendingUp className="h-3 w-3" />
             <span>{periodLabel}</span>
+            {activityDiff !== 0 && (
+              <span className={cn(
+                "ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold",
+                activityDiff > 0 ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"
+              )}>
+                {activityDiff > 0 ? `+${activityDiff}` : activityDiff} em relação à anterior
+              </span>
+            )}
           </div>
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Resumo semanal</h1>
           <p className="text-[12px] text-muted-foreground">
             {format(start, "dd MMM", { locale: ptBR })} – {format(end, "dd MMM yyyy", { locale: ptBR })} · <span className="tabular-nums text-foreground">{total}</span> {total === 1 ? 'item' : 'itens'} no período
           </p>
         </div>
-        <div className="flex items-center gap-1">
+        
+        <div className="flex items-center gap-2">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className="h-9 gap-2 text-xs font-medium border-border/60">
+                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                Selecionar Período
+                <ChevronDown className="h-3 w-3 text-muted-foreground" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-56 p-2" align="end">
+              <div className="space-y-1">
+                <p className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Semanas Recentes</p>
+                {quickWeeks.map((w) => (
+                  <button
+                    key={w.offset}
+                    onClick={() => setOffset(w.offset)}
+                    className={cn(
+                      "w-full text-left px-2 py-2 rounded-md transition-colors",
+                      offset === w.offset ? "bg-primary/10 text-primary" : "hover:bg-accent"
+                    )}
+                  >
+                    <p className="text-xs font-semibold">{w.label}</p>
+                    <p className="text-[10px] text-muted-foreground">{w.range}</p>
+                  </button>
+                ))}
+              </div>
+            </PopoverContent>
+          </Popover>
+
+          <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-lg border border-border/40">
             <button
               type="button"
               onClick={() => setOffset(o => o + 1)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground hover:shadow-sm"
               aria-label="Semana anterior"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -246,11 +284,12 @@ export default function ClientWeeklySummary() {
               type="button"
               onClick={() => setOffset(o => Math.max(0, o - 1))}
               disabled={offset === 0}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-card hover:text-foreground hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Próxima semana"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
+          </div>
         </div>
       </motion.div>
 
