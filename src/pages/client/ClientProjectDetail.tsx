@@ -171,8 +171,8 @@ const ClientProjectDetail = () => {
                   className={cn(
                     'flex items-center gap-2 h-9 px-3.5 transition-all duration-200 rounded-md whitespace-nowrap min-w-fit border border-transparent outline-none focus-visible:ring-1 focus-visible:ring-primary/20',
                     isActive 
-                      ? 'bg-background text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.05)] border-border/40' 
-                      : 'text-muted-foreground hover:text-foreground hover:bg-background/40'
+                      ? 'bg-background text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.08)] border-border/30' 
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/30'
                   )}
                 >
                   <tab.icon className={cn(
@@ -188,7 +188,7 @@ const ClientProjectDetail = () => {
                       'text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full font-bold px-1.5 transition-colors ml-0.5',
                       isActive 
                         ? 'bg-primary/10 text-primary' 
-                        : 'bg-muted/80 text-muted-foreground/80'
+                        : 'bg-muted/50 text-muted-foreground/70'
                     )}>
                       {tab.count ?? tab.badge}
                     </span>
