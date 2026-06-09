@@ -278,26 +278,36 @@ const ClientProjects = () => {
               className="pl-9 h-11 text-[16px] md:h-9 md:text-[13px] bg-card border-border placeholder:text-muted-foreground"
             />
           </div>
-          <div className="flex flex-wrap sm:flex-nowrap gap-1 p-1 bg-muted border border-border rounded-[6px] sm:w-max">
+          <div className="flex flex-wrap sm:flex-nowrap gap-1.5 p-1 bg-muted/50 border border-border rounded-lg sm:w-max">
             {visibleTabs.map(t => {
               const isActive = tab === t.key;
               const isPendingHot = t.key === 'pending' && tabCounts[t.key] > 0;
+              const isRiskHot = t.key === 'risk' && tabCounts[t.key] > 0;
+              
               return (
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`px-3.5 py-1.5 text-[12px] rounded-[6px] font-medium transition-all whitespace-nowrap active:scale-[0.97] ${
+                  className={`relative px-4 py-2 text-[12px] rounded-md font-semibold transition-all whitespace-nowrap active:scale-[0.97] flex items-center gap-2 ${
                     isActive
-                      ? 'bg-card text-foreground border border-border'
-                      : 'text-muted-foreground hover:text-foreground'
+                      ? 'bg-card text-foreground shadow-sm border border-border/50'
+                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  } ${
+                    (isPendingHot || isRiskHot) && !isActive ? 'ring-1 ring-status-warning/30' : ''
                   }`}
                 >
+                  {t.icon && <t.icon className={cn("h-3.5 w-3.5", (isPendingHot || isRiskHot) ? "text-status-warning" : "")} />}
                   {t.label}
-                  <span className={`ml-1 text-[10px] ${
-                    isPendingHot ? 'text-status-warning' : 'text-muted-foreground'
-                  }`}>
+                  <span className={cn(
+                    "flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold",
+                    isActive ? "bg-muted text-foreground" : 
+                    (isPendingHot || isRiskHot) ? "bg-status-warning/20 text-status-warning" : "bg-muted/50 text-muted-foreground"
+                  )}>
                     {tabCounts[t.key]}
                   </span>
+                  {(isPendingHot || isRiskHot) && !isActive && (
+                    <span className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-status-warning rounded-full border-2 border-background animate-pulse" />
+                  )}
                 </button>
               );
             })}
