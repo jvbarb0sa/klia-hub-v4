@@ -177,9 +177,10 @@ export default function InternalUsers() {
   const bannedCount = users.filter(u => u.status === 'banned').length;
 
   return (
-    <div className="p-5 md:p-8 space-y-5">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div className="flex-shrink-0 px-5 md:px-8 pt-5 pb-4 border-b border-border bg-card space-y-4">
       {/* Dense single-line header */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
         <div className="flex items-baseline gap-4 flex-wrap">
           <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
             Usuários
@@ -262,7 +263,9 @@ export default function InternalUsers() {
           </SelectContent>
         </Select>
       </div>
+      </div>
 
+      <div className="flex-1 overflow-y-auto min-h-0 px-5 md:px-8 py-5 space-y-5">
       {/* Loading skeleton */}
       {isLoading ? (
         <div className="space-y-3">
@@ -434,6 +437,7 @@ export default function InternalUsers() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </div>
     </div>
   );
 }

@@ -421,13 +421,13 @@ export default function InternalAgenda() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
       {/* ═══ HEADER ═══ */}
       <motion.header
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="px-5 md:px-8 pt-4 pb-3 border-b border-border bg-background"
+        className="flex-shrink-0 px-5 md:px-8 pt-4 pb-3 border-b border-border bg-card"
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
           {/* LEFT: Temporal context + navigation */}

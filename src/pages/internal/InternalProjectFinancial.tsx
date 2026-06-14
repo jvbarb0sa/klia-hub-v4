@@ -59,7 +59,8 @@ const InternalProjectFinancial = () => {
   const projectCosts = getProjectCosts(project.id);
 
   return (
-    <div className="p-5 md:p-7 space-y-5">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
       {/* Breadcrumb */}
       <div className="flex items-center gap-3">
         <Link to={`/internal/projects/${id}`} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
@@ -68,7 +69,9 @@ const InternalProjectFinancial = () => {
         <span className="text-[11px] text-muted-foreground/50">•</span>
         <span className="text-[11px] text-muted-foreground">{client?.company || 'Cliente'}</span>
       </div>
+      </div>
 
+      <div className="flex-1 flex flex-col min-h-0 px-5 md:px-7 py-5 space-y-5 overflow-y-auto">
       {isLoading ? (
         <LoadingState variant="financial" audience="internal" />
       ) : (
@@ -154,6 +157,7 @@ const InternalProjectFinancial = () => {
           />
         </>
       )}
+      </div>
     </div>
   );
 };

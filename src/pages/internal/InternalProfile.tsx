@@ -86,8 +86,8 @@ export default function InternalProfile() {
 
   return (
     <>
-      <div className="min-h-full bg-background">
-        <div className="px-4 py-6 md:px-9 md:py-8 pb-24 md:pb-8">
+      <div className="flex flex-col h-full overflow-hidden bg-background">
+        <div className="flex-shrink-0 px-4 md:px-9 pt-6 md:pt-8 pb-0 border-b border-border bg-card">
           {/* Title */}
           <h1 className="text-[22px] md:text-[20px] font-semibold tracking-[-0.01em] text-foreground mb-5">Minha conta</h1>
 
@@ -117,7 +117,7 @@ export default function InternalProfile() {
             </div>
           </div>
 
-          <div className="hidden md:block border-b border-border mb-6">
+          <div className="hidden md:block">
             <div className="flex">
               {tabs.map(tab => (
                 <button
@@ -135,7 +135,9 @@ export default function InternalProfile() {
               ))}
             </div>
           </div>
+        </div>
 
+        <div className="flex-1 overflow-y-auto min-h-0 px-4 py-6 md:px-9 md:py-8 space-y-6 pb-24 md:pb-8">
           {/* ═══ TAB: MINHA CONTA ═══ */}
           {activeTab === 'account' && (
             <div className="space-y-6">

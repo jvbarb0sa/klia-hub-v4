@@ -96,13 +96,17 @@ const InternalDashboard = () => {
   }
 
   return (
-    <div className="p-4 md:p-8 space-y-8 max-w-[1600px] mx-auto pb-24 md:pb-8">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div className="flex-shrink-0 px-4 md:px-8 pt-5 pb-4 border-b border-border bg-card space-y-4">
       <header className="flex flex-col gap-1">
         <h1 className="text-lg font-bold text-foreground leading-tight">Olá, {firstName}</h1>
         <p className="text-[12px] text-muted-foreground uppercase tracking-widest font-medium">
           {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })}
         </p>
       </header>
+      </div>
+
+      <div className="flex-1 flex flex-col min-h-0 px-4 md:px-8 py-5 space-y-8 pb-24 md:pb-8 overflow-y-auto">
 
       {/* 1. Command Strip */}
       <CommandStrip items={data.kpis} />
@@ -135,6 +139,7 @@ const InternalDashboard = () => {
             </div>
           </section>
         </div>
+      </div>
       </div>
     </div>
   );

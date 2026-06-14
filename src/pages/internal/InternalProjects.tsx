@@ -81,23 +81,32 @@ const InternalProjects = () => {
   const riskCount = projects.filter(p => p.status === 'risk').length;
 
   return (
-    <div className="p-5 md:p-7 space-y-4">
-      {/* Header denso single-row */}
-      <div className="flex items-end justify-between gap-4 pb-1">
-        <div className="min-w-0">
-          <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Projetos</h1>
-          <p className="text-[12px] text-muted-foreground mt-0.5">
-            <span className="font-mono-data text-foreground font-semibold">{projects.length}</span> obras
-            {activeOrCooling > 0 && <> · <span className="font-mono-data text-foreground font-semibold">{activeOrCooling}</span> em andamento</>}
-            {riskCount > 0 && <> · <span className="font-mono-data text-status-warning font-semibold">{riskCount}</span> exige{riskCount > 1 ? 'm' : ''} atenção</>}
-          </p>
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      {/* ── Header ──────────────────────────────────────────────────────── */}
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
+        <div className="flex items-start justify-between gap-6 flex-wrap">
+          <div>
+            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
+              Portfólio
+            </p>
+            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
+              Projetos
+            </h1>
+            <p className="text-[12px] text-muted-foreground mt-0.5">
+              <span className="font-mono text-foreground font-semibold">{projects.length}</span> obras
+              {activeOrCooling > 0 && <> · <span className="font-mono text-foreground font-semibold">{activeOrCooling}</span> em andamento</>}
+              {riskCount > 0 && <> · <span className="font-mono text-status-warning font-semibold">{riskCount}</span> exige{riskCount > 1 ? 'm' : ''} atenção</>}
+            </p>
+          </div>
+          <Button className="gap-1.5 h-8 bg-primary hover:bg-primary/90" size="sm" onClick={() => setWizardOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Nova obra</span>
+            <span className="sm:hidden">Nova</span>
+          </Button>
         </div>
-        <Button className="gap-1.5 h-[32px]" size="sm" onClick={() => setWizardOpen(true)}>
-          <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">Nova obra</span>
-          <span className="sm:hidden">Nova</span>
-        </Button>
       </div>
+
+      <div className="flex-1 flex flex-col min-h-0 p-5 md:p-7 space-y-4 overflow-y-auto">
 
       {projects.length === 0 ? (
         <div className="rounded-[6px] border border-border bg-card px-6 py-10 text-center">
@@ -142,10 +151,10 @@ const InternalProjects = () => {
               </div>
 
               {/* Desktop table */}
-              <div className="hidden md:block rounded-[6px] border border-border bg-card overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full">
-                    <thead className="bg-secondary/30">
+              <div className="hidden md:flex flex-col flex-1 rounded-[6px] border border-border bg-card overflow-hidden min-h-0">
+                <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0">
+                  <table className="w-full relative">
+                    <thead className="bg-secondary/30 sticky top-0 z-10">
                       <tr className="border-b border-border">
                         <SortableHead label="Projeto" field="name" />
                         <SortableHead label="Cliente" field="client" />
