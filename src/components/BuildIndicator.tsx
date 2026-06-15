@@ -3,9 +3,10 @@ import { useMemo } from 'react';
 function getBuildEnv(): { mode: 'preview' | 'published'; label: string } {
   const host = typeof window !== 'undefined' ? window.location.hostname : '';
   const isPreview = host.includes('id-preview') || host.includes('localhost') || host.includes('127.0.0.1');
+  const version = import.meta.env.VITE_APP_VERSION || "1.5.0";
   return isPreview
     ? { mode: 'preview', label: 'Preview' }
-    : { mode: 'published', label: 'Publicado' };
+    : { mode: 'published', label: `KLIA v${version}` };
 }
 
 export function BuildIndicator() {
