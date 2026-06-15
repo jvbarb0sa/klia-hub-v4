@@ -2481,5 +2481,4 @@ export default function InternalSocialHub() {
       </Dialog>
     </div>
   );
-  </div>
 }
