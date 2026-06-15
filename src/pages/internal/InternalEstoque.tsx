@@ -114,35 +114,69 @@ function StatusPill({ variant, label }: { variant: string; label: string }) {
   );
 }
 
+const LIFECYCLE_NODE_STYLES = {
+  info: 'border-status-info/20 bg-status-info/5 hover:bg-status-info/10 hover:border-status-info/40 hover:shadow-sm hover:shadow-status-info/10',
+  cooling: 'border-status-cooling/20 bg-status-cooling/5 hover:bg-status-cooling/10 hover:border-status-cooling/40 hover:shadow-sm hover:shadow-status-cooling/10',
+  success: 'border-status-success/20 bg-status-success/5 hover:bg-status-success/10 hover:border-status-success/40 hover:shadow-sm hover:shadow-status-success/10',
+  muted: 'border-muted/20 bg-muted/5 hover:bg-muted/10 hover:border-muted/40 hover:shadow-sm hover:shadow-muted/10',
+};
+
+const LIFECYCLE_NODE_GLOW = {
+  info: 'bg-status-info',
+  cooling: 'bg-status-cooling',
+  success: 'bg-status-success',
+  muted: 'bg-muted',
+};
+
 // ─── Lifecycle diagram ───────────────────────────────────────────────────────
 function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empenhado: number; consumido: number } }) {
   const nodes = [
-    { icon: Truck,      label: "A caminho",  sub: "comprado, aguardando", val: tot.aCaminho,    accent: "text-status-info" },
-    { icon: Package,    label: "Em estoque", sub: "saldo físico na obra", val: tot.saldoFisico, accent: "text-status-cooling" },
-    { icon: Boxes,      label: "Empenhado",  sub: "reservado a um quadro", val: tot.empenhado,  accent: "text-status-success" },
-    { icon: CheckCheck, label: "Consumido",  sub: "baixado na produção",  val: tot.consumido,   accent: "text-muted-foreground" },
+    { icon: Truck,      label: "A caminho",  sub: "comprado, aguardando", val: tot.aCaminho,    accent: "text-status-info", theme: "info" as const },
+    { icon: Package,    label: "Em estoque", sub: "saldo físico na obra", val: tot.saldoFisico, accent: "text-status-cooling", theme: "cooling" as const },
+    { icon: Boxes,      label: "Empenhado",  sub: "reservado a um quadro", val: tot.empenhado,  accent: "text-status-success", theme: "success" as const },
+    { icon: CheckCheck, label: "Consumido",  sub: "baixado na produção",  val: tot.consumido,   accent: "text-muted-foreground", theme: "muted" as const },
   ];
   const verbs = ["Receber", "Empenhar", "Consumir"];
   return (
-    <div className="flex items-center gap-0 mb-4 flex-wrap">
-      {nodes.map((n, i) => (
-        <div key={n.label} className="flex items-center">
-          <div className="flex flex-col gap-0.5 px-5 py-3 rounded-[6px] border border-border bg-card">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-              <n.icon className={cn("h-4 w-4", n.accent)} />
-              {n.label}
+    <div className="mb-6 flex overflow-x-auto pb-4 pt-2 -mx-5 px-5 md:-mx-7 md:px-7 hide-scrollbar">
+      <div className="flex items-center min-w-max gap-3">
+        {nodes.map((n, i) => (
+          <div key={n.label} className="flex items-center gap-3">
+            <div className={cn(
+              "group relative flex flex-col justify-center px-5 py-4 rounded-[14px] border transition-all duration-300 cursor-default overflow-hidden w-[210px] h-[100px]", 
+              LIFECYCLE_NODE_STYLES[n.theme]
+            )}>
+              {/* Glow decorativo suave */}
+              <div className={cn(
+                "absolute -right-6 -top-6 w-24 h-24 rounded-full blur-2xl opacity-10 pointer-events-none transition-opacity duration-300 group-hover:opacity-30",
+                LIFECYCLE_NODE_GLOW[n.theme]
+              )} />
+              
+              <div className="relative z-10 flex flex-col gap-0.5">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <div className="p-1 rounded-md bg-background/60 backdrop-blur-sm border border-border/60">
+                    <n.icon className={cn("h-3.5 w-3.5", n.accent)} />
+                  </div>
+                  <span className="text-[11px] font-bold tracking-wider text-foreground uppercase">{n.label}</span>
+                </div>
+                <div className="flex items-end gap-2">
+                  <p className={cn("font-mono text-[28px] leading-none font-semibold tabular-nums tracking-tight", n.accent)}>{n.val}</p>
+                </div>
+                <p className="text-[10px] font-medium text-muted-foreground/80 mt-1">{n.sub}</p>
+              </div>
             </div>
-            <p className={cn("font-mono text-[22px] font-semibold tabular-nums", n.accent)}>{n.val}</p>
-            <p className="text-[10px] text-muted-foreground">{n.sub}</p>
+
+            {i < verbs.length && (
+              <div className="flex flex-col items-center justify-center w-14 gap-1.5 text-muted-foreground/60">
+                <span className="text-[9px] font-bold uppercase tracking-[0.15em] opacity-80">{verbs[i]}</span>
+                <div className="flex items-center justify-center p-1.5 rounded-full bg-muted/20 border border-border/40">
+                  <ArrowRight className="h-4 w-4 text-muted-foreground/70" />
+                </div>
+              </div>
+            )}
           </div>
-          {i < verbs.length && (
-            <div className="flex flex-col items-center px-3 text-muted-foreground gap-0.5">
-              <span className="text-[9.5px] font-medium text-muted-foreground">{verbs[i]}</span>
-              <ArrowRight className="h-4 w-4" />
-            </div>
-          )}
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
