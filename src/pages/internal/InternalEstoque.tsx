@@ -114,35 +114,112 @@ function StatusPill({ variant, label }: { variant: string; label: string }) {
   );
 }
 
-// ─── Lifecycle diagram ───────────────────────────────────────────────────────
+// ─── Lifecycle diagram (Premium) ─────────────────────────────────────────────
+
+const LIFECYCLE_NODES = [
+  {
+    icon: Truck, label: "A caminho", sub: "comprado, aguardando",
+    accent: "text-status-info",
+    iconBg: "bg-[hsl(212,80%,42%)]/10 dark:bg-[hsl(212,74%,60%)]/12",
+    iconColor: "text-[hsl(212,80%,42%)] dark:text-[hsl(212,74%,60%)]",
+    ringColor: "ring-[hsl(212,80%,42%)]/15 dark:ring-[hsl(212,74%,60%)]/15",
+    glowColor: "shadow-[0_0_20px_-4px_hsl(212,80%,42%,0.12)]",
+  },
+  {
+    icon: Package, label: "Em estoque", sub: "saldo físico na obra",
+    accent: "text-status-cooling",
+    iconBg: "bg-[hsl(36,58%,38%)]/10 dark:bg-[hsl(38,70%,62%)]/12",
+    iconColor: "text-[hsl(36,58%,38%)] dark:text-[hsl(38,70%,62%)]",
+    ringColor: "ring-[hsl(36,58%,38%)]/15 dark:ring-[hsl(38,70%,62%)]/15",
+    glowColor: "shadow-[0_0_20px_-4px_hsl(36,58%,38%,0.12)]",
+  },
+  {
+    icon: Boxes, label: "Empenhado", sub: "reservado a um quadro",
+    accent: "text-status-success",
+    iconBg: "bg-[hsl(158,48%,28%)]/10 dark:bg-[hsl(152,46%,52%)]/12",
+    iconColor: "text-[hsl(158,48%,28%)] dark:text-[hsl(152,46%,52%)]",
+    ringColor: "ring-[hsl(158,48%,28%)]/15 dark:ring-[hsl(152,46%,52%)]/15",
+    glowColor: "shadow-[0_0_20px_-4px_hsl(158,48%,28%,0.12)]",
+  },
+  {
+    icon: CheckCheck, label: "Consumido", sub: "baixado na produção",
+    accent: "text-muted-foreground",
+    iconBg: "bg-muted/60 dark:bg-muted/40",
+    iconColor: "text-muted-foreground",
+    ringColor: "ring-border/30",
+    glowColor: "",
+  },
+] as const;
+
+const LIFECYCLE_VERBS = ["Receber", "Empenhar", "Consumir"] as const;
+
 function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empenhado: number; consumido: number } }) {
-  const nodes = [
-    { icon: Truck,      label: "A caminho",  sub: "comprado, aguardando", val: tot.aCaminho,    accent: "text-status-info" },
-    { icon: Package,    label: "Em estoque", sub: "saldo físico na obra", val: tot.saldoFisico, accent: "text-status-cooling"  },
-    { icon: Boxes,      label: "Empenhado",  sub: "reservado a um quadro", val: tot.empenhado,  accent: "text-status-success" },
-    { icon: CheckCheck, label: "Consumido",  sub: "baixado na produção",  val: tot.consumido,   accent: "text-muted-foreground"   },
-  ];
-  const verbs = ["Receber", "Empenhar", "Consumir"];
+  const values = [tot.aCaminho, tot.saldoFisico, tot.empenhado, tot.consumido];
+  const total = Math.max(1, values.reduce((a, b) => a + b, 0));
+
   return (
-    <div className="flex items-center gap-0 mb-4 flex-wrap">
-      {nodes.map((n, i) => (
-        <div key={n.label} className="flex items-center">
-          <div className="flex flex-col gap-0.5 px-5 py-3 rounded-md border border-border bg-card">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-              <n.icon className={cn("h-4 w-4", n.accent)} />
-              {n.label}
+    <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr] items-stretch gap-0 mb-6">
+      {LIFECYCLE_NODES.map((n, i) => {
+        const val = values[i];
+        const pct = Math.round((val / total) * 100);
+        return (
+          <div key={n.label} className="contents">
+            {/* Card */}
+            <div className={cn(
+              "group relative flex flex-col justify-between rounded-[10px] border border-border/80 bg-card p-4 min-h-[120px]",
+              "transition-all duration-200 ease-out",
+              "hover:border-border hover:shadow-lg hover:-translate-y-0.5",
+              n.glowColor,
+            )}>
+              {/* Icon + label row */}
+              <div className="flex items-center gap-2.5">
+                <div className={cn(
+                  "flex items-center justify-center w-8 h-8 rounded-[8px] ring-1 transition-transform duration-200 group-hover:scale-105",
+                  n.iconBg, n.ringColor,
+                )}>
+                  <n.icon className={cn("h-4 w-4", n.iconColor)} />
+                </div>
+                <span className="text-[12px] font-semibold text-foreground tracking-tight">{n.label}</span>
+              </div>
+
+              {/* Value */}
+              <div className="mt-3">
+                <p className={cn("font-mono text-[28px] font-bold tabular-nums leading-none tracking-tight", n.accent)}>
+                  {val.toLocaleString("pt-BR")}
+                </p>
+                <p className="text-[11px] text-muted-foreground/70 mt-1.5">{n.sub}</p>
+              </div>
+
+              {/* Mini progress bar */}
+              <div className="mt-3 flex items-center gap-2">
+                <div className="flex-1 h-[3px] bg-border/30 rounded-full overflow-hidden">
+                  <div
+                    className={cn("h-full rounded-full transition-all duration-500 ease-out", i === 3 ? "bg-muted-foreground/40" : "")}
+                    style={{
+                      width: `${pct}%`,
+                      background: i === 0 ? "hsl(212 80% 42%)" : i === 1 ? "hsl(36 58% 38%)" : i === 2 ? "hsl(158 48% 28%)" : undefined,
+                    }}
+                  />
+                </div>
+                <span className="text-[10px] font-mono text-muted-foreground/50 tabular-nums">{pct}%</span>
+              </div>
             </div>
-            <p className={cn("font-mono text-[22px] font-semibold tabular-nums", n.accent)}>{n.val}</p>
-            <p className="text-[10px] text-muted-foreground">{n.sub}</p>
+
+            {/* Connector arrow */}
+            {i < LIFECYCLE_VERBS.length && (
+              <div className="flex flex-col items-center justify-center px-2 gap-1 self-center">
+                <span className="text-[9px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/45 whitespace-nowrap">
+                  {LIFECYCLE_VERBS[i]}
+                </span>
+                <div className="flex items-center text-muted-foreground/25">
+                  <div className="w-4 h-px bg-current" />
+                  <ArrowRight className="h-3.5 w-3.5 -ml-0.5" />
+                </div>
+              </div>
+            )}
           </div>
-          {i < verbs.length && (
-            <div className="flex flex-col items-center px-3 text-muted-foreground/40 gap-0.5">
-              <span className="text-[9.5px] font-medium text-muted-foreground/50">{verbs[i]}</span>
-              <ArrowRight className="h-4 w-4" />
-            </div>
-          )}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
@@ -327,45 +404,61 @@ export default function InternalEstoque() {
   return (
     <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
-        <div className="flex items-start justify-between gap-6 flex-wrap">
-          <div>
-            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
-              Ledger Físico · {OBRA_META.codigo} · {OBRA_META.cliente}
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-5 border-b border-border/60 bg-card">
+        {/* Breadcrumb row */}
+        <div className="flex items-center justify-between gap-6 flex-wrap">
+          <div className="space-y-1">
+            <p className="flex items-center gap-1.5 font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground/60 uppercase">
+              <span className="inline-flex items-center justify-center w-4 h-4 rounded bg-primary/10 text-primary">
+                <Package className="h-2.5 w-2.5" />
+              </span>
+              {OBRA_META.codigo} · {OBRA_META.cliente}
             </p>
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
-              Estoque & Ciclo de Material
+            <h1 className="page-title">
+              Estoque &amp; Ciclo de Material
             </h1>
-            <p className="text-[12px] text-muted-foreground mt-0.5">
-              Um saldo por código, no escopo da obra. O material percorre A caminho → Em estoque → Empenhado → Consumido.
+            <p className="page-subtitle max-w-lg">
+              Um saldo por código, no escopo da obra. O material percorre <span className="text-foreground/80 font-medium">A caminho → Em estoque → Empenhado → Consumido</span>.
             </p>
           </div>
-          <div className="flex items-stretch gap-0 flex-shrink-0">
+
+          {/* Summary stats */}
+          <div className="flex items-stretch gap-3 flex-shrink-0">
             {[
-              { label: "Em estoque", value: tot.saldoFisico + " un" },
-              { label: "Livre",      value: tot.livre + " un" },
-              { label: "A receber",  value: tot.aCaminho + " un", risk: tot.aCaminho > 0 },
+              { label: "Em estoque", value: tot.saldoFisico, icon: Package, color: "text-status-cooling", bg: "bg-[hsl(36,58%,38%)]/8 dark:bg-[hsl(38,70%,62%)]/10" },
+              { label: "Livre",      value: tot.livre,       icon: Boxes,   color: "text-status-success", bg: "bg-[hsl(158,48%,28%)]/8 dark:bg-[hsl(152,46%,52%)]/10" },
+              { label: "A receber",  value: tot.aCaminho,    icon: Truck,   color: tot.aCaminho > 0 ? "text-status-info" : "text-muted-foreground", bg: "bg-[hsl(212,80%,42%)]/8 dark:bg-[hsl(212,74%,60%)]/10" },
             ].map((k, i) => (
-              <div key={i} className="px-5 border-l border-border/60 first:pl-0 first:border-l-0">
-                <p className="text-[10.5px] font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">{k.label}</p>
-                <p className={cn("font-mono text-[20px] font-medium tabular-nums mt-0.5", k.risk ? "text-status-cooling" : "text-foreground")}>{k.value}</p>
+              <div key={i} className="flex items-center gap-3 px-4 py-2.5 rounded-[8px] border border-border/50 bg-card min-w-[120px]">
+                <div className={cn("flex items-center justify-center w-7 h-7 rounded-[6px]", k.bg)}>
+                  <k.icon className={cn("h-3.5 w-3.5", k.color)} />
+                </div>
+                <div>
+                  <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/60 whitespace-nowrap">{k.label}</p>
+                  <p className={cn("font-mono text-[18px] font-bold tabular-nums leading-tight", k.color)}>
+                    {k.value.toLocaleString("pt-BR")}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
         </div>
 
+        {/* Search + alert */}
         <div className="flex items-center gap-3 mt-4">
-          <div className="relative w-72">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50 pointer-events-none" />
+          <div className="relative w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/40 pointer-events-none" />
             <input type="search" placeholder="Buscar código, componente, fabricante…"
               value={query} onChange={e => setQuery(e.target.value)}
-              className="w-full h-8 pl-8 pr-3 text-[12.5px] border border-input rounded bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary" />
+              className="w-full h-9 pl-9 pr-3 text-[12.5px] border border-border/60 rounded-[8px] bg-background text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all" />
           </div>
           {aReceber > 0 && (
-            <span className="flex items-center gap-1.5 text-[11.5px] text-status-cooling font-medium">
-              <Truck className="h-3.5 w-3.5" />
-              {aReceber} {aReceber === 1 ? "código" : "códigos"} aguardando recebimento
-            </span>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-[6px] bg-status-info/8 border border-status-info/15">
+              <Truck className="h-3.5 w-3.5 text-status-info" />
+              <span className="text-[11.5px] text-status-info font-medium">
+                {aReceber} {aReceber === 1 ? "código" : "códigos"} aguardando recebimento
+              </span>
+            </div>
           )}
         </div>
       </div>
