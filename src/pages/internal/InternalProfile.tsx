@@ -105,7 +105,7 @@ export default function InternalProfile() {
 
       {/* ── Content Area ── */}
       <div className="flex-1 overflow-y-auto bg-background/50">
-        <div className="max-w-4xl mx-auto px-4 py-6 md:px-8 md:py-10 pb-24 md:pb-12">
+        <div className="w-full px-4 py-6 md:px-8 md:py-10 pb-24 md:pb-12">
           {/* Header Mobile Title */}
           <div className="md:hidden mb-6">
             <h2 className="text-xl font-bold text-foreground">
