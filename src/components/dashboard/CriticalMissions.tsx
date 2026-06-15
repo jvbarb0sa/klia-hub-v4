@@ -4,8 +4,8 @@ import { OperationalSignal, CATEGORY_LABEL } from '@/lib/operationalSignals';
 import { ArrowRight, AlertCircle, AlertTriangle } from 'lucide-react';
 
 const SEVERITY_STYLE = {
-  critical: 'border-destructive/20 bg-destructive/[0.02] hover:bg-destructive/[0.05] hover:border-destructive/40 hover:shadow-sm hover:shadow-destructive/10',
-  attention: 'border-status-warning/20 bg-status-warning/[0.02] hover:bg-status-warning/[0.05] hover:border-status-warning/40 hover:shadow-sm hover:shadow-status-warning/10',
+  critical: 'border-destructive/20 bg-destructive/5 hover:bg-destructive/10 hover:border-destructive/40 hover:shadow-sm hover:shadow-destructive/10',
+  attention: 'border-status-warning/20 bg-status-warning/5 hover:bg-status-warning/10 hover:border-status-warning/40 hover:shadow-sm hover:shadow-status-warning/10',
 };
 
 const SEVERITY_ICON = {
@@ -43,7 +43,7 @@ export function CriticalMissions({ missions }: { missions: OperationalSignal[] }
           >
             {/* Glow decorativo suave */}
             <div className={cn(
-              "absolute -right-10 -top-10 w-32 h-32 rounded-full blur-[40px] opacity-10 pointer-events-none transition-opacity duration-300 group-hover:opacity-30",
+              "absolute -right-10 -top-10 w-32 h-32 rounded-full blur-2xl opacity-10 pointer-events-none transition-opacity duration-300 group-hover:opacity-30",
               mission.severity === 'critical' ? 'bg-destructive' : 'bg-status-warning'
             )} />
 
