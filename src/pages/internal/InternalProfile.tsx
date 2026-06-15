@@ -7,12 +7,11 @@ import AccountTab from '@/components/settings/AccountTab';
 import PreferencesTab from '@/components/settings/PreferencesTab';
 import SecurityTab from '@/components/settings/SecurityTab';
 import TeamTab from '@/components/settings/TeamTab';
-import BillingTab from '@/components/settings/BillingTab';
 import ApiTab from '@/components/settings/ApiTab';
 import AuditTab from '@/components/compliance/AuditTab';
 import IntegrationsTab from '@/components/settings/IntegrationsTab';
 
-type TabKey = 'account' | 'preferences' | 'security' | 'team' | 'billing' | 'compliance' | 'api' | 'integrations';
+type TabKey = 'account' | 'preferences' | 'security' | 'team' | 'compliance' | 'api' | 'integrations';
 
 export default function InternalProfile() {
   const [activeTab, setActiveTab] = useState<TabKey>('account');
@@ -22,7 +21,6 @@ export default function InternalProfile() {
     { key: 'preferences' as TabKey, label: 'Preferências', icon: Settings },
     { key: 'security' as TabKey, label: 'Segurança & 2FA', icon: Shield },
     { key: 'team' as TabKey, label: 'Equipe', icon: Users },
-    { key: 'billing' as TabKey, label: 'Assinatura', icon: CreditCard },
     { key: 'api' as TabKey, label: 'Desenvolvedores', icon: Code },
     { key: 'compliance' as TabKey, label: 'Auditoria', icon: Activity },
     { key: 'integrations' as TabKey, label: 'Integrações', icon: Plug },
@@ -34,7 +32,6 @@ export default function InternalProfile() {
       case 'preferences': return <PreferencesTab />;
       case 'security': return <SecurityTab />;
       case 'team': return <TeamTab />;
-      case 'billing': return <BillingTab />;
       case 'api': return <ApiTab />;
       case 'compliance': return <AuditTab />;
       case 'integrations': return <IntegrationsTab />;
