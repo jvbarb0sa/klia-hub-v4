@@ -49,7 +49,7 @@ const InternalTeam = () => {
     return stored === 'grid' ? 'grid' : 'list';
   });
   useEffect(() => {
-    try { window.localStorage.setItem('team:viewMode', viewMode); } catch {}
+    try { window.localStorage.setItem('team:viewMode', viewMode); } catch (e) { console.warn(e); }
   }, [viewMode]);
   const hasFilters = search.trim().length > 0 || roleFilter !== null;
   const clearFilters = () => { setSearch(''); setRoleFilter(null); };
@@ -313,6 +313,7 @@ const InternalTeam = () => {
           onAction={() => setOpen(true)}
         />
       )}
+      </div>
 
       {/* Spotlight Drawer */}
       <TeamSpotlightDialog

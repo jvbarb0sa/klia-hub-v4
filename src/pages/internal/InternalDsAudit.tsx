@@ -55,6 +55,7 @@ export default function InternalDsAudit() {
       <DialogsSection />
       <StatusSection />
       <TokensSection />
+      </div>
     </div>
   );
 }
@@ -449,5 +450,4 @@ function TokensSection() {
       </div>
     </Section>
   );
-  </div>
 }

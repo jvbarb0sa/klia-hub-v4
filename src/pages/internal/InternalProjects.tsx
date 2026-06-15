@@ -183,6 +183,7 @@ const InternalProjects = () => {
           )}
         </>
       )}
+      </div>
 
       <CreateProjectWizard open={wizardOpen} onOpenChange={setWizardOpen} clients={clients} existingProjects={projects} />
       <EditProjectDialog project={editingProject} clients={clients} open={!!editingProject} onOpenChange={open => { if (!open) setEditingProject(null); }} />
