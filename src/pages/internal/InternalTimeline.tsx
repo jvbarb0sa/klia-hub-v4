@@ -66,8 +66,9 @@ const InternalTimeline = () => {
   }
 
   return (
-    <div className="p-5 md:p-8 space-y-5">
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div className="flex-shrink-0 px-5 md:px-8 pt-5 pb-4 border-b border-border bg-card space-y-4">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
         <div className="flex items-baseline gap-4 flex-wrap">
           <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
             Atualizações
@@ -88,12 +89,17 @@ const InternalTimeline = () => {
         </div>
         <div className="self-start md:self-auto">{filterSelect}</div>
       </div>
+      </div>
 
-      <GanttChart
-        projects={filteredProjects}
-        basePath="/internal/projects"
-        hideHeader
-      />
+      <div className="flex-1 flex flex-col px-5 md:px-8 py-5 min-h-0">
+        <div className="flex-1 overflow-hidden rounded-[6px] border border-border bg-card">
+          <GanttChart
+            projects={filteredProjects}
+            basePath="/internal/projects"
+            hideHeader
+          />
+        </div>
+      </div>
     </div>
   );
 };

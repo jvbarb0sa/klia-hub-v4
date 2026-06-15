@@ -35,10 +35,10 @@ const operacaoItems = [
 ];
 
 const suprimentosItems = [
-  { title: 'Materiais', url: '/internal/materials', icon: PackageSearch, comingSoon: true },
-  { title: 'Compras', url: '/internal/purchases', icon: ShoppingCart, comingSoon: true },
-  { title: 'Estoque', url: '/internal/inventory', icon: Boxes, comingSoon: true },
-  { title: 'Importar proposta', url: '/internal/proposals/import', icon: FileInput, comingSoon: true },
+  { title: 'Materiais', url: '/internal/materials', icon: PackageSearch },
+  { title: 'Compras', url: '/internal/purchases', icon: ShoppingCart },
+  { title: 'Estoque', url: '/internal/estoque', icon: Boxes },
+  { title: 'Importar proposta', url: '/internal/importar', icon: FileInput },
 ];
 
 const comunicacaoItems = [
@@ -390,7 +390,7 @@ export default function InternalLayout() {
 
   return (
     <SidebarProvider>
-        <div className="h-screen flex w-full overflow-hidden">
+        <div className="h-[100dvh] flex w-full overflow-hidden">
         <InternalSidebar />
         <div className="flex-1 flex flex-col min-w-0">
           <InternalMobileHeader />
@@ -400,7 +400,7 @@ export default function InternalLayout() {
               <Outlet />
             </main>
           ) : (
-            <main className="flex-1 overflow-auto relative pb-20 md:pb-0">
+            <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative pb-20 md:pb-0">
               <PageTransition key={location.pathname}>
                 <Outlet />
               </PageTransition>

@@ -156,8 +156,9 @@ const InternalAnalytics = () => {
   }
 
   return (
-    <div className="p-5 md:p-7 space-y-6">
-      <div className="flex items-end justify-between border-b border-border pb-3 gap-4 flex-wrap">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-4">
+      <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Análises</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
@@ -178,7 +179,9 @@ const InternalAnalytics = () => {
           </SelectContent>
         </Select>
       </div>
+      </div>
 
+      <div className="flex-1 flex flex-col min-h-0 px-5 md:px-7 py-5 space-y-5 overflow-y-auto">
       {/* Period presets + custom date */}
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground mr-1">Período</span>
@@ -455,6 +458,7 @@ const InternalAnalytics = () => {
           </div>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 };

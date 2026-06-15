@@ -190,7 +190,8 @@ const InternalCosts = () => {
   }), [insights.pendingAmount, insights.overBudgetProjects, costs]);
 
   return (
-    <div className="p-5 md:p-7 space-y-5">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-4">
       <div className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">Custos e compras</h1>
@@ -231,8 +232,9 @@ const InternalCosts = () => {
           </DropdownMenu>
         )}
       </div>
+      </div>
 
-
+      <div className="flex-1 flex flex-col min-h-0 px-5 md:px-7 py-5 space-y-6 overflow-y-auto">
       {/* Hero Panel */}
       {costs.length > 0 && (
         <CostHeroPanel
@@ -383,6 +385,7 @@ const InternalCosts = () => {
       )}
 
       <EditCostDialog cost={editingCost} open={!!editingCost} onOpenChange={(open) => !open && setEditingCost(null)} />
+      </div>
     </div>
   );
 };

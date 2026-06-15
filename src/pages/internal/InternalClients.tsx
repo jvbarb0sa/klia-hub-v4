@@ -419,9 +419,10 @@ export default function InternalClients() {
   ];
 
   return (
-    <div className="p-5 md:p-7 space-y-6">
-      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
-        <div>
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-4">
+        <motion.div {...fadeUp} className="flex items-end justify-between">
+          <div>
           <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Empresas</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
             <span className="tabular-nums text-foreground">{clients.length}</span> empresas
@@ -482,7 +483,9 @@ export default function InternalClients() {
           })}
         </div>
       </div>
+      </div>
 
+      <div className="flex-1 flex flex-col min-h-0 px-5 md:px-7 py-5 space-y-6 overflow-y-auto md:overflow-hidden">
       {/* Mobile: Cards */}
       {isMobile ? (
         <div className="space-y-3">
@@ -551,10 +554,11 @@ export default function InternalClients() {
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, delay: 0.2 }}
-          className="border border-border rounded-[6px] bg-card"
+          className="hidden md:flex flex-col flex-1 border border-border rounded-[6px] bg-card overflow-hidden min-h-0"
         >
-          <Table>
-            <TableHeader>
+          <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0">
+          <Table className="relative">
+            <TableHeader className="bg-secondary/30 sticky top-0 z-10 shadow-[0_1px_0_0_hsl(var(--border))]">
               <TableRow>
                 <TableHead>
                   <button onClick={() => toggleSort('company')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
@@ -638,6 +642,7 @@ export default function InternalClients() {
               ))}
             </TableBody>
           </Table>
+          </div>
         </motion.div>
       )}
 
@@ -763,6 +768,7 @@ export default function InternalClients() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      </div>
     </div>
   );
 }

@@ -89,7 +89,8 @@ const InternalProjectDetail = () => {
   const hasFinancialAlert = blocksProduction || blocksDelivery || overdueCount > 0;
 
   return (
-    <div className="p-8">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div className="flex-shrink-0 px-5 md:px-8 pt-5 pb-4 border-b border-border bg-card">
       {/* Header */}
       {(() => {
         const daysToDeadline = differenceInDays(new Date(project.deadline), new Date());
@@ -132,7 +133,9 @@ const InternalProjectDetail = () => {
           </div>
         );
       })()}
+      </div>
 
+      <div className="flex-1 overflow-y-auto min-h-0 px-5 md:px-8 py-5 space-y-6 pb-24 md:pb-8">
       {/* Meta cards (essenciais) */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6">
         <MetaCard icon={User} label="Cliente" value={client?.company || '-'} subtitle={client?.cnpj} />
@@ -242,6 +245,7 @@ const InternalProjectDetail = () => {
         onOpenChange={setUploadOpen}
         projectId={project.id}
       />
+      </div>
     </div>
   );
 };

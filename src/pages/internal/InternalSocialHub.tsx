@@ -1348,9 +1348,10 @@ export default function InternalSocialHub() {
   if (!hasAccess) return <RestrictedSocialHub currentEmail={user?.email} />;
 
   return (
-    <div ref={pageRef} className="space-y-5 p-5 md:p-8">
-      {/* Dense single-line header (edge-to-edge, no hero/badges) */}
-      <header data-gsap="hub-hero" className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div ref={pageRef} className="flex-1 overflow-y-auto min-h-0 space-y-5 p-5 md:p-8">
+        {/* Dense single-line header (edge-to-edge, no hero/badges) */}
+        <header data-gsap="hub-hero" className="flex flex-col md:flex-row md:items-end md:justify-between gap-3 pb-4 border-b border-border">
         <div className="flex items-baseline gap-4 flex-wrap">
           <h1 className="text-foreground" style={{ fontSize: 15, fontWeight: 600, letterSpacing: '-0.01em' }}>
             Social Hub
@@ -2480,4 +2481,5 @@ export default function InternalSocialHub() {
       </Dialog>
     </div>
   );
+  </div>
 }

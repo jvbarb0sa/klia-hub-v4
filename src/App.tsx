@@ -44,6 +44,10 @@ const InternalProjectFinancial = lazy(() => import("./pages/internal/InternalPro
 const InternalAgenda = lazy(() => import("./pages/internal/InternalAgenda"));
 const InternalDsAudit = lazy(() => import("./pages/internal/InternalDsAudit"));
 const InternalComingSoon = lazy(() => import("./pages/internal/InternalComingSoon"));
+const InternalMaterials = lazy(() => import("./pages/internal/InternalMaterials"));
+const InternalPurchases = lazy(() => import("./pages/internal/InternalPurchases"));
+const InternalEstoque = lazy(() => import("./pages/internal/InternalEstoque"));
+const InternalImportar = lazy(() => import("./pages/internal/InternalImportar"));
 const InternalSignals = lazy(() => import("./pages/internal/InternalSignals"));
 const ClientProjects = lazy(() => import("./pages/client/ClientProjects"));
 const ClientProjectDetail = lazy(() => import("./pages/client/ClientProjectDetail"));
@@ -114,8 +118,10 @@ const App = () => (
                   <Route path="signals" element={<InternalSignals />} />
                   <Route path="proposals" element={<InternalComingSoon />} />
                   <Route path="project-reader" element={<InternalComingSoon />} />
-                  <Route path="materials" element={<InternalComingSoon />} />
-                  <Route path="purchases" element={<InternalComingSoon />} />
+                  <Route path="materials" element={<InternalMaterials />} />
+                  <Route path="purchases" element={<InternalPurchases />} />
+                  <Route path="estoque" element={<InternalEstoque />} />
+                  <Route path="importar" element={<InternalImportar />} />
                   <Route path="inventory" element={<InternalComingSoon />} />
                   <Route path="proposals/import" element={<InternalComingSoon />} />
                 </Route>

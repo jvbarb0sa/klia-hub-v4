@@ -40,9 +40,10 @@ import {
  */
 export default function InternalDsAudit() {
   return (
-    <div className="px-6 py-6 space-y-8 max-w-[1280px]">
-      <header className="space-y-1">
-        <h1 className="page-title">Auditoria do Design System</h1>
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      <div className="flex-1 overflow-y-auto min-h-0 px-6 py-6 space-y-8 max-w-[1280px]">
+        <header className="space-y-1">
+          <h1 className="page-title">Auditoria do Design System</h1>
         <p className="page-subtitle">
           Amostras canônicas para comparar contra qualquer tela do produto. Tokens, componentes e estados.
         </p>
@@ -448,4 +449,5 @@ function TokensSection() {
       </div>
     </Section>
   );
+  </div>
 }

@@ -100,9 +100,9 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
   };
 
   return (
-    <div>
+    <div className="h-full flex flex-col min-h-0">
       {!hideHeader && (
-        <div className="mb-8 flex items-start justify-between gap-4">
+        <div className="mb-8 flex items-start justify-between gap-4 shrink-0">
           <div>
             <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">{title}</h1>
             <p className="text-sm text-muted-foreground mt-1">{subtitle}</p>
@@ -111,8 +111,8 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
         </div>
       )}
 
-      <div className="panel overflow-x-auto overflow-y-visible">
-        <div className="min-w-[900px]">
+      <div className="panel flex-1 overflow-x-auto overflow-y-auto min-h-0">
+        <div className="min-w-[900px] flex flex-col min-h-full">
           {/* Header */}
           <div className="border-b border-border sticky top-0 z-10 bg-card">
             {/* Year row */}
@@ -360,7 +360,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
       </div>
 
       {/* Legend */}
-      <div className="flex items-center flex-wrap gap-x-5 gap-y-2 mt-4 px-1">
+      <div className="flex items-center flex-wrap gap-x-5 gap-y-2 mt-4 px-1 shrink-0">
         {[
           { label: 'Concluído', className: 'bg-status-active' },
           { label: 'Em andamento', className: 'bg-primary' },

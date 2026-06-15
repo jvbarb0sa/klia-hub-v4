@@ -132,37 +132,43 @@ const InternalTeam = () => {
   const spotlightStages = spotlightMember ? (memberStagesMap[spotlightMember.id] || []) : [];
 
   return (
-    <div className="p-4 md:p-7 space-y-5 md:space-y-6 pb-24 md:pb-7">
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28 }}
-        className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between border-b border-border pb-4 md:pb-3"
-      >
-        <div className="min-w-0">
-          <h1 className="text-[20px] md:text-[15px] font-semibold text-foreground tracking-tight">Equipe</h1>
-          <p className="text-[13px] md:text-[12px] text-muted-foreground mt-1 md:mt-0.5 font-mono-data leading-snug">
-            <span className="tabular-nums text-foreground">{teamMembers.length}</span> membros
-            <span className="text-muted-foreground/60"> · </span>
-            <span className="tabular-nums text-foreground">{activeCount}</span> com etapa ativa
-            {overloadedCount > 0 && (
-              <>
-                <span className="text-muted-foreground/60"> · </span>
-                <span className="tabular-nums text-status-warning">{overloadedCount}</span> sobrecarga
-              </>
-            )}
-            {idleCount > 0 && (
-              <>
-                <span className="text-muted-foreground/60"> · </span>
-                <span className="tabular-nums text-muted-foreground">{idleCount}</span> sem etapas ativas
-              </>
-            )}
-          </p>
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+      {/* ── Header ──────────────────────────────────────────────────────── */}
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
+        <div className="flex items-start justify-between gap-6 flex-wrap">
+          <div>
+            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
+              Colaboradores
+            </p>
+            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
+              Equipe
+            </h1>
+            <p className="text-[12px] text-muted-foreground mt-0.5">
+              <span className="font-mono text-foreground font-semibold">{teamMembers.length}</span> membros
+              <span className="text-muted-foreground/60"> · </span>
+              <span className="font-mono text-foreground font-semibold">{activeCount}</span> com etapa ativa
+              {overloadedCount > 0 && (
+                <>
+                  <span className="text-muted-foreground/60"> · </span>
+                  <span className="font-mono text-status-warning font-semibold">{overloadedCount}</span> sobrecarga
+                </>
+              )}
+              {idleCount > 0 && (
+                <>
+                  <span className="text-muted-foreground/60"> · </span>
+                  <span className="font-mono text-muted-foreground font-semibold">{idleCount}</span> sem etapas ativas
+                </>
+              )}
+            </p>
+          </div>
+          <Button className="gap-1.5 h-8 bg-primary hover:bg-primary/90" size="sm" onClick={() => setOpen(true)}>
+            <Plus className="h-3.5 w-3.5" />
+            Adicionar membro
+          </Button>
         </div>
-        <Button size="sm" onClick={() => setOpen(true)} className="h-11 md:h-7 w-full md:w-auto gap-1.5 rounded-[6px] text-[14px] md:text-[12px] font-medium shrink-0">
-          <Plus className="h-[18px] w-[18px] md:h-3.5 md:w-3.5" /> Adicionar membro
-        </Button>
-      </motion.div>
+      </div>
+
+      <div className="flex-1 flex flex-col min-h-0 p-5 md:p-7 space-y-5 md:space-y-6 pb-24 md:pb-7 overflow-y-auto">
 
       {teamMembers.length > 0 && (
         <>
@@ -264,27 +270,31 @@ const InternalTeam = () => {
               ))}
             </div>
           ) : (
-            <div className="rounded-[6px] border border-border bg-card overflow-hidden">
+            <div className="hidden md:flex flex-col flex-1 rounded-[6px] border border-border bg-card overflow-hidden min-h-0">
               {/* Header de colunas — desktop only */}
-              <div className="hidden md:grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex-shrink-0 grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span className="w-7" aria-hidden />
                 <span>Membro</span>
                 <span>Contato</span>
                 <span className="text-right">Indicadores</span>
                 <span className="w-7 text-right">Ações</span>
               </div>
-              {filteredMembers.map((member) => (
-                <TeamMemberRow
-                  key={member.id}
-                  member={member}
-                  stages={memberStagesMap[member.id] || []}
-                  projectNames={projectNames}
-                  isOnline={onlineUsers.has(member.id)}
-                  onEdit={openEdit}
-                  onDelete={setDeleteMember}
-                  onSpotlight={setSpotlightMember}
-                />
-              ))}
+              <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
+                <div className="flex flex-col">
+                  {filteredMembers.map((member) => (
+                    <TeamMemberRow
+                      key={member.id}
+                      member={member}
+                      stages={memberStagesMap[member.id] || []}
+                      projectNames={projectNames}
+                      isOnline={onlineUsers.has(member.id)}
+                      onEdit={openEdit}
+                      onDelete={setDeleteMember}
+                      onSpotlight={setSpotlightMember}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
           )}
 
