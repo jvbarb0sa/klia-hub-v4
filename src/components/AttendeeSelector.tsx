@@ -49,14 +49,6 @@ export function AttendeeSelector({ selected, onChange, className }: AttendeeSele
     );
   }
 
-  if (members.length === 0) {
-    return (
-      <p className="text-xs text-muted-foreground py-2">
-        Nenhum membro cadastrado na equipe.
-      </p>
-    );
-  }
-
   const q = query.trim().toLowerCase();
   const filtered = useMemo(
     () =>
@@ -88,6 +80,14 @@ export function AttendeeSelector({ selected, onChange, className }: AttendeeSele
   );
 
   const showRecents = !q && recentMembers.length > 0;
+
+  if (members.length === 0) {
+    return (
+      <p className="text-xs text-muted-foreground py-2">
+        Nenhum membro cadastrado na equipe.
+      </p>
+    );
+  }
 
   function Row({ m }: { m: (typeof members)[number] }) {
     const active = selected.includes(m.id);
