@@ -1,5 +1,6 @@
 import { Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { PageTransition } from '@/components/PageTransition';
 import InternalOnboarding from '@/components/InternalOnboarding';
 import { useAuth } from '@/components/AuthProvider';
@@ -19,7 +20,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
@@ -169,26 +170,44 @@ function SidebarNavItem({ item, collapsed, badgeCount, badgeAccent }: { item: Na
   return navContent;
 }
 
-function NavSection({ label, items, collapsed, badgeCounts }: { label: string; items: NavItem[]; collapsed: boolean; badgeCounts: Record<string, { count: number; accent?: boolean }> }) {
+function NavSection({ label, items, collapsed, badgeCounts, defaultOpen = true }: { label: string; items: NavItem[]; collapsed: boolean; badgeCounts: Record<string, { count: number; accent?: boolean }>; defaultOpen?: boolean }) {
+  const location = useLocation();
+  const isActive = items.some(item => location.pathname === item.url || location.pathname.startsWith(item.url + '/'));
+  const [isOpen, setIsOpen] = useState(defaultOpen || isActive);
+
+  useEffect(() => {
+    if (isActive) setIsOpen(true);
+  }, [isActive]);
+
   return (
-    <SidebarGroup>
-      <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2" style={{ color: 'rgba(255,255,255,0.35)' }}>
-        {label}
-      </SidebarGroupLabel>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          {items.map((item) => (
-            <SidebarNavItem
-              key={item.title}
-              item={item}
-              collapsed={collapsed}
-              badgeCount={item.badgeKey ? badgeCounts[item.badgeKey]?.count : undefined}
-              badgeAccent={item.badgeKey ? badgeCounts[item.badgeKey]?.accent : undefined}
-            />
-          ))}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
+    <Collapsible open={isOpen} onOpenChange={setIsOpen} className="group/collapsible">
+      <SidebarGroup>
+        <CollapsibleTrigger asChild>
+          <SidebarGroupLabel 
+            className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2 flex items-center justify-between cursor-pointer hover:text-white transition-colors" 
+            style={{ color: isOpen ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.35)' }}
+          >
+            {label}
+            <ChevronDown className="h-3 w-3 opacity-50 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
+          </SidebarGroupLabel>
+        </CollapsibleTrigger>
+        <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {items.map((item) => (
+                <SidebarNavItem
+                  key={item.title}
+                  item={item}
+                  collapsed={collapsed}
+                  badgeCount={item.badgeKey ? badgeCounts[item.badgeKey]?.count : undefined}
+                  badgeAccent={item.badgeKey ? badgeCounts[item.badgeKey]?.accent : undefined}
+                />
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </CollapsibleContent>
+      </SidebarGroup>
+    </Collapsible>
   );
 }
 
@@ -265,13 +284,13 @@ function InternalSidebar() {
 
       <ScrollableNav>
         <SidebarContent className="pt-1 kl-sidebar-scroll">
-          <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-          <NavSection label="Operação" items={operacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-          <NavSection label="Suprimentos" items={suprimentosItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-          <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-          <NavSection label="Ferramentas" items={ferramentasItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-          <NavSection label="Inteligência" items={inteligenciaItems} collapsed={collapsed} badgeCounts={badgeCounts} />
-          <NavSection label="Administração" items={administracaoItems} collapsed={collapsed} badgeCounts={badgeCounts} />
+          <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
+          <NavSection label="Operação" items={operacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
+          <NavSection label="Suprimentos" items={suprimentosItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
+          <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
+          <NavSection label="Ferramentas" items={ferramentasItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={false} />
+          <NavSection label="Inteligência" items={inteligenciaItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={false} />
+          <NavSection label="Administração" items={administracaoItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={false} />
         </SidebarContent>
       </ScrollableNav>
 
