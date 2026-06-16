@@ -181,19 +181,20 @@ function NavSection({ label, items, collapsed, badgeCounts, defaultOpen = true }
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen} className="group/collapsible">
-      <SidebarGroup>
+      <SidebarGroup className="py-2">
         <CollapsibleTrigger asChild>
           <SidebarGroupLabel 
-            className="text-[10px] font-bold uppercase tracking-[0.14em] px-5 pt-5 pb-2 flex items-center justify-between cursor-pointer hover:text-white transition-colors" 
-            style={{ color: isOpen ? 'rgba(255,255,255,0.6)' : 'rgba(255,255,255,0.35)' }}
+            className={`text-[10px] font-bold uppercase tracking-[0.14em] px-3 py-4 flex items-center justify-between cursor-pointer rounded-lg transition-all duration-200 select-none ${isOpen ? 'text-white/60 mb-2' : 'text-white/40 hover:text-white/90 hover:bg-white/[0.04]'}`}
           >
-            {label}
-            <ChevronDown className="h-3 w-3 opacity-50 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-180" />
+            <span>{label}</span>
+            <div className={`flex items-center justify-center h-6 w-6 rounded-md transition-colors duration-200 ${isOpen ? 'text-white/90' : 'text-white/40 group-hover/collapsible:text-white/90'}`}>
+              <ChevronDown className="h-4 w-4 transition-transform duration-300 ease-in-out group-data-[state=open]/collapsible:rotate-180" />
+            </div>
           </SidebarGroupLabel>
         </CollapsibleTrigger>
         <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1.5">
               {items.map((item) => (
                 <SidebarNavItem
                   key={item.title}
