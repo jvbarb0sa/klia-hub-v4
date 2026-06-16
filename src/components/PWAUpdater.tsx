@@ -9,6 +9,19 @@ export function PWAUpdater() {
   } = useRegisterSW({
     onRegistered(r) {
       console.log('SW Registered:', r);
+      if (r) {
+        // Checar por atualizações a cada 1 minuto (extra rápido)
+        setInterval(() => {
+          r.update();
+        }, 60 * 1000);
+
+        // Também checar imediatamente quando a aba/janela ganhar foco
+        window.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            r.update();
+          }
+        });
+      }
     },
     onRegisterError(error) {
       console.error('SW registration error', error);
