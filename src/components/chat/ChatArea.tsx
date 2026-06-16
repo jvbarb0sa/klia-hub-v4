@@ -226,7 +226,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
       onDrop={handleDrop}
     >
       {dragActive && (
-        <div className="absolute inset-0 z-30 flex items-center justify-center bg-background/85 border-2 border-dashed border-primary pointer-events-none">
+        <div className="absolute inset-0 z-modal flex items-center justify-center bg-background/85 border-2 border-dashed border-primary pointer-events-none">
           <div className="flex flex-col items-center gap-2 text-primary">
             <Upload className="h-8 w-8" strokeWidth={1.5} />
             <p className="text-[14px] font-semibold">Solte para enviar</p>
@@ -237,7 +237,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
       {/* Main chat column */}
       <div className={`flex-1 flex flex-col min-w-0 h-full ${threadMessage ? 'max-w-[calc(100%-340px)]' : ''}`}>
       {/* Header */}
-      <div className="flex items-center justify-between px-5 h-[60px] shrink-0 sticky top-0 z-10 bg-card border-b border-border">
+      <div className="flex items-center justify-between px-5 h-[60px] shrink-0 sticky top-0 z-sticky bg-card border-b border-border">
         <div className="flex items-center gap-3 min-w-0">
           {isGroup ? (
             <div className="h-9 w-9 rounded-[6px] bg-muted flex items-center justify-center flex-shrink-0">

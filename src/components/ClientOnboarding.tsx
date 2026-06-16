@@ -147,7 +147,7 @@ export default function ClientOnboarding() {
   const firstName = (name || profile?.full_name || '').split(' ')[0] || 'Usuário';
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-tour flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className="relative w-full max-w-lg mx-4 bg-card rounded-[6px] shadow-premium-lg border border-border overflow-hidden">
         <div className={`px-10 pt-12 pb-6 ${contentClass}`}>
 

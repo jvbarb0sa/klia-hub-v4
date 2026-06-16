@@ -152,7 +152,7 @@ function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empe
                 LIFECYCLE_NODE_GLOW[n.theme]
               )} />
               
-              <div className="relative z-10 flex flex-col gap-0.5">
+              <div className="relative z-base flex flex-col gap-0.5">
                 <div className="flex items-center gap-2 mb-1.5">
                   <div className="p-1 rounded-md bg-background/60 backdrop-blur-sm border border-border/60">
                     <n.icon className={cn("h-3.5 w-3.5", n.accent)} />
@@ -414,7 +414,7 @@ export default function InternalEstoque() {
           <div className="flex-1 overflow-y-auto overflow-x-auto min-h-0">
             <div className="min-w-[860px] flex flex-col min-h-full">
               {/* Head */}
-              <div className="flex-shrink-0 grid items-center gap-2 px-4 h-9 border-b border-border/50 bg-muted/20 text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground sticky top-0 z-10"
+              <div className="flex-shrink-0 grid items-center gap-2 px-4 h-9 border-b border-border/50 bg-muted/20 text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground sticky top-0 z-sticky"
             style={{ gridTemplateColumns: GRID_COLS }}>
             <div />
             <div>Código · componente</div>

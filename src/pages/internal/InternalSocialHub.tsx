@@ -1744,7 +1744,7 @@ export default function InternalSocialHub() {
                   isDropTarget ? 'border-primary bg-primary/10 ring-2 ring-primary/30' : 'border-border',
                 )}
               >
-                <div className="sticky top-0 z-[1] -mx-3 -mt-3 mb-3 flex items-center justify-between gap-2 rounded-t-[6px] border-b border-border bg-background/95 px-3 py-2.5 backdrop-blur">
+                <div className="sticky top-0 z-sticky -mx-3 -mt-3 mb-3 flex items-center justify-between gap-2 rounded-t-[6px] border-b border-border bg-background/95 px-3 py-2.5 backdrop-blur">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className={cn('h-2 w-2 shrink-0 rounded-full', statusMeta[status].dot)} />
                     <p className="truncate text-[11px] font-bold uppercase tracking-wide text-foreground">{statusMeta[status].label}</p>

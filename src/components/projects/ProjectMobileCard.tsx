@@ -50,7 +50,7 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
 
       <div className="relative">
         {/* Dropdown — top-right, fora do Link para não competir com tap */}
-        <div className="absolute top-3 right-3 z-10">
+        <div className="absolute top-3 right-3 z-dropdown">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8">

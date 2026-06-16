@@ -195,7 +195,7 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
             <div className="relative flex flex-col h-[90vh]">
               <button
                 onClick={() => setLightboxIndex(null)}
-                className="absolute top-3 right-3 z-10 h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+                className="absolute top-3 right-3 z-dropdown h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
               >
                 <X className="h-5 w-5 text-white" />
               </button>
@@ -233,7 +233,7 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
             <div className="relative flex flex-col h-[90vh]">
               <button
                 onClick={() => { setShowCompare(false); setCompareSelection([null, null]); setCompareMode(false); }}
-                className="absolute top-3 right-3 z-10 h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+                className="absolute top-3 right-3 z-dropdown h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
               >
                 <X className="h-5 w-5 text-white" />
               </button>

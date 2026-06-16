@@ -272,7 +272,7 @@ const Login = () => {
       {/* Left: branding (desktop) */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#020202] items-center justify-center p-16 relative overflow-hidden">
         <div
-          className="absolute inset-0 z-0 pointer-events-none"
+          className="absolute inset-0 z-base pointer-events-none"
           style={{
             WebkitMaskImage:
               'radial-gradient(ellipse 38% 45% at 50% 50%, transparent 0%, transparent 55%, #000 95%)',
@@ -297,7 +297,7 @@ const Login = () => {
             transparent
           />
         </div>
-        <div data-gsap="login-splash" className="max-w-md relative z-10">
+        <div data-gsap="login-splash" className="max-w-md relative z-base">
           <div className="flex items-center gap-3 mb-8">
             <img src={logoWhite} alt="KLIA Hub" className="h-9" />
           </div>
@@ -341,7 +341,7 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('client')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-2.5 sm:py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 min-h-[44px] ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-2.5 sm:py-3 text-[13px] font-semibold transition-colors duration-300 relative z-base min-h-[44px] ${
                   selectedPortal === 'client'
                     ? 'text-primary-foreground'
                     : 'text-foreground hover:text-foreground'
@@ -354,7 +354,7 @@ const Login = () => {
                 type="button"
                 disabled={busy}
                 onClick={() => setSelectedPortal('internal')}
-                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-2.5 sm:py-3 text-[13px] font-semibold transition-colors duration-300 relative z-10 min-h-[44px] ${
+                className={`flex-1 flex items-center justify-center gap-2 rounded-[10px] py-2.5 sm:py-3 text-[13px] font-semibold transition-colors duration-300 relative z-base min-h-[44px] ${
                   selectedPortal === 'internal'
                     ? 'text-primary-foreground'
                     : 'text-foreground hover:text-foreground'
@@ -471,7 +471,7 @@ const Login = () => {
           </div>
         </div>
 
-        <p className="absolute bottom-4 sm:bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] select-none z-0 pointer-events-none">
+        <p className="absolute bottom-4 sm:bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] select-none z-base pointer-events-none">
           <span className="text-muted-foreground/75 font-normal">Desenvolvido por </span>
           <span className="text-muted-foreground font-semibold">FCS-STUDIO</span>
         </p>

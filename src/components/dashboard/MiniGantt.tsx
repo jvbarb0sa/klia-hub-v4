@@ -78,7 +78,7 @@ function MiniGanttImpl({ items }: { items: GanttItem[] }) {
               <div className="relative h-4 md:h-3">
                 {/* Today marker inside the track only */}
                 <div
-                  className="absolute top-0 bottom-0 w-px bg-primary/40 pointer-events-none z-10"
+                  className="absolute top-0 bottom-0 w-px bg-primary/40 pointer-events-none z-sticky"
                   style={{ left: `${todayPct}%` }}
                 />
                 {/* Bar track */}

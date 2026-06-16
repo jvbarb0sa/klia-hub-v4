@@ -286,10 +286,10 @@ const DesignSystem = () => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Scroll progress bar */}
-      <div className="fixed top-0 left-0 z-[60] h-[2px] bg-primary transition-all duration-75" style={{ width: `${scrollProgress * 100}%` }} />
+      <div className="fixed top-0 left-0 z-modal h-[2px] bg-primary transition-all duration-75" style={{ width: `${scrollProgress * 100}%` }} />
 
       {/* TopBar */}
-      <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-card/80 backdrop-blur-[12px] border-b border-border flex items-center px-6 justify-between">
+      <header className="fixed top-0 left-0 right-0 z-sticky h-16 bg-card/80 backdrop-blur-[12px] border-b border-border flex items-center px-6 justify-between">
         <div className="flex items-center gap-3">
           <span className="text-lg font-semibold text-foreground tracking-tight">KL</span>
           <span className="font-mono-data text-xs text-muted-foreground">Design System</span>

@@ -77,7 +77,7 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="fixed inset-0 z-overlay flex items-center justify-center bg-black/50">
       <div
         className="w-full max-w-[400px] mx-4 rounded-[6px] overflow-hidden flex flex-col bg-card shadow-xl"
         style={{ maxHeight: '70vh' }}

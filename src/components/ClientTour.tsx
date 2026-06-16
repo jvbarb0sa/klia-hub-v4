@@ -226,7 +226,7 @@ export default function ClientTour() {
   const isLast = step === STEPS.length - 1;
 
   return (
-    <div className="fixed inset-0 z-[200]">
+    <div className="fixed inset-0 z-tour">
       {/* Backdrop with spotlight cutout */}
       <motion.svg
         className="absolute inset-0 w-full h-full"
@@ -285,7 +285,7 @@ export default function ClientTour() {
         <motion.div
           key={`card-${step}`}
           ref={cardRef}
-          className="z-10 w-[340px] bg-white dark:bg-card rounded-[6px] border border-border/60 shadow-lg"
+          className="z-base w-[340px] bg-white dark:bg-card rounded-[6px] border border-border/60 shadow-lg"
           style={{
             ...cardStyle,
             boxShadow: '0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)',

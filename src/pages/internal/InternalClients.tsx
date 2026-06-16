@@ -558,7 +558,7 @@ export default function InternalClients() {
         >
           <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0">
           <Table className="relative">
-            <TableHeader className="bg-secondary/30 sticky top-0 z-10 shadow-[0_1px_0_0_hsl(var(--border))]">
+            <TableHeader className="bg-secondary/30 sticky top-0 z-sticky shadow-[0_1px_0_0_hsl(var(--border))]">
               <TableRow>
                 <TableHead>
                   <button onClick={() => toggleSort('company')} className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">

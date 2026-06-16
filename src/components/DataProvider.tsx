@@ -102,7 +102,7 @@ export function DataProvider({ children }: DataProviderProps) {
     
     return (
       <div className="min-h-screen flex flex-col bg-background">
-        <div className="fixed top-0 left-0 right-0 z-50">
+        <div className="fixed top-0 left-0 right-0 z-base">
           <Progress value={progress} className="h-1 rounded-none bg-transparent" />
         </div>
         <LoadingState variant="dashboard" audience={activePortal === 'client' ? 'client' : 'internal'} onRetry={handleRetry} />

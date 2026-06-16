@@ -606,7 +606,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 variants={toolbarVariants}
                 initial="hidden"
                 animate="visible"
-                className={`absolute -top-3.5 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1.5 py-1 rounded-full z-10 bg-card border border-border`}
+                className={`absolute -top-3.5 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1.5 py-1 rounded-full z-dropdown bg-card border border-border`}
                 style={{ boxShadow: '0 4px 16px hsl(var(--foreground) / 0.1)' }}
               >
                 <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
@@ -679,7 +679,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
 
       {/* Lightbox */}
       {lightbox && message.fileUrl && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center cursor-pointer" style={{ background: 'rgba(0,0,0,0.92)' }} onClick={() => setLightbox(false)}>
+        <div className="fixed inset-0 z-tour flex items-center justify-center cursor-pointer" style={{ background: 'rgba(0,0,0,0.92)' }} onClick={() => setLightbox(false)}>
           <img src={message.fileUrl} alt="" className="max-w-[90vw] max-h-[90vh] object-contain" />
           <button className="absolute top-4 right-4 h-10 w-10 rounded-full flex items-center justify-center text-white/70 hover:text-white bg-white/10 hover:bg-white/20 transition-colors"
             onClick={(e) => { e.stopPropagation(); setLightbox(false); }}>✕</button>

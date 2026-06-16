@@ -122,7 +122,7 @@ export function QuickCreatePopover({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.08 } }}
           transition={{ duration: 0.12, ease: 'easeOut' }}
-          className="fixed z-50 bg-card border border-border rounded-[6px] overflow-hidden"
+          className="fixed z-dropdown bg-card border border-border rounded-[6px] overflow-hidden"
           style={{ top: position.top, left: position.left, width: POPOVER_WIDTH }}
           onKeyDown={handleKeyDown}
           role="dialog"

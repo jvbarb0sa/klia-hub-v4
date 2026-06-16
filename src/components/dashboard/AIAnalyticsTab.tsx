@@ -234,7 +234,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
         className="surface-hero p-6 relative overflow-hidden"
       >
 
-        <div className="relative z-10">
+        <div className="relative z-base">
           <div className="flex items-start gap-4 mb-5">
             <div className="h-11 w-11 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 ring-1 ring-primary/20">
               <Sparkles className="h-5 w-5 text-primary animate-pulse" />
@@ -324,7 +324,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
             transition={{ delay: 0.5 }}
             className="relative"
           >
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center">
+            <div className="absolute inset-0 z-base flex flex-col items-center justify-center">
               <div className="glass rounded-lg px-6 py-4 text-center border border-border/50 shadow-lg">
                 <Brain className="h-8 w-8 text-primary/60 mx-auto mb-2" />
                 <p className="text-[13px] font-semibold text-foreground">Clique em "Gerar Diagnóstico" para começar</p>
@@ -649,7 +649,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                         className="relative"
                       >
                         {/* Dot on timeline */}
-                        <div className="absolute -left-4 top-4 h-3 w-3 rounded-full bg-destructive ring-[3px] ring-card z-10" />
+                        <div className="absolute -left-4 top-4 h-3 w-3 rounded-full bg-destructive ring-[3px] ring-card z-base" />
 
  <div className="panel p-4 ml-2 hover:border-border/80 hover:bg-muted/40 transition-[border-color,background-color] duration-150 ease-out">
                           <div className="flex items-start gap-3">

@@ -70,7 +70,7 @@ export function ProjectLocationMap({ project, height = 280 }: Props) {
   if (project.latitude == null || project.longitude == null) return null;
 
   return (
-    <div className="relative z-0 isolate bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
+    <div className="relative z-map isolate bg-card border border-border overflow-hidden" style={{ borderRadius: 6 }}>
       <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
         <MapPin className="h-4 w-4 text-muted-foreground" />
         <span className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Localização da Obra</span>
@@ -80,7 +80,7 @@ export function ProjectLocationMap({ project, height = 280 }: Props) {
           </span>
         )}
       </div>
-      <div ref={mapRef} className="relative z-0" style={{ height, width: '100%' }} />
+      <div ref={mapRef} className="relative z-map" style={{ height, width: '100%' }} />
     </div>
   );
 }

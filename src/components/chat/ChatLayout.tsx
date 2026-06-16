@@ -596,7 +596,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
             {/* Hover toolbar */}
             {hovered && (
               <motion.div variants={toolbarAnim} initial="hidden" animate="visible"
-                className={`absolute -top-3.5 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1.5 py-1 rounded-full z-10 bg-card border border-border`}
+                className={`absolute -top-3.5 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1.5 py-1 rounded-full z-dropdown bg-card border border-border`}
                 style={{ boxShadow: '0 4px 16px hsl(var(--foreground) / 0.1)' }}>
                 <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Smile className="h-3.5 w-3.5" /></button>
                 <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Reply className="h-3.5 w-3.5" /></button>
@@ -610,7 +610,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
 
       {/* Lightbox */}
       {lightbox && message.fileUrl && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center cursor-pointer" style={{ background: 'rgba(0,0,0,0.92)' }} onClick={() => setLightbox(false)}>
+        <div className="fixed inset-0 z-tour flex items-center justify-center cursor-pointer" style={{ background: 'rgba(0,0,0,0.92)' }} onClick={() => setLightbox(false)}>
           <div className="w-[280px] h-[200px] flex items-center justify-center rounded-[10px]" style={{ background: '#374151' }}>
             <ImageIcon className="h-16 w-16 text-muted-foreground" />
           </div>

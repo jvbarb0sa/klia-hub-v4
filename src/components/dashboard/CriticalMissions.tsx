@@ -47,7 +47,7 @@ export function CriticalMissions({ missions }: { missions: OperationalSignal[] }
               mission.severity === 'critical' ? 'bg-destructive' : 'bg-status-warning'
             )} />
 
-            <div className="relative z-10">
+            <div className="relative z-base">
               <div className="flex justify-between items-start mb-3">
                 <div className="flex items-center gap-2">
                   {SEVERITY_ICON[mission.severity]}

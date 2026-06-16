@@ -18,7 +18,7 @@ export function QuickReactionBar({ visible, onSelect, onClose, isMine }: QuickRe
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.7, y: 4 }}
           transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-          className={`absolute -top-12 ${isMine ? 'right-0' : 'left-0'} flex items-center gap-0.5 px-2 py-1.5 rounded-full z-20 bg-card border border-border`}
+          className={`absolute -top-12 ${isMine ? 'right-0' : 'left-0'} flex items-center gap-0.5 px-2 py-1.5 rounded-full z-dropdown bg-card border border-border`}
           style={{ boxShadow: '0 8px 30px hsl(var(--foreground) / 0.15)' }}
           onMouseLeave={onClose}
         >

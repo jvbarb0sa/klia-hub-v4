@@ -114,11 +114,11 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
       <div className="panel flex-1 overflow-x-auto overflow-y-auto min-h-0">
         <div className="min-w-[900px] flex flex-col min-h-full">
           {/* Header */}
-          <div className="border-b border-border sticky top-0 z-10 bg-card">
+          <div className="border-b border-border sticky top-0 z-sticky bg-card">
             {/* Year row */}
             {years.length > 1 && (
               <div className="flex">
-                <div className="w-56 shrink-0 border-r border-border bg-card sticky left-0 z-20" />
+                <div className="w-56 shrink-0 border-r border-border bg-card sticky left-0 z-sticky" />
                 <div className="flex-1 relative h-7 flex">
                   {years.map((y) => (
                     <div
@@ -134,7 +134,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
             )}
             {/* Month row */}
             <div className="flex">
-              <div className="w-56 shrink-0 px-5 py-2 border-r border-border bg-card sticky left-0 z-20 flex items-end">
+              <div className="w-56 shrink-0 px-5 py-2 border-r border-border bg-card sticky left-0 z-sticky flex items-end">
                 <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
                   Projeto / Etapa
                 </span>
@@ -157,7 +157,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                 {/* Today marker in header */}
                 {showToday && (
                   <div
-                    className="absolute top-0 h-full z-20 flex flex-col items-center pointer-events-none"
+                    className="absolute top-0 h-full z-sticky flex flex-col items-center pointer-events-none"
                     style={{ left: `${todayOffset}%` }}
                   >
                     <div className="text-[9px] font-mono-data font-medium text-primary -translate-x-1/2 mt-0.5 whitespace-nowrap leading-none pt-0.5">
@@ -184,7 +184,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
               <div key={project.id} className="border-b border-border last:border-b-0">
                 {/* Project row */}
                 <div className="flex items-center group hover:bg-muted/20 transition-colors">
-                  <div className="w-56 shrink-0 px-3 py-3 border-r border-border bg-card group-hover:bg-muted/20 sticky left-0 z-10 flex items-center gap-2 transition-colors">
+                  <div className="w-56 shrink-0 px-3 py-3 border-r border-border bg-card group-hover:bg-muted/20 sticky left-0 z-sticky flex items-center gap-2 transition-colors">
                     <button
                       onClick={() => toggleExpand(project.id)}
                       className="p-0.5 rounded hover:bg-muted transition-colors text-muted-foreground"
@@ -230,7 +230,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                     {/* Today line */}
                     {showToday && (
                       <div
-                        className="absolute top-0 h-full w-px z-10 bg-primary/50"
+                        className="absolute top-0 h-full w-px z-sticky bg-primary/50"
                         style={{ left: `${todayOffset}%` }}
                       />
                     )}
@@ -279,7 +279,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                       className="flex items-center group/stage hover:bg-muted/30 transition-colors animate-in fade-in slide-in-from-top-1 duration-200"
                       style={{ animationDelay: `${Math.min(idx * 20, 120)}ms`, animationFillMode: 'both' }}
                     >
-                      <div className="w-56 shrink-0 px-3 py-2 pl-10 border-r border-border bg-card group-hover/stage:bg-muted/30 sticky left-0 z-10 transition-colors">
+                      <div className="w-56 shrink-0 px-3 py-2 pl-10 border-r border-border bg-card group-hover/stage:bg-muted/30 sticky left-0 z-sticky transition-colors">
                         <div className="flex items-center gap-2">
                           <span className="h-1.5 w-1.5 rounded-full bg-border shrink-0" aria-hidden />
                           <p className="text-xs text-muted-foreground truncate flex-1" title={stage.name}>{stage.name}</p>
@@ -314,7 +314,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                         {/* Today line */}
                         {showToday && (
                           <div
-                            className="absolute top-0 h-full w-px z-10 bg-primary/40"
+                            className="absolute top-0 h-full w-px z-sticky bg-primary/40"
                             style={{ left: `${todayOffset}%` }}
                           />
                         )}

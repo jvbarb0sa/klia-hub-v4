@@ -154,7 +154,7 @@ const InternalProjects = () => {
               <div className="hidden md:flex flex-col flex-1 rounded-[6px] border border-border bg-card overflow-hidden min-h-0">
                 <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0">
                   <table className="w-full relative">
-                    <thead className="bg-secondary/30 sticky top-0 z-10">
+                    <thead className="bg-secondary/30 sticky top-0 z-sticky">
                       <tr className="border-b border-border">
                         <SortableHead label="Projeto" field="name" />
                         <SortableHead label="Cliente" field="client" />

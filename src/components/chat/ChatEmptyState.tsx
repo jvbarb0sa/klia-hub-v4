@@ -21,7 +21,7 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
   if (type === 'no-selection') {
     return (
       <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-background relative overflow-hidden">
-        <motion.div variants={containerVariants} initial="hidden" animate="visible" className="relative z-10 max-w-[320px]">
+        <motion.div variants={containerVariants} initial="hidden" animate="visible" className="relative z-dropdown max-w-[320px]">
           {/* Clean icon */}
           <motion.div variants={itemVariants} className="relative mx-auto mb-6">
             <div className="h-[52px] w-[52px] rounded-[6px] bg-muted border border-border flex items-center justify-center mx-auto">

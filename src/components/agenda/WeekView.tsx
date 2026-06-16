@@ -127,7 +127,7 @@ export function WeekView({
       'rounded-[6px] border border-border bg-card',
     )}>
       {/* ── Sticky day header ── */}
-      <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-border bg-muted/20 z-10">
+      <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b border-border bg-muted/20 z-sticky">
         {/* gutter */}
         <div aria-hidden="true" className="border-r border-border/60" />
         {days.map((day) => {
@@ -250,7 +250,7 @@ export function WeekView({
                   <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="absolute left-0 right-0 z-20 pointer-events-none"
+                    className="absolute left-0 right-0 z-sticky pointer-events-none"
                     style={{ top: pixelFromDate(now) }}
                     aria-hidden="true"
                   >

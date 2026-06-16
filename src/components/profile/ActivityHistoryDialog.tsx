@@ -154,7 +154,7 @@ export function ActivityHistoryDialog({ open, onOpenChange, activities }: Activi
                 <div key={group.label}>
                   {/* Date separator */}
                   <div
-                    className="sticky top-0 z-10 bg-card text-muted-foreground"
+                    className="sticky top-0 z-sticky bg-card text-muted-foreground"
                     style={{
                       padding: '8px 24px 6px',
                       fontSize: 11,

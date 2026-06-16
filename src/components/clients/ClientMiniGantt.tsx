@@ -74,7 +74,7 @@ export function ClientMiniGantt({ items }: { items: GanttItem[] }) {
 
               <div className="relative h-3">
                 <div
-                  className="absolute top-0 bottom-0 w-px bg-primary/40 pointer-events-none z-10"
+                  className="absolute top-0 bottom-0 w-px bg-primary/40 pointer-events-none z-sticky"
                   style={{ left: `${todayPct}%` }}
                 />
                 <div
