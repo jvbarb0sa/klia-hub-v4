@@ -279,7 +279,7 @@ export default function ClientWeeklySummary() {
             <button
               type="button"
               onClick={() => setOffset(o => o + 1)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm"
+              className="inline-flex h-10 w-10 sm:h-10 sm:h-7 sm:w-7 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm"
               aria-label="Semana anterior"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -289,7 +289,7 @@ export default function ClientWeeklySummary() {
               type="button"
               onClick={() => setOffset(o => Math.max(0, o - 1))}
               disabled={offset === 0}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
+              className="inline-flex h-10 w-10 sm:h-10 sm:h-7 sm:w-7 items-center justify-center rounded-md text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
               aria-label="Próxima semana"
             >
               <ChevronRight className="h-4 w-4" />

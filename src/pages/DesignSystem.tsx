@@ -456,7 +456,7 @@ const DesignSystem = () => {
                   <div key={s.label} className="flex items-center gap-4">
                     <span className="font-mono-data text-xs text-muted-foreground w-8">{s.label}</span>
                     <div
-                      className="h-8 rounded-sm bg-primary/15 border border-primary/30"
+                      className="h-10 sm:h-8 rounded-sm bg-primary/15 border border-primary/30"
                       style={{ width: `${s.value * 3}px` }}
                     />
                     <span className="font-mono-data text-xs text-muted-foreground">{s.value}px</span>

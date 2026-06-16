@@ -146,7 +146,7 @@ export function ActivityHistoryDialog({ open, onOpenChange, activities }: Activi
           <div style={{ padding: '4px 0' }}>
             {filtered.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 gap-2">
-                <Filter className="h-8 w-8 text-muted-foreground/40" />
+                <Filter className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground/40" />
                 <p className="text-muted-foreground" style={{ fontSize: 13 }}>Nenhuma atividade encontrada.</p>
               </div>
             ) : (

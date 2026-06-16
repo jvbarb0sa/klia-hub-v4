@@ -192,7 +192,7 @@ export function EditInstallmentDialog({
                     de {formatCurrency(computed.amount)}
                   </p>
                 </div>
-                <DialogClose className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors -mt-0.5 -mr-1">
+                <DialogClose className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md flex items-center justify-center text-muted-foreground hover:bg-muted hover:text-foreground transition-colors -mt-0.5 -mr-1">
                   <X className="h-4 w-4" />
                 </DialogClose>
               </div>
@@ -346,7 +346,7 @@ export function EditInstallmentDialog({
                   {form.manualOverride && (
                     <div className="mt-2">
                       <Select value={form.manualStatus} onValueChange={v => setForm({ ...form, manualStatus: v })}>
-                        <SelectTrigger className="h-8 text-[12px]">
+                        <SelectTrigger className="h-10 sm:h-8 text-[12px]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -469,7 +469,7 @@ export function EditInstallmentDialog({
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${
+                      <div className={`h-10 w-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center ${
                         form.blocks_production
                           ? 'bg-amber-100 dark:bg-amber-900/30'
                           : 'bg-muted/50'
@@ -505,7 +505,7 @@ export function EditInstallmentDialog({
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${
+                      <div className={`h-10 w-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center ${
                         form.blocks_delivery
                           ? 'bg-red-100 dark:bg-red-900/30'
                           : 'bg-muted/50'

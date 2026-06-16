@@ -42,7 +42,7 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               onClick={onNewConversation}
-              className="inline-flex items-center gap-2 h-8 px-3 rounded-[6px] text-[13px] font-semibold transition-colors text-primary-foreground bg-primary hover:bg-primary/90"
+              className="inline-flex items-center gap-2 h-10 sm:h-8 px-3 rounded-[6px] text-[13px] font-semibold transition-colors text-primary-foreground bg-primary hover:bg-primary/90"
             >
               <Plus className="h-3.5 w-3.5" /> Nova conversa
             </motion.button>
@@ -71,7 +71,7 @@ export function ChatEmptyState({ type, searchTerm, conversationName, onNewConver
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
               onClick={onNewConversation}
-              className="inline-flex items-center gap-2 h-8 px-3 rounded-[6px] text-[13px] font-semibold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center gap-2 h-10 sm:h-8 px-3 rounded-[6px] text-[13px] font-semibold text-primary-foreground bg-primary hover:bg-primary/90 transition-colors"
             >
               <Plus className="h-3.5 w-3.5" /> Iniciar conversa
             </motion.button>

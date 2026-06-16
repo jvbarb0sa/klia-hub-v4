@@ -264,7 +264,7 @@ export function ImportStagesWizard({ open, onOpenChange, existingStages, project
                 onDragLeave={() => setDragOver(false)}
                 onDrop={handleDrop}
               >
-                <Upload className="h-8 w-8 mx-auto text-muted-foreground/50 mb-3" />
+                <Upload className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 mx-auto text-muted-foreground/50 mb-3" />
                 <p className="text-[13px] font-medium text-foreground">
                   Arraste um arquivo .xlsx ou clique para selecionar
                 </p>

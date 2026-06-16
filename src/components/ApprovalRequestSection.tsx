@@ -113,7 +113,7 @@ function ApprovalCard({ approval, stages }: { approval: Approval; stages: any[] 
 
   return (
     <div className="panel p-4 flex items-start gap-3">
-      <div className={cn('h-8 w-8 rounded-lg flex items-center justify-center shrink-0', config.className)}>
+      <div className={cn('h-10 w-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center shrink-0', config.className)}>
         <Icon className="h-4 w-4" />
       </div>
       <div className="flex-1 min-w-0">

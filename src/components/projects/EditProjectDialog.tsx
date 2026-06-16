@@ -178,7 +178,7 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
                   value={maskCep(cep)}
                   onChange={e => setCep(e.target.value.replace(/\D/g, ''))}
                   placeholder="00000-000"
-                  className="h-8 text-[13px]"
+                  className="h-10 sm:h-8 text-[13px]"
                 />
               </div>
               <div className="flex items-end">
@@ -186,7 +186,7 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8 gap-1.5"
+                  className="h-10 sm:h-8 gap-1.5"
                   disabled={cep.replace(/\D/g, '').length !== 8 || cepLoading}
                   onClick={() => handleCepSearch(cep)}
                 >
@@ -197,20 +197,20 @@ export function EditProjectDialog({ project, clients, open, onOpenChange }: Prop
             </div>
             <div className="space-y-1">
               <Label className="text-[12px]">Endereço</Label>
-              <Input value={address} onChange={e => setAddress(e.target.value)} placeholder="Rua, número" className="h-8 text-[13px]" />
+              <Input value={address} onChange={e => setAddress(e.target.value)} placeholder="Rua, número" className="h-10 sm:h-8 text-[13px]" />
             </div>
             <div className="grid grid-cols-3 gap-2">
               <div className="space-y-1">
                 <Label className="text-[12px]">Bairro</Label>
-                <Input value={neighborhood} onChange={e => setNeighborhood(e.target.value)} className="h-8 text-[13px]" />
+                <Input value={neighborhood} onChange={e => setNeighborhood(e.target.value)} className="h-10 sm:h-8 text-[13px]" />
               </div>
               <div className="space-y-1">
                 <Label className="text-[12px]">Cidade</Label>
-                <Input value={city} onChange={e => setCity(e.target.value)} className="h-8 text-[13px]" />
+                <Input value={city} onChange={e => setCity(e.target.value)} className="h-10 sm:h-8 text-[13px]" />
               </div>
               <div className="space-y-1">
                 <Label className="text-[12px]">UF</Label>
-                <Input value={state} onChange={e => setState(e.target.value)} maxLength={2} className="h-8 text-[13px]" />
+                <Input value={state} onChange={e => setState(e.target.value)} maxLength={2} className="h-10 sm:h-8 text-[13px]" />
               </div>
             </div>
             {latitude !== null && longitude !== null && (

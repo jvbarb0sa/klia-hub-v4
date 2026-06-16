@@ -62,14 +62,14 @@ const ResetPassword = () => {
     <main className="min-h-screen flex items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center">
-          <img src={logoDark} alt="KL Engenharia" className="h-8 mx-auto mb-2" />
+          <img src={logoDark} alt="KL Engenharia" className="h-10 sm:h-8 mx-auto mb-2" />
           <h1 className="text-xs font-normal text-muted-foreground/60">Redefinir acesso</h1>
         </div>
 
         {success ? (
           <div className="text-center space-y-4">
             <div className="mx-auto h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
-              <CheckCircle2 className="h-8 w-8 text-primary" />
+              <CheckCircle2 className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-primary" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-foreground">Senha redefinida</h2>
@@ -79,7 +79,7 @@ const ResetPassword = () => {
         ) : !isRecovery ? (
           <div className="text-center space-y-4">
             <div className="mx-auto h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
-              <AlertTriangle className="h-8 w-8 text-destructive" />
+              <AlertTriangle className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-destructive" />
             </div>
             <div>
               <h2 className="text-lg font-semibold text-foreground">Link inválido ou expirado</h2>

@@ -183,7 +183,7 @@ export default function ClientApprovalsPage() {
         <SegmentedStatus value={status} onChange={setStatus} counts={counts} />
         <div className="h-5 w-px bg-border mx-1 hidden md:block" />
         <Select value={projectFilter} onValueChange={setProjectFilter}>
-          <SelectTrigger className="h-8 w-[200px] text-[12.5px]">
+          <SelectTrigger className="h-10 sm:h-8 w-[200px] text-[12.5px]">
             <SelectValue placeholder="Todas as obras" />
           </SelectTrigger>
           <SelectContent>
@@ -199,7 +199,7 @@ export default function ClientApprovalsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por título, obra ou descrição"
-            className="h-8 pl-8 text-[12.5px]"
+            className="h-10 sm:h-8 pl-8 text-[12.5px]"
           />
         </div>
       </div>
@@ -448,10 +448,10 @@ function ApprovalRow({
             </span>
             {isPending && !isJustResolved && (
               <div className="flex gap-1.5">
-                <Button size="sm" variant="outline" onClick={onReject} className="h-7 px-2 text-[12px] gap-1 text-destructive hover:text-destructive">
+                <Button size="sm" variant="outline" onClick={onReject} className="h-10 sm:h-7 px-2 text-[12px] gap-1 text-destructive hover:text-destructive">
                   <XCircle className="h-3.5 w-3.5" /> Rejeitar
                 </Button>
-                <Button size="sm" onClick={onApprove} className="h-7 px-2.5 text-[12px] gap-1">
+                <Button size="sm" onClick={onApprove} className="h-10 sm:h-7 px-2.5 text-[12px] gap-1">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Aprovar
                 </Button>
               </div>

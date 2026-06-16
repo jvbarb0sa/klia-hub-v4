@@ -98,7 +98,7 @@ export function ThreadPanel({ parentMessage, conversationId, currentUserId, curr
           style={{ height: '56px', background: 'hsl(var(--background) / 0.95)', backdropFilter: 'blur(12px)' }}
         >
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #122044, #1c3366)' }}>
+            <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #122044, #1c3366)' }}>
               <MessageSquare className="h-4 w-4 text-white" />
             </div>
             <div>
@@ -110,7 +110,7 @@ export function ThreadPanel({ parentMessage, conversationId, currentUserId, curr
           </div>
           <button
             onClick={onClose}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+            className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -125,7 +125,7 @@ export function ThreadPanel({ parentMessage, conversationId, currentUserId, curr
                 <UserAvatar
                   avatarUrl={parentMessage.senderAvatar}
                   name={parentMessage.senderName}
-                  className="h-8 w-8 rounded-full flex-shrink-0 mt-0.5"
+                  className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full flex-shrink-0 mt-0.5"
                   initialsClassName="text-[10px]"
                 />
                 <div className="min-w-0 flex-1">

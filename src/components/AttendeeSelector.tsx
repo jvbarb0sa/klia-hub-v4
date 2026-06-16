@@ -131,7 +131,7 @@ export function AttendeeSelector({ selected, onChange, className }: AttendeeSele
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar pessoa, função ou e-mail"
-          className="w-full h-8 pl-7 pr-7 text-[12px] rounded-md border border-border bg-background focus:outline-none focus:border-foreground/30"
+          className="w-full h-10 sm:h-8 pl-7 pr-7 text-[12px] rounded-md border border-border bg-background focus:outline-none focus:border-foreground/30"
         />
         {query && (
           <button

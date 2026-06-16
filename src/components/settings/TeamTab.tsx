@@ -64,7 +64,7 @@ export default function TeamTab() {
                 <tr key={member.id} className="hover:bg-muted/30 transition-colors">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-xs shrink-0">
+                      <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-xs shrink-0">
                         {member.avatar}
                       </div>
                       <div>
@@ -75,7 +75,7 @@ export default function TeamTab() {
                   </td>
                   <td className="px-4 py-3">
                     <Select defaultValue={member.role}>
-                      <SelectTrigger className="h-8 w-[120px] bg-transparent border-transparent hover:border-border">
+                      <SelectTrigger className="h-10 sm:h-8 w-[120px] bg-transparent border-transparent hover:border-border">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -91,7 +91,7 @@ export default function TeamTab() {
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+                    <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground">
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </td>

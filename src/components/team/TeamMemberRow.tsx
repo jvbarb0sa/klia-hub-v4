@@ -56,7 +56,7 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
             : "bg-foreground/[0.045] border-border"
         )}>
           {member.avatar ? (
-            <img src={member.avatar} alt={member.name} className="w-11 h-11 md:w-7 md:h-7 rounded-[6px] object-cover" />
+            <img src={member.avatar} alt={member.name} className="w-11 h-11 md:w-7 md:h-10 sm:h-7 rounded-[6px] object-cover" />
           ) : (
             <span className={cn("text-[13px] md:text-[10px] font-bold font-mono-data tracking-tight", isOnline ? "text-emerald-700 dark:text-emerald-400" : "text-foreground/80")}>{initials}</span>
           )}
@@ -123,12 +123,12 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
       {/* Actions menu — desktop only (mobile lives in row 1) */}
       <div onClick={(e) => e.stopPropagation()} className={cn(
         "hidden md:flex justify-end transition-opacity",
-        menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+        menuOpen ? "opacity-100" : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
       )}>
         <DropdownMenu onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild>
             <button
-              className="h-7 w-7 rounded-md flex items-center justify-center hover:bg-muted transition-colors"
+              className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md flex items-center justify-center hover:bg-muted transition-colors"
               aria-label="Mais ações"
             >
               <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground" />

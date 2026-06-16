@@ -169,13 +169,13 @@ export default function InternalPurchases() {
             <select
               value={fornecedor}
               onChange={(e) => setFornecedor(e.target.value)}
-              className="h-8 px-2.5 border border-input rounded text-[12px] text-foreground bg-card"
+              className="h-10 sm:h-8 px-2.5 border border-input rounded text-[12px] text-foreground bg-card"
             >
               {FORNECEDORES.map((f) => (
                 <option key={f} value={f}>{f}</option>
               ))}
             </select>
-            <Button size="sm" onClick={handleConfirmar} className="h-8 gap-1.5 text-[12px] bg-primary hover:bg-primary/90">
+            <Button size="sm" onClick={handleConfirmar} className="h-10 sm:h-8 gap-1.5 text-[12px] bg-primary hover:bg-primary/90">
               <ShoppingCart className="h-3.5 w-3.5" />
               Gerar SC consolidada
             </Button>

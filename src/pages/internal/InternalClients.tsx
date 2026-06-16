@@ -386,7 +386,7 @@ export default function InternalClients() {
           <span className="text-[13px] font-semibold tabular-nums text-foreground">{formatCurrency(totalReceived)}</span>
         </div>
         {series.length > 1 && (
-          <div className="h-8 w-32 shrink-0">
+          <div className="h-10 sm:h-8 w-32 shrink-0">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={series} margin={{ top: 2, right: 0, bottom: 0, left: 0 }}>
                 <Area type="monotone" dataKey="v" stroke="hsl(var(--primary))" strokeWidth={1} fill="hsl(var(--primary) / 0.08)" />
@@ -442,7 +442,7 @@ export default function InternalClients() {
             )}
           </p>
         </div>
-        <Button onClick={() => setCreateOpen(true)} size="sm" className="h-8 gap-1.5">
+        <Button onClick={() => setCreateOpen(true)} size="sm" className="h-10 sm:h-8 gap-1.5">
           <Plus className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Nova empresa</span>
           <span className="sm:hidden">Nova</span>
@@ -457,10 +457,10 @@ export default function InternalClients() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar empresa, contato ou email..."
-            className="pl-9 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
+            className="pl-9 h-10 sm:h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
           />
         </div>
-        <div className="inline-flex h-8 items-center rounded-[6px] border border-border bg-card p-0.5 self-start sm:self-auto overflow-x-auto">
+        <div className="inline-flex h-10 sm:h-8 items-center rounded-[6px] border border-border bg-card p-0.5 self-start sm:self-auto overflow-x-auto">
           {filterChips.map((chip) => {
             const active = statusFilter === chip.key;
             return (
@@ -518,7 +518,7 @@ export default function InternalClients() {
                 </div>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 shrink-0" onClick={(e) => e.stopPropagation()}>
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -607,7 +607,7 @@ export default function InternalClients() {
                 >
                   <TableCell>
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-8 w-8 shrink-0" />
+                      <ClientAvatar company={c.company} logoUrl={c.logoUrl} className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 shrink-0" />
                       <div className="min-w-0">
                         <div className="text-[13px] font-semibold text-foreground truncate">{c.company}</div>
                         <div className="text-[11px] text-muted-foreground truncate">{c.name}</div>
@@ -625,7 +625,7 @@ export default function InternalClients() {
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
+                        <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

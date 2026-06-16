@@ -42,8 +42,11 @@ export function ProfileAccountTab({
                     </div>
                   )}
                 </div>
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 rounded-[6px] bg-foreground/30">
+                <div className="hidden sm:flex absolute inset-0 items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150 rounded-[6px] bg-foreground/30">
                   <Camera className="h-5 w-5 text-white" />
+                </div>
+                <div className="sm:hidden absolute -bottom-1 -right-1 bg-background border border-border shadow-sm rounded-full p-1 text-foreground">
+                  <Camera className="h-3.5 w-3.5" />
                 </div>
               </button>
           }

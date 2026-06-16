@@ -272,7 +272,7 @@ export function CreateClientDialog({ open, onOpenChange, onCreated }: CreateClie
                   ...(phone ? [{ icon: <Phone className="h-4 w-4 text-muted-foreground" />, label: 'Telefone', value: phone }] : []),
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/30">
-                    <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                    <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                       {item.icon}
                     </div>
                     <div className="min-w-0">

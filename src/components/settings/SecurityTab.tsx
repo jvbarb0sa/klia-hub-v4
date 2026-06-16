@@ -144,7 +144,7 @@ export default function SecurityTab() {
                   </div>
                 </div>
                 {!s.current && (
-                  <Button variant="ghost" size="sm" className="h-8 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                  <Button variant="ghost" size="sm" className="h-10 sm:h-8 px-2 text-destructive hover:bg-destructive/10 hover:text-destructive">
                     Revogar
                   </Button>
                 )}

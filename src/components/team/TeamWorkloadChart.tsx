@@ -71,7 +71,7 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
           const activePct = (r.active / maxTotal) * 100;
           const othersPct = (others / maxTotal) * 100;
           return (
-            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(120px,140px)_minmax(160px,1fr)] items-center gap-x-3 gap-y-1.5 px-4 py-3 md:py-0 md:h-8">
+            <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1fr)_minmax(120px,140px)_minmax(160px,1fr)] items-center gap-x-3 gap-y-1.5 px-4 py-3 md:py-0 md:h-10 sm:h-8">
               <span className="truncate text-[14px] md:text-[12px] font-medium md:font-normal text-foreground" title={r.name}>{r.name}</span>
               <span className="text-[12px] md:text-[11px] font-mono-data tabular-nums text-right md:text-left">
                 <span className={cn(isOver ? "text-status-warning font-semibold" : r.active > 0 ? "text-foreground" : "text-muted-foreground/50")}>
@@ -108,14 +108,14 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
         {withLoad.length > 6 && (
           <button
             onClick={() => setExpanded(e => !e)}
-            className="w-full h-11 md:h-8 px-4 text-left text-[13px] md:text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
+            className="w-full h-11 md:h-10 sm:h-8 px-4 text-left text-[13px] md:text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors"
           >
             {expanded ? 'Mostrar menos' : `Mostrar mais ${withLoad.length - 6}`}
           </button>
         )}
 
         {idle.length > 0 && (
-          <div className="px-4 h-10 md:h-8 flex items-center text-[12px] md:text-[11px] text-muted-foreground/80">
+          <div className="px-4 h-10 md:h-10 sm:h-8 flex items-center text-[12px] md:text-[11px] text-muted-foreground/80">
             <span className="tabular-nums text-muted-foreground">{idle.length}</span>
             <span className="ml-1">sem etapas</span>
             <span className="mx-2 text-muted-foreground/40">·</span>

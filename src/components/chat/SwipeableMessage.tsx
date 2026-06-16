@@ -23,7 +23,7 @@ export function SwipeableMessage({ children, onSwipeReply, enabled = true }: Swi
     <div className="relative overflow-visible">
       {/* Reply icon behind */}
       <motion.div
-        className="absolute left-[-36px] top-1/2 -translate-y-1/2 h-8 w-8 rounded-full flex items-center justify-center bg-primary/10"
+        className="absolute left-[-36px] top-1/2 -translate-y-1/2 h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full flex items-center justify-center bg-primary/10"
         style={{ opacity: replyOpacity, scale: replyScale }}
       >
         <Reply className="h-4 w-4 text-primary" />

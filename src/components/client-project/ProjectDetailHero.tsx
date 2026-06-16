@@ -41,7 +41,7 @@ export function ProjectDetailHero({
         <Link to="/client/projects" className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1">
           <ArrowLeft className="h-3.5 w-3.5" /> Obras
         </Link>
-        <Button variant="outline" size="sm" onClick={onGenerateReport} disabled={generatingReport} className="h-8 gap-1.5 border-border/80 shadow-sm text-foreground/90 font-bold hover:bg-accent/50">
+        <Button variant="outline" size="sm" onClick={onGenerateReport} disabled={generatingReport} className="h-10 sm:h-8 gap-1.5 border-border/80 shadow-sm text-foreground/90 font-bold hover:bg-accent/50">
           {generatingReport ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-4 w-4" />}
           Relatório
         </Button>

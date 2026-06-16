@@ -153,7 +153,7 @@ export function SelectClientGate() {
                       {/* monograma KL como avatar tipográfico, identidade silenciosa */}
                       <div
                         className={cn(
-                          'flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-border bg-background text-[10px] font-semibold uppercase tracking-[0.04em] text-foreground/70 transition-colors',
+                          'flex h-10 w-10 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-[6px] border border-border bg-background text-[10px] font-semibold uppercase tracking-[0.04em] text-foreground/70 transition-colors',
                           isActive && 'border-foreground/30 text-foreground',
                         )}
                       >

@@ -359,7 +359,7 @@ function StepCard({ step, icon, title, desc, accent }: {
     )}>
       <div className="relative shrink-0">
         <div className={cn(
-          'h-8 w-8 rounded-md flex items-center justify-center',
+          'h-10 w-10 sm:h-8 sm:w-8 rounded-md flex items-center justify-center',
           accent ? 'bg-status-warning/10 text-status-warning' : 'bg-primary/8 text-primary'
         )}>
           {icon}

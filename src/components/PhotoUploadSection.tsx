@@ -123,7 +123,7 @@ export function PhotoUploadSection({ projectId }: PhotoUploadSectionProps) {
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2">
-                  <ImageIcon className="h-8 w-8 text-muted-foreground" />
+                  <ImageIcon className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground" />
                   <span className="text-sm text-muted-foreground">Clique para selecionar fotos</span>
                 </div>
               )}

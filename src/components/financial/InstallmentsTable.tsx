@@ -187,7 +187,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
           </div>
           <div className="flex items-center gap-2">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="h-8 w-[130px] text-[11px]">
+              <SelectTrigger className="h-10 sm:h-8 w-[130px] text-[11px]">
                 <Filter className="h-3 w-3 mr-1" />
                 <SelectValue />
               </SelectTrigger>
@@ -200,7 +200,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
               </SelectContent>
             </Select>
             <Select value={sortBy} onValueChange={(v) => setSortBy(v as 'order' | 'due_date')}>
-              <SelectTrigger className="h-8 w-[130px] text-[11px]">
+              <SelectTrigger className="h-10 sm:h-8 w-[130px] text-[11px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -234,7 +234,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
 
       {installments.length === 0 ? (
         <div className="px-5 py-10 text-center">
-          <CreditCard className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
+          <CreditCard className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground/30 mx-auto mb-2" />
           <p className="text-[13px] text-muted-foreground/60">Nenhuma parcela cadastrada</p>
           <p className="text-[11px] text-muted-foreground/40 mt-1">Adicione as condições financeiras do contrato</p>
         </div>
@@ -298,7 +298,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-7 w-7 p-0 text-muted-foreground hover:text-primary"
+                          className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 p-0 text-muted-foreground hover:text-primary"
                           onClick={() => openEdit(inst)}
                           title="Editar parcela"
                         >
@@ -307,7 +307,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-7 text-[11px] gap-1 text-emerald-600 hover:text-emerald-700"
+                          className="h-10 sm:h-7 text-[11px] gap-1 text-emerald-600 hover:text-emerald-700"
                           onClick={() => { setPayOpen(inst.id); setPayForm({ ...payForm, amount: String(Number(inst.amount) - paid) }); }}
                           disabled={effectiveStatus === 'paid'}
                         >
@@ -316,7 +316,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                          className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 p-0 text-muted-foreground hover:text-destructive"
                           onClick={() => setDeleteConfirm(inst)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />

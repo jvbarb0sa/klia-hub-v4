@@ -203,7 +203,7 @@ const ClientProjectDetail = () => {
               {/* Quick Comment box at top for faster access */}
               <div className="panel p-4 md:p-6 border-primary/20 bg-primary/5">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="h-7 w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                  <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full bg-primary/10 flex items-center justify-center">
                     <MessageSquare className="h-3.5 w-3.5 text-primary" />
                   </div>
                   <h3 className="text-sm font-semibold text-foreground">Dúvida ou feedback rápido?</h3>

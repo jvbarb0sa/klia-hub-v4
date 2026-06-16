@@ -260,7 +260,7 @@ function ScrollableNav({ children }: { children: React.ReactNode }) {
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute left-0 right-0 bottom-0 h-8 transition-opacity duration-200"
+        className="pointer-events-none absolute left-0 right-0 bottom-0 h-10 sm:h-8 transition-opacity duration-200"
         style={{
           opacity: bottomFade ? 1 : 0,
           background: 'linear-gradient(to top, hsl(var(--sidebar-background)) 0%, hsl(var(--sidebar-background) / 0) 100%)',
@@ -318,7 +318,7 @@ function InternalSidebar() {
             to="/internal/profile"
             className={`flex items-center gap-3 px-2.5 py-2.5 transition-colors hover:bg-[rgba(255,255,255,0.04)] ${collapsed ? 'justify-center px-2' : ''}`}
           >
-            <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-8 w-8 rounded-md" initialsClassName="text-[11px]" />
+            <UserAvatar avatarUrl={profile?.avatar_url} name={profile?.full_name} className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-md" initialsClassName="text-[11px]" />
             {!collapsed && (
               <div className="min-w-0 text-left flex-1">
                 <p className="text-[12.5px] font-semibold text-white truncate leading-tight">{profile?.full_name || 'Usuário'}</p>

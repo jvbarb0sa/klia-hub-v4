@@ -15,7 +15,7 @@ export function PaymentTimeline({ payments, installments }: Props) {
   if (payments.length === 0) {
     return (
       <div className="panel px-5 py-8 text-center">
-        <CreditCard className="h-8 w-8 text-muted-foreground/30 mx-auto mb-2" />
+        <CreditCard className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground/30 mx-auto mb-2" />
         <p className="text-[13px] text-muted-foreground/60">Nenhum pagamento registrado</p>
       </div>
     );
@@ -30,7 +30,7 @@ export function PaymentTimeline({ payments, installments }: Props) {
       <div className="divide-y divide-border/50">
         {payments.map(p => (
           <div key={p.id} className="flex items-center gap-4 px-5 py-3 hover:bg-muted/20 transition-colors">
-            <div className="h-8 w-8 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full bg-emerald-50 dark:bg-emerald-950/30 flex items-center justify-center shrink-0">
               <CreditCard className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             </div>
             <div className="flex-1 min-w-0">

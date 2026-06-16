@@ -165,7 +165,7 @@ function useCostColumns(onEdit: (cost: Cost) => void): ColumnDef<Cost, unknown>[
       cell: ({ row }) => (
         <button
           onClick={(e) => { e.stopPropagation(); onEdit(row.original); }}
-          className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-accent"
+          className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-1.5 rounded-md hover:bg-accent"
         >
           <Pencil className="h-3.5 w-3.5 text-muted-foreground" />
         </button>

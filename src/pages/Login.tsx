@@ -315,8 +315,8 @@ const Login = () => {
         <div ref={formScopeRef} className="w-full max-w-[400px]">
           <div data-gsap="login-brand" className="lg:hidden mb-6">
             <div className="flex items-center gap-2.5 py-0 pb-[50px]">
-              <img src={logoDark} alt="KL Engenharia" className="h-8 dark:hidden" />
-              <img src={logoWhite} alt="KL Engenharia" className="h-8 hidden dark:block" />
+              <img src={logoDark} alt="KL Engenharia" className="h-10 sm:h-8 dark:hidden" />
+              <img src={logoWhite} alt="KL Engenharia" className="h-10 sm:h-8 hidden dark:block" />
               <span className="text-border text-sm">|</span>
               <span className="text-xs font-medium text-muted-foreground tracking-wide">Hub da Obra</span>
             </div>

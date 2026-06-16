@@ -435,7 +435,7 @@ export default function InternalAgenda() {
             <div className="inline-flex items-center bg-card rounded-[6px] border border-border shadow-sm p-0.5">
               <button
                 onClick={goPrevious}
-                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+                className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-[6px] text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
                 aria-label="Anterior"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -445,7 +445,7 @@ export default function InternalAgenda() {
               </span>
               <button
                 onClick={goNext}
-                className="h-7 w-7 flex items-center justify-center rounded-[6px] text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+                className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-[6px] text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
                 aria-label="Próximo"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -455,7 +455,7 @@ export default function InternalAgenda() {
               variant="ghost"
               size="sm"
               onClick={goToToday}
-              className="h-7 px-2 text-[12px] text-muted-foreground hover:text-foreground"
+              className="h-10 sm:h-7 px-2 text-[12px] text-muted-foreground hover:text-foreground"
             >
               Hoje
             </Button>
@@ -477,7 +477,7 @@ export default function InternalAgenda() {
             <Button
               size="sm"
               onClick={() => setNewEventDialog({ open: true, defaultStart: new Date() })}
-              className="h-8 gap-1.5 bg-foreground text-background hover:bg-foreground/90"
+              className="h-10 sm:h-8 gap-1.5 bg-foreground text-background hover:bg-foreground/90"
             >
               <Plus className="h-3.5 w-3.5" />
               Novo evento
@@ -532,7 +532,7 @@ export default function InternalAgenda() {
           </div>
 
           {/* Footer */}
-          <div className="h-8 bg-muted border-t border-border flex items-center justify-between px-6">
+          <div className="h-10 sm:h-8 bg-muted border-t border-border flex items-center justify-between px-6">
             <span className="text-[11px] text-muted-foreground tabular-nums font-mono-data">
               <span className="text-foreground">{visibleEvents.length}</span> evento{visibleEvents.length !== 1 ? 's' : ''}
             </span>

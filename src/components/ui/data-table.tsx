@@ -126,7 +126,7 @@ export function DataTable<TData, TValue>({
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7"
+              className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
             >
@@ -138,7 +138,7 @@ export function DataTable<TData, TValue>({
             <Button
               variant="ghost"
               size="icon"
-              className="h-7 w-7"
+              className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
             >

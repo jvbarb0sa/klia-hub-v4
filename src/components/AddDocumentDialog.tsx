@@ -173,7 +173,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                   <p className="text-[11px] text-white/70 mt-0.5">Gere documentos automaticamente<br />com inteligência artificial</p>
                 </div>
               </div>
-              <Button size="sm" className="shrink-0 text-[12px] h-8 gap-1.5 rounded-lg bg-white hover:bg-white/90 text-[#1e2a3a] font-semibold border-none"
+              <Button size="sm" className="shrink-0 text-[12px] h-10 sm:h-8 gap-1.5 rounded-lg bg-white hover:bg-white/90 text-[#1e2a3a] font-semibold border-none"
                 onClick={() => setKliaOpen(true)}
               >
                 <img src={klAiStar} alt="KLia" className="h-3 w-3" />
@@ -254,7 +254,7 @@ export function AddDocumentDialog({ open, onOpenChange, projectId }: AddDocument
                 </div>
                 <button
                   onClick={(e) => { e.stopPropagation(); setFile(null); }}
-                  className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                  className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 >
                   <MoreVertical className="h-4 w-4" />
                 </button>

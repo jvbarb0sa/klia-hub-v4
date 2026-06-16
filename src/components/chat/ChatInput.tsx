@@ -261,7 +261,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
     return <AudioRecorder onRecorded={handleAudioRecorded} onCancel={() => setRecording(false)} />;
   }
 
-  const TOOL_BTN = 'h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors';
+  const TOOL_BTN = 'h-10 w-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors';
 
   return (
     <div className="px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-1 shrink-0">
@@ -330,7 +330,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                   i === slashIndex ? 'bg-accent text-accent-foreground' : 'text-popover-foreground hover:bg-accent/50'
                 }`}
               >
-                <div className="h-7 w-7 rounded-[6px] bg-muted flex items-center justify-center flex-shrink-0">
+                <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] bg-muted flex items-center justify-center flex-shrink-0">
                   <cmd.icon className="h-3.5 w-3.5 text-foreground" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -354,9 +354,9 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
                   i === mentionIndex ? 'bg-accent text-accent-foreground' : 'text-popover-foreground hover:bg-accent/50'
                 }`}
               >
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-medium shrink-0">
+                <div className="flex h-10 w-10 sm:h-10 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-medium shrink-0">
                   {member.avatar ? (
-                    <img src={member.avatar} alt="" className="h-7 w-7 rounded-full object-cover" />
+                    <img src={member.avatar} alt="" className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full object-cover" />
                   ) : (
                     member.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()
                   )}
@@ -416,7 +416,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
             </DropdownMenu>
 
             <EmojiPicker onSelect={insertEmoji}>
-              <button className="h-8 w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
+              <button className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors">
                 <Smile className="h-[18px] w-[18px]" />
               </button>
             </EmojiPicker>
@@ -428,7 +428,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
               type="button"
               onClick={() => applyCommand('tarefa')}
               title="Criar tarefa (/tarefa)"
-              className="h-8 w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             >
               <CheckSquare className="h-[16px] w-[16px]" />
             </button>
@@ -436,7 +436,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
               type="button"
               onClick={() => applyCommand('revisao')}
               title="Solicitar revisão (/revisao)"
-              className="h-8 w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             >
               <Eye className="h-[16px] w-[16px]" />
             </button>
@@ -444,7 +444,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
               type="button"
               onClick={() => applyCommand('resumo')}
               title="Fixar como decisão (/resumo)"
-              className="h-8 w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             >
               <Pin className="h-[16px] w-[16px]" />
             </button>

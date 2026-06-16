@@ -431,7 +431,7 @@ function StageRow({ stage, allStages }: { stage: import('@/types').Stage; allSta
 
   const rowContent = (
     <div className="flex items-center px-5 py-4 gap-4 cursor-pointer hover:bg-muted/40 transition-colors">
-      <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center shrink-0">
+      <div className="w-8 h-10 sm:h-8 rounded-md bg-muted flex items-center justify-center shrink-0">
         <span className="font-mono-data text-xs text-muted-foreground">{stage.order}</span>
       </div>
       <div className="flex-1 min-w-0">
@@ -518,7 +518,7 @@ function ChecklistItemRow({ item, stage }: { item: import('@/types').ChecklistIt
         </span>
       </label>
       <button
-        className="opacity-0 group-hover:opacity-100 transition-opacity p-0.5 rounded hover:bg-destructive/10"
+        className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity p-0.5 rounded hover:bg-destructive/10"
         onClick={() => deleteChecklistItem.mutate(item.id)}
       >
         <X className="h-3 w-3 text-destructive" />

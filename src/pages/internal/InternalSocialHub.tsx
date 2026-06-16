@@ -1369,19 +1369,19 @@ export default function InternalSocialHub() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
+          <button type="button" onClick={() => window.open(SOCIAL_LINKS.instagram, '_blank')} className="inline-flex h-10 sm:h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
             <Camera className="h-3.5 w-3.5" />
             Instagram
           </button>
-          <button type="button" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
+          <button type="button" onClick={() => window.open(SOCIAL_LINKS.linkedin, '_blank')} className="inline-flex h-10 sm:h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
             <BriefcaseBusiness className="h-3.5 w-3.5" />
             LinkedIn
           </button>
-          <button type="button" onClick={restartOnboarding} className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
+          <button type="button" onClick={restartOnboarding} className="inline-flex h-10 sm:h-8 items-center gap-1.5 rounded-[6px] border border-border bg-transparent px-2.5 text-[12px] font-medium text-muted-foreground hover:text-foreground hover:border-foreground/30">
             <Sparkles className="h-3.5 w-3.5" />
             Tour
           </button>
-          <Button onClick={() => openCreateDialog()} size="sm" className="h-8 gap-1.5 rounded-[6px]">
+          <Button onClick={() => openCreateDialog()} size="sm" className="h-10 sm:h-8 gap-1.5 rounded-[6px]">
             <Plus className="h-3.5 w-3.5" />
             Novo criativo
           </Button>
@@ -1573,7 +1573,7 @@ export default function InternalSocialHub() {
                 </button>
               ))}
             </div>
-            <div className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-transparent px-2.5 h-7 text-[12px] font-medium text-foreground font-mono-data">
+            <div className="inline-flex items-center gap-2 rounded-[6px] border border-border bg-transparent px-2.5 h-10 sm:h-7 text-[12px] font-medium text-foreground font-mono-data">
               <CalendarCheck className="h-3.5 w-3.5 text-muted-foreground" />
               {calendarView === 'month' ? new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(new Date()) : 'Semana atual'}
             </div>
@@ -1807,7 +1807,7 @@ export default function InternalSocialHub() {
                               type="button"
                               disabled={quickApprovingId === item.id}
                               onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'rejected'); }}
-                              className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-warning/40 bg-status-warning/10 text-[10.5px] font-bold text-foreground hover:border-status-warning hover:bg-status-warning/20 disabled:opacity-50"
+                              className="inline-flex h-10 sm:h-7 items-center justify-center gap-1 rounded-[6px] border border-status-warning/40 bg-status-warning/10 text-[10.5px] font-bold text-foreground hover:border-status-warning hover:bg-status-warning/20 disabled:opacity-50"
                               title="Pedir ajustes (sem comentário)"
                             >
                               <XCircle className="h-3 w-3" />
@@ -1817,7 +1817,7 @@ export default function InternalSocialHub() {
                               type="button"
                               disabled={quickApprovingId === item.id}
                               onClick={(e) => { e.stopPropagation(); void quickApprove(item, 'approved'); }}
-                              className="inline-flex h-7 items-center justify-center gap-1 rounded-[6px] border border-status-success/40 bg-status-success/10 text-[10.5px] font-bold text-[hsl(var(--status-success))] hover:border-status-success hover:bg-status-success/20 disabled:opacity-50"
+                              className="inline-flex h-10 sm:h-7 items-center justify-center gap-1 rounded-[6px] border border-status-success/40 bg-status-success/10 text-[10.5px] font-bold text-[hsl(var(--status-success))] hover:border-status-success hover:bg-status-success/20 disabled:opacity-50"
                               title="Aprovar agora"
                             >
                               <BadgeCheck className="h-3 w-3" />
@@ -1967,7 +1967,7 @@ export default function InternalSocialHub() {
           if (assets.length === 0) {
             return (
               <div className="mt-5 rounded-[6px] border border-dashed border-border bg-background p-6 text-center">
-                <FolderOpen className="mx-auto h-8 w-8 text-muted-foreground" />
+                <FolderOpen className="mx-auto h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground" />
                 <p className="mt-3 font-display text-lg font-semibold text-foreground">
                   Nenhum asset enviado ainda
                 </p>
@@ -2024,7 +2024,7 @@ export default function InternalSocialHub() {
                   <button
                     type="button"
                     onClick={() => openAsset(asset)}
-                    className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-border bg-card px-3 text-[11px] font-bold text-foreground hover:border-primary/40"
+                    className="inline-flex h-10 sm:h-8 items-center gap-1 rounded-[6px] border border-border bg-card px-3 text-[11px] font-bold text-foreground hover:border-primary/40"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     Abrir
@@ -2091,7 +2091,7 @@ export default function InternalSocialHub() {
                         <Upload className="h-4 w-4 text-primary" />
                         Anexos e referências
                       </div>
-                      <label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-card px-3 text-[12px] font-bold text-foreground hover:border-primary/40">
+                      <label className="inline-flex h-10 sm:h-8 cursor-pointer items-center gap-2 rounded-[6px] border border-border bg-card px-3 text-[12px] font-bold text-foreground hover:border-primary/40">
                         <Upload className="h-3.5 w-3.5 text-primary" />
                         Anexar
                         <input type="file" className="hidden" disabled={savingAsset} onChange={(event) => { const file = event.target.files?.[0]; if (file) uploadAsset(file); event.currentTarget.value = ''; }} />
@@ -2431,7 +2431,7 @@ export default function InternalSocialHub() {
               <div className="space-y-2">
                 {onboardingSteps.map((step, index) => (
                   <button key={step.title} type="button" onClick={() => setOnboardingStep(index)} className={cn('flex w-full items-center gap-2 rounded-[6px] border p-2 text-left text-[12px] font-bold transition-colors', onboardingStep === index ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-card text-muted-foreground hover:border-primary/40')}>
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-border bg-background font-mono text-[11px]">{index + 1}</span>
+                    <span className="flex h-10 w-10 sm:h-10 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-[6px] border border-border bg-background font-mono text-[11px]">{index + 1}</span>
                     <span className="line-clamp-2">{step.title}</span>
                   </button>
                 ))}

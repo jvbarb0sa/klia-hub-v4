@@ -201,7 +201,7 @@ export function EventDetailPopover({
             ) : (
               <>
                 <div />
-                <Button size="sm" variant="default" className="h-7 text-[11px]" onClick={() => { onNavigateToSource(event); onClose(); }}>
+                <Button size="sm" variant="default" className="h-10 sm:h-7 text-[11px]" onClick={() => { onNavigateToSource(event); onClose(); }}>
                   <ExternalLink className="h-3 w-3 mr-1.5" />
                   Ir para origem
                 </Button>
@@ -239,7 +239,7 @@ function IconAction({ icon: Icon, label, onClick, destructive }: {
       title={label}
       aria-label={label}
       className={cn(
-        'h-7 w-7 flex items-center justify-center rounded-[6px] transition-colors',
+        'h-10 w-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-[6px] transition-colors',
         'text-muted-foreground hover:text-foreground hover:bg-muted',
         destructive && 'hover:text-[hsl(var(--status-error))] hover:bg-[hsl(var(--status-error)/0.08)]'
       )}

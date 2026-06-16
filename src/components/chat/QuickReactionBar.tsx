@@ -31,7 +31,7 @@ export function QuickReactionBar({ visible, onSelect, onClose, isMine }: QuickRe
               whileHover={{ scale: 1.35 }}
               whileTap={{ scale: 0.85 }}
               onClick={() => { onSelect(emoji); onClose(); }}
-              className="h-8 w-8 flex items-center justify-center rounded-full hover:bg-muted/60 transition-colors text-[18px]"
+              className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 flex items-center justify-center rounded-full hover:bg-muted/60 transition-colors text-[18px]"
             >
               {emoji}
             </motion.button>

@@ -393,7 +393,7 @@ export default function InternalEstoque() {
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
             <input type="search" placeholder="Buscar código, componente, fabricante…"
               value={query} onChange={e => setQuery(e.target.value)}
-              className="w-full h-8 pl-8 pr-3 text-[12.5px] border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+              className="w-full h-10 sm:h-8 pl-8 pr-3 text-[12.5px] border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
           </div>
           {aReceber > 0 && (
             <span className="flex items-center gap-1.5 text-[11.5px] text-status-cooling font-medium">
@@ -494,12 +494,12 @@ export default function InternalEstoque() {
 
                   <div className="flex justify-end">
                     {c.aCaminho > 0 ? (
-                      <Button size="sm" className="h-7 gap-1 text-[11.5px] bg-primary hover:bg-primary/90"
+                      <Button size="sm" className="h-10 sm:h-7 gap-1 text-[11.5px] bg-primary hover:bg-primary/90"
                         onClick={() => onReceber(c.codigo)}>
                         <Download className="h-3 w-3" />Receber {c.aCaminho}
                       </Button>
                     ) : podeEmpenhar > 0 ? (
-                      <Button size="sm" variant="outline" className="h-7 gap-1 text-[11.5px] text-primary border-primary/30 hover:bg-primary/5"
+                      <Button size="sm" variant="outline" className="h-10 sm:h-7 gap-1 text-[11.5px] text-primary border-primary/30 hover:bg-primary/5"
                         onClick={() => onEmpenhar(c.codigo)}>
                         <Boxes className="h-3 w-3" />Empenhar {podeEmpenhar}
                       </Button>
@@ -512,7 +512,7 @@ export default function InternalEstoque() {
                 {/* Breakdown by quadro */}
                 {isOpen && (
                   <div className="border-t border-border/15 bg-muted/5">
-                    <div className="grid items-center gap-2 px-4 pl-12 h-8 border-b border-border/10 text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground"
+                    <div className="grid items-center gap-2 px-4 pl-12 h-10 sm:h-8 border-b border-border/10 text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground"
                       style={{ gridTemplateColumns: "1fr 80px 80px 80px 80px 100px" }}>
                       <span>Quadro</span><span className="text-right">Necessária</span><span className="text-right">Empenhado</span>
                       <span className="text-right">Livre</span><span className="text-right">A receber</span><span>Situação</span>

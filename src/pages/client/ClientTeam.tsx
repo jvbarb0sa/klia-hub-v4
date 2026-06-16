@@ -86,7 +86,7 @@ const ClientTeam = () => {
                 placeholder="Buscar profissional…"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="pl-9 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground"
+                className="pl-9 h-10 sm:h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground"
               />
             </div>
           </motion.div>

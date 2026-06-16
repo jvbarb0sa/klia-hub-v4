@@ -27,7 +27,7 @@ function SkeletonKpiRow({ count = 4 }: { count?: number }) {
         <Card key={i}>
           <CardContent className="p-4 space-y-2">
             <Skeleton className="h-3 w-16" />
-            <Skeleton className="h-7 w-24" />
+            <Skeleton className="h-10 sm:h-7 w-24" />
             <Skeleton className="h-2 w-full rounded-full" />
           </CardContent>
         </Card>
@@ -110,7 +110,7 @@ export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
               <CardContent className="p-0">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div key={i} className="flex items-center gap-3 px-5 py-3 border-b border-border last:border-b-0">
-                    <Skeleton className="h-8 w-8 rounded-lg" />
+                    <Skeleton className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg" />
                     <div className="flex-1 space-y-1.5">
                       <Skeleton className="h-3.5 w-3/4" />
                       <Skeleton className="h-2.5 w-1/2" />
@@ -197,7 +197,7 @@ export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="space-y-2">
                   <Skeleton className="h-3 w-20" />
-                  <Skeleton className="h-7 w-28" />
+                  <Skeleton className="h-10 sm:h-7 w-28" />
                   <Skeleton className="h-2 w-full rounded-full" />
                 </div>
               ))}
@@ -217,7 +217,7 @@ export function PageSkeleton({ variant = 'table' }: PageSkeletonProps) {
             <CardContent className="p-5 space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="flex items-center gap-3">
-                  <Skeleton className="h-8 w-8 rounded-full" />
+                  <Skeleton className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full" />
                   <div className="flex-1 space-y-1">
                     <Skeleton className="h-3 w-3/4" />
                     <Skeleton className="h-2.5 w-1/2" />

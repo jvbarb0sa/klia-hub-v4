@@ -268,7 +268,7 @@ export default function AuditTab() {
           </p>
           <h1 className="text-foreground" style={{ fontSize: 28, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
             <span className="inline-flex items-center gap-3">
-              <Shield className="h-7 w-7 text-primary" />
+              <Shield className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 text-primary" />
               Registro de Operações
             </span>
           </h1>
@@ -343,7 +343,7 @@ export default function AuditTab() {
 
           {/* Table select */}
           <Select value={tableFilter} onValueChange={setTableFilter}>
-            <SelectTrigger className="w-[180px] h-8 text-xs">
+            <SelectTrigger className="w-[180px] h-10 sm:h-8 text-xs">
               <Database className="h-3 w-3 mr-1.5 text-muted-foreground" />
               <SelectValue placeholder="Todas as tabelas" />
             </SelectTrigger>
@@ -357,7 +357,7 @@ export default function AuditTab() {
 
           {/* Period select */}
           <Select value={period} onValueChange={v => setPeriod(v as AuditPeriod)}>
-            <SelectTrigger className="w-[130px] h-8 text-xs">
+            <SelectTrigger className="w-[130px] h-10 sm:h-8 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -375,7 +375,7 @@ export default function AuditTab() {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Buscar tabela, usuário, ID…"
-              className="h-8 w-[220px] pl-8 text-xs"
+              className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
             />
           </div>
         </div>

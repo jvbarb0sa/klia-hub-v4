@@ -92,9 +92,12 @@ export default function BrandEditDrawer({ open, onOpenChange, currentLogoUrl, co
               ) : (
                 <span className="font-mono text-xl font-bold text-foreground">KL</span>
               )}
-              <div className="absolute inset-0 bg-background/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg backdrop-blur-[2px]">
+              <div className="hidden sm:flex absolute inset-0 bg-background/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-lg backdrop-blur-[2px]">
                 <Camera className="h-5 w-5 text-foreground drop-shadow-md" />
               </div>
+                <div className="sm:hidden absolute bottom-0 right-0 translate-x-1/4 translate-y-1/4 bg-background border border-border shadow-sm rounded-full p-1.5 text-foreground">
+                  <Camera className="h-4 w-4" />
+                </div>
             </button>
             <input ref={fileInputRef} type="file" accept="image/png, image/jpeg, image/svg+xml" className="hidden" onChange={handleAvatarChange} />
             <p className="text-xs text-muted-foreground">Clique para fazer o upload de uma nova imagem (PNG, JPG, SVG)</p>

@@ -119,7 +119,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
             {years.length > 1 && (
               <div className="flex">
                 <div className="w-56 shrink-0 border-r border-border bg-card sticky left-0 z-sticky" />
-                <div className="flex-1 relative h-7 flex">
+                <div className="flex-1 relative h-10 sm:h-7 flex">
                   {years.map((y) => (
                     <div
                       key={y.year}

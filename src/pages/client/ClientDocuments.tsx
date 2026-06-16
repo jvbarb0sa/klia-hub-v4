@@ -70,7 +70,7 @@ const ClientDocuments = () => {
     return (
       <div className="p-5 md:p-7 flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6">
         <div className="h-16 w-16 bg-amber-100 dark:bg-amber-950/30 rounded-full flex items-center justify-center">
-          <ShieldAlert className="h-8 w-8 text-amber-600" />
+          <ShieldAlert className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-amber-600" />
         </div>
         <div className="space-y-2 max-w-md">
           <h2 className="text-xl font-semibold text-foreground">Acesso Restrito</h2>
@@ -101,7 +101,7 @@ const ClientDocuments = () => {
           size="sm"
           variant="outline"
           onClick={() => setOpen(true)}
-          className="gap-1.5 h-8 text-[11px] font-semibold uppercase tracking-wider rounded-[6px]"
+          className="gap-1.5 h-10 sm:h-8 text-[11px] font-semibold uppercase tracking-wider rounded-[6px]"
         >
           <Upload className="h-3.5 w-3.5" />
           Enviar
@@ -117,12 +117,12 @@ const ClientDocuments = () => {
               placeholder="Buscar documento…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-8 h-11 text-[16px] md:h-8 md:text-[13px] bg-card border-border placeholder:text-muted-foreground/60 rounded-[6px]"
+              className="pl-8 h-11 text-[16px] md:h-10 sm:h-8 md:text-[13px] bg-card border-border placeholder:text-muted-foreground/60 rounded-[6px]"
             />
           </div>
           <div
             role="tablist"
-            className="flex flex-wrap items-center gap-1 p-0.5 bg-secondary/60 border border-border rounded-[6px] self-start sm:self-auto sm:inline-flex sm:flex-nowrap sm:h-8"
+            className="flex flex-wrap items-center gap-1 p-0.5 bg-secondary/60 border border-border rounded-[6px] self-start sm:self-auto sm:inline-flex sm:flex-nowrap sm:h-10 sm:h-8"
           >
             {visibleTypes.map((t) => {
               const active = filter === t;

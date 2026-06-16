@@ -180,7 +180,7 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
         <div className="px-6 pt-5 pb-4 shrink-0">
           <button
             onClick={resetAndClose}
-            className="absolute top-4 right-4 h-7 w-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute top-4 right-4 h-10 w-10 sm:h-10 sm:h-7 sm:w-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground transition-colors"
           >
             <X className="h-4 w-4" />
           </button>
@@ -443,7 +443,7 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
                     value={row.description}
                     onChange={e => updateRow(row.id, { description: e.target.value })}
                     placeholder="Ex: 1ª parcela - Início de obra"
-                    className="h-8 text-[12px] mt-1"
+                    className="h-10 sm:h-8 text-[12px] mt-1"
                   />
                 </div>
 

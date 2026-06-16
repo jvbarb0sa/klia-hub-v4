@@ -164,7 +164,7 @@ export function OperationalIntelligence() {
     >
       <header className="px-5 py-4 md:py-3.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 md:gap-2.5 min-w-0">
-          <div className="h-8 w-8 md:h-7 md:w-7 rounded-md bg-secondary flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 md:h-10 sm:h-7 md:w-7 rounded-md bg-secondary flex items-center justify-center shrink-0">
             <Activity className="h-4 w-4 md:h-3.5 md:w-3.5 text-muted-foreground" />
           </div>
           <div className="min-w-0">
@@ -201,7 +201,7 @@ export function OperationalIntelligence() {
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3 md:gap-2.5 min-w-0">
                   <div className={cn(
-                    'h-8 w-8 md:h-7 md:w-7 rounded-md bg-secondary flex items-center justify-center shrink-0 ring-1 ring-inset',
+                    'h-10 w-10 sm:h-8 sm:w-8 md:h-7 md:w-7 rounded-md bg-secondary flex items-center justify-center shrink-0 ring-1 ring-inset',
                     agent.severity === 'normal' ? 'ring-border' : tone.ring,
                   )}>
                     <Icon className="h-4 w-4 md:h-3.5 md:w-3.5 text-muted-foreground" />

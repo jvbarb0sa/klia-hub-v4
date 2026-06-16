@@ -16,7 +16,7 @@ export function ChartExportButton({ chartRef, filename, title }: ChartExportButt
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground/50 hover:text-foreground">
+        <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 text-muted-foreground/50 hover:text-foreground">
           <Download className="h-3.5 w-3.5" />
         </Button>
       </DropdownMenuTrigger>

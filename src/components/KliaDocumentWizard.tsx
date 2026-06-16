@@ -128,7 +128,7 @@ export function KliaDocumentWizard({ open, onOpenChange, projectId }: KliaDocume
         {/* Header with KLia branding */}
         <div className="px-8 pt-6 pb-2 flex flex-col items-center gap-4">
           <div className="flex items-center gap-2">
-            <div className="h-7 w-7 rounded-lg flex items-center justify-center bg-white border border-border">
+            <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-lg flex items-center justify-center bg-white border border-border">
               <img src={klAiStar} alt="KLia" className="h-4 w-4" />
             </div>
             <span className="text-[14px] font-semibold text-foreground">KLia</span>
@@ -252,7 +252,7 @@ export function KliaDocumentWizard({ open, onOpenChange, projectId }: KliaDocume
           {success && (
             <div className="flex flex-col items-center py-6 gap-4">
               <div className="h-16 w-16 rounded-[6px] bg-[#e8472a] flex items-center justify-center">
-                <Check className="h-8 w-8 text-white" />
+                <Check className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-white" />
               </div>
               <p className="text-[14px] text-muted-foreground text-center">
                 Seu documento está sendo processado e estará disponível em instantes.

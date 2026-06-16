@@ -200,7 +200,7 @@ export function AgendaDiagnosticsPanel({ onContinue }: Props) {
           <Button
             size="sm"
             onClick={onContinue}
-            className="h-7 bg-foreground text-background hover:bg-foreground/90"
+            className="h-10 sm:h-7 bg-foreground text-background hover:bg-foreground/90"
           >
             Continuar para Agenda
           </Button>

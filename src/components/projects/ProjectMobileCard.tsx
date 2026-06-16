@@ -53,7 +53,7 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
         <div className="absolute top-3 right-3 z-dropdown">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
+              <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8">
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>

@@ -28,7 +28,7 @@ const InternalTimeline = () => {
 
   const filterSelect = (
     <Select value={selectedClientId} onValueChange={setSelectedClientId}>
-      <SelectTrigger className="w-full md:w-[220px] h-8 text-[12px] rounded-[6px] border-border/70 bg-card hover:border-border focus:ring-1 focus:ring-ring/40">
+      <SelectTrigger className="w-full md:w-[220px] h-10 sm:h-8 text-[12px] rounded-[6px] border-border/70 bg-card hover:border-border focus:ring-1 focus:ring-ring/40">
         <SelectValue placeholder="Todas as empresas" />
       </SelectTrigger>
       <SelectContent className="text-[12px]">

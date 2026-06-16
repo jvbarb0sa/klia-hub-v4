@@ -149,7 +149,7 @@ export function WeekView({
               </span>
               <span
                 className={cn(
-                  'flex items-center justify-center h-7 w-7 rounded-full text-[14px] font-semibold tabular-nums',
+                  'flex items-center justify-center h-10 w-10 sm:h-7 sm:w-7 rounded-full text-[14px] font-semibold tabular-nums',
                   today
                     ? 'bg-primary text-primary-foreground'
                     : 'text-foreground',

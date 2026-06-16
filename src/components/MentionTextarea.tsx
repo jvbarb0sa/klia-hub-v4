@@ -113,7 +113,7 @@ export function MentionTextarea({ value, onChange, members, placeholder, rows = 
                 i === selectedIndex ? 'bg-accent text-accent-foreground' : 'text-popover-foreground hover:bg-accent/50'
               )}
             >
-              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-medium shrink-0">
+              <div className="flex h-10 w-10 sm:h-10 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-medium shrink-0">
                 {member.name.split(' ').map(n => n[0]).slice(0, 2).join('')}
               </div>
               <div className="min-w-0">

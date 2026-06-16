@@ -199,7 +199,7 @@ function SpotlightCard({ project, now, pendingApprovals = 0, approvalsHref }: { 
           </div>
           <Link
             to={`/client/projects/${project.id}`}
-            className="flex items-center justify-center bg-secondary rounded-[6px] hover:bg-accent transition-colors duration-150 min-h-11 min-w-11 md:h-8 md:w-8 md:min-h-0 md:min-w-0"
+            className="flex items-center justify-center bg-secondary rounded-[6px] hover:bg-accent transition-colors duration-150 min-h-11 min-w-11 md:h-10 sm:h-8 md:w-8 md:min-h-0 md:min-w-0"
             aria-label="Abrir obra"
           >
             <ChevronRight className="h-4 w-4 text-muted-foreground" />

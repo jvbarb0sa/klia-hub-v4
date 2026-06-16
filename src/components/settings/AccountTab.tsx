@@ -67,9 +67,12 @@ export default function AccountTab() {
                   </div>
                 )}
               </div>
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-[8px] bg-background/60 backdrop-blur-[2px]">
+              <div className="hidden sm:flex absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-[8px] bg-background/60 backdrop-blur-[2px]">
                 <Camera className="h-5 w-5 text-foreground drop-shadow-sm" />
               </div>
+                <div className="sm:hidden absolute bottom-0 right-0 translate-x-1/4 translate-y-1/4 bg-background border border-border shadow-sm rounded-full p-1.5 text-foreground">
+                  <Camera className="h-4 w-4" />
+                </div>
             </button>
           </div>
         </div>

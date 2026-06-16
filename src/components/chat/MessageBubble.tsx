@@ -401,7 +401,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
         <div className={`flex gap-1.5 max-w-[65%] ${isMine ? 'flex-row-reverse' : ''}`}>
           {/* Avatar */}
           {showSender && !isMine && !isConsecutive ? (
-            <UserAvatar avatarUrl={message.senderAvatar} name={message.senderName} className="h-7 w-7 rounded-full mt-0.5 flex-shrink-0" initialsClassName="text-[9px]" />
+            <UserAvatar avatarUrl={message.senderAvatar} name={message.senderName} className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full mt-0.5 flex-shrink-0" initialsClassName="text-[9px]" />
           ) : showSender && !isMine ? (
             <div className="w-7 flex-shrink-0" />
           ) : null}
@@ -500,7 +500,7 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                     </div>
                     {message.fileUrl && (
                       <a href={message.fileUrl} target="_blank" rel="noopener noreferrer"
-                        className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors"
+                        className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center transition-colors"
                         style={isMine ? { background: 'rgba(255,255,255,0.15)', color: '#ffffff' } : { background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}>
                         <Download className="h-[14px] w-[14px]" />
                       </a>
@@ -610,25 +610,25 @@ export function MessageBubble({ message, showSender, isConsecutive, currentUserI
                 style={{ boxShadow: '0 4px 16px hsl(var(--foreground) / 0.1)' }}
               >
                 <EmojiPicker onSelect={(emoji) => onReact?.(message.id, emoji)}>
-                  <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
+                  <button className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
                     <Smile className="h-3.5 w-3.5" />
                   </button>
                 </EmojiPicker>
-                <button onClick={() => onReply?.(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Responder">
+                <button onClick={() => onReply?.(message)} className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Responder">
                   <Reply className="h-3.5 w-3.5" />
                 </button>
                 {onOpenThread && (
-                  <button onClick={() => onOpenThread(message)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Abrir thread">
+                  <button onClick={() => onOpenThread(message)} className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Abrir thread">
                     <MessageSquare className="h-3.5 w-3.5" />
                   </button>
                 )}
-                <button onClick={() => onPin?.(message.id)} className="h-7 w-7 rounded-full flex items-center justify-center transition-colors hover:bg-muted"
+                <button onClick={() => onPin?.(message.id)} className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center transition-colors hover:bg-muted"
                   style={{ color: isPinned ? '#ff9f0a' : 'hsl(var(--muted-foreground))' }}>
                   <Pin className="h-3.5 w-3.5" />
                 </button>
                 <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
                   <DropdownMenuTrigger asChild>
-                    <button className="h-7 w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Mais ações">
+                    <button className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground" title="Mais ações">
                       <MoreHorizontal className="h-3.5 w-3.5" />
                     </button>
                   </DropdownMenuTrigger>

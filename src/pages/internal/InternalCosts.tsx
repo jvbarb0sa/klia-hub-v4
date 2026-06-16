@@ -217,7 +217,7 @@ const InternalCosts = () => {
         {costs.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="text-xs gap-1.5 h-8">
+              <Button variant="outline" size="sm" className="text-xs gap-1.5 h-10 sm:h-8">
                 <Download className="h-3 w-3" /> Exportar <ChevronDown className="h-3 w-3 opacity-60" />
               </Button>
             </DropdownMenuTrigger>

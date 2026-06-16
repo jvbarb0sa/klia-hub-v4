@@ -98,7 +98,7 @@ export function NewConversationDialog({ open, onClose, onCreated, currentUserId 
           </div>
           <button
             onClick={onClose}
-            className="h-8 w-8 rounded-lg flex items-center justify-center transition-colors hover:bg-muted text-muted-foreground"
+            className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center transition-colors hover:bg-muted text-muted-foreground"
           >
             <X className="h-4 w-4" />
           </button>

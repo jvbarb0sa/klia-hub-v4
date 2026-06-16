@@ -214,9 +214,9 @@ export function NewEventDialog({
                 <div className="space-y-1.5">
                   <Label className="text-[11px] text-muted-foreground">Início</Label>
                   <div className={cn('flex gap-2', allDay && 'flex-col')}>
-                    <Input type="date" {...register('startDate')} className="h-8 text-[12px] flex-1" />
+                    <Input type="date" {...register('startDate')} className="h-10 sm:h-8 text-[12px] flex-1" />
                     {!allDay && (
-                      <Input type="time" {...register('startTime')} className="h-8 text-[12px] w-[100px]" />
+                      <Input type="time" {...register('startTime')} className="h-10 sm:h-8 text-[12px] w-[100px]" />
                     )}
                   </div>
                   {errors.startDate && <p className="text-[11px] text-destructive">{errors.startDate.message}</p>}
@@ -225,9 +225,9 @@ export function NewEventDialog({
                 <div className="space-y-1.5">
                   <Label className="text-[11px] text-muted-foreground">Fim</Label>
                   <div className={cn('flex gap-2', allDay && 'flex-col')}>
-                    <Input type="date" {...register('endDate')} className="h-8 text-[12px] flex-1" />
+                    <Input type="date" {...register('endDate')} className="h-10 sm:h-8 text-[12px] flex-1" />
                     {!allDay && (
-                      <Input type="time" {...register('endTime')} className="h-8 text-[12px] w-[100px]" />
+                      <Input type="time" {...register('endTime')} className="h-10 sm:h-8 text-[12px] w-[100px]" />
                     )}
                   </div>
                   {errors.endDate && <p className="text-[11px] text-destructive">{errors.endDate.message}</p>}
@@ -351,7 +351,7 @@ export function NewEventDialog({
                     name="visibility"
                     render={({ field }) => (
                       <Select value={field.value} onValueChange={field.onChange}>
-                        <SelectTrigger className="h-8 text-[12px] w-[180px]">
+                        <SelectTrigger className="h-10 sm:h-8 text-[12px] w-[180px]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

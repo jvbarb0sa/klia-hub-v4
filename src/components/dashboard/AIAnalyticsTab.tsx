@@ -156,7 +156,7 @@ function HeroKpi({ icon: Icon, label, value, delay }: { icon: any; label: string
       transition={{ delay }}
       className="flex items-center gap-3 panel px-4 py-3"
     >
-      <div className="h-8 w-8 rounded-md bg-secondary flex items-center justify-center shrink-0">
+      <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-md bg-secondary flex items-center justify-center shrink-0">
         <Icon className="h-4 w-4 text-muted-foreground/60" />
       </div>
       <div className="min-w-0">
@@ -308,7 +308,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                 transition={{ delay: 0.3 + i * 0.06 }}
                 className="panel p-4 space-y-2"
               >
-                <div className="h-8 w-8 rounded-md bg-primary/8 flex items-center justify-center">
+                <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-md bg-primary/8 flex items-center justify-center">
                   <feat.icon className="h-4 w-4 text-primary/70" />
                 </div>
                 <p className="text-[12px] font-semibold text-foreground">{feat.title}</p>
@@ -326,7 +326,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
           >
             <div className="absolute inset-0 z-base flex flex-col items-center justify-center">
               <div className="glass rounded-lg px-6 py-4 text-center border border-border/50 shadow-lg">
-                <Brain className="h-8 w-8 text-primary/60 mx-auto mb-2" />
+                <Brain className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-primary/60 mx-auto mb-2" />
                 <p className="text-[13px] font-semibold text-foreground">Clique em "Gerar Diagnóstico" para começar</p>
                 <p className="text-[11px] text-muted-foreground mt-1">A KLia vai analisar seus {activeProjects.length} projetos em detalhes</p>
               </div>
@@ -466,7 +466,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                 {/* Left: text */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2.5 mb-3">
-                    <div className="h-7 w-7 rounded-md bg-primary/10 flex items-center justify-center">
+                    <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md bg-primary/10 flex items-center justify-center">
                       <Brain className="h-4 w-4 text-primary" />
                     </div>
                     <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Resumo Executivo</h3>
@@ -678,7 +678,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                 transition={{ delay: 0.35 }}
               >
                 <div className="flex items-center gap-2.5 mb-4 px-1">
-                  <div className="h-7 w-7 rounded-md bg-[hsl(var(--status-warning))]/10 flex items-center justify-center">
+                  <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md bg-[hsl(var(--status-warning))]/10 flex items-center justify-center">
                     <Lightbulb className="h-4 w-4 text-[hsl(var(--status-warning))]" />
                   </div>
                   <div>
@@ -741,7 +741,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                         </div>
 
                         {/* Subtle hover glow */}
-                        <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${
+                        <div className={`absolute inset-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${
                           rec.prioridade === 'alta' ? 'bg-gradient-to-br from-destructive/[0.02] to-transparent' :
                           rec.prioridade === 'media' ? 'bg-gradient-to-br from-[hsl(var(--status-warning))]/[0.02] to-transparent' :
                           'bg-gradient-to-br from-[hsl(var(--status-success))]/[0.02] to-transparent'
@@ -822,7 +822,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                   variant="ghost"
                   size="sm"
                   onClick={() => diagnostico && exportAIDiagnosticPDF(diagnostico, generatedAt)}
-                  className="text-[10px] h-7 text-muted-foreground/60 hover:text-foreground gap-1.5"
+                  className="text-[10px] h-10 sm:h-7 text-muted-foreground/60 hover:text-foreground gap-1.5"
                 >
                   <FileDown className="h-3 w-3" />
                   Exportar PDF
@@ -832,7 +832,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                   size="sm"
                   onClick={generate}
                   disabled={loading}
-                  className="text-[10px] h-7 text-muted-foreground/60 hover:text-foreground gap-1.5"
+                  className="text-[10px] h-10 sm:h-7 text-muted-foreground/60 hover:text-foreground gap-1.5"
                 >
                   <RefreshCw className="h-3 w-3" />
                   Regenerar

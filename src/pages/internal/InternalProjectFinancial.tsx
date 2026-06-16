@@ -205,7 +205,7 @@ function CostsSection({ costs, projectId }: { costs: Cost[]; projectId: string }
 
         {costs.length === 0 ? (
           <div className="px-6 py-10 text-center">
-            <Receipt className="h-8 w-8 text-muted-foreground/20 mx-auto mb-2" />
+            <Receipt className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground/20 mx-auto mb-2" />
             <p className="text-[13px] text-muted-foreground">Nenhum custo registrado neste projeto.</p>
             <Button size="sm" variant="ghost" className="mt-3 text-[12px]" onClick={() => setOpen(true)}>
               <Plus className="h-3.5 w-3.5 mr-1" /> Lançar primeiro custo

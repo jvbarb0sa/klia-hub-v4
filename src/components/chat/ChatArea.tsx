@@ -228,7 +228,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
       {dragActive && (
         <div className="absolute inset-0 z-modal flex items-center justify-center bg-background/85 border-2 border-dashed border-primary pointer-events-none">
           <div className="flex flex-col items-center gap-2 text-primary">
-            <Upload className="h-8 w-8" strokeWidth={1.5} />
+            <Upload className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8" strokeWidth={1.5} />
             <p className="text-[14px] font-semibold">Solte para enviar</p>
             <p className="text-[11px] text-muted-foreground">Imagens, PDFs e documentos</p>
           </div>
@@ -272,7 +272,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
             </button>
           )}
           <button onClick={() => { setSearchOpen(!searchOpen); if (searchOpen) { setSearchQuery(''); setSearchIndex(0); } }}
-            className={`h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors ${
+            className={`h-10 w-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center transition-colors ${
               searchOpen ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}>
             <Search className="h-4 w-4" />
@@ -291,11 +291,11 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
               }
             }}
             title="Exportar conversa em PDF"
-            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
+            className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
             <Download className="h-4 w-4" />
           </button>
           <button onClick={onToggleInfo}
-            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
+            className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
             <Users className="h-4 w-4" />
           </button>
         </div>

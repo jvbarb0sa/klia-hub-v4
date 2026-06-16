@@ -36,7 +36,7 @@ export function StageStatusSelect({ stageId, currentStatus, className }: StageSt
   return (
     <div className={className} onClick={(e) => e.stopPropagation()}>
       <Select value={currentStatus} onValueChange={handleSelect}>
-        <SelectTrigger className="h-7 w-[130px] text-xs border-0 bg-transparent hover:bg-accent/40">
+        <SelectTrigger className="h-10 sm:h-7 w-[130px] text-xs border-0 bg-transparent hover:bg-accent/40">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

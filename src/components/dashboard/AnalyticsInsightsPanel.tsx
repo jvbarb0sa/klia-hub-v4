@@ -190,7 +190,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55">{m.label}</span>
-              <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center text-muted-foreground/40">
+              <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md bg-secondary flex items-center justify-center text-muted-foreground/40">
                 {m.icon}
               </div>
             </div>
@@ -218,7 +218,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
           <div className={`absolute top-0 left-0 right-0 h-[2px] ${riskScore <= 30 ? 'bg-[hsl(var(--status-success))]' : riskScore <= 60 ? 'bg-[hsl(var(--status-warning))]' : 'bg-destructive'}`} />
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55">Risco Global</span>
-            <div className={`h-7 w-7 rounded-md ${riskBg} flex items-center justify-center`}>
+            <div className={`h-10 w-10 sm:h-7 sm:w-7 rounded-md ${riskBg} flex items-center justify-center`}>
               <AlertTriangle className={`h-3.5 w-3.5 ${riskColor}`} />
             </div>
           </div>

@@ -342,7 +342,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                 onDragLeave={() => setDragOver(false)}
                 onDrop={handleDrop}
               >
-                <Upload className="h-8 w-8 mx-auto text-muted-foreground/50 mb-3" />
+                <Upload className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 mx-auto text-muted-foreground/50 mb-3" />
                 <p className="text-[13px] font-medium text-foreground">
                   Arraste um arquivo .xlsx ou clique para selecionar
                 </p>
@@ -564,7 +564,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
           {step === 'confirm' && (
             <div className="space-y-4">
               <div className="bg-muted/30 rounded-[6px] p-5 text-center">
-                <FileSpreadsheet className="h-8 w-8 mx-auto text-primary mb-3" />
+                <FileSpreadsheet className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 mx-auto text-primary mb-3" />
                 <p className="text-[14px] font-semibold text-foreground">
                   Importar {validSelected.length} parcela{validSelected.length !== 1 ? 's' : ''}
                 </p>

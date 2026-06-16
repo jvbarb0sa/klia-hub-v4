@@ -52,7 +52,7 @@ export function SuccessAnimation({ show, message = 'Salvo!', onComplete }: Succe
                 animate={{ pathLength: 1, opacity: 1 }}
                 transition={{ delay: 0.2, duration: 0.3 }}
               >
-                <Check className="h-7 w-7 text-primary-foreground" strokeWidth={3} />
+                <Check className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 text-primary-foreground" strokeWidth={3} />
               </motion.div>
             </motion.div>
             {/* Text */}

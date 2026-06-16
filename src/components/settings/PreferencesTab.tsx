@@ -33,7 +33,7 @@ export default function PreferencesTab() {
         {/* Regional */}
         <div className="bg-card border border-border rounded-[12px] p-5 shadow-sm space-y-5">
           <div className="flex items-center gap-3">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+            <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full bg-primary/10 flex items-center justify-center">
               <Globe className="h-4 w-4 text-primary" />
             </div>
             <p className="font-semibold text-foreground">Regional</p>
@@ -67,7 +67,7 @@ export default function PreferencesTab() {
         {/* Tema */}
         <div className="bg-card border border-border rounded-[12px] p-5 shadow-sm flex flex-col">
           <div className="flex items-center gap-3 mb-5">
-            <div className="h-8 w-8 rounded-full bg-indigo-500/10 flex items-center justify-center">
+            <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full bg-indigo-500/10 flex items-center justify-center">
               <Moon className="h-4 w-4 text-indigo-500" />
             </div>
             <p className="font-semibold text-foreground">Aparência do Sistema</p>
@@ -104,7 +104,7 @@ export default function PreferencesTab() {
       {/* Notificações Bento */}
       <div className="bg-card border border-border rounded-[12px] p-5 shadow-sm">
         <div className="flex items-center gap-3 mb-6">
-          <div className="h-8 w-8 rounded-full bg-orange-500/10 flex items-center justify-center">
+          <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full bg-orange-500/10 flex items-center justify-center">
             <Bell className="h-4 w-4 text-orange-500" />
           </div>
           <div>

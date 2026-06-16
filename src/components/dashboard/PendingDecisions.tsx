@@ -50,7 +50,7 @@ function PendingDecisionsImpl({ items }: { items: DecisionItem[] }) {
               i < items.length - 1 && 'border-b border-border/30',
             )}
           >
-            <div className={cn('h-7 w-7 rounded-md flex items-center justify-center shrink-0', config.badge)}>
+            <div className={cn('h-10 w-10 sm:h-7 sm:w-7 rounded-md flex items-center justify-center shrink-0', config.badge)}>
               <Icon className="h-3.5 w-3.5" />
             </div>
             <div className="flex-1 min-w-0">

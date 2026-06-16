@@ -12,7 +12,7 @@ export default function ApiTab() {
     >
       <div className="bg-card border border-border rounded-[12px] p-10 shadow-sm max-w-md w-full text-center flex flex-col items-center">
         <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center mb-6">
-          <Lock className="h-8 w-8 text-muted-foreground" />
+          <Lock className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground" />
         </div>
         
         <h3 className="text-xl font-bold text-foreground mb-2">

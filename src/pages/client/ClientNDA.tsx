@@ -50,7 +50,7 @@ export default function ClientNDA() {
   return (
     <div className="p-5 md:p-8 max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="h-8 w-8 p-0 rounded-full">
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 p-0 rounded-full">
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <motion.header {...fadeUp} className="space-y-1">
@@ -70,7 +70,7 @@ export default function ClientNDA() {
             <FileText className="h-4 w-4 text-muted-foreground" />
             <span className="text-[13px] font-medium">NDA_KL_ENGENHARIA_V2.pdf</span>
           </div>
-          <Button variant="ghost" size="sm" className="h-8 gap-1.5 text-xs">
+          <Button variant="ghost" size="sm" className="h-10 sm:h-8 gap-1.5 text-xs">
             <Download className="h-3.5 w-3.5" />
             Baixar PDF
           </Button>

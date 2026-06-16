@@ -50,7 +50,7 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
           </p>
           <button
             onClick={onClose}
-            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -189,7 +189,7 @@ function FilesTab({ conversationId }: { conversationId: string }) {
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 p-2 rounded-[4px] transition-colors hover:bg-muted/60 group"
                 >
-                  <div className="h-8 w-8 rounded-[4px] flex items-center justify-center flex-shrink-0 bg-muted text-muted-foreground border border-border">
+                  <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-[4px] flex items-center justify-center flex-shrink-0 bg-muted text-muted-foreground border border-border">
                     <FileText className="h-3.5 w-3.5" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -253,7 +253,7 @@ function TasksTab() {
           Transforme uma mensagem em tarefa para acompanhar responsável, prazo e status sem sair do chat.
         </p>
         <button
-          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] text-[12px] font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors"
+          className="inline-flex items-center gap-1.5 h-10 sm:h-8 px-3 rounded-[6px] text-[12px] font-semibold bg-foreground text-background hover:bg-foreground/90 transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           Criar tarefa
@@ -310,7 +310,7 @@ function GroupSummary({ conversation }: { conversation: ChatConversation }) {
               key={member.userId}
               className="flex items-center gap-2.5 py-1.5 px-2 rounded-[4px] hover:bg-muted/60 transition-colors cursor-pointer"
             >
-              <UserAvatar avatarUrl={member.avatarUrl} name={member.profileName} className="h-7 w-7 rounded-[6px]" initialsClassName="text-[9px]" />
+              <UserAvatar avatarUrl={member.avatarUrl} name={member.profileName} className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px]" initialsClassName="text-[9px]" />
               <div className="min-w-0 flex-1">
                 <p className="text-[12.5px] font-medium truncate text-foreground">{member.profileName}</p>
                 <p className="text-[10.5px] truncate text-muted-foreground">{member.profileTitle || '—'}</p>
@@ -323,14 +323,14 @@ function GroupSummary({ conversation }: { conversation: ChatConversation }) {
             </div>
           ))}
         </div>
-        <button className="w-full mt-2 h-8 rounded-[6px] text-[11.5px] font-semibold transition-colors flex items-center justify-center gap-1.5 border border-border text-foreground hover:bg-muted">
+        <button className="w-full mt-2 h-10 sm:h-8 rounded-[6px] text-[11.5px] font-semibold transition-colors flex items-center justify-center gap-1.5 border border-border text-foreground hover:bg-muted">
           <UserPlus className="h-3.5 w-3.5" /> Adicionar membro
         </button>
       </div>
 
       {/* Leave */}
       <div className="pt-1">
-        <button className="w-full h-8 rounded-[6px] text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1.5 text-destructive hover:bg-destructive/10">
+        <button className="w-full h-10 sm:h-8 rounded-[6px] text-[11.5px] font-medium transition-colors flex items-center justify-center gap-1.5 text-destructive hover:bg-destructive/10">
           <LogOut className="h-3.5 w-3.5" /> Sair do grupo
         </button>
       </div>
@@ -384,7 +384,7 @@ function DirectSummary({ otherMember }: { otherMember: ChatConversation['members
         <div className="mt-1.5 rounded-[6px] border border-border divide-y divide-border">
           <InfoRow label="Cargo" value={otherMember?.profileTitle || '—'} />
         </div>
-        <button className="w-full mt-2 inline-flex items-center justify-center gap-1.5 h-8 rounded-[6px] text-[11.5px] font-semibold border border-border text-foreground hover:bg-muted transition-colors">
+        <button className="w-full mt-2 inline-flex items-center justify-center gap-1.5 h-10 sm:h-8 rounded-[6px] text-[11.5px] font-semibold border border-border text-foreground hover:bg-muted transition-colors">
           <ExternalLink className="h-3 w-3" /> Abrir perfil
         </button>
       </div>

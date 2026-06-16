@@ -144,7 +144,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                 <Label>Empresa</Label>
                 {clients.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
-                    <AlertTriangle className="h-8 w-8 text-muted-foreground" />
+                    <AlertTriangle className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Você precisa criar uma empresa antes de enviar acessos.</p>
                     <Button variant="outline" size="sm" onClick={() => setCreateClientOpen(true)}>Nova empresa</Button>
                   </div>
@@ -179,7 +179,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                 <Label>Obras vinculadas à {selectedCompany?.company}</Label>
                 {companyProjects.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
-                    <AlertTriangle className="h-8 w-8 text-muted-foreground" />
+                    <AlertTriangle className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Essa empresa ainda não possui obras cadastradas.</p>
                     <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)}>Nova obra</Button>
                   </div>
@@ -202,7 +202,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                     {form.projectIds.length} obra(s) selecionada(s)
                   </p>
                   {companyProjects.length > 0 && (
-                    <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)} className="text-xs h-7">
+                    <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)} className="text-xs h-10 sm:h-7">
                       Nova obra
                     </Button>
                   )}

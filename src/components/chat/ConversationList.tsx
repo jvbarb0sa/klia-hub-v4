@@ -49,7 +49,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
           <h2 className="text-[15px] font-semibold text-foreground tracking-tight">Mensagens</h2>
           <button
             onClick={onNewConversation}
-            className="h-7 w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
+            className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
             title="Nova conversa"
           >
             <PenLine className="h-3.5 w-3.5" />

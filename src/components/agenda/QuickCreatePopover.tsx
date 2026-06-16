@@ -155,7 +155,7 @@ export function QuickCreatePopover({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Adicionar título"
-              className="h-8 text-[13px] border-transparent bg-secondary/50 focus-visible:bg-card placeholder:text-muted-foreground/50"
+              className="h-10 sm:h-8 text-[13px] border-transparent bg-secondary/50 focus-visible:bg-card placeholder:text-muted-foreground/50"
               aria-label="Título do evento"
             />
 
@@ -174,7 +174,7 @@ export function QuickCreatePopover({
 
             {/* Type selector */}
             <Select value={eventType} onValueChange={(v) => setEventType(v as ManualEventType)}>
-              <SelectTrigger className="h-8 text-[12px] border-transparent bg-secondary/50">
+              <SelectTrigger className="h-10 sm:h-8 text-[12px] border-transparent bg-secondary/50">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -200,7 +200,7 @@ export function QuickCreatePopover({
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 text-[11px] text-muted-foreground hover:text-foreground px-2"
+              className="h-10 sm:h-7 text-[11px] text-muted-foreground hover:text-foreground px-2"
               onClick={handleExpand}
             >
               Mais opções
@@ -208,7 +208,7 @@ export function QuickCreatePopover({
             </Button>
             <Button
               size="sm"
-              className="h-7 text-[11px] px-3"
+              className="h-10 sm:h-7 text-[11px] px-3"
               disabled={!title.trim()}
               onClick={handleSubmit}
             >

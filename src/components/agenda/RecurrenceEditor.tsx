@@ -133,7 +133,7 @@ export function RecurrenceEditor({ value, onChange }: RecurrenceEditorProps) {
             <div className="space-y-1.5">
               <Label className="text-[11px] text-muted-foreground">Frequência</Label>
               <Select value={state.freq} onValueChange={(v) => update({ freq: v as Frequency, byDay: [] })}>
-                <SelectTrigger className="h-8 text-[12px]">
+                <SelectTrigger className="h-10 sm:h-8 text-[12px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -154,7 +154,7 @@ export function RecurrenceEditor({ value, onChange }: RecurrenceEditorProps) {
                 max={99}
                 value={state.interval}
                 onChange={(e) => update({ interval: Math.max(1, parseInt(e.target.value, 10) || 1) })}
-                className="h-8 text-[12px]"
+                className="h-10 sm:h-8 text-[12px]"
               />
             </div>
           </div>
@@ -175,7 +175,7 @@ export function RecurrenceEditor({ value, onChange }: RecurrenceEditorProps) {
                     value={d.value}
                     size="sm"
                     className={cn(
-                      'h-7 w-7 rounded-md text-[11px] font-semibold p-0',
+                      'h-10 w-10 sm:h-7 sm:w-7 rounded-md text-[11px] font-semibold p-0',
                       'data-[state=on]:bg-primary data-[state=on]:text-primary-foreground'
                     )}
                     aria-label={d.value}
@@ -201,7 +201,7 @@ export function RecurrenceEditor({ value, onChange }: RecurrenceEditorProps) {
                   const v = e.target.value ? parseInt(e.target.value, 10) : null;
                   update({ count: v, until: '' });
                 }}
-                className="h-8 text-[12px]"
+                className="h-10 sm:h-8 text-[12px]"
               />
             </div>
             <div className="space-y-1.5">
@@ -210,7 +210,7 @@ export function RecurrenceEditor({ value, onChange }: RecurrenceEditorProps) {
                 type="date"
                 value={state.until}
                 onChange={(e) => update({ until: e.target.value, count: null })}
-                className="h-8 text-[12px]"
+                className="h-10 sm:h-8 text-[12px]"
               />
             </div>
           </div>

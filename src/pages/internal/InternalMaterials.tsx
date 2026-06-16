@@ -253,11 +253,11 @@ export default function InternalMaterials() {
             <input
               type="search" placeholder="Buscar quadro, componente, código, fabricante…"
               value={search} onChange={e => setSearch(e.target.value)}
-              className="w-full h-8 pl-8 pr-3 text-[12.5px] border border-input rounded bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary"
+              className="w-full h-10 sm:h-8 pl-8 pr-3 text-[12.5px] border border-input rounded bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary"
             />
           </div>
 
-          <div className="flex items-center h-8 p-0.5 bg-muted/40 border border-border/60 rounded">
+          <div className="flex items-center h-10 sm:h-8 p-0.5 bg-muted/40 border border-border/60 rounded">
             {FILTERS.map(f => (
               <button key={f.key} onClick={() => setFilter(f.key)}
                 className={cn("h-7 px-2.5 rounded text-[11.5px] font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors",
@@ -274,13 +274,13 @@ export default function InternalMaterials() {
 
           <Button size="sm" variant="outline"
             onClick={() => { if (allOpen) setExpanded(new Set()); else setExpanded(new Set(visible.map(q => q.id))); }}
-            className="h-8 gap-1.5 text-[12px]">
+            className="h-10 sm:h-8 gap-1.5 text-[12px]">
             <ChevronsUpDown className="h-3.5 w-3.5" />
             {allOpen ? "Recolher" : "Expandir"} tudo
           </Button>
 
           <Button size="sm" disabled={kpi.faltando === 0} onClick={openBuyAll}
-            className="h-8 gap-1.5 text-[12px] bg-primary hover:bg-primary/90 disabled:opacity-40">
+            className="h-10 sm:h-8 gap-1.5 text-[12px] bg-primary hover:bg-primary/90 disabled:opacity-40">
             <ShoppingCart className="h-3.5 w-3.5" />
             Disparar compra
             {kpi.faltando > 0 && (
@@ -354,7 +354,7 @@ export default function InternalMaterials() {
                   {isOpen && quadro.detalhado && (
                     <div className="bg-muted/10 border-t border-border/20">
                       {/* Mat head */}
-                      <div className="grid items-center gap-3 px-4 pl-10 h-8 bg-muted/30 border-b border-border/15"
+                      <div className="grid items-center gap-3 px-4 pl-10 h-10 sm:h-8 bg-muted/30 border-b border-border/15"
                         style={{ gridTemplateColumns: "1fr 110px 54px 54px 54px 54px 100px 90px" }}>
                         {["Componente / Fabricante", "Tipo", "Nec.", "Estq.", "Reserv.", "Comprar", "Situação", "Ações"].map((h, i) => (
                           <span key={i} className="text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">{h}</span>

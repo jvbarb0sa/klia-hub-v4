@@ -209,7 +209,7 @@ export function ClientSpotlightDrawer({ client, projects, open, onClose, onMessa
                   const Icon = config.icon;
                   return (
                     <div key={`${signal.kind}-${signal.id}`} className="relative flex gap-3">
-                      <span className="relative z-base flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-border bg-background text-muted-foreground">
+                      <span className="relative z-base flex h-10 w-10 sm:h-10 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-[6px] border border-border bg-background text-muted-foreground">
                         <Icon className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0 flex-1 rounded-[6px] bg-muted/30 px-3 py-2">

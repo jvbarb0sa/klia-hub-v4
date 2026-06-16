@@ -66,7 +66,7 @@ function FeedSkeleton() {
       <Skeleton className="h-4 w-32" />
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="flex items-start gap-3">
-          <Skeleton className="h-8 w-8 rounded-[6px] shrink-0" />
+          <Skeleton className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-[6px] shrink-0" />
           <div className="flex-1 space-y-1.5">
             <Skeleton className="h-3.5 w-3/4" />
             <Skeleton className="h-3 w-1/2" />
@@ -84,7 +84,7 @@ function QuickAccessSkeleton() {
       <Skeleton className="h-4 w-28" />
       {Array.from({ length: 5 }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 py-1">
-          <Skeleton className="h-8 w-8 rounded-[6px]" />
+          <Skeleton className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-[6px]" />
           <Skeleton className="h-3.5 flex-1" />
           <Skeleton className="h-4 w-4 rounded" />
         </div>

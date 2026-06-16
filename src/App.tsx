@@ -66,7 +66,7 @@ const queryClient = new QueryClient();
 const SuspenseFallback = () => (
   <div className="min-h-screen flex items-center justify-center bg-background">
     <div className="flex flex-col items-center gap-3">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
       <p className="text-sm text-muted-foreground">Carregando...</p>
     </div>
   </div>

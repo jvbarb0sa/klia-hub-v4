@@ -199,7 +199,7 @@ export default function InternalUsers() {
             )}
           </div>
         </div>
-        <Button onClick={() => setWizardOpen(true)} size="sm" className="h-8 gap-1.5 rounded-[6px] self-start md:self-auto">
+        <Button onClick={() => setWizardOpen(true)} size="sm" className="h-10 sm:h-8 gap-1.5 rounded-[6px] self-start md:self-auto">
           <UserPlus className="h-3.5 w-3.5" />
           Convidar usuário
         </Button>
@@ -236,11 +236,11 @@ export default function InternalUsers() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar nome, email ou empresa"
-            className="pl-8 h-8 text-[13px] rounded-[6px] bg-card border-border placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
+            className="pl-8 h-10 sm:h-8 text-[13px] rounded-[6px] bg-card border-border placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
           />
         </div>
         <Select value={companyFilter} onValueChange={setCompanyFilter}>
-          <SelectTrigger className="w-full md:w-[200px] h-8 text-[13px] rounded-[6px] bg-card border-border">
+          <SelectTrigger className="w-full md:w-[200px] h-10 sm:h-8 text-[13px] rounded-[6px] bg-card border-border">
             <Building2 className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
             <SelectValue placeholder="Empresa" />
           </SelectTrigger>
@@ -252,7 +252,7 @@ export default function InternalUsers() {
           </SelectContent>
         </Select>
         <Select value={roleFilter} onValueChange={setRoleFilter}>
-          <SelectTrigger className="w-full md:w-[160px] h-8 text-[13px] rounded-[6px] bg-card border-border">
+          <SelectTrigger className="w-full md:w-[160px] h-10 sm:h-8 text-[13px] rounded-[6px] bg-card border-border">
             <ShieldCheck className="h-3.5 w-3.5 mr-1.5 text-muted-foreground" />
             <SelectValue placeholder="Tipo" />
           </SelectTrigger>
@@ -370,7 +370,7 @@ export default function InternalUsers() {
                 >
                   <TableCell>
                     <div className="flex items-center gap-2.5">
-                      <UserAvatar name={u.fullName} avatarUrl={u.avatarUrl} className="h-8 w-8" />
+                      <UserAvatar name={u.fullName} avatarUrl={u.avatarUrl} className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8" />
                       <span className="font-semibold text-[13px]">{u.fullName || 'Sem nome'}</span>
                     </div>
                   </TableCell>
@@ -454,7 +454,7 @@ function UserActionMenu({ user, onEdit, onBan, onUnban, onResend, onCopyLink, on
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-8 w-8">
+        <Button variant="ghost" size="icon" className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8">
           <MoreHorizontal className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>

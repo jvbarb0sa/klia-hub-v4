@@ -98,7 +98,7 @@ const InternalProjects = () => {
               {riskCount > 0 && <> · <span className="font-mono text-status-warning font-semibold">{riskCount}</span> exige{riskCount > 1 ? 'm' : ''} atenção</>}
             </p>
           </div>
-          <Button className="gap-1.5 h-8 bg-primary hover:bg-primary/90" size="sm" onClick={() => setWizardOpen(true)}>
+          <Button className="gap-1.5 h-10 sm:h-8 bg-primary hover:bg-primary/90" size="sm" onClick={() => setWizardOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Nova obra</span>
             <span className="sm:hidden">Nova</span>

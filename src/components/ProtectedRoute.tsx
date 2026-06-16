@@ -17,7 +17,7 @@ export default function ProtectedRoute({ expectedPortal, children }: ProtectedRo
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
           <p className="text-sm text-muted-foreground">Verificando autenticação...</p>
         </div>
       </div>
@@ -39,7 +39,7 @@ export default function ProtectedRoute({ expectedPortal, children }: ProtectedRo
     <div className="min-h-screen flex items-center justify-center bg-background p-8">
       <div className="max-w-sm text-center space-y-6">
         <div className="mx-auto h-14 w-14 rounded-[6px] bg-amber-100 flex items-center justify-center">
-          <ShieldAlert className="h-7 w-7 text-amber-600" />
+          <ShieldAlert className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 text-amber-600" />
         </div>
         <div className="space-y-2">
           <h1 className="font-display text-xl font-semibold text-foreground">Área incorreta</h1>

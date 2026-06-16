@@ -70,7 +70,7 @@ export function SignalsCenter({ full = false }: SignalsCenterProps) {
       {/* Header */}
       <header className="px-4 md:px-5 py-3.5 flex items-start md:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
-          <div className="h-7 w-7 rounded-md bg-secondary flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md bg-secondary flex items-center justify-center shrink-0">
             <Activity className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
           <div className="min-w-0">

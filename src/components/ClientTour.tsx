@@ -299,14 +299,14 @@ export default function ClientTour() {
           <div className="absolute top-3 right-3 flex items-center gap-1">
             <button
               onClick={() => setSoundEnabled(s => !s)}
-              className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
               title={soundEnabled ? 'Desativar som' : 'Ativar som'}
             >
               {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
             </button>
             <button
               onClick={dismiss}
-              className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
+              className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -341,7 +341,7 @@ export default function ClientTour() {
                   variant="ghost"
                   size="sm"
                   onClick={goBack}
-                  className="h-8 px-3 text-xs"
+                  className="h-10 sm:h-8 px-3 text-xs"
                 >
                   Anterior
                 </Button>
@@ -349,7 +349,7 @@ export default function ClientTour() {
               <Button
                 size="sm"
                 onClick={goNext}
-                className="h-8 px-4 text-xs"
+                className="h-10 sm:h-8 px-4 text-xs"
               >
                 {isWelcome ? 'Começar' : isLast ? 'Concluir' : 'Próximo'}
               </Button>

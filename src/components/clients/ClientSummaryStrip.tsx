@@ -50,7 +50,7 @@ function KpiCard({ value, label, interpretation, icon: Icon, tone = 'neutral', a
           <p className="text-[12px] font-medium text-muted-foreground">
             {label}
           </p>
-          <div className="h-8 w-8 rounded-[6px] bg-secondary flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-[6px] bg-secondary flex items-center justify-center shrink-0">
             <Icon className="h-4 w-4 text-muted-foreground/50" />
           </div>
         </div>

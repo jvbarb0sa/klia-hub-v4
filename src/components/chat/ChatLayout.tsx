@@ -73,19 +73,19 @@ export function ChatLayout() {
       return (
         <div className="flex flex-col h-[calc(100dvh-8rem)]">
           <div className="flex items-center gap-3 px-3 py-2 shrink-0 border-b border-border" style={{ background: 'hsl(var(--card) / 0.85)', backdropFilter: 'blur(12px)' }}>
-            <button onClick={() => setMobileView('list')} className="h-8 w-8 rounded-lg flex items-center justify-center text-foreground">
+            <button onClick={() => setMobileView('list')} className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center text-foreground">
               <ArrowLeft className="h-5 w-5" />
             </button>
             {activeConversation.type === 'channel' ? (
-              <div className="h-8 w-8 rounded-full flex items-center justify-center" style={{ background: '#e8472a' }}>
+              <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full flex items-center justify-center" style={{ background: '#e8472a' }}>
                 <Hash className="h-4 w-4 text-white" />
               </div>
             ) : isGroup ? (
-              <div className="h-8 w-8 rounded-full flex items-center justify-center bg-foreground">
+              <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full flex items-center justify-center bg-foreground">
                 <HardHat className="h-4 w-4 text-white" />
               </div>
             ) : (
-              <div className="h-8 w-8 rounded-full flex items-center justify-center text-white text-[10px] font-semibold" style={{ background: otherUser?.avatarBg || '#374151' }}>
+              <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-white text-[10px] font-semibold" style={{ background: otherUser?.avatarBg || '#374151' }}>
                 {otherUser?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
               </div>
             )}
@@ -94,7 +94,7 @@ export function ChatLayout() {
                 {getConversationDisplayName(activeConversation, CURRENT_USER_ID)}
               </h3>
             </div>
-            <button onClick={() => setMobileView('info')} className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground">
+            <button onClick={() => setMobileView('info')} className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center text-muted-foreground">
               <Users className="h-4 w-4" />
             </button>
           </div>
@@ -113,7 +113,7 @@ export function ChatLayout() {
       return (
         <div className="flex flex-col h-[calc(100dvh-8rem)]">
           <div className="flex items-center gap-2 px-3 py-2 shrink-0 border-b border-border" style={{ background: 'hsl(var(--card) / 0.85)', backdropFilter: 'blur(12px)' }}>
-            <button onClick={() => setMobileView('chat')} className="h-8 w-8 rounded-lg flex items-center justify-center text-foreground">
+            <button onClick={() => setMobileView('chat')} className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center text-foreground">
               <ArrowLeft className="h-5 w-5" />
             </button>
             <h3 className="text-[14px] font-semibold text-foreground">Detalhes</h3>
@@ -198,7 +198,7 @@ function ConversationListMock({ conversations, activeId, onSelect, localMessages
       <div style={{ padding: '16px 16px 12px' }}>
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-semibold text-foreground">Mensagens</h2>
-          <button className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
+          <button className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
             title="Nova conversa">
             <PenLine className="h-4 w-4" />
           </button>
@@ -401,11 +401,11 @@ function ChatAreaMock({ conversation, messages, onToggleInfo, onSendMessage, onS
         </div>
         <div className="flex items-center gap-1">
           <button onClick={() => setSearchOpen(!searchOpen)}
-            className="h-8 w-8 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
+            className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
             <SearchIcon className="h-[18px] w-[18px]" />
           </button>
           <button onClick={onToggleInfo}
-            className="h-8 w-8 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
+            className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted hover:text-foreground">
             <Users className="h-[18px] w-[18px]" />
           </button>
         </div>
@@ -523,7 +523,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
         <div className={`flex gap-1.5 max-w-[65%] ${isMine ? 'flex-row-reverse' : ''}`}>
           {/* Avatar */}
           {showSender && !isMine && !isConsecutive ? (
-            <div className="h-7 w-7 rounded-full flex items-center justify-center text-white text-[9px] font-semibold mt-0.5 flex-shrink-0"
+            <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center text-white text-[9px] font-semibold mt-0.5 flex-shrink-0"
               style={{ background: sender?.avatarBg || '#374151' }}>
               {sender?.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
             </div>
@@ -574,7 +574,7 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
                       <p className="text-[14px] font-semibold truncate" style={{ color: '#ffffff' }}>{message.fileName}</p>
                       <p className="text-[12px]" style={{ color: 'rgba(255,255,255,0.55)' }}>{message.fileSize}</p>
                     </div>
-                    <button className="h-7 w-7 rounded-full flex items-center justify-center" style={{ background: 'rgba(255,255,255,0.15)', color: '#ffffff' }}>
+                    <button className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center" style={{ background: 'rgba(255,255,255,0.15)', color: '#ffffff' }}>
                       <Download className="h-[14px] w-[14px]" />
                     </button>
                   </div>
@@ -598,10 +598,10 @@ function MockMessageBubble({ message, showSender, isConsecutive }: {
               <motion.div variants={toolbarAnim} initial="hidden" animate="visible"
                 className={`absolute -top-3.5 ${isMine ? 'left-0' : 'right-0'} flex items-center gap-0.5 px-1.5 py-1 rounded-full z-dropdown bg-card border border-border`}
                 style={{ boxShadow: '0 4px 16px hsl(var(--foreground) / 0.1)' }}>
-                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Smile className="h-3.5 w-3.5" /></button>
-                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Reply className="h-3.5 w-3.5" /></button>
-                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Pin className="h-3.5 w-3.5" /></button>
-                <button className="h-7 w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><MoreHorizontal className="h-3.5 w-3.5" /></button>
+                <button className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Smile className="h-3.5 w-3.5" /></button>
+                <button className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Reply className="h-3.5 w-3.5" /></button>
+                <button className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><Pin className="h-3.5 w-3.5" /></button>
+                <button className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full flex items-center justify-center text-muted-foreground hover:bg-muted"><MoreHorizontal className="h-3.5 w-3.5" /></button>
               </motion.div>
             )}
           </div>
@@ -645,7 +645,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
             </button>
           ))}
         </div>
-        <button onClick={onClose} className="h-7 w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted">
+        <button onClick={onClose} className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-lg flex items-center justify-center transition-colors text-muted-foreground hover:bg-muted">
           <X className="h-4 w-4" />
         </button>
       </div>
@@ -658,7 +658,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
                 <div className="text-center">
                   <div className="h-[60px] w-[60px] rounded-full flex items-center justify-center mx-auto mb-2"
                     style={{ background: conversation.type === 'channel' ? '#e8472a' : '#1c1c1e' }}>
-                    {conversation.type === 'channel' ? <Hash className="h-7 w-7 text-white" /> : <HardHat className="h-7 w-7 text-white" />}
+                    {conversation.type === 'channel' ? <Hash className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 text-white" /> : <HardHat className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 text-white" />}
                   </div>
                   <h4 className="font-semibold text-[16px] text-foreground">{conversation.name}</h4>
                   {conversation.description && <p className="text-[13px] italic mt-1 text-muted-foreground">{conversation.description}</p>}
@@ -671,7 +671,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
                     {members.map((m) => m && (
                       <div key={m.id} className="flex items-center gap-2 py-1.5 px-1 rounded-lg hover:bg-muted transition-colors">
                         <div className="relative">
-                          <div className="h-8 w-8 rounded-full flex items-center justify-center text-white text-[10px] font-semibold" style={{ background: m.avatarBg }}>
+                          <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-full flex items-center justify-center text-white text-[10px] font-semibold" style={{ background: m.avatarBg }}>
                             {m.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
                           </div>
                           {m.status === 'online' && (

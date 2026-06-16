@@ -161,7 +161,7 @@ const InternalTeam = () => {
               )}
             </p>
           </div>
-          <Button className="gap-1.5 h-8 bg-primary hover:bg-primary/90" size="sm" onClick={() => setOpen(true)}>
+          <Button className="gap-1.5 h-10 sm:h-8 bg-primary hover:bg-primary/90" size="sm" onClick={() => setOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
             Adicionar membro
           </Button>
@@ -272,7 +272,7 @@ const InternalTeam = () => {
           ) : (
             <div className="hidden md:flex flex-col flex-1 rounded-[6px] border border-border bg-card overflow-hidden min-h-0">
               {/* Header de colunas — desktop only */}
-              <div className="flex-shrink-0 grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex-shrink-0 grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-10 sm:h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span className="w-7" aria-hidden />
                 <span>Membro</span>
                 <span>Contato</span>

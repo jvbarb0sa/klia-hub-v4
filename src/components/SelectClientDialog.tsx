@@ -126,7 +126,7 @@ export function SelectClientDialog({
             variant="ghost"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="h-8 rounded-[6px] text-[12px]"
+            className="h-10 sm:h-8 rounded-[6px] text-[12px]"
           >
             Cancelar
           </Button>
@@ -134,7 +134,7 @@ export function SelectClientDialog({
             size="sm"
             disabled={!selectedId}
             onClick={handleConfirm}
-            className="h-8 rounded-[6px] text-[12px]"
+            className="h-10 sm:h-8 rounded-[6px] text-[12px]"
           >
             Visualizar
           </Button>

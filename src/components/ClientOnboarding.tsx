@@ -188,9 +188,12 @@ export default function ClientOnboarding() {
                     ) : (
                       <Camera className="h-6 w-6 text-muted-foreground" />
                     )}
-                    <div className="absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-full">
+                    <div className="hidden sm:flex absolute inset-0 bg-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center rounded-full">
                       <Camera className="h-5 w-5 text-background" />
                     </div>
+                <div className="sm:hidden absolute bottom-0 right-0 translate-x-1/4 translate-y-1/4 bg-background border border-border shadow-sm rounded-full p-1.5 text-foreground">
+                  <Camera className="h-4 w-4" />
+                </div>
                   </button>
                   <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
                 </div>

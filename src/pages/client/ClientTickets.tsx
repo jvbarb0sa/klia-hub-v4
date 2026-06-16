@@ -192,7 +192,7 @@ const ClientTickets = () => {
             <span className="text-muted-foreground/60"> · </span>
             <span className="tabular-nums text-foreground">{groups.closed.length}</span> finalizados
           </div>
-          <Button size="sm" onClick={openDialog} className="h-8 gap-1.5">
+          <Button size="sm" onClick={openDialog} className="h-10 sm:h-8 gap-1.5">
             <Plus className="h-3.5 w-3.5" /> Abrir chamado
           </Button>
         </div>
@@ -206,7 +206,7 @@ const ClientTickets = () => {
             <p className="text-[12px] text-muted-foreground max-w-[360px] mb-4">
               Use chamados para registrar dúvidas, solicitações ou ajustes — fica organizado e rastreável para os dois lados.
             </p>
-            <Button size="sm" variant="outline" onClick={openDialog} className="h-8 gap-1.5">
+            <Button size="sm" variant="outline" onClick={openDialog} className="h-10 sm:h-8 gap-1.5">
               <Plus className="h-3.5 w-3.5" /> Abrir o primeiro chamado
             </Button>
           </div>
@@ -219,7 +219,7 @@ const ClientTickets = () => {
               placeholder="Buscar chamado…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground"
+              className="pl-9 h-10 sm:h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground"
             />
           </div>
 
@@ -352,7 +352,7 @@ const ClientTickets = () => {
               {files.length > 0 && (
                 <ul className="space-y-1">
                   {files.map((f, i) => (
-                    <li key={i} className="flex items-center justify-between gap-2 px-2 h-7 rounded-[6px] bg-secondary/50 text-[12px]">
+                    <li key={i} className="flex items-center justify-between gap-2 px-2 h-10 sm:h-7 rounded-[6px] bg-secondary/50 text-[12px]">
                       <span className="truncate">{f.name}</span>
                       <button
                         type="button"
@@ -398,7 +398,7 @@ function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: 
         const project = projects.find(p => p.id === t.project_id);
         return (
           <div key={t.id} className="flex items-start gap-3 px-4 py-3 hover:bg-accent/40 transition-colors">
-            <div className="h-8 w-8 shrink-0 rounded-[6px] border border-border bg-secondary/60 flex items-center justify-center mt-0.5">
+            <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 shrink-0 rounded-[6px] border border-border bg-secondary/60 flex items-center justify-center mt-0.5">
               <Icon className="h-3.5 w-3.5 text-muted-foreground" />
             </div>
             <div className="flex-1 min-w-0">

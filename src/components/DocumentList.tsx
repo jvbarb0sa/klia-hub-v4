@@ -92,7 +92,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
               key={doc.id}
               className="group flex items-center gap-3 px-4 py-2.5 hover:bg-accent/40 transition-colors duration-150"
             >
-              <div className="h-8 w-8 shrink-0 rounded-[6px] border border-border bg-secondary/60 flex items-center justify-center">
+              <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 shrink-0 rounded-[6px] border border-border bg-secondary/60 flex items-center justify-center">
                 <Icon className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.8} />
               </div>
 
@@ -128,7 +128,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                   <TooltipTrigger asChild>
                     <button
                       onClick={() => setPreviewDoc(doc)}
-                      className="h-7 w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                      className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                       aria-label="Visualizar"
                     >
                       <Eye className="h-3.5 w-3.5" />
@@ -141,7 +141,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                     <a
                       href={doc.url}
                       download={doc.name}
-                      className="h-7 w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                      className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                       aria-label="Baixar"
                     >
                       <Download className="h-3.5 w-3.5" />
@@ -154,7 +154,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                     <TooltipTrigger asChild>
                       <button
                         onClick={() => setDeleteDoc(doc)}
-                        className="h-7 w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                        className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
                         aria-label="Excluir"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
