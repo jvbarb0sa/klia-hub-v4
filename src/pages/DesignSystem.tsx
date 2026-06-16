@@ -20,6 +20,7 @@ import {
   Sun, Moon, Settings, CheckCircle2, AlertTriangle, XCircle, Info, Ban,
   Play, Search,
 } from 'lucide-react';
+import { GuidelineCard } from '@/components/ds/GuidelineCard';
 
 /* ─── Section Config ─────────────────────────────── */
 const SECTIONS = [
@@ -29,8 +30,10 @@ const SECTIONS = [
   { id: 'espacamento', label: 'Espaçamento', num: '04' },
   { id: 'sombras', label: 'Sombras', num: '05' },
   { id: 'componentes', label: 'Componentes', num: '06' },
-  { id: 'animacoes', label: 'Animações', num: '07' },
-  { id: 'antipatterns', label: 'Anti-patterns', num: '08' },
+  { id: 'acessibilidade', label: 'Acessibilidade', num: '07' },
+  { id: 'animacoes', label: 'Animações', num: '08' },
+  { id: 'antipatterns', label: 'Anti-patterns', num: '09' },
+  { id: 'diretrizes', label: 'Diretrizes', num: '10' },
 ] as const;
 
 /* ─── Color Swatches ─────────────────────────────── */
@@ -615,9 +618,30 @@ const DesignSystem = () => {
               </div>
             </section>
 
-            {/* ═══ 7. ANIMAÇÕES ═══ */}
+            {/* ═══ 7. ACESSIBILIDADE ═══ */}
+            <section id="acessibilidade" className="scroll-mt-20">
+              <SectionHeader num="07" title="Acessibilidade" count="1 conceito" description="Garantindo que a interface funcione para todos os perfis de usuários." />
+              <div className="mt-10 space-y-6">
+                <GuidelineCard
+                  id="7.1"
+                  title="Acessibilidade como qualidade de uso diário"
+                  content={{
+                    what: 'Não é "uma seção separada para deficientes" — é a garantia de que a ferramenta funciona para qualquer forma de uso: teclado (usuários avançados que não tocam no mouse), leitores de tela, baixa visão, e mouse impreciso (hit-area mínima).',
+                    how: 'Contraste mínimo AA (4.5:1 texto normal, 3:1 ícones/UI) — testado com ferramenta, não estimado. Foco visível ( :focus-visible com ring de 3px) nunca removido, só estilizado. Toda ação com aria-* correto. Hit-area mínima 32×32px.',
+                    why: 'Em uma ferramenta de uso intenso, usuários avançados navegam por teclado por velocidade — um operador que usa o KL Control 8h/dia vai aprender atalhos. Se o foco visível for removido "porque é feio", esses usuários ficam sem saber onde estão na tela. Contraste insuficiente em texto muted é o erro de a11y mais comum em design systems "elegantes" — ilegível sob luz de escritório ou monitor mal calibrado.'
+                  }}
+                  alert={{
+                    type: 'warning',
+                    text: <>O botão primário laranja (texto branco sobre <code className="bg-orange-500/20 px-1 rounded">14 84% 45%</code>) tem contraste calculado em ~4.68:1 — passa o AA mas com margem mínima. Qualquer ajuste de anti-aliasing pode levar abaixo do limite — ver Apêndice item 6.</>
+                  }}
+                  defaultExpanded={false}
+                />
+              </div>
+            </section>
+
+            {/* ═══ 8. ANIMAÇÕES ═══ */}
             <section id="animacoes" className="scroll-mt-20">
-              <SectionHeader num="07" title="Animações" count="3 keyframes" description="Movimento restrito e funcional. Cada animação tem um propósito claro." />
+              <SectionHeader num="08" title="Animações" count="3 keyframes" description="Movimento restrito e funcional. Cada animação tem um propósito claro." />
               <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Fade-in */}
                 <div className="panel p-5 flex flex-col items-start gap-4">
@@ -678,13 +702,55 @@ const DesignSystem = () => {
               </div>
             </section>
 
-            {/* ═══ 8. ANTI-PATTERNS ═══ */}
+            {/* ═══ 9. ANTI-PATTERNS ═══ */}
             <section id="antipatterns" className="scroll-mt-20">
-              <SectionHeader num="08" title="Anti-patterns" count="5 proibidos" description="O que NÃO fazer. Cada padrão abaixo viola a filosofia do sistema e está banido do projeto." />
+              <SectionHeader num="09" title="Anti-patterns" count="5 proibidos" description="O que NÃO fazer. Cada padrão abaixo viola a filosofia do sistema e está banido do projeto." />
               <div className="mt-10 space-y-4">
                 {ANTIPATTERNS.map((ap, i) => (
                   <AntiPatternCard key={i} {...ap} index={i} />
                 ))}
+              </div>
+            </section>
+
+            {/* ═══ 10. DIRETRIZES ═══ */}
+            <section id="diretrizes" className="scroll-mt-20">
+              <SectionHeader num="10" title="Diretrizes & Governança" count="3 conceitos" description="Regras rigorosas para a evolução do sistema e qualidade de uso diário." />
+              <div className="mt-10 space-y-6">
+                <GuidelineCard
+                  id="10.1"
+                  title="Por que protocolos antes e depois de gerar"
+                  content={{
+                    what: "Dois checklists — um que a IA (Lovable) responde antes de gerar (o que vai usar, o que não pode inventar) e um que responde depois (o que pode ter saído do padrão).",
+                    how: 'O protocolo "antes" obriga a declarar o plano (quais componentes, tokens, estados) antes de escrever código. O protocolo "depois" é uma auto-revisão adversarial — a IA procura ativamente pelos próprios erros mais comuns (cor hardcoded, radius errado, componente duplicado).',
+                    why: 'IAs generativas tendem a "resolver o problema na frente" sem considerar o sistema como um todo — se o componente que precisam não existe, a tendência é criar um novo em vez de adaptar um existente. A autocorreção funciona melhor como segunda passada separada. A "Regra anti-desvio" (saída inválida = refazer) é o que dá dentes ao processo.'
+                  }}
+                />
+
+                <GuidelineCard
+                  id="10.2"
+                  title="A regra do Laranja KL"
+                  content={{
+                    what: 'O laranja KL (Primary) é assinatura, não preenchimento. Ele serve para guiar o olho para o que é absolutamente essencial na tela, não para pintar fundos.',
+                    how: 'Usar exclusivamente para: CTA crítico (Aprovar, Salvar), active indicator em navegação principal, badge de pendência e estados selecionados quando semânticos.',
+                    why: 'Em um sistema denso de engenharia, a atenção do operador é o recurso mais escasso. Se tudo é laranja, nada é KL. O uso exagerado destrói a hierarquia visual e causa fadiga. Evite em botões comuns, cards e banners decorativos.'
+                  }}
+                  defaultExpanded={false}
+                />
+
+                <GuidelineCard
+                  id="10.3"
+                  title="Veto permanente Anti-AI"
+                  content={{
+                    what: 'A proibição estrita de "estética de template moderno" ou "UI de startup AI". Proibidos: gradientes, glow, blobs, neon, glassmorphism decorativo e sombras gigantes.',
+                    how: 'Passe o "Teste de uso real". A tela aguenta o uso de alguém que a abre 40 vezes por dia? Aplique as 7 perguntas de veto (ex: É software real ou template?). Em caso de dúvida, opte pela sobriedade e densidade útil.',
+                    why: 'O KL Control é uma ferramenta operacional de engenharia elétrica, não uma landing page. Em um conflito entre "parecer moderno" e "parecer produto sério", a escolha é sempre produto sério. Elementos puramente decorativos atrapalham a escaneabilidade.'
+                  }}
+                  alert={{
+                    type: 'info',
+                    text: 'Qualquer tela ou componente que não passar no filtro "Anti-AI" deve ser imediatamente rejeitado e refeito usando apenas os primitivos canônicos (cores flat, radius 6px, stroke limpo).'
+                  }}
+                  defaultExpanded={false}
+                />
               </div>
             </section>
 

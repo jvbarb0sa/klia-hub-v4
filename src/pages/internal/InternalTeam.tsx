@@ -80,7 +80,7 @@ const InternalTeam = () => {
   };
 
   const handleDelete = () => {
-    if (!deleteMember || deleteConfirmText.trim() !== deleteMember.name) return;
+    if (!deleteMember || deleteConfirmText.trim().toLowerCase() !== deleteMember.name.trim().toLowerCase()) return;
     removeMember.mutate(deleteMember.id);
     setDeleteMember(null);
     setDeleteConfirmText('');
@@ -403,7 +403,7 @@ const InternalTeam = () => {
             </Button>
             <Button
               onClick={handleDelete}
-              disabled={deleteConfirmText.trim() !== deleteMember?.name}
+              disabled={!deleteMember || deleteConfirmText.trim().toLowerCase() !== deleteMember.name.trim().toLowerCase()}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Remover

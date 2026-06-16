@@ -10,6 +10,13 @@ import logoWhite from '@/assets/logo-klia-white.svg';
 import ClientOnboarding from '@/components/ClientOnboarding';
 import ClientTour from '@/components/ClientTour';
 import { useAuth } from '@/components/AuthProvider';
+import { useTheme } from 'next-themes';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import PortalSwitcher from '@/components/PortalSwitcher';
 import { CommandPalette } from '@/components/CommandPalette';
 import { useProjectStore } from '@/stores/projectStore';
@@ -28,7 +35,7 @@ import {
   SidebarProvider,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { CalendarDays, FileText, Settings, Home, LayoutGrid, LogOut, Users, ShieldCheck, LifeBuoy, ClipboardList } from 'lucide-react';
+import { CalendarDays, FileText, Settings, Home, LayoutGrid, LogOut, Users, ShieldCheck, LifeBuoy, ClipboardList, Monitor, Sun, Moon, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type BadgeKey = 'approvals';
@@ -219,6 +226,7 @@ function ClientSidebar() {
   const collapsed = state === 'collapsed';
   const { signOut, profile } = useAuth();
   const location = useLocation();
+  const { theme, setTheme } = useTheme();
 
   useProjectStore();
   const pendingApprovals = usePendingApprovalsCount();
@@ -282,6 +290,50 @@ function ClientSidebar() {
             <SidebarActionLink to="/client/settings" icon={Settings} collapsed={collapsed}>
               Configurações
             </SidebarActionLink>
+
+            {/* Appearance Theme Selector */}
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton 
+                    className="flex w-full items-center justify-between gap-2.5 rounded-[6px] px-3 py-2 text-[12px] font-medium text-sidebar-foreground/82 transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.08)] hover:!text-white outline-none"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Monitor className="h-4 w-4 shrink-0" />
+                      {!collapsed && <span className="truncate">Aparência</span>}
+                    </div>
+                    {!collapsed && (
+                      <div className="flex items-center">
+                        {theme === 'light' ? <Sun className="h-3.5 w-3.5 opacity-60" /> : theme === 'dark' ? <Moon className="h-3.5 w-3.5 opacity-60" /> : <Monitor className="h-3.5 w-3.5 opacity-60" />}
+                      </div>
+                    )}
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="right" align="end" sideOffset={16} className="w-36 z-dropdown bg-popover/95 backdrop-blur-xl border border-border shadow-2xl p-1 rounded-xl">
+                  <DropdownMenuItem onClick={() => setTheme("light")} className={`cursor-pointer flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[12px] font-medium outline-none transition-colors ${theme === 'light' ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'}`}>
+                    <div className="flex items-center gap-2.5">
+                      <Sun className="h-3.5 w-3.5" />
+                      <span>Claro</span>
+                    </div>
+                    {theme === 'light' && <Check className="h-3 w-3" />}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTheme("dark")} className={`cursor-pointer flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[12px] font-medium outline-none transition-colors mt-0.5 ${theme === 'dark' ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'}`}>
+                    <div className="flex items-center gap-2.5">
+                      <Moon className="h-3.5 w-3.5" />
+                      <span>Escuro</span>
+                    </div>
+                    {theme === 'dark' && <Check className="h-3 w-3" />}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTheme("system")} className={`cursor-pointer flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[12px] font-medium outline-none transition-colors mt-0.5 ${theme === 'system' ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'}`}>
+                    <div className="flex items-center gap-2.5">
+                      <Monitor className="h-3.5 w-3.5" />
+                      <span>Sistema</span>
+                    </div>
+                    {theme === 'system' && <Check className="h-3 w-3" />}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
             <SidebarActionButton
               collapsed={collapsed}
               icon={LogOut}
