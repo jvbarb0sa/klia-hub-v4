@@ -330,18 +330,18 @@ function InternalSidebar() {
           <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)' }} />
 
           {/* Account actions */}
-          <div className="px-1 py-1 space-y-0.5">
-            <SidebarMenu>
+          <div className="px-2 py-2">
+            <SidebarMenu className="gap-1.5">
               <PortalSwitcher collapsed={collapsed} />
               <SidebarMenuItem className="mx-0">
               <SidebarMenuButton asChild>
                 <NavLink
                   to="/internal/settings"
-                  className="flex items-center gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white"
+                  className="flex items-center gap-3 px-3 py-2 rounded-md text-[12.5px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white"
                   activeClassName=""
-                  style={{ color: 'rgba(255,255,255,0.55)' }}
+                  style={{ color: 'rgba(255,255,255,0.6)' }}
                 >
-                  <Settings className="h-[15px] w-[15px]" style={{ opacity: 0.8 }} />
+                  <Settings className="h-4 w-4" style={{ opacity: 0.8 }} />
                   {!collapsed && <span>Configurações</span>}
                 </NavLink>
               </SidebarMenuButton>
@@ -352,11 +352,11 @@ function InternalSidebar() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton 
-                    className="w-full flex items-center justify-between gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white outline-none"
-                    style={{ color: 'rgba(255,255,255,0.55)' }}
+                    className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-md text-[12.5px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white outline-none"
+                    style={{ color: 'rgba(255,255,255,0.6)' }}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <Monitor className="h-[15px] w-[15px]" style={{ opacity: 0.8 }} />
+                    <div className="flex items-center gap-3">
+                      <Monitor className="h-4 w-4" style={{ opacity: 0.8 }} />
                       {!collapsed && <span>Aparência</span>}
                     </div>
                     {!collapsed && (
@@ -400,10 +400,10 @@ function InternalSidebar() {
                     await signOut();
                     window.location.href = '/login';
                   }}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white"
-                  style={{ color: 'rgba(255,255,255,0.55)' }}
+                  className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-[12.5px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white"
+                  style={{ color: 'rgba(255,255,255,0.6)' }}
                 >
-                  <LogOut className="h-[15px] w-[15px]" style={{ opacity: 0.8 }} />
+                  <LogOut className="h-4 w-4" style={{ opacity: 0.8 }} />
                   {!collapsed && <span>Sair</span>}
                 </button>
               </SidebarMenuButton>
