@@ -1,5 +1,13 @@
 import { Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from 'next-themes';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { PageTransition } from '@/components/PageTransition';
 import InternalOnboarding from '@/components/InternalOnboarding';
@@ -20,7 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
@@ -266,6 +274,7 @@ function InternalSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const { signOut, profile } = useAuth();
+  const { theme, setTheme } = useTheme();
   const location = useLocation();
   const chatUnread = useChatUnreadCount();
   const { projects } = useProjectStore();
@@ -337,6 +346,44 @@ function InternalSidebar() {
                 </NavLink>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            
+            {/* Appearance Theme Selector */}
+            <SidebarMenuItem className="mx-0">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton 
+                    className="w-full flex items-center justify-between gap-2.5 px-2.5 py-[6px] rounded-md text-[12px] font-medium transition-colors duration-150 hover:!bg-[rgba(255,255,255,0.06)] hover:!text-white outline-none"
+                    style={{ color: 'rgba(255,255,255,0.55)' }}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Monitor className="h-[15px] w-[15px]" style={{ opacity: 0.8 }} />
+                      {!collapsed && <span>Aparência</span>}
+                    </div>
+                    {!collapsed && (
+                      <div className="flex items-center">
+                        {theme === 'light' ? <Sun className="h-3.5 w-3.5 opacity-60" /> : theme === 'dark' ? <Moon className="h-3.5 w-3.5 opacity-60" /> : <Monitor className="h-3.5 w-3.5 opacity-60" />}
+                      </div>
+                    )}
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="right" align="end" sideOffset={16} className="w-40 z-dropdown bg-popover border-border">
+                  <DropdownMenuItem onClick={() => setTheme("light")} className="cursor-pointer flex items-center gap-2">
+                    <Sun className="h-4 w-4 opacity-70" />
+                    <span>Claro</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setTheme("dark")} className="cursor-pointer flex items-center gap-2">
+                    <Moon className="h-4 w-4 opacity-70" />
+                    <span>Escuro</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setTheme("system")} className="cursor-pointer flex items-center gap-2">
+                    <Monitor className="h-4 w-4 opacity-70" />
+                    <span>Sistema</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+
             <SidebarMenuItem className="mx-0">
               <SidebarMenuButton asChild>
                 <button
