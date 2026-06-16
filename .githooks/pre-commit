@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# Auto-increment package version
+npm version patch --no-git-tag-version > /dev/null 2>&1
+git add package.json
+
