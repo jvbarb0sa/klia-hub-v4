@@ -365,7 +365,7 @@ export default function ClientLayout() {
 
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-background">
+      <div className="flex h-full w-full bg-background">
         <ClientSidebar />
 
         <div className="flex min-w-0 max-w-full flex-1 flex-col">

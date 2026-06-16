@@ -78,10 +78,12 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <PWAUpdater />
-        <BrowserRouter>
-          <AuthProvider>
-            <Suspense fallback={<SuspenseFallback />}>
+        <div className="flex flex-col h-[100dvh] w-full overflow-hidden">
+          <PWAUpdater />
+          <div className="flex-1 min-h-0 w-full relative">
+            <BrowserRouter>
+              <AuthProvider>
+                <Suspense fallback={<SuspenseFallback />}>
               <Routes>
                 <Route path="/" element={<Navigate to="/login" replace />} />
                 <Route path="/login" element={<Login />} />
@@ -154,6 +156,8 @@ const App = () => (
             </Suspense>
           </AuthProvider>
         </BrowserRouter>
+          </div>
+        </div>
       </TooltipProvider>
     </ThemeProvider>
   </QueryClientProvider>
