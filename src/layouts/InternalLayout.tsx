@@ -487,6 +487,7 @@ export default function InternalLayout() {
       </div>
       <MobileBottomNav portal="internal" />
       <InternalOnboarding />
+      </TooltipProvider>
     </SidebarProvider>
   );
 }
