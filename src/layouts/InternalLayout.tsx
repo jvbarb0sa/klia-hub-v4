@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon, Check } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 
@@ -366,19 +366,28 @@ function InternalSidebar() {
                     )}
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent side="right" align="end" sideOffset={16} className="w-40 z-dropdown bg-popover border-border">
-                  <DropdownMenuItem onClick={() => setTheme("light")} className="cursor-pointer flex items-center gap-2">
-                    <Sun className="h-4 w-4 opacity-70" />
-                    <span>Claro</span>
+                <DropdownMenuContent side="right" align="end" sideOffset={16} className="w-36 z-dropdown bg-[#0A0A0A]/95 backdrop-blur-xl border border-white/10 shadow-2xl p-1 rounded-xl">
+                  <DropdownMenuItem onClick={() => setTheme("light")} className={`cursor-pointer flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[12px] font-medium outline-none transition-colors ${theme === 'light' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'}`}>
+                    <div className="flex items-center gap-2.5">
+                      <Sun className="h-3.5 w-3.5" />
+                      <span>Claro</span>
+                    </div>
+                    {theme === 'light' && <Check className="h-3 w-3" />}
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setTheme("dark")} className="cursor-pointer flex items-center gap-2">
-                    <Moon className="h-4 w-4 opacity-70" />
-                    <span>Escuro</span>
+                  <DropdownMenuItem onClick={() => setTheme("dark")} className={`cursor-pointer flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[12px] font-medium outline-none transition-colors mt-0.5 ${theme === 'dark' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'}`}>
+                    <div className="flex items-center gap-2.5">
+                      <Moon className="h-3.5 w-3.5" />
+                      <span>Escuro</span>
+                    </div>
+                    {theme === 'dark' && <Check className="h-3 w-3" />}
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => setTheme("system")} className="cursor-pointer flex items-center gap-2">
-                    <Monitor className="h-4 w-4 opacity-70" />
-                    <span>Sistema</span>
+                  <div className="h-[1px] bg-white/10 my-1 mx-1" />
+                  <DropdownMenuItem onClick={() => setTheme("system")} className={`cursor-pointer flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[12px] font-medium outline-none transition-colors ${theme === 'system' ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'}`}>
+                    <div className="flex items-center gap-2.5">
+                      <Monitor className="h-3.5 w-3.5" />
+                      <span>Sistema</span>
+                    </div>
+                    {theme === 'system' && <Check className="h-3 w-3" />}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
