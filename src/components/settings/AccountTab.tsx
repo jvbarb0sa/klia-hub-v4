@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
+import BrandEditDrawer from '@/components/profile/BrandEditDrawer';
 import { motion } from 'framer-motion';
 
 const companyData = {
@@ -15,6 +16,7 @@ const companyData = {
 export default function AccountTab() {
   const { user, profile } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
+  const [brandEditOpen, setBrandEditOpen] = useState(false);
   const [logoUrl, setLogoUrl] = useState<string | null>(null);
 
   const profileName = profile?.full_name || user?.user_metadata?.full_name || '';
@@ -24,11 +26,15 @@ export default function AccountTab() {
   const profilePhone = profile?.phone || '';
   const initials = profileName.split(' ').filter(Boolean).map((w: string) => w[0]).join('').toUpperCase().slice(0, 2) || '??';
 
-  useEffect(() => {
+  const fetchLogo = () => {
     const { data } = supabase.storage.from('company-assets').getPublicUrl('logo');
     fetch(data.publicUrl, { method: 'HEAD' }).then(res => {
       if (res.ok) setLogoUrl(data.publicUrl + '?t=' + Date.now());
     }).catch(() => {});
+  };
+
+  useEffect(() => {
+    fetchLogo();
   }, []);
 
   return (
@@ -103,7 +109,7 @@ export default function AccountTab() {
             <p className="text-base font-semibold text-foreground">Empresa / Workspace</p>
             <p className="text-muted-foreground text-[13px] mt-1">Sua conta está vinculada a este workspace.</p>
           </div>
-          <Button variant="outline" size="sm">Gerenciar Marca</Button>
+          <Button variant="outline" size="sm" onClick={() => setBrandEditOpen(true)}>Gerenciar Marca</Button>
         </div>
         <div className="flex items-center gap-4 p-4 rounded-[8px] bg-muted/30 border border-border/50">
           <div className="h-12 w-12 rounded-[6px] bg-background border border-border flex items-center justify-center shrink-0 shadow-sm overflow-hidden">
@@ -125,6 +131,13 @@ export default function AccountTab() {
       </div>
 
       <ProfileEditDrawer open={editOpen} onOpenChange={setEditOpen} storageBucket="avatars" />
+      <BrandEditDrawer 
+        open={brandEditOpen} 
+        onOpenChange={setBrandEditOpen} 
+        currentLogoUrl={logoUrl}
+        companyName={companyData.name}
+        onLogoUpdated={fetchLogo}
+      />
     </motion.div>
   );
 }
