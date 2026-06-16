@@ -33,31 +33,25 @@ export function PWAUpdater() {
   const version = import.meta.env.VITE_APP_VERSION || "1.5.1";
 
   return (
-    <div className="fixed bottom-4 sm:bottom-auto sm:top-6 left-1/2 -translate-x-1/2 z-tour w-[calc(100vw-2rem)] sm:w-max max-w-2xl bg-emerald-50/95 dark:bg-[#0F1C16]/95 backdrop-blur-xl border border-emerald-200/60 dark:border-emerald-800/40 shadow-sm rounded-[20px] sm:rounded-full p-2.5 sm:p-1.5 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6 transition-all animate-in slide-in-from-bottom-8 sm:slide-in-from-top-8 fade-in zoom-in-95 duration-500">
+    <div className="fixed top-0 left-0 right-0 w-full z-tour bg-emerald-600 dark:bg-emerald-700 text-white shadow-md flex items-center justify-between px-4 sm:px-6 py-2.5 transition-all animate-in slide-in-from-top fade-in duration-300">
       
       <div className="flex items-center gap-3 w-full sm:w-auto">
-        <div className="flex-shrink-0 flex items-center justify-center h-10 w-10 sm:h-10 sm:h-8 sm:w-8 sm:ml-0.5 rounded-full bg-emerald-100/80 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400">
-          <ArrowUpCircle className="h-4 w-4" />
-        </div>
+        <ArrowUpCircle className="h-5 w-5 flex-shrink-0 text-emerald-100" />
 
-        <div className="flex flex-col flex-1 text-left">
-          <div className="flex items-center gap-2">
-            <p className="text-[13px] sm:text-sm font-semibold tracking-tight text-emerald-950 dark:text-emerald-50">
-              Nova versão disponível
-            </p>
-            <span className="text-[10px] leading-none font-mono px-1.5 py-0.5 rounded-full bg-emerald-200/50 dark:bg-emerald-800/40 text-emerald-800 dark:text-emerald-300 font-medium">
-              {version}
-            </span>
-          </div>
-          <p className="text-[12px] font-medium text-emerald-700/80 dark:text-emerald-400/70 mt-0.5">
-            Atualize para acessar melhorias de performance, estabilidade e experiência.
+        <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 text-left">
+          <p className="text-sm font-semibold tracking-tight">
+            Nova versão disponível <span className="font-mono text-[10px] ml-1 px-1.5 py-0.5 bg-emerald-700 dark:bg-emerald-800 rounded-full">{version}</span>
+          </p>
+          <span className="text-xs text-emerald-400 hidden sm:inline">•</span>
+          <p className="text-xs text-emerald-50 font-medium">
+            Atualize para acessar melhorias de performance e estabilidade.
           </p>
         </div>
       </div>
       
       <Button 
         size="sm" 
-        className="w-full sm:w-auto h-9 sm:h-10 sm:h-8 rounded-xl sm:rounded-full text-xs font-semibold tracking-wide bg-emerald-800 text-white hover:bg-emerald-900 dark:bg-emerald-600 dark:hover:bg-emerald-500 transition-all hover:scale-[1.02] active:scale-95 px-5 sm:mr-0.5 shadow-none"
+        className="shrink-0 h-8 rounded-full text-xs font-bold bg-white text-emerald-700 hover:bg-emerald-50 border-none shadow-sm transition-all hover:scale-[1.02] active:scale-95 px-4 ml-3"
         onClick={() => updateServiceWorker(true)}
       >
         <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
