@@ -227,7 +227,8 @@ export default function InternalImportar({ onImport }: Props) {
       </div>
 
       {/* ── Body ──────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col p-5 md:p-7 gap-6 min-h-0 overflow-y-auto overflow-x-hidden relative">
+      <div className="flex-1 h-full w-full min-h-0 overflow-hidden flex flex-col relative">
+        <div className="flex-1 h-full w-full overflow-y-auto overflow-x-hidden p-5 md:p-7 flex flex-col">
         <AnimatePresence mode="wait">
           
           {/* ── Idle ──────────────────────────────────────────────────────── */}
@@ -510,6 +511,7 @@ export default function InternalImportar({ onImport }: Props) {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </div>
     </div>
   );
