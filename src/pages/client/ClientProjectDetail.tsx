@@ -200,8 +200,7 @@ const ClientProjectDetail = () => {
           </motion.div>
 
           {/* Tab Content Area */}
-          <div className="p-5 md:px-7 py-6">
-            <div className="max-w-[1200px] mx-auto space-y-6">
+          <div className="flex-1 flex flex-col space-y-6 p-5 md:px-7 py-6">
             <TabsContent value="updates" className="mt-0">
               <motion.div className="space-y-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
                 {/* Quick Comment box at top for faster access */}
@@ -323,7 +322,6 @@ const ClientProjectDetail = () => {
                 </div>
               )}
             </motion.div>
-          </div>
           </div>
         </div>
       </Tabs>
