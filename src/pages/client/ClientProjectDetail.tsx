@@ -147,60 +147,61 @@ const ClientProjectDetail = () => {
     <motion.div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background" initial="initial" animate="animate" variants={stagger}>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex-1 flex flex-col min-h-0 overflow-hidden">
         
-        {/* Fixed Header Area */}
-        <motion.div variants={fadeUp} className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-6 relative z-10">
-          <ProjectDetailHero
-            project={project}
-            stages={stages}
-            progress={progress}
-            currentStage={currentStage}
-            nextStage={nextStage}
-            daysLeft={daysLeft}
-            generatingReport={generatingReport}
-            onGenerateReport={handleGenerateReport}
-          />
+        <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pb-24 md:pb-8">
+          {/* Header Area (Now Scrollable) */}
+          <motion.div variants={fadeUp} className="px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-6">
+            <ProjectDetailHero
+              project={project}
+              stages={stages}
+              progress={progress}
+              currentStage={currentStage}
+              nextStage={nextStage}
+              daysLeft={daysLeft}
+              generatingReport={generatingReport}
+              onGenerateReport={handleGenerateReport}
+            />
 
-          <TabsList className="w-full h-11 p-1 gap-1 bg-[#F8F9FA] border border-border/50 rounded-[10px] overflow-x-auto no-scrollbar flex-nowrap justify-start shadow-sm">
-            {tabConfig.map(tab => {
-              const isActive = activeTab === tab.value;
-              return (
-                <TabsTrigger
-                  key={tab.value}
-                  value={tab.value}
-                  className={cn(
-                    'flex items-center gap-2 h-9 px-3.5 transition-all duration-200 rounded-md whitespace-nowrap min-w-fit border border-transparent outline-none focus-visible:ring-1 focus-visible:ring-primary/20',
-                    isActive 
-                      ? 'bg-background text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.08)] border-border/40' 
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
-                  )}
-                >
-                  <tab.icon className={cn(
-                    "h-4 w-4 shrink-0 transition-colors",
-                    isActive ? "text-primary" : "text-muted-foreground/60"
-                  )} />
-                  <span className={cn(
-                    "text-[13px] font-medium tracking-tight",
-                    isActive ? "text-foreground" : "text-muted-foreground"
-                  )}>{tab.label}</span>
-                  {(tab.count !== undefined || tab.badge !== undefined) && (
-                    <span className={cn(
-                      'text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full font-bold px-1.5 transition-colors ml-0.5',
+            <TabsList className="w-full h-11 p-1 gap-1 bg-secondary/40 border border-border/50 rounded-[10px] overflow-x-auto no-scrollbar flex-nowrap justify-start shadow-sm">
+              {tabConfig.map(tab => {
+                const isActive = activeTab === tab.value;
+                return (
+                  <TabsTrigger
+                    key={tab.value}
+                    value={tab.value}
+                    className={cn(
+                      'flex items-center gap-2 h-9 px-3.5 transition-all duration-200 rounded-md whitespace-nowrap min-w-fit border border-transparent outline-none focus-visible:ring-1 focus-visible:ring-primary/20',
                       isActive 
-                        ? 'bg-primary/10 text-primary' 
-                        : 'bg-muted/50 text-muted-foreground/70'
-                    )}>
-                      {tab.count ?? tab.badge}
-                    </span>
-                  )}
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
-        </motion.div>
+                        ? 'bg-background text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.08)] border-border/40' 
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
+                    )}
+                  >
+                    <tab.icon className={cn(
+                      "h-4 w-4 shrink-0 transition-colors",
+                      isActive ? "text-primary" : "text-muted-foreground/60"
+                    )} />
+                    <span className={cn(
+                      "text-[13px] font-medium tracking-tight",
+                      isActive ? "text-foreground" : "text-muted-foreground"
+                    )}>{tab.label}</span>
+                    {(tab.count !== undefined || tab.badge !== undefined) && (
+                      <span className={cn(
+                        'text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full font-bold px-1.5 transition-colors ml-0.5',
+                        isActive 
+                          ? 'bg-primary/10 text-primary' 
+                          : 'bg-muted/50 text-muted-foreground/70'
+                      )}>
+                        {tab.count ?? tab.badge}
+                      </span>
+                    )}
+                  </TabsTrigger>
+                );
+              })}
+            </TabsList>
+          </motion.div>
 
-        {/* Scrollable Content Area */}
-        <div className="flex-1 overflow-y-auto p-5 md:px-8 py-6 pb-24 md:pb-8">
-          <div className="max-w-[1200px] mx-auto space-y-6">
+          {/* Tab Content Area */}
+          <div className="p-5 md:px-7 py-6">
+            <div className="max-w-[1200px] mx-auto space-y-6">
             <TabsContent value="updates" className="mt-0">
               <motion.div className="space-y-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
                 {/* Quick Comment box at top for faster access */}
@@ -322,6 +323,7 @@ const ClientProjectDetail = () => {
                 </div>
               )}
             </motion.div>
+          </div>
           </div>
         </div>
       </Tabs>
