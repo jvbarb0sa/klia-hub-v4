@@ -221,8 +221,8 @@ export default function ClientWeeklySummary() {
   }, []);
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-background">
-      <div className="flex-none p-5 md:px-8 md:py-6 border-b border-border space-y-4">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-4">
         <motion.div {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between gap-4 max-w-[1600px] mx-auto w-full">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
@@ -304,12 +304,12 @@ export default function ClientWeeklySummary() {
         <div className="max-w-[1600px] mx-auto space-y-6 pb-24 md:pb-8">
           {/* Empty State / Vácuo de Informação */}
       {!hasData && (
-        <motion.div {...fadeUp} className="flex flex-col items-center justify-center py-20 px-4 text-center border rounded-xl bg-accent/5">
-          <div className="h-12 w-12 rounded-full bg-accent flex items-center justify-center mb-4">
-            <Activity className="h-6 w-6 text-muted-foreground" />
+        <motion.div {...fadeUp} className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 md:py-24 px-6 text-center">
+          <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-5">
+            <Activity className="h-8 w-8 text-muted-foreground/60" />
           </div>
-          <h2 className="text-lg font-semibold text-foreground">Sem atividades nesta janela</h2>
-          <p className="text-sm text-muted-foreground max-w-xs mt-1 mb-6">
+          <p className="text-[15px] font-semibold text-foreground mb-1">Sem atividades nesta janela</p>
+          <p className="text-[13px] text-muted-foreground max-w-[360px] mx-auto leading-relaxed mb-6">
             Não houve movimentações registradas para o período selecionado.
           </p>
           <div className="flex gap-3">

@@ -127,11 +127,15 @@ const ClientTeam = () => {
 
         {clientTeam.length === 0 && (
           <motion.div variants={fadeUp}>
-            <div className="border border-dashed border-border rounded-[6px] bg-card flex flex-col items-center justify-center py-14 text-center px-6">
-              <Briefcase className="h-5 w-5 text-muted-foreground/40 mb-3" />
-              <p className="text-[13px] font-medium text-foreground mb-1">Nenhum técnico atribuído</p>
-              <p className="text-[12px] text-muted-foreground max-w-[340px]">
-                Os profissionais aparecerão aqui quando forem atribuídos às etapas.
+            <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 text-center px-4">
+              <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
+                <Briefcase className="h-8 w-8 text-muted-foreground/60" />
+              </div>
+              <p className="text-[15px] font-semibold text-foreground mb-1">
+                Nenhum profissional atribuído
+              </p>
+              <p className="text-[13px] text-muted-foreground max-w-[360px] mx-auto leading-relaxed">
+                A equipe técnica do seu projeto aparecerá aqui assim que os profissionais forem alocados.
               </p>
             </div>
           </motion.div>
@@ -139,8 +143,16 @@ const ClientTeam = () => {
 
         {activeMembers.length === 0 && otherMembers.length === 0 && clientTeam.length > 0 && (
           <motion.div variants={fadeUp}>
-            <div className="border border-dashed border-border rounded-[6px] bg-card py-10 text-center">
-              <p className="text-[13px] text-muted-foreground">Nenhum profissional corresponde à busca.</p>
+            <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 text-center px-4">
+              <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
+                <Search className="h-8 w-8 text-muted-foreground/60" />
+              </div>
+              <p className="text-[15px] font-semibold text-foreground mb-1">
+                Nenhum resultado encontrado
+              </p>
+              <p className="text-[13px] text-muted-foreground max-w-[360px] mx-auto leading-relaxed">
+                Não encontramos nenhum profissional correspondente à sua busca.
+              </p>
             </div>
           </motion.div>
         )}

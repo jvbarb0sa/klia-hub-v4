@@ -154,15 +154,17 @@ const ClientDocuments = () => {
         {/* Document list or empty state */}
         <motion.div variants={fadeUp}>
           {filtered.length === 0 ? (
-            <div className="border border-dashed border-border rounded-[6px] py-12 text-center">
-              <FileText className="h-5 w-5 text-muted-foreground/40 mx-auto mb-2" />
-              <p className="text-[13px] font-semibold text-foreground mb-1">
+            <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 text-center px-4">
+              <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
+                <FileText className="h-8 w-8 text-muted-foreground/60" />
+              </div>
+              <p className="text-[15px] font-semibold text-foreground mb-1">
                 {search || filter !== 'all' ? 'Nenhum documento encontrado' : 'Nenhum documento disponível'}
               </p>
-              <p className="text-[11px] text-muted-foreground max-w-[360px] mx-auto">
+              <p className="text-[13px] text-muted-foreground max-w-[360px] mx-auto leading-relaxed">
                 {search || filter !== 'all'
-                  ? 'Ajuste os filtros ou a busca.'
-                  : 'Os documentos do seu projeto aparecerão aqui quando forem enviados pela equipe.'}
+                  ? 'Tente ajustar os filtros ou os termos da busca.'
+                  : 'Todos os contratos e relatórios técnicos do seu projeto aparecerão aqui.'}
               </p>
             </div>
           ) : (

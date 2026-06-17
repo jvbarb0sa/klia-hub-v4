@@ -158,143 +158,152 @@ export default function ClientApprovalsPage() {
   }
 
   return (
-    <motion.div
-      className="px-5 pt-6 pb-2 space-y-7 md:p-8 md:space-y-5"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: 'easeOut' } }}
-    >
-      {/* Header */}
-      <header className="flex items-baseline justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Aprovações</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Revise solicitações da equipe e registre sua decisão. Tudo o que precisa do seu aval, em um lugar.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <KpiPill label="Pendentes" value={counts.pending} tone="warning" />
-          <KpiPill label="Aprovadas" value={counts.approved} tone="success" />
-          <KpiPill label="Reprovadas" value={counts.rejected} tone="muted" />
-        </div>
-      </header>
-
-      {/* Filter bar */}
-      <div className="panel p-2 flex flex-wrap items-center gap-2">
-        <SegmentedStatus value={status} onChange={setStatus} counts={counts} />
-        <div className="h-5 w-px bg-border mx-1 hidden md:block" />
-        <Select value={projectFilter} onValueChange={setProjectFilter}>
-          <SelectTrigger className="h-10 sm:h-8 w-[200px] text-[12.5px]">
-            <SelectValue placeholder="Todas as obras" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todas as obras</SelectItem>
-            {projects.map((p) => (
-              <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <div className="relative flex-1 min-w-[180px]">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por título, obra ou descrição"
-            className="h-10 sm:h-8 pl-8 text-[12.5px]"
-          />
-        </div>
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
+        <motion.header
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: 'easeOut' } }}
+          className="flex items-end justify-between gap-4 flex-wrap"
+        >
+          <div>
+            <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Aprovações</h1>
+            <p className="text-[12px] text-muted-foreground mt-0.5">
+              Revise solicitações da equipe e registre sua decisão. Tudo o que precisa do seu aval, em um lugar.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <KpiPill label="Pendentes" value={counts.pending} tone="warning" />
+            <KpiPill label="Aprovadas" value={counts.approved} tone="success" />
+            <KpiPill label="Reprovadas" value={counts.rejected} tone="muted" />
+          </div>
+        </motion.header>
       </div>
 
-      {/* List */}
-      {isLoading ? (
-        <div className="panel p-8 flex items-center justify-center">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="panel p-10">
-          <EmptyState
-            icon={ShieldCheck}
-            title={
-              status === 'pending'
-                ? 'Nada esperando por você'
-                : 'Nenhuma aprovação encontrada'
-            }
-            description={
-              status === 'pending'
-                ? 'Quando a equipe pedir seu aval, vai aparecer aqui — ordenado por mais recente.'
-                : 'Ajuste os filtros ou tente outra busca.'
-            }
-          />
-        </div>
-      ) : (
-        <ul className="panel divide-y divide-border overflow-hidden">
-          <AnimatePresence initial={false}>
-            {filtered.map((a) => (
-              <ApprovalRow
-                key={a.id}
-                approval={a}
-                projectName={projectMap[a.projectId]?.name ?? '—'}
-                stageName={a.stageId ? stageMap[a.stageId]?.name : null}
-                isJustResolved={justResolved === a.id}
-                onApprove={() => openRespond(a, 'approved')}
-                onReject={() => openRespond(a, 'rejected')}
-                onPreview={(url) => setLightbox(url)}
+      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 gap-6 pb-24 md:pb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0, transition: { duration: 0.24, ease: 'easeOut' } }}
+          className="space-y-6"
+        >
+          {/* Filter bar */}
+          <div className="panel p-2 flex flex-wrap items-center gap-2">
+            <SegmentedStatus value={status} onChange={setStatus} counts={counts} />
+            <div className="h-5 w-px bg-border mx-1 hidden md:block" />
+            <Select value={projectFilter} onValueChange={setProjectFilter}>
+              <SelectTrigger className="h-10 sm:h-8 w-[200px] text-[12.5px]">
+                <SelectValue placeholder="Todas as obras" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as obras</SelectItem>
+                {projects.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <div className="relative flex-1 min-w-[180px]">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar por título, obra ou descrição"
+                className="h-10 sm:h-8 pl-8 text-[12.5px]"
               />
-            ))}
-          </AnimatePresence>
-        </ul>
-      )}
-
-      {/* Respond dialog */}
-      <Dialog open={!!responding} onOpenChange={(o) => { if (!o) setResponding(null); }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
-              {responseAction === 'approved' ? 'Confirmar aprovação' : 'Confirmar rejeição'}
-            </DialogTitle>
-            <DialogDescription className="text-[12.5px]">
-              {responding?.title}
-            </DialogDescription>
-          </DialogHeader>
-          {responding?.description && (
-            <p className="text-[12px] text-muted-foreground -mt-2">{responding.description}</p>
-          )}
-          <div className="space-y-2">
-            <label className="text-[11.5px] font-medium text-foreground uppercase tracking-wider">
-              Comentário {responseAction === 'rejected' ? '(recomendado)' : '(opcional)'}
-            </label>
-            <Textarea
-              value={responseNote}
-              onChange={(e) => setResponseNote(e.target.value)}
-              placeholder={
-                responseAction === 'approved'
-                  ? 'Pode seguir conforme proposto…'
-                  : 'Explique o motivo para a equipe ajustar…'
-              }
-              rows={4}
-            />
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setResponding(null)}>Cancelar</Button>
-            <Button
-              onClick={handleRespond}
-              disabled={respondMutation.isPending}
-              variant={responseAction === 'rejected' ? 'destructive' : 'default'}
-            >
-              {responseAction === 'approved' ? 'Confirmar aprovação' : 'Confirmar rejeição'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
-      {/* Photo lightbox */}
-      <Dialog open={!!lightbox} onOpenChange={(o) => { if (!o) setLightbox(null); }}>
-        <DialogContent className="max-w-3xl p-0 bg-background">
-          {lightbox && (
-            <img src={lightbox} alt="" className="w-full h-auto rounded-[6px]" />
+          {/* List */}
+          {isLoading ? (
+            <div className="panel p-8 flex items-center justify-center">
+              <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="panel p-10">
+              <EmptyState
+                icon={ShieldCheck}
+                title={
+                  status === 'pending'
+                    ? 'Nada esperando por você'
+                    : 'Nenhuma aprovação encontrada'
+                }
+                description={
+                  status === 'pending'
+                    ? 'Quando a equipe pedir seu aval, vai aparecer aqui — ordenado por mais recente.'
+                    : 'Ajuste os filtros ou tente outra busca.'
+                }
+              />
+            </div>
+          ) : (
+            <ul className="panel divide-y divide-border overflow-hidden">
+              <AnimatePresence initial={false}>
+                {filtered.map((a) => (
+                  <ApprovalRow
+                    key={a.id}
+                    approval={a}
+                    projectName={projectMap[a.projectId]?.name ?? '—'}
+                    stageName={a.stageId ? stageMap[a.stageId]?.name : null}
+                    isJustResolved={justResolved === a.id}
+                    onApprove={() => openRespond(a, 'approved')}
+                    onReject={() => openRespond(a, 'rejected')}
+                    onPreview={(url) => setLightbox(url)}
+                  />
+                ))}
+              </AnimatePresence>
+            </ul>
           )}
-        </DialogContent>
-      </Dialog>
-    </motion.div>
+        </motion.div>
+
+        {/* Respond dialog */}
+        <Dialog open={!!responding} onOpenChange={(o) => { if (!o) setResponding(null); }}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {responseAction === 'approved' ? 'Confirmar aprovação' : 'Confirmar rejeição'}
+              </DialogTitle>
+              <DialogDescription className="text-[12.5px]">
+                {responding?.title}
+              </DialogDescription>
+            </DialogHeader>
+            {responding?.description && (
+              <p className="text-[12px] text-muted-foreground -mt-2">{responding.description}</p>
+            )}
+            <div className="space-y-2">
+              <label className="text-[11.5px] font-medium text-foreground uppercase tracking-wider">
+                Comentário {responseAction === 'rejected' ? '(recomendado)' : '(opcional)'}
+              </label>
+              <Textarea
+                value={responseNote}
+                onChange={(e) => setResponseNote(e.target.value)}
+                placeholder={
+                  responseAction === 'approved'
+                    ? 'Pode seguir conforme proposto…'
+                    : 'Explique o motivo para a equipe ajustar…'
+                }
+                rows={4}
+              />
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setResponding(null)}>Cancelar</Button>
+              <Button
+                onClick={handleRespond}
+                disabled={respondMutation.isPending}
+                variant={responseAction === 'rejected' ? 'destructive' : 'default'}
+              >
+                {responseAction === 'approved' ? 'Confirmar aprovação' : 'Confirmar rejeição'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Photo lightbox */}
+        <Dialog open={!!lightbox} onOpenChange={(o) => { if (!o) setLightbox(null); }}>
+          <DialogContent className="max-w-3xl p-0 bg-background">
+            {lightbox && (
+              <img src={lightbox} alt="" className="w-full h-auto rounded-[6px]" />
+            )}
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
   );
 }
 

@@ -272,7 +272,7 @@ const ClientDashboard = () => {
               </div>
               <Link
                 to="/client/timeline"
-                className="flex items-center gap-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="flex min-h-[44px] items-center justify-center px-2 -mr-2 gap-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 Ver tudo <ArrowRight className="h-3 w-3" />
               </Link>
@@ -300,7 +300,7 @@ const ClientDashboard = () => {
                   </div>
                   <Link
                     to="/client/projects"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-[6px] border border-border px-3 py-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-accent"
+                    className="inline-flex shrink-0 items-center justify-center min-h-[44px] md:min-h-0 md:h-9 gap-1.5 rounded-[6px] border border-border px-3 py-2 text-[11px] font-semibold text-foreground transition-colors hover:bg-accent"
                   >
                     Abrir obras <ArrowRight className="h-3 w-3" />
                   </Link>

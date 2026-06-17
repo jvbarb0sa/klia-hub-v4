@@ -72,38 +72,42 @@ export function PrintTagDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <QrCode className="w-5 h-5 text-primary" />
-            Etiqueta de Material
+      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl shadow-2xl">
+        <DialogHeader className="pt-6 px-6 pb-2">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
+            <QrCode className="w-4 h-4 text-primary" />
+            <span className="text-[15px] font-medium">Etiqueta de Material</span>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col items-center py-6 bg-slate-50 border border-border/40 rounded-xl mt-2 relative">
-          <div className="text-center mb-6 px-4">
-            <h3 className="font-mono text-lg font-bold text-slate-900 tracking-tight">{codigo}</h3>
-            <p className="text-sm font-medium text-slate-700 leading-tight mt-1">{descricao}</p>
-            <p className="text-xs text-slate-500 mt-1">{fabricante}</p>
+        <div className="flex flex-col items-center pb-8 pt-4 px-6 bg-muted/20">
+          <div className="relative w-full max-w-[280px] bg-card border border-border/60 rounded-[24px] p-6 flex flex-col items-center overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.03] to-transparent pointer-events-none" />
+            
+            <div className="text-center mb-6 relative z-10 w-full">
+              <h3 className="font-mono text-[19px] font-bold text-foreground tracking-tight">{codigo}</h3>
+              <p className="text-[13px] font-medium text-foreground leading-tight mt-1">{descricao}</p>
+              <p className="text-[11px] text-muted-foreground mt-1">{fabricante}</p>
+            </div>
+
+            <div ref={printRef} className="bg-white p-3.5 rounded-[18px] border border-black/5 shadow-sm relative z-10">
+              <QRCodeBlock 
+                value={checkinUrl} 
+                size={160}
+              />
+            </div>
+            
+            <div className="mt-6 pt-5 w-full border-t border-dashed border-border/80 flex items-center justify-center text-[11px] font-medium text-muted-foreground text-center relative z-10 px-2 leading-relaxed">
+              Cole esta etiqueta na caixa para check-in
+            </div>
           </div>
 
-          <div ref={printRef} className="bg-white p-2 rounded-xl shadow-sm border border-border/50">
-            <QRCodeBlock 
-              value={checkinUrl} 
-              size={160}
-            />
+          <div className="w-full max-w-[280px] mt-6">
+            <Button onClick={handlePrint} className="w-full gap-2 rounded-[10px] h-11 text-[13px] font-semibold">
+              <Printer className="w-4 h-4" />
+              Imprimir Etiqueta
+            </Button>
           </div>
-          
-          <p className="text-xs text-muted-foreground mt-6 text-center max-w-[250px]">
-            Cole esta etiqueta na caixa. A equipe da obra poderá dar check-in apontando o celular.
-          </p>
-        </div>
-
-        <div className="flex justify-end gap-2 mt-2">
-          <Button onClick={handlePrint} className="w-full gap-2 rounded-xl h-11">
-            <Printer className="w-4 h-4" />
-            Imprimir Etiqueta
-          </Button>
         </div>
       </DialogContent>
     </Dialog>

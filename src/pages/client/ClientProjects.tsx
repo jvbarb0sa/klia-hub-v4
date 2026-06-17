@@ -197,7 +197,7 @@ const ClientProjects = () => {
         {activeProjects.length > 0 && (
           <button
             onClick={() => setShowGantt(v => !v)}
-            className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] text-[12px] font-medium border transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 md:h-8 px-4 md:px-3 rounded-[6px] text-[12px] font-medium border transition-colors ${
               showGantt
                 ? 'bg-muted text-foreground border-border'
                 : 'bg-card text-muted-foreground border-border hover:text-foreground hover:bg-muted'
@@ -294,7 +294,7 @@ const ClientProjects = () => {
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`relative px-4 py-2 text-[12px] rounded-md font-semibold transition-all whitespace-nowrap active:scale-[0.97] flex items-center gap-2 ${
+                  className={`relative px-4 min-h-[44px] md:min-h-0 md:py-2 text-[12px] rounded-md font-semibold transition-all whitespace-nowrap active:scale-[0.97] flex items-center justify-center gap-2 ${
                     isActive
                       ? 'bg-card text-foreground shadow-sm border border-border/50'
                       : 'text-muted-foreground hover:text-foreground hover:bg-muted'
@@ -323,7 +323,7 @@ const ClientProjects = () => {
             <button
               onClick={() => setViewMode('grid')}
               className={cn(
-                "p-1.5 rounded-md transition-all",
+                "min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 rounded-md transition-all flex items-center justify-center",
                 viewMode === 'grid' ? "bg-card text-foreground shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >
@@ -332,7 +332,7 @@ const ClientProjects = () => {
             <button
               onClick={() => setViewMode('list')}
               className={cn(
-                "p-1.5 rounded-md transition-all",
+                "min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 rounded-md transition-all flex items-center justify-center",
                 viewMode === 'list' ? "bg-card text-foreground shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground hover:bg-muted"
               )}
             >

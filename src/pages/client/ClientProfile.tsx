@@ -103,7 +103,7 @@ export default function ClientProfile() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(tab.key)}
-                    className={`flex items-center gap-2 h-10 px-4 rounded-full text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    className={`flex items-center gap-2 h-11 md:h-10 px-4 rounded-full text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-foreground text-background shadow-sm'
                         : 'bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted'

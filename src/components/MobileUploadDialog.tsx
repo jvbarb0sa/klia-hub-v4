@@ -66,49 +66,55 @@ export function MobileUploadDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md p-0 overflow-hidden border-border/40 shadow-2xl">
-        <div className="p-6 bg-slate-50/50">
-          <DialogHeader className="mb-4">
-            <DialogTitle className="flex items-center gap-2">
-              <QrCode className="w-5 h-5 text-primary" />
-              {title}
-            </DialogTitle>
-            <DialogDescription>
-              {description}
-            </DialogDescription>
-          </DialogHeader>
+      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl shadow-2xl">
+        <DialogHeader className="pt-6 px-6 pb-2">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
+            <QrCode className="w-4 h-4 text-primary" />
+            <span className="text-[15px] font-medium">{title}</span>
+          </DialogTitle>
+          <DialogDescription className="text-[13px] mt-1.5">
+            {description}
+          </DialogDescription>
+        </DialogHeader>
 
-          <div className="flex flex-col items-center justify-center py-6 min-h-[300px]">
-            {receivedFile ? (
-              <div className="flex flex-col items-center animate-in fade-in zoom-in duration-500">
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-                  <CheckCircle2 className="w-8 h-8 text-green-600" />
-                </div>
-                <h3 className="text-xl font-semibold tracking-tight text-slate-900 mb-1">
-                  Arquivo recebido!
-                </h3>
-                <p className="text-sm text-slate-500">Fechando automaticamente...</p>
+        <div className="flex flex-col items-center pb-8 pt-4 px-6 bg-muted/20">
+          {receivedFile ? (
+            <div className="flex flex-col items-center animate-in fade-in zoom-in duration-500 py-10">
+              <div className="w-16 h-16 bg-status-success/20 rounded-full flex items-center justify-center mb-4 border border-status-success/30">
+                <CheckCircle2 className="w-8 h-8 text-status-success" />
               </div>
-            ) : (
-              <div className="flex flex-col items-center animate-in fade-in duration-300">
+              <h3 className="text-[17px] font-semibold tracking-tight text-foreground mb-1">
+                Arquivo recebido!
+              </h3>
+              <p className="text-[13px] text-muted-foreground">Fechando automaticamente...</p>
+            </div>
+          ) : (
+            <div className="relative w-full max-w-[280px] bg-card border border-border/60 rounded-[24px] p-6 flex flex-col items-center overflow-hidden animate-in fade-in duration-300">
+              <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.03] to-transparent pointer-events-none" />
+              
+              <div className="text-center mb-6 relative z-10">
+                <h3 className="font-semibold text-[17px] tracking-tight text-foreground">Acesso Mobile</h3>
+                <p className="text-[13px] text-muted-foreground leading-relaxed mt-1.5 px-2">
+                  Aponte a câmera para enviar arquivos
+                </p>
+              </div>
+
+              <div className="bg-white p-3.5 rounded-[18px] border border-black/5 shadow-sm relative z-10">
                 <QRCodeBlock 
                   value={uploadUrl} 
-                  caption="Aponte a câmera do celular" 
-                  size={200}
+                  size={160}
                 />
-                
-                <div className="mt-8 text-center px-4">
-                  <p className="text-sm text-slate-500 flex items-center justify-center gap-2">
-                    <span className="relative flex h-3 w-3">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary/40 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                    </span>
-                    Aguardando envio do celular...
-                  </p>
-                </div>
               </div>
-            )}
-          </div>
+              
+              <div className="mt-6 pt-5 w-full border-t border-dashed border-border/80 flex items-center justify-center gap-1.5 text-[11px] font-medium text-primary uppercase tracking-widest relative z-10">
+                <span className="relative flex h-2 w-2 mr-1">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-40"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                Aguardando envio...
+              </div>
+            </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

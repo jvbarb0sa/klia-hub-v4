@@ -93,7 +93,7 @@ export function ClientProjectListRow({ project, index }: ClientProjectListRowPro
     >
       <Link
         to={`/client/projects/${project.id}`}
-        className="group flex flex-col md:flex-row md:items-center gap-4 bg-card border border-border/60 hover:border-border hover:bg-muted/30 transition-colors duration-200 rounded-lg p-3 sm:px-5"
+        className="group flex flex-col md:flex-row md:items-center gap-4 bg-card border border-border/60 hover:border-border hover:bg-muted/30 transition-all duration-200 rounded-lg p-3 sm:px-5 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.99]"
       >
         {/* Left: Info */}
         <div className="flex-1 min-w-0 flex items-center gap-4">

@@ -389,8 +389,16 @@ const ClientTickets = () => {
 function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: string; name: string }[] }) {
   if (tickets.length === 0) {
     return (
-      <div className="rounded-[6px] border border-dashed border-border bg-card py-10 text-center">
-        <p className="text-[13px] text-muted-foreground">Nenhum chamado nesta seção.</p>
+      <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 text-center px-4">
+        <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
+          <Inbox className="h-8 w-8 text-muted-foreground/60" />
+        </div>
+        <p className="text-[15px] font-semibold text-foreground mb-1">
+          Nenhum chamado aberto
+        </p>
+        <p className="text-[13px] text-muted-foreground max-w-[360px] mx-auto leading-relaxed">
+          Sua lista de chamados e solicitações de suporte está vazia no momento.
+        </p>
       </div>
     );
   }
