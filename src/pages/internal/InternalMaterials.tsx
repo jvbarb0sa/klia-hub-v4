@@ -55,7 +55,7 @@ const STATUS_CFG: Record<string, { label: string; color: string; dot: string }> 
 function StatusBadge({ status }: { status: string }) {
   const s = STATUS_CFG[status] ?? STATUS_CFG["aguardando"];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap", s.color)}>
+    <span className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap bg-muted/20 border border-border/40", s.color)}>
       <span className={cn("h-1.5 w-1.5 rounded-full flex-shrink-0", s.dot)} />
       {s.label}
     </span>
@@ -67,7 +67,7 @@ function ReadyBar({ pct }: { pct: number }) {
   return (
     <div className="flex items-center gap-2 min-w-0">
       <div className="flex-1 h-[5px] rounded-full bg-border overflow-hidden min-w-[60px]">
-        <div className={cn("h-full rounded-full transition-all", color)} style={{ width: `${pct}%` }} />
+        <div className={cn("h-full rounded-full transition-all duration-300 ease-in-out", color)} style={{ width: `${pct}%` }} />
       </div>
       <span className="font-mono text-[11px] tabular-nums text-muted-foreground w-8 text-right flex-shrink-0">{pct}%</span>
     </div>
@@ -216,13 +216,13 @@ export default function InternalMaterials() {
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div>
-            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
+            <p className="font-mono text-[11px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
               Proposta {OBRA_META.proposta} · {OBRA_META.codigo} · {OBRA_META.cliente}
             </p>
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
+            <h1 className="text-base font-semibold tracking-tight text-foreground">
               Controlador de Matéria-Prima
             </h1>
-            <p className="text-[12px] text-muted-foreground mt-0.5">
+            <p className="text-[13px] text-muted-foreground mt-0.5">
               {OBRA_META.contato} · Prazo {OBRA_META.prazo} · {OBRA_META.responsavel}
             </p>
           </div>
@@ -234,9 +234,9 @@ export default function InternalMaterials() {
               { label: "Itens faltando",    value: `${kpi.faltando}`,                risk: kpi.faltando > 0 },
               { label: "Aguardando projeto",value: `${kpi.aguardando}` },
             ].map((k, i) => (
-              <div key={i} className="px-5 border-l border-border/60 first:pl-0 first:border-l-0">
-                <p className="text-[10.5px] font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">{k.label}</p>
-                <p className={cn("font-mono text-[20px] font-medium tabular-nums mt-0.5", k.risk ? "text-status-risk" : "text-foreground")}>
+              <div key={i} className="px-6 py-1 border-l border-border/40 first:pl-0 first:border-l-0">
+                <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground whitespace-nowrap">{k.label}</p>
+                <p className={cn("font-mono text-2xl font-medium tabular-nums mt-0.5", k.risk ? "text-status-risk" : "text-foreground")}>
                   {k.value}
                 </p>
               </div>
@@ -253,15 +253,15 @@ export default function InternalMaterials() {
             <input
               type="search" placeholder="Buscar quadro, componente, código, fabricante…"
               value={search} onChange={e => setSearch(e.target.value)}
-              className="w-full h-10 sm:h-8 pl-8 pr-3 text-[12.5px] border border-input rounded bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary"
+              className="w-full h-10 sm:h-9 pl-9 pr-3 text-[13px] border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 transition-all duration-200"
             />
           </div>
 
-          <div className="flex items-center h-10 sm:h-8 p-0.5 bg-muted/40 border border-border/60 rounded">
+          <div className="flex items-center h-10 sm:h-9 p-1 bg-muted/30 border border-border/50 rounded-md">
             {FILTERS.map(f => (
               <button key={f.key} onClick={() => setFilter(f.key)}
-                className={cn("h-7 px-2.5 rounded text-[11.5px] font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors",
-                  filter === f.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+                className={cn("h-7 px-3 rounded text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+                  filter === f.key ? "bg-background text-foreground shadow-sm ring-1 ring-border/50" : "text-muted-foreground hover:text-foreground hover:bg-muted/50")}>
                 {f.label}
                 <span className={cn("font-mono text-[10px] tabular-nums", filter === f.key ? "text-muted-foreground" : "text-muted-foreground/50")}>
                   {filterCounts[f.key]}
@@ -314,8 +314,8 @@ export default function InternalMaterials() {
                 <div key={quadro.id} className="border-t border-border/30 first:border-t-0">
                   {/* Quadro row */}
                   <button
-                    className={cn("w-full grid items-center gap-3 px-4 py-3 text-left transition-colors",
-                      isOpen ? "bg-muted/25" : "hover:bg-accent/20")}
+                    className={cn("w-full grid items-center gap-3 px-5 py-3.5 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:bg-accent/20",
+                      isOpen ? "bg-muted/30" : "hover:bg-accent/40")}
                     style={{ gridTemplateColumns: "18px 112px 1fr 160px 120px 90px" }}
                     onClick={() => toggle(quadro.id)}
                     disabled={!quadro.detalhado}
@@ -330,17 +330,17 @@ export default function InternalMaterials() {
                     </div>
 
                     <div>
-                      <p className="text-[12.5px] font-medium text-foreground truncate">{quadro.codigo}</p>
+                      <p className="text-[13px] font-medium text-foreground truncate">{quadro.codigo}</p>
                       <p className="text-[11px] text-muted-foreground">{quadro.tipo}{quadro.norma ? ` · ${quadro.norma}` : ""}</p>
                     </div>
 
                     {quadro.detalhado ? <ReadyBar pct={calc.pctReal} /> : (
-                      <span className="text-[11.5px] text-muted-foreground flex items-center gap-1.5">
-                        <AlertCircle className="h-3 w-3" />Sem detalhamento
+                      <span className="text-xs text-muted-foreground flex items-center gap-1.5">
+                        <AlertCircle className="h-3.5 w-3.5" />Sem detalhamento
                       </span>
                     )}
 
-                    <span className="text-[11.5px] text-muted-foreground whitespace-nowrap">
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">
                       {quadro.detalhado ? (
                         calc.faltando > 0
                           ? <><span className="text-status-risk font-medium">{calc.faltando} faltando</span> · {quadro.materiais.length} itens</>
@@ -354,7 +354,7 @@ export default function InternalMaterials() {
                   {isOpen && quadro.detalhado && (
                     <div className="bg-muted/10 border-t border-border/20">
                       {/* Mat head */}
-                      <div className="grid items-center gap-3 px-4 pl-10 h-10 sm:h-8 bg-muted/30 border-b border-border/15"
+                      <div className="grid items-center gap-3 px-5 pl-12 h-10 bg-muted/40 border-b border-border/20"
                         style={{ gridTemplateColumns: "1fr 110px 54px 54px 54px 54px 100px 90px" }}>
                         {["Componente / Fabricante", "Tipo", "Nec.", "Estq.", "Reserv.", "Comprar", "Situação", "Ações"].map((h, i) => (
                           <span key={i} className="text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">{h}</span>
@@ -362,26 +362,26 @@ export default function InternalMaterials() {
                       </div>
 
                       {matsFiltered.length === 0 && (
-                        <p className="px-10 py-4 text-[12px] text-muted-foreground">Nenhum material corresponde à busca.</p>
+                        <p className="px-12 py-5 text-[13px] text-muted-foreground">Nenhum material corresponde à busca.</p>
                       )}
 
                       {matsFiltered.map(mat => {
                         const { aComprar, podeReservar } = matCalc(mat);
                         return (
                           <div key={mat.codigo}
-                            className="grid items-center gap-3 px-4 pl-10 py-2.5 border-b border-border/10 last:border-b-0 hover:bg-accent/10 transition-colors"
+                            className="grid items-center gap-3 px-5 pl-12 py-3 border-b border-border/10 last:border-b-0 hover:bg-accent/20 transition-colors duration-200"
                             style={{ gridTemplateColumns: "1fr 110px 54px 54px 54px 54px 100px 90px" }}>
 
                             <div className="min-w-0">
                               <p className="font-mono text-[10.5px] text-muted-foreground">{mat.codigo}</p>
-                              <p className="text-[12px] text-foreground font-medium leading-tight mt-px">{mat.descricao}</p>
+                              <p className="text-[13px] text-foreground font-medium leading-tight mt-px">{mat.descricao}</p>
                               <p className="text-[11px] text-muted-foreground">{mat.fabricante}</p>
                             </div>
-                            <p className="text-[11.5px] text-muted-foreground">{mat.tipo}</p>
-                            <p className="font-mono text-[12.5px] tabular-nums text-muted-foreground">{mat.necessaria}</p>
-                            <p className={cn("font-mono text-[12.5px] tabular-nums", mat.estoque === 0 ? "text-muted-foreground/40" : "text-foreground")}>{mat.estoque || "—"}</p>
-                            <p className={cn("font-mono text-[12.5px] tabular-nums", mat.reservado === 0 ? "text-muted-foreground/40" : "text-foreground")}>{mat.reservado || "—"}</p>
-                            <p className={cn("font-mono text-[12.5px] tabular-nums font-semibold", aComprar > 0 ? "text-status-risk" : "text-muted-foreground/40")}>
+                            <p className="text-xs text-muted-foreground">{mat.tipo}</p>
+                            <p className="font-mono text-[13px] tabular-nums text-muted-foreground">{mat.necessaria}</p>
+                            <p className={cn("font-mono text-[13px] tabular-nums", mat.estoque === 0 ? "text-muted-foreground/40" : "text-foreground")}>{mat.estoque || "—"}</p>
+                            <p className={cn("font-mono text-[13px] tabular-nums", mat.reservado === 0 ? "text-muted-foreground/40" : "text-foreground")}>{mat.reservado || "—"}</p>
+                            <p className={cn("font-mono text-[13px] tabular-nums font-semibold", aComprar > 0 ? "text-status-risk" : "text-muted-foreground/40")}>
                               {aComprar > 0 ? aComprar : "—"}
                             </p>
 
@@ -390,13 +390,13 @@ export default function InternalMaterials() {
                             <div className="flex items-center gap-1.5">
                               {podeReservar > 0 && !mat.baixa && (
                                 <button onClick={() => onReservar(quadro.id, mat.codigo)}
-                                  className="inline-flex items-center gap-1 h-6 px-2 border border-dashed border-border rounded text-[11px] text-muted-foreground hover:border-primary/50 hover:text-primary hover:bg-primary/5 transition-colors">
+                                  className="inline-flex items-center gap-1 h-6 px-2.5 border border-dashed border-border/80 rounded text-[11px] font-medium text-muted-foreground hover:border-primary/50 hover:text-primary hover:bg-primary/5 transition-colors duration-200 cursor-pointer">
                                   <Plus className="h-3 w-3" />{podeReservar}
                                 </button>
                               )}
                               {mat.reservado >= mat.necessaria && !mat.baixa && (
                                 <button onClick={() => onBaixa(quadro.id, mat.codigo)}
-                                  className="inline-flex items-center gap-1 h-6 px-2 border border-border rounded text-[11px] text-muted-foreground hover:bg-accent/30 transition-colors whitespace-nowrap">
+                                  className="inline-flex items-center gap-1 h-6 px-2.5 border border-border rounded text-[11px] font-medium text-muted-foreground hover:bg-accent/40 hover:text-foreground transition-colors duration-200 cursor-pointer whitespace-nowrap">
                                   Dar baixa
                                 </button>
                               )}
@@ -429,30 +429,30 @@ export default function InternalMaterials() {
           {/* Items list */}
           <div className="flex-1 overflow-y-auto -mx-1 px-1 min-h-0">
             <div className="grid text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground pb-2 border-b border-border/50"
-              style={{ gridTemplateColumns: "1fr 88px 120px" }}>
+              style={{ gridTemplateColumns: "1fr 96px 120px" }}>
               <span>Item</span><span className="text-right">Qtd.</span><span>Quadros</span>
             </div>
             {buyItems.map(item => {
               const qty = buyQtds[item.codigo] ?? 0;
               return (
-                <div key={item.codigo} className="grid items-center gap-3 py-2.5 border-b border-border/15 last:border-b-0"
-                  style={{ gridTemplateColumns: "1fr 88px 120px" }}>
+                <div key={item.codigo} className="grid items-center gap-3 py-3 border-b border-border/15 last:border-b-0 hover:bg-accent/5 transition-colors"
+                  style={{ gridTemplateColumns: "1fr 96px 120px" }}>
                   <div>
-                    <p className="font-mono text-[10.5px] text-muted-foreground">{item.codigo} · {item.fabricante}</p>
-                    <p className="text-[12.5px] font-medium text-foreground leading-tight">{item.descricao}</p>
+                    <p className="font-mono text-[11px] text-muted-foreground">{item.codigo} · {item.fabricante}</p>
+                    <p className="text-[13px] font-medium text-foreground leading-tight mt-0.5">{item.descricao}</p>
                   </div>
-                  <div className="flex items-center gap-0 border border-input rounded h-9">
-                    <button className="w-8 h-full grid place-items-center hover:bg-accent/30 transition-colors text-muted-foreground"
+                  <div className="flex items-center gap-0 border border-input rounded-md h-9 overflow-hidden">
+                    <button className="w-8 h-full grid place-items-center hover:bg-accent/40 transition-colors duration-200 cursor-pointer text-muted-foreground hover:text-foreground"
                       onClick={() => setBuyQtds(p => ({ ...p, [item.codigo]: Math.max(0, qty - 1) }))}>
-                      <Minus className="h-3 w-3" />
+                      <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="flex-1 text-center font-mono text-[12.5px] tabular-nums">{qty}</span>
-                    <button className="w-8 h-full grid place-items-center hover:bg-accent/30 transition-colors text-muted-foreground"
+                    <span className="flex-1 text-center font-mono text-[13px] tabular-nums font-medium">{qty}</span>
+                    <button className="w-8 h-full grid place-items-center hover:bg-accent/40 transition-colors duration-200 cursor-pointer text-muted-foreground hover:text-foreground"
                       onClick={() => setBuyQtds(p => ({ ...p, [item.codigo]: qty + 1 }))}>
-                      <Plus className="h-3 w-3" />
+                      <Plus className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  <p className="font-mono text-[10.5px] text-muted-foreground truncate">{item.quadroId}</p>
+                  <p className="font-mono text-[11px] text-muted-foreground truncate">{item.quadroId}</p>
                 </div>
               );
             })}
