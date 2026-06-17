@@ -7,13 +7,10 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
-} from "@/components/ui/dialog";
-import {
   OBRA_META,
-  QUADROS_NEXUS710,
   type Quadro, type Material,
 } from "@/data/nexus710";
+import { useBoards, useReserveMaterial, useBaixaMaterial } from "@/hooks/useInventory";
 
 // ─── types ───────────────────────────────────────────────────────────────────
 interface LedgerEntry {
@@ -182,84 +179,16 @@ function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empe
 }
 
 // ─── Receive dialog ──────────────────────────────────────────────────────────
-function ReceiveDialog({
-  data, onClose, onConfirm
-}: {
-  data: { codigo: string; descricao: string; aCaminho: number; linhas: Array<{ quadroId: string; quadroCod: string; aCaminho: number; prazo: string | null }> };
-  onClose: () => void;
-  onConfirm: (codigo: string, qty: number) => void;
-}) {
-  const [qty, setQty] = useState(data.aCaminho);
-  const [nf, setNf] = useState("");
-  const n = Math.max(0, Math.min(qty, data.aCaminho));
-  const resta = data.aCaminho - n;
-
-  return (
-    <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-[500px]">
-        <DialogHeader>
-          <DialogTitle className="text-[15px]">Receber material</DialogTitle>
-          <DialogDescription className="text-[12px]">
-            <span className="font-mono">{data.codigo}</span> · {data.descricao} — {data.aCaminho} un a caminho.
-            Receba tudo ou parte; o restante continua pendente.
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="text-[11.5px] font-medium text-muted-foreground border-b border-border/50 pb-2 grid gap-3"
-          style={{ gridTemplateColumns: "1fr 80px 100px" }}>
-          <span>Pedido por quadro</span><span className="text-right">A caminho</span><span>Previsão</span>
-        </div>
-        {data.linhas.map((l, i) => (
-          <div key={i} className="grid items-center gap-3 py-1.5" style={{ gridTemplateColumns: "1fr 80px 100px" }}>
-            <div>
-              <span className="font-mono text-[10.5px] text-muted-foreground mr-1.5">{l.quadroId}</span>
-              <span className="text-[12px]">{l.quadroCod}</span>
-            </div>
-            <span className="font-mono text-[12.5px] text-right">{l.aCaminho}</span>
-            <span className="font-mono text-[11px] text-muted-foreground">{l.prazo ?? "—"}</span>
-          </div>
-        ))}
-
-        <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border/30">
-          <div>
-            <label className="text-[10.5px] uppercase tracking-wide font-medium text-muted-foreground block mb-1">Quantidade recebida</label>
-            <input type="number" min={0} max={data.aCaminho} value={qty}
-              onChange={e => setQty(parseInt(e.target.value) || 0)}
-              className="w-full h-9 px-2.5 border border-input rounded text-[12.5px] font-mono bg-card text-foreground focus:outline-none focus:border-primary" />
-          </div>
-          <div>
-            <label className="text-[10.5px] uppercase tracking-wide font-medium text-muted-foreground block mb-1">Nota fiscal (opcional)</label>
-            <input value={nf} onChange={e => setNf(e.target.value)} placeholder="NF-e número"
-              className="w-full h-9 px-2.5 border border-input rounded text-[12.5px] font-mono bg-card text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary" />
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4 rounded-md bg-muted/30 border border-border/40 px-3 py-2 text-[12px]">
-          <span className="flex items-center gap-1.5"><Boxes className="h-3.5 w-3.5 text-muted-foreground" />Empenha ao quadro <b>{n}</b></span>
-          <span className={cn("flex items-center gap-1.5", resta > 0 && "text-status-cooling")}>
-            <Truck className="h-3.5 w-3.5" />Continua a caminho <b>{resta}</b>
-          </span>
-        </div>
-
-        <DialogFooter className="pt-2">
-          <span className="mr-auto text-[11.5px] text-muted-foreground">{resta > 0 ? "Recebimento parcial" : "Recebimento total"}</span>
-          <Button variant="ghost" size="sm" onClick={onClose}>Cancelar</Button>
-          <Button size="sm" disabled={n === 0} onClick={() => onConfirm(data.codigo, n)}
-            className="bg-primary hover:bg-primary/90 gap-1.5">
-            <Download className="h-3.5 w-3.5" />Confirmar recebimento
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
+// (Removido pois o recebimento foi movido para a aba de Compras)
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function InternalEstoque() {
-  const [quadros, setQuadros] = useState<Quadro[]>(() => clone(QUADROS_NEXUS710));
+  const { data: quadros = [], isLoading } = useBoards();
+  const reserveMaterial = useReserveMaterial();
+  const baixaMaterial = useBaixaMaterial();
+
   const [query, setQuery] = useState("");
   const [openRows, setOpenRows] = useState<Set<string>>(() => new Set());
-  const [recv, setRecv] = useState<null | { codigo: string; descricao: string; aCaminho: number; linhas: Array<{ quadroId: string; quadroCod: string; aCaminho: number; prazo: string | null }> }>(null);
   const { toast } = useToast();
 
   const ledger = useMemo(() =>
@@ -286,75 +215,78 @@ export default function InternalEstoque() {
 
   // ── Receber ────────────────────────────────────────────────────────────────
   const onReceber = useCallback((codigo: string) => {
-    const linhas: typeof recv["linhas"] = [];
-    let total = 0; let desc = "";
-    quadros.forEach(q => { if (!q.detalhado) return; q.materiais.forEach(m => {
-      if (m.codigo === codigo && m.comprado > 0) {
-        linhas.push({ quadroId: q.id, quadroCod: q.codigo, aCaminho: m.comprado, prazo: m.prazo });
-        total += m.comprado; desc = m.descricao;
-      }
-    }); });
-    if (total <= 0) return;
-    setRecv({ codigo, descricao: desc, aCaminho: total, linhas });
-  }, [quadros]);
-
-  const doReceber = useCallback((codigo: string, qty: number) => {
-    const toRecv = qty;
-    setQuadros(prev => {
-      let remaining = toRecv;
-      return prev.map(q => !q.detalhado ? q : ({
-        ...q, materiais: q.materiais.map(m => {
-          if (m.codigo !== codigo || remaining <= 0 || m.comprado <= 0) return m;
-          const mm = { ...m };
-          const r = Math.min(mm.comprado, remaining);
-          mm.comprado -= r; remaining -= r;
-          const need = Math.max(0, mm.necessaria - mm.reservado);
-          const toRes = Math.min(need, r);
-          mm.reservado += toRes;
-          mm.estoque += (r - toRes);
-          mm.status = recalcStatus(mm);
-          return mm;
-        }),
-      }));
+    toast({
+      title: "Utilize a tela de Compras",
+      description: "Para dar entrada no material (NF), acesse a aba Compras e confirme o recebimento da SC.",
+      variant: "default",
     });
-    setRecv(null);
-    toast({ description: `${qty} un recebidas · ${codigo}` });
   }, [toast]);
 
   // ── Empenhar ───────────────────────────────────────────────────────────────
-  const onEmpenhar = useCallback((codigo: string) => {
-    let pool = 0; let need = 0;
-    quadros.forEach(q => { if (!q.detalhado) return; q.materiais.forEach(m => {
-      if (m.codigo !== codigo) return;
-      pool += m.estoque;
-      need += Math.max(0, m.necessaria - m.reservado);
-    }); });
-    const empenhar = Math.min(pool, need);
-    if (empenhar <= 0) return;
-    setQuadros(prev => {
-      let p = pool;
-      return prev.map(q => !q.detalhado ? q : ({
-        ...q, materiais: q.materiais.map(m => {
-          if (m.codigo !== codigo) return { ...m };
-          const mm = { ...m, estoque: 0 };
-          const nd = Math.max(0, mm.necessaria - mm.reservado);
-          const take = Math.min(nd, p);
-          if (take > 0) { mm.reservado += take; p -= take; }
-          mm.status = recalcStatus(mm);
-          return mm;
-        }),
-      }));
+  const onEmpenhar = useCallback(async (codigo: string) => {
+    // Collect all materials that need this code and can be reserved
+    let remainingToReserve = 0;
+    
+    // Calculate total pool available
+    let pool = 0;
+    quadros.forEach(q => {
+      if (!q.detalhado) return;
+      q.materiais.forEach(m => {
+        if (m.codigo === codigo) {
+          pool += m.estoque;
+        }
+      });
     });
-    toast({ description: `${empenhar} un empenhadas · ${codigo}` });
-  }, [quadros, toast]);
+
+    if (pool <= 0) {
+      toast({ description: `Não há estoque livre para ${codigo}`, variant: "destructive" });
+      return;
+    }
+
+    let allocated = 0;
+    
+    for (const q of quadros) {
+      if (!q.detalhado) continue;
+      for (const m of q.materiais) {
+        if (m.codigo === codigo) {
+          const need = Math.max(0, m.necessaria - m.reservado);
+          const take = Math.min(need, pool - allocated);
+          if (take > 0) {
+            try {
+              // Note: Normally we'd want to batch this, but for now we loop.
+              // In a real production scenario, useReserveMaterial should support batch updates or we do it one by one
+              await reserveMaterial.mutateAsync({
+                materialId: m.id,
+                amount: take
+              });
+              allocated += take;
+            } catch (err) {
+              console.error(err);
+            }
+          }
+        }
+      }
+    }
+    
+    if (allocated > 0) {
+      toast({ description: `${allocated} un empenhadas · ${codigo}` });
+    }
+  }, [quadros, toast, reserveMaterial]);
 
   // ── Consumir ───────────────────────────────────────────────────────────────
-  const onConsumir = useCallback((quadroId: string, codigo: string) => {
-    setQuadros(prev => prev.map(q => q.id !== quadroId ? q : ({
-      ...q, materiais: q.materiais.map(m => m.codigo !== codigo ? m : { ...m, baixa: true, status: "reservado" as const }),
-    })));
-    toast({ description: `Consumo registrado · ${codigo} · ${quadroId}` });
-  }, [toast]);
+  const onConsumir = useCallback(async (quadroId: string, codigo: string) => {
+    const q = quadros.find(q => q.id === quadroId);
+    if (!q || !q.detalhado) return;
+    const m = q.materiais.find(m => m.codigo === codigo);
+    if (!m) return;
+
+    try {
+      await baixaMaterial.mutateAsync({ materialId: m.id });
+      toast({ description: `Consumo registrado · ${codigo} · ${quadroId}` });
+    } catch (err) {
+      toast({ description: "Erro ao consumir material", variant: "destructive" });
+    }
+  }, [quadros, toast, baixaMaterial]);
 
   const GRID_COLS = "28px 1fr 120px 72px 78px 82px 82px 68px 78px 130px";
 
@@ -566,11 +498,6 @@ export default function InternalEstoque() {
           <b>Receber</b> move <i>A caminho → Em estoque</i>; <b>Empenhar</b> reserva o saldo livre ao quadro. <b>Consumir</b> registra a baixa de produção. Saldo físico = estoque livre + empenhado.
         </p>
       </div>
-
-      {/* Receive dialog */}
-      {recv && (
-        <ReceiveDialog data={recv} onClose={() => setRecv(null)} onConfirm={doReceber} />
-      )}
     </div>
   );
 }
