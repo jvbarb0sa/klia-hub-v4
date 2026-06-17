@@ -26,96 +26,104 @@ export default function InternalSupplyProjects() {
 
   return (
     <div className="flex flex-col h-full w-full overflow-hidden bg-background">
-      {/* Header */}
-      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
-        <div className="flex items-start justify-between gap-6 flex-wrap">
-          <div>
-            <p className="font-mono text-[11px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
+      {/* Header Premium (Apple-like) */}
+      <div className="flex-shrink-0 px-6 md:px-10 pt-8 pb-6 border-b border-border/40 bg-background/80 backdrop-blur-xl z-10 sticky top-0">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
               Suprimentos
-            </p>
-            <h1 className="text-base font-semibold tracking-tight text-foreground">
-              Propostas e Compras
             </h1>
-            <p className="text-[13px] text-muted-foreground mt-0.5">
-              Acompanhamento de materiais e quadros elétricos
+            <p className="text-[15px] text-muted-foreground mt-2 leading-relaxed">
+              Gestão de propostas, quadros elétricos e compras integradas.
             </p>
           </div>
           
-          <div className="flex items-stretch gap-0 flex-shrink-0">
-            <div className="px-6 py-1 border-l border-border/40 first:pl-0 first:border-l-0">
-              <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground whitespace-nowrap">Propostas Ativas</p>
-              <p className="font-mono text-2xl font-medium tabular-nums mt-0.5 text-foreground">
+          <div className="flex items-center gap-3 flex-shrink-0">
+            <div className="flex flex-col items-end px-4">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Propostas</span>
+              <span className="font-mono text-xl font-semibold tabular-nums mt-0.5 text-foreground">
                 {projects.length + 1}
-              </p>
+              </span>
             </div>
-            <div className="px-6 py-1 border-l border-border/40">
-              <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground whitespace-nowrap">Atrasados</p>
-              <p className="font-mono text-2xl font-medium tabular-nums mt-0.5 text-status-risk">
+            <div className="w-px h-8 bg-border/50" />
+            <div className="flex flex-col items-start px-4">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Atrasos</span>
+              <span className="font-mono text-xl font-semibold tabular-nums mt-0.5 text-foreground">
                 0
-              </p>
+              </span>
             </div>
           </div>
         </div>
 
-        <div className="mt-5 relative w-full sm:w-80">
-          <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/50 h-3.5 w-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-          </svg>
+        {/* Search Bar - Apple Style */}
+        <div className="mt-8 relative max-w-md">
+          <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+            <Search className="h-4 w-4 text-muted-foreground/70" />
+          </div>
           <input
-            type="search" placeholder="Buscar por proposta, cliente..."
-            value={search} onChange={e => setSearch(e.target.value)}
-            className="w-full h-10 sm:h-9 pl-9 pr-3 text-[13px] border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 transition-all duration-200"
+            type="search" 
+            placeholder="Buscar por nome, cliente..."
+            value={search} 
+            onChange={e => setSearch(e.target.value)}
+            className="w-full h-11 pl-10 pr-4 text-[14px] bg-muted/40 hover:bg-muted/60 focus:bg-background border border-border/50 focus:border-primary/50 rounded-xl text-foreground placeholder:text-muted-foreground/60 outline-none transition-all duration-300"
           />
         </div>
       </div>
 
-      {/* Grid */}
-      <div className="flex-1 overflow-y-auto p-5 md:p-7">
+      {/* List Area */}
+      <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6">
         {isLoadingProjects ? (
           <div className="flex items-center justify-center h-40">
-            <span className="loading-spinner">Carregando...</span>
+            <div className="flex flex-col items-center gap-3 text-muted-foreground">
+              <div className="h-5 w-5 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
+              <span className="text-sm font-medium tracking-tight">Carregando propostas...</span>
+            </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="space-y-1.5 max-w-5xl mx-auto">
             {/* NEXUS 710 Mock Project */}
             {(!search || "nexus 710".includes(search.toLowerCase()) || "brasal".includes(search.toLowerCase())) && (
               <div
                 onClick={() => navigate(`/internal/materials/mock-nexus-710`)}
-                className="group relative flex flex-col bg-card border border-border/50 rounded-xl p-5 hover:shadow-xl hover:border-primary/40 transition-all duration-300 cursor-pointer overflow-hidden"
+                className="group flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border border-transparent hover:border-border/60 bg-transparent hover:bg-muted/30 transition-all duration-200 cursor-pointer gap-4"
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                
-                <div className="flex justify-between items-start mb-4 relative z-10">
-                  <div>
-                    <p className="text-[10px] font-mono font-semibold uppercase text-primary tracking-wider mb-1">PROPOSTA 379</p>
-                    <h3 className="text-[15px] font-semibold text-foreground leading-tight">NEXUS 710</h3>
-                    <p className="text-[12px] text-muted-foreground mt-1 flex items-center gap-1.5">
-                      <Building2 className="h-3 w-3" /> BRASAL Incorporação
-                    </p>
+                <div className="flex items-start sm:items-center gap-4">
+                  <div className="hidden sm:flex h-12 w-12 rounded-xl bg-primary/10 items-center justify-center shrink-0">
+                    <Briefcase className="h-5 w-5 text-primary" />
                   </div>
-                  <div className="h-8 w-8 rounded-full bg-muted/30 flex items-center justify-center group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-                    <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="text-base font-semibold text-foreground tracking-tight">NEXUS 710</h3>
+                      <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold tracking-wider uppercase">Proposta 379</span>
+                    </div>
+                    <p className="text-[13px] text-muted-foreground flex items-center gap-1.5">
+                      <Building2 className="h-3.5 w-3.5" /> BRASAL Incorporação
+                    </p>
                   </div>
                 </div>
 
-                <div className="mt-auto pt-4 space-y-3 relative z-10">
-                  <div className="flex items-center gap-4 text-[12px] text-muted-foreground">
-                    <div className="flex items-center gap-1.5">
-                      <PackageSearch className="h-3.5 w-3.5" /> 115 itens
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5" /> 60 dias
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-[11px] font-medium">
-                      <span className="text-muted-foreground">Progresso</span>
+                <div className="flex items-center gap-6 sm:gap-8 w-full sm:w-auto">
+                  <div className="flex-1 sm:w-32">
+                    <div className="flex items-center justify-between text-[11px] font-medium mb-1.5">
+                      <span className="text-muted-foreground uppercase tracking-wider">Progresso</span>
                       <span className="text-foreground">68%</span>
                     </div>
-                    <div className="h-1.5 w-full bg-muted/50 rounded-full overflow-hidden">
-                      <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: '68%' }} />
+                    <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
+                      <div className="h-full bg-primary rounded-full" style={{ width: '68%' }} />
                     </div>
+                  </div>
+                  
+                  <div className="hidden md:flex flex-col items-end">
+                    <span className="text-[13px] font-medium text-foreground flex items-center gap-1.5">
+                      <PackageSearch className="h-3.5 w-3.5 text-muted-foreground" /> 115 itens
+                    </span>
+                    <span className="text-[12px] text-muted-foreground mt-0.5 flex items-center gap-1.5">
+                      <Clock className="h-3 w-3" /> 60 dias
+                    </span>
+                  </div>
+
+                  <div className="h-8 w-8 rounded-full flex items-center justify-center shrink-0 group-hover:bg-background border border-transparent group-hover:border-border/50 transition-colors">
+                    <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                   </div>
                 </div>
               </div>
@@ -128,38 +136,41 @@ export default function InternalSupplyProjects() {
                 <div
                   key={project.id}
                   onClick={() => navigate(`/internal/materials/${project.id}`)}
-                  className="group relative flex flex-col bg-card border border-border/50 rounded-xl p-5 hover:shadow-xl hover:border-primary/40 transition-all duration-300 cursor-pointer overflow-hidden"
+                  className="group flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border border-transparent hover:border-border/60 bg-transparent hover:bg-muted/30 transition-all duration-200 cursor-pointer gap-4"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  
-                  <div className="flex justify-between items-start mb-4 relative z-10">
-                    <div className="min-w-0 pr-4">
-                      <p className="text-[10px] font-mono font-semibold uppercase text-primary tracking-wider mb-1">PROJETO</p>
-                      <h3 className="text-[15px] font-semibold text-foreground leading-tight truncate">{project.name}</h3>
-                      <p className="text-[12px] text-muted-foreground mt-1 flex items-center gap-1.5 truncate">
-                        <Building2 className="h-3 w-3 shrink-0" /> <span className="truncate">{client?.name || 'Cliente não definido'}</span>
-                      </p>
+                  <div className="flex items-start sm:items-center gap-4 min-w-0">
+                    <div className="hidden sm:flex h-12 w-12 rounded-xl bg-muted items-center justify-center shrink-0">
+                      <Briefcase className="h-5 w-5 text-muted-foreground" />
                     </div>
-                    <div className="h-8 w-8 shrink-0 rounded-full bg-muted/30 flex items-center justify-center group-hover:bg-primary/10 group-hover:text-primary transition-colors">
-                      <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <h3 className="text-base font-semibold text-foreground tracking-tight truncate">{project.name}</h3>
+                      </div>
+                      <p className="text-[13px] text-muted-foreground flex items-center gap-1.5 truncate">
+                        <Building2 className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{client?.name || 'Cliente não definido'}</span>
+                      </p>
                     </div>
                   </div>
 
-                  <div className="mt-auto pt-4 space-y-3 relative z-10">
-                    <div className="flex items-center gap-4 text-[12px] text-muted-foreground">
-                      <div className="flex items-center gap-1.5">
-                        <Activity className="h-3.5 w-3.5" /> Suprimentos
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] font-medium">
-                        <span className="text-muted-foreground">Status</span>
+                  <div className="flex items-center gap-6 sm:gap-8 w-full sm:w-auto shrink-0">
+                    <div className="flex-1 sm:w-32">
+                      <div className="flex items-center justify-between text-[11px] font-medium mb-1.5">
+                        <span className="text-muted-foreground uppercase tracking-wider">Status</span>
                         <span className="text-foreground capitalize">{project.status}</span>
                       </div>
-                      <div className="h-1.5 w-full bg-muted/50 rounded-full overflow-hidden">
-                        <div className="h-full bg-muted-foreground/30 rounded-full transition-all duration-500" style={{ width: '0%' }} />
+                      <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
+                        <div className="h-full bg-muted-foreground/20 rounded-full" style={{ width: '0%' }} />
                       </div>
+                    </div>
+                    
+                    <div className="hidden md:flex flex-col items-end w-24">
+                      <span className="text-[13px] font-medium text-muted-foreground flex items-center gap-1.5">
+                        -- itens
+                      </span>
+                    </div>
+
+                    <div className="h-8 w-8 rounded-full flex items-center justify-center shrink-0 group-hover:bg-background border border-transparent group-hover:border-border/50 transition-colors">
+                      <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground transition-colors" />
                     </div>
                   </div>
                 </div>
