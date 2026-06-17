@@ -12,6 +12,9 @@ import {
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
 } from '@/components/ui/dialog';
+import {
+  ResponsiveModal, ResponsiveModalContent, ResponsiveModalHeader, ResponsiveModalTitle, ResponsiveModalDescription,
+} from '@/components/ui/responsive-modal';
 import { useRespondApproval } from '@/hooks/useApprovals';
 import { useToast } from '@/hooks/use-toast';
 import { format, formatDistanceToNowStrict } from 'date-fns';
@@ -253,21 +256,21 @@ export default function ClientApprovalsPage() {
         </motion.div>
 
         {/* Respond dialog */}
-        <Dialog open={!!responding} onOpenChange={(o) => { if (!o) setResponding(null); }}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>
-                {responseAction === 'approved' ? 'Confirmar aprovação' : 'Confirmar rejeição'}
-              </DialogTitle>
-              <DialogDescription className="text-[12.5px]">
+        <ResponsiveModal open={!!responding} onOpenChange={(o) => { if (!o) setResponding(null); }}>
+          <ResponsiveModalContent className="sm:max-w-md p-6 border-border/60 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.15)] rounded-[24px]">
+            <ResponsiveModalHeader className="mb-2">
+              <ResponsiveModalTitle className="text-[20px] font-bold tracking-tight">
+                {responseAction === 'approved' ? 'Confirmar Aprovação' : 'Confirmar Rejeição'}
+              </ResponsiveModalTitle>
+              <ResponsiveModalDescription className="text-[13px] leading-relaxed text-muted-foreground pt-1">
                 {responding?.title}
-              </DialogDescription>
-            </DialogHeader>
+              </ResponsiveModalDescription>
+            </ResponsiveModalHeader>
             {responding?.description && (
-              <p className="text-[12px] text-muted-foreground -mt-2">{responding.description}</p>
+              <p className="text-[13px] text-muted-foreground/80 -mt-2 mb-4 px-1">{responding.description}</p>
             )}
-            <div className="space-y-2">
-              <label className="text-[11.5px] font-medium text-foreground uppercase tracking-wider">
+            <div className="space-y-2 mb-6">
+              <label className="text-[11px] font-bold text-foreground/80 uppercase tracking-wider pl-1">
                 Comentário {responseAction === 'rejected' ? '(recomendado)' : '(opcional)'}
               </label>
               <Textarea
@@ -275,24 +278,28 @@ export default function ClientApprovalsPage() {
                 onChange={(e) => setResponseNote(e.target.value)}
                 placeholder={
                   responseAction === 'approved'
-                    ? 'Pode seguir conforme proposto…'
-                    : 'Explique o motivo para a equipe ajustar…'
+                    ? 'Alguma ressalva ou observação extra?'
+                    : 'Explique o motivo para a equipe ajustar...'
                 }
                 rows={4}
+                className="resize-none rounded-[16px] border-border/50 bg-accent/20 focus-visible:ring-1 text-[14px] p-4"
               />
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setResponding(null)}>Cancelar</Button>
+            <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2 border-t border-border/40 sm:border-0 sm:pt-0 mt-4 sm:mt-0">
+              <Button variant="outline" className="w-full sm:w-auto rounded-full h-12 sm:h-10 text-[15px] sm:text-[14px] font-semibold border-border/60 hover:bg-accent/40" onClick={() => setResponding(null)}>
+                Cancelar
+              </Button>
               <Button
                 onClick={handleRespond}
                 disabled={respondMutation.isPending}
+                className="w-full sm:w-auto rounded-full h-12 sm:h-10 text-[15px] sm:text-[14px] font-bold shadow-sm"
                 variant={responseAction === 'rejected' ? 'destructive' : 'default'}
               >
-                {responseAction === 'approved' ? 'Confirmar aprovação' : 'Confirmar rejeição'}
+                {responseAction === 'approved' ? 'Aprovar Solicitação' : 'Rejeitar'}
               </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </div>
+          </ResponsiveModalContent>
+        </ResponsiveModal>
 
         {/* Photo lightbox */}
         <Dialog open={!!lightbox} onOpenChange={(o) => { if (!o) setLightbox(null); }}>
