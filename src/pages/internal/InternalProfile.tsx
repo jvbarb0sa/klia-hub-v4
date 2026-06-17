@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/components/AuthProvider';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { User, Settings, Shield, Users, CreditCard, Code, Activity, Plug } from 'lucide-react';
 
 import AccountTab from '@/components/settings/AccountTab';
@@ -17,6 +17,7 @@ type TabKey = 'account' | 'preferences' | 'security' | 'team' | 'compliance' | '
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
+  exit: { opacity: 0, y: -12, transition: { duration: 0.2, ease: 'easeIn' } }
 };
 
 export default function InternalProfile() {
@@ -57,41 +58,56 @@ export default function InternalProfile() {
   if (!ready) return <LoadingState variant="profile" audience="internal" />;
 
   return (
-    <motion.div className="min-h-full bg-background" initial="initial" animate="animate">
-      <div className="w-full max-w-full p-5 md:p-8 box-border space-y-4">
+    <div className="min-h-full bg-background">
+      <div className="w-full max-w-7xl mx-auto p-5 md:p-8 box-border flex flex-col md:flex-row gap-8 lg:gap-12">
         
-        {/* Header Superior com Título e Abas */}
-        <motion.div className="flex flex-col xl:flex-row xl:items-end justify-between border-b border-border pb-3 gap-4" variants={fadeUp} initial="initial" animate="animate">
-          <div className="shrink-0">
+        {/* Left Sidebar Menu */}
+        <motion.div 
+          className="w-full md:w-64 shrink-0 flex flex-col gap-6"
+          variants={fadeUp} 
+          initial="initial" 
+          animate="animate"
+        >
+          <div>
             <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Configurações</h1>
-            <p className="text-[12px] text-muted-foreground mt-1">{profileEmail || 'Workspace Settings'}</p>
+            <p className="text-[13px] text-muted-foreground mt-2">{profileEmail || 'Workspace Settings'}</p>
           </div>
           
-          {/* Scroll Horizontal Invísivel para as 7 abas */}
-          <div className="flex overflow-x-auto no-scrollbar -mb-[13px] pb-3 xl:pb-0 xl:-mb-px">
+          <nav className="flex flex-col gap-1 border-t border-border pt-4 md:border-t-0 md:pt-0">
             {tabs.map(tab => (
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-1.5 h-8 px-3 text-[12px] -mb-px border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                className={`flex items-center gap-3 px-3 py-2.5 text-[13px] rounded-md transition-colors text-left ${
                   activeTab === tab.key
-                    ? 'font-medium text-foreground border-b-foreground'
-                    : 'text-muted-foreground border-b-transparent hover:text-foreground'
+                    ? 'font-medium bg-muted text-foreground'
+                    : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                 }`}
               >
-                <tab.icon className="h-3.5 w-3.5" />
+                <tab.icon className={`h-4 w-4 shrink-0 ${activeTab === tab.key ? 'text-foreground' : 'text-muted-foreground'}`} />
                 {tab.label}
               </button>
             ))}
-          </div>
+          </nav>
         </motion.div>
 
-        {/* Content Area */}
-        <motion.div variants={fadeUp} initial="initial" animate="animate" className="pt-2 pb-12">
-          {renderActiveTab()}
-        </motion.div>
+        {/* Right Content Area */}
+        <div className="flex-1 min-w-0">
+          <AnimatePresence mode="wait">
+            <motion.div 
+              key={activeTab} 
+              variants={fadeUp} 
+              initial="initial" 
+              animate="animate" 
+              exit="exit"
+              className="pb-12"
+            >
+              {renderActiveTab()}
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
       </div>
-    </motion.div>
+    </div>
   );
 }
