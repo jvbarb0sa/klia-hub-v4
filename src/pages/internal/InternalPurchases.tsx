@@ -1,66 +1,55 @@
 import { useState, useMemo } from "react";
-import { ShoppingCart, CheckSquare, Square, Layers, Package } from "lucide-react";
+import { usePurchases, useReceivePurchase } from "@/hooks/useInventory";
+import { Package, Clock, CheckCircle2, ChevronRight, Truck, AlertCircle, CheckSquare, Square, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-
-// ─── Mock data (shared model — in prod this comes from a store/context) ─────
-interface PurchaseItem {
-  id: string;
-  codigo: string;
-  descricao: string;
-  fabricante: string;
-  tipo: string;
-  aComprar: number;
-  quadros: number;
-  estoqueAtual: number;
-}
-
-const MOCK_ITEMS: PurchaseItem[] = [
-  { id: "p1", codigo: "DJ-3P-100-20", descricao: "Disjuntor 3P 100A 20kA", fabricante: "ABB", tipo: "Disjuntor", aComprar: 24, quadros: 4, estoqueAtual: 2 },
-  { id: "p2", codigo: "CONT-3P-25",   descricao: "Contator tripolar 25A",  fabricante: "Schneider", tipo: "Contator", aComprar: 5, quadros: 1, estoqueAtual: 3 },
-  { id: "p3", codigo: "RELE-SOB-25",  descricao: "Relé de sobrecarga 18–25A", fabricante: "Schneider", tipo: "Relé", aComprar: 8, quadros: 1, estoqueAtual: 0 },
-  { id: "p4", codigo: "INV-7.5CV",    descricao: "Inversor de frequência 7,5CV", fabricante: "WEG", tipo: "Inversor", aComprar: 2, quadros: 1, estoqueAtual: 0 },
-  { id: "p5", codigo: "BAR-FNT-1000", descricao: "Barramento F+N+T 1000A", fabricante: "Steck", tipo: "Barramento", aComprar: 1, quadros: 1, estoqueAtual: 0 },
-  { id: "p6", codigo: "DPS-275-15",   descricao: "DPS Classe II 275V 15kA", fabricante: "Clamper", tipo: "DPS", aComprar: 1, quadros: 1, estoqueAtual: 1 },
-];
-
-const TIPOS = [...new Set(MOCK_ITEMS.map((i) => i.tipo))];
-
-const FORNECEDORES = ["Dimensional Elétrica", "Elgin Distribuidora", "WEG Vendas Diretas", "ABB Distribuição"];
+import { format, parseISO } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 export default function InternalPurchases() {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [fornecedor, setFornecedor] = useState(FORNECEDORES[0]);
+  const { data: ordersData, isLoading } = usePurchases();
+  const orders = ordersData || [];
+  
+  const { mutateAsync: receivePurchase } = useReceivePurchase();
   const { toast } = useToast();
+  
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<"todos" | "pendente" | "entregue">("todos");
 
-  const toggleItem = (id: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
+  const toggle = (id: string) => {
+    setExpanded(prev => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id); else n.add(id);
+      return n;
     });
   };
 
-  const toggleAll = () => {
-    setSelected((prev) => prev.size === MOCK_ITEMS.length ? new Set() : new Set(MOCK_ITEMS.map((i) => i.id)));
+  const handleReceive = async (orderId: string, items: any[]) => {
+    try {
+      await receivePurchase({ orderId, items });
+      toast({ description: `Mercadoria recebida e estoque atualizado.` });
+    } catch (e: any) {
+      toast({ title: "Erro ao dar entrada", description: e.message, variant: "destructive" });
+    }
   };
 
-  const selectedItems = MOCK_ITEMS.filter((i) => selected.has(i.id));
-  const totalUnidades = selectedItems.reduce((s, i) => s + i.aComprar, 0);
-  const totalQuadros = new Set(selectedItems.flatMap(() => [])).size;
-
-  const grouped = useMemo(() => {
-    return TIPOS.map((tipo) => ({
-      tipo,
-      items: MOCK_ITEMS.filter((i) => i.tipo === tipo),
-    })).filter((g) => g.items.length > 0);
-  }, []);
-
-  const handleConfirmar = () => {
-    toast({ description: `Pedido criado · ${selectedItems.length} itens · ${totalUnidades} un · ${fornecedor}` });
-    setSelected(new Set());
-  };
+  const visibleOrders = useMemo(() => {
+    let list = orders;
+    if (filter !== "todos") {
+      list = list.filter(o => o.status === filter);
+    }
+    if (search) {
+      const q = search.toLowerCase();
+      list = list.filter(o => 
+        o.fornecedor.toLowerCase().includes(q) || 
+        o.id.toLowerCase().includes(q) ||
+        o.purchase_items?.some((i: any) => i.codigo.toLowerCase().includes(q) || i.descricao.toLowerCase().includes(q))
+      );
+    }
+    return list;
+  }, [orders, filter, search]);
 
   return (
     <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
@@ -69,24 +58,50 @@ export default function InternalPurchases() {
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div>
             <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
-              Compras consolidadas
+              Logística e Suprimentos
             </p>
             <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
-              Solicitação de Compra
+              Pedidos de Compra (SC)
             </h1>
             <p className="text-[12px] text-muted-foreground mt-0.5">
-              Revise e emita pedidos de compra para os materiais faltando na obra.
+              Acompanhe as solicitações e dê entrada (recebimento) nas mercadorias.
             </p>
           </div>
+          
           <div className="flex items-stretch gap-0 flex-shrink-0">
             {[
-              { label: "Códigos a comprar", value: `${MOCK_ITEMS.length}` },
-              { label: "Unidades totais", value: `${MOCK_ITEMS.reduce((s, i) => s + i.aComprar, 0)}` },
+              { label: "Total Emitidos", value: orders.length },
+              { label: "Pendentes", value: orders.filter(o => o.status === 'pendente').length, risk: true },
+              { label: "Entregues", value: orders.filter(o => o.status === 'entregue').length },
             ].map((k, i) => (
               <div key={i} className="px-5 border-l border-border/60 first:pl-0 first:border-l-0">
                 <p className="text-[10.5px] font-medium uppercase tracking-wide text-muted-foreground">{k.label}</p>
-                <p className="font-mono text-[20px] font-medium tabular-nums mt-0.5 text-foreground">{k.value}</p>
+                <p className={cn("font-mono text-[20px] font-medium tabular-nums mt-0.5", k.risk && k.value > 0 ? "text-status-warning" : "text-foreground")}>
+                  {k.value}
+                </p>
               </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Toolbar */}
+        <div className="flex items-center gap-3 mt-5 flex-wrap">
+          <div className="relative w-72 flex-shrink-0">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/50 h-3.5 w-3.5 pointer-events-none" />
+            <input
+              type="search" placeholder="Buscar SC, fornecedor ou item..."
+              value={search} onChange={e => setSearch(e.target.value)}
+              className="w-full h-9 pl-9 pr-3 text-[12.5px] border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary transition-colors"
+            />
+          </div>
+
+          <div className="flex items-center h-9 p-1 bg-muted/30 border border-border/50 rounded-md">
+            {[{key:"todos", label:"Todos"}, {key:"pendente", label:"Pendentes"}, {key:"entregue", label:"Entregues"}].map(f => (
+              <button key={f.key} onClick={() => setFilter(f.key as any)}
+                className={cn("h-7 px-3 rounded text-xs font-medium transition-all duration-200 cursor-pointer focus-visible:outline-none",
+                  filter === f.key ? "bg-background text-foreground shadow-sm ring-1 ring-border/50" : "text-muted-foreground hover:text-foreground hover:bg-muted/50")}>
+                {f.label}
+              </button>
             ))}
           </div>
         </div>
@@ -95,93 +110,106 @@ export default function InternalPurchases() {
       {/* Content */}
       <div className="flex-1 overflow-y-auto px-5 md:px-7 py-5 space-y-6 min-h-0">
         <div className="overflow-x-auto min-h-0">
-          <div className="border border-border rounded-[6px] bg-card overflow-hidden min-w-[900px]">
-            {/* Table head */}
-            <div className="grid items-center gap-3 px-4 h-9 bg-muted/60 border-b border-border"
-              style={{ gridTemplateColumns: "30px 1fr 110px 70px 64px 64px 64px 64px" }}>
-              <button onClick={toggleAll} className="text-muted-foreground hover:text-foreground transition-colors">
-                {selected.size === MOCK_ITEMS.length
-                  ? <CheckSquare className="h-4 w-4 text-primary" />
-                  : <Square className="h-4 w-4" />}
-              </button>
-              {["Código / Descrição", "Fabricante", "Tipo", "A comprar", "Estoque", "Quadros", ""].map((h, i) => (
-                <span key={i} className={cn("text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground", i >= 3 && "text-right")}>
-                  {h}
-                </span>
-              ))}
-            </div>
-
-            {grouped.map(({ tipo, items }) => (
-              <div key={tipo}>
-                {/* Group row */}
-                <div className="flex items-center gap-2 px-4 py-2 bg-muted/30 border-b border-border/40">
-                  <Package className="h-3 w-3 text-muted-foreground" />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.03em] text-muted-foreground">{tipo}</span>
-                  <span className="font-mono text-[10px] text-muted-foreground/60">{items.length}</span>
-                </div>
-                {items.map((item) => (
-                  <div
-                    key={item.id}
-                    onClick={() => toggleItem(item.id)}
-                    className={cn(
-                      "grid items-center gap-3 px-4 py-3 border-b border-border/20 last:border-b-0 cursor-pointer transition-colors",
-                      selected.has(item.id) ? "bg-muted" : "hover:bg-accent/30"
-                    )}
-                    style={{ gridTemplateColumns: "30px 1fr 110px 70px 64px 64px 64px 64px" }}
-                  >
-                    <div className="flex items-center justify-center">
-                      {selected.has(item.id)
-                        ? <CheckSquare className="h-4 w-4 text-primary" />
-                        : <Square className="h-4 w-4 text-muted-foreground/40" />}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-mono text-[10.5px] text-muted-foreground">{item.codigo}</p>
-                      <p className="text-[12.5px] font-medium text-foreground mt-0.5">{item.descricao}</p>
-                    </div>
-                    <p className="text-[12px] text-muted-foreground">{item.fabricante}</p>
-                    <p className="text-[12px] text-muted-foreground">{item.tipo}</p>
-                    <p className="font-mono text-[13px] font-semibold text-status-risk text-right">{item.aComprar}</p>
-                    <p className="font-mono text-[12.5px] text-muted-foreground text-right">{item.estoqueAtual}</p>
-                    <div className="flex justify-end">
-                      <span className="inline-grid place-items-center min-w-[24px] h-5 px-1.5 font-mono text-[11px] rounded-full bg-muted text-muted-foreground">
-                        {item.quadros}
-                      </span>
-                    </div>
-                    <div />
-                  </div>
-                ))}
+          <div className="border border-border rounded-[6px] bg-card overflow-hidden min-w-[800px]">
+            
+            {isLoading && (
+              <div className="flex flex-col items-center gap-2 py-16 text-muted-foreground">
+                <span className="loading-spinner">Carregando SCs...</span>
               </div>
-            ))}
+            )}
+
+            {!isLoading && visibleOrders.length === 0 && (
+              <div className="flex flex-col items-center gap-2 py-16 text-muted-foreground">
+                <AlertCircle className="h-6 w-6 text-border" />
+                <p className="text-[12.5px]">Nenhum pedido de compra encontrado.</p>
+              </div>
+            )}
+
+            {!isLoading && visibleOrders.map(order => {
+              const isPendente = order.status === "pendente";
+              const isExpanded = expanded.has(order.id) || !!search;
+              
+              return (
+                <div key={order.id} className="border-b border-border/30 last:border-b-0">
+                  <div 
+                    className={cn("w-full grid items-center gap-3 px-5 py-3.5 text-left transition-colors cursor-pointer",
+                      isExpanded ? "bg-muted/30" : "hover:bg-accent/30"
+                    )}
+                    style={{ gridTemplateColumns: "18px 200px 1fr 100px 100px 120px" }}
+                    onClick={() => toggle(order.id)}
+                  >
+                    <ChevronRight className={cn("h-4 w-4 text-muted-foreground/50 transition-transform", isExpanded && "rotate-90")} />
+                    
+                    <div>
+                      <p className="font-mono text-[11px] text-muted-foreground">SC {order.id.split('-')[0].toUpperCase()}</p>
+                      <p className="text-[13px] font-medium text-foreground mt-0.5">{order.fornecedor}</p>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
+                      <Package className="h-3.5 w-3.5" />
+                      {order.total_unidades} unidades ({order.purchase_items?.length} itens)
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] uppercase font-medium text-muted-foreground">Emissão</p>
+                      <p className="text-[12px] text-foreground">{format(parseISO(order.created_at), "dd/MM/yyyy")}</p>
+                    </div>
+
+                    <div>
+                      <p className="text-[10px] uppercase font-medium text-muted-foreground">Previsão</p>
+                      <p className="text-[12px] text-foreground font-mono">{order.prazo || "—"}</p>
+                    </div>
+
+                    <div className="flex justify-end">
+                      {isPendente ? (
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-status-warning/10 text-status-warning border border-status-warning/20">
+                          <Clock className="h-3 w-3" /> Pendente
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-status-success/10 text-status-success border border-status-success/20">
+                          <CheckCircle2 className="h-3 w-3" /> Entregue
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {isExpanded && order.purchase_items && (
+                    <div className="bg-muted/10 border-t border-border/20 px-5 pl-[46px] py-3">
+                      <div className="grid text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground pb-2 border-b border-border/10"
+                        style={{ gridTemplateColumns: "1fr 120px 70px 140px" }}>
+                        <span>Item / Fabricante</span><span>Código</span><span className="text-right">Qtd.</span><span>Destino</span>
+                      </div>
+                      
+                      {order.purchase_items.map((item: any) => (
+                        <div key={item.id} className="grid items-center gap-3 py-2 border-b border-border/10 last:border-b-0 hover:bg-accent/20"
+                          style={{ gridTemplateColumns: "1fr 120px 70px 140px" }}>
+                          <div>
+                            <p className="text-[12.5px] font-medium text-foreground">{item.descricao}</p>
+                            <p className="text-[11px] text-muted-foreground">{item.fabricante}</p>
+                          </div>
+                          <p className="font-mono text-[11px] text-muted-foreground">{item.material_code}</p>
+                          <p className="font-mono text-[12.5px] font-semibold text-foreground text-right">{item.quantidade}</p>
+                          <p className="font-mono text-[11px] text-muted-foreground truncate">{item.quadros_relacionados}</p>
+                        </div>
+                      ))}
+
+                      {isPendente && (
+                        <div className="mt-4 pt-4 border-t border-border/20 flex justify-end">
+                          <Button size="sm" onClick={() => handleReceive(order.id, order.purchase_items)} className="bg-status-success hover:bg-status-success/90 text-white gap-2">
+                            <Truck className="h-4 w-4" />
+                            Confirmar Recebimento (Dar entrada)
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
-
-      {/* Bottom bar (sticky) */}
-      {selected.size > 0 && (
-        <div className="flex-shrink-0 flex items-center justify-between gap-4 p-3 bg-card border border-border rounded-[6px] shadow-sm">
-          <p className="text-[12.5px] text-muted-foreground">
-            <span className="font-semibold text-foreground">{selected.size} itens</span>
-            {" · "}
-            <span className="font-semibold text-foreground">{totalUnidades} un.</span>
-            {" selecionados"}
-          </p>
-          <div className="flex items-center gap-3">
-            <select
-              value={fornecedor}
-              onChange={(e) => setFornecedor(e.target.value)}
-              className="h-10 sm:h-8 px-2.5 border border-input rounded text-[12px] text-foreground bg-card"
-            >
-              {FORNECEDORES.map((f) => (
-                <option key={f} value={f}>{f}</option>
-              ))}
-            </select>
-            <Button size="sm" onClick={handleConfirmar} className="h-10 sm:h-8 gap-1.5 text-[12px] bg-primary hover:bg-primary/90">
-              <ShoppingCart className="h-3.5 w-3.5" />
-              Gerar SC consolidada
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
+

@@ -10,19 +10,21 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
   DialogFooter, DialogDescription,
 } from "@/components/ui/dialog";
-import { OBRA_META, QUADROS_NEXUS710, type Quadro, type Material } from "@/data/nexus710";
+import { OBRA_META } from "@/data/nexus710";
+import { useBoards, useReserveMaterial, useBaixaMaterial, useCreatePurchaseOrder } from "@/hooks/useInventory";
+import type { BoardWithMaterials, BoardMaterial } from "@/types/inventory";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 function clone<T>(x: T): T { return JSON.parse(JSON.stringify(x)); }
 
-function matCalc(m: Material) {
+function matCalc(m: BoardMaterial) {
   const aComprar = Math.max(0, m.necessaria - m.reservado - m.comprado - m.estoque);
   const podeReservar = Math.min(Math.max(0, m.necessaria - m.reservado), m.estoque);
   const atendido = Math.min(m.necessaria, m.reservado + m.estoque + m.comprado);
   return { aComprar, podeReservar, atendido };
 }
 
-function quadroCalc(q: Quadro) {
+function quadroCalc(q: BoardWithMaterials) {
   const total = q.materiais.length;
   const prontos = q.materiais.filter(m => m.reservado >= m.necessaria || m.baixa).length;
   const faltando = q.materiais.filter(m => matCalc(m).aComprar > 0).length;
@@ -33,7 +35,7 @@ function quadroCalc(q: Quadro) {
   return { total, prontos, faltando, pct, pctReal };
 }
 
-function recalcStatus(m: Material): Material["status"] {
+function recalcStatus(m: BoardMaterial): string {
   if (m.baixa) return "reservado";
   if (m.reservado >= m.necessaria) return "reservado";
   if (m.comprado > 0) return "a-caminho";
@@ -79,7 +81,13 @@ const FORNECEDORES = ["Sonepar", "Dimensional", "Rexel", "Compra direta — fabr
 type FilterKey = "todos" | "pronto" | "parcial" | "faltando" | "aguardando";
 
 export default function InternalMaterials() {
-  const [quadros, setQuadros] = useState<Quadro[]>(() => clone(QUADROS_NEXUS710));
+  const { data: boardsData, isLoading } = useBoards();
+  const quadros = boardsData || [];
+
+  const { mutateAsync: reserveMaterial } = useReserveMaterial();
+  const { mutateAsync: baixaMaterial } = useBaixaMaterial();
+  const { mutateAsync: createPurchaseOrder } = useCreatePurchaseOrder();
+
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(["A2", "A13"]));
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterKey>("todos");
@@ -135,33 +143,33 @@ export default function InternalMaterials() {
   const allOpen = visible.length > 0 && visible.every(q => expanded.has(q.id) || !!search);
 
   // ── Mutations ─────────────────────────────────────────────────────────────
-  const mutate = useCallback((quadroId: string, codigo: string, fn: (m: Material) => Material) => {
-    setQuadros(prev => prev.map(q => q.id !== quadroId ? q : {
-      ...q, materiais: q.materiais.map(m => m.codigo !== codigo ? m : fn({ ...m })),
-    }));
-  }, []);
-
-  const onReservar = useCallback((quadroId: string, codigo: string) => {
+  const onReservar = useCallback(async (quadroId: string, codigo: string, matId: string, matDescricao: string) => {
     const q = quadros.find(x => x.id === quadroId);
     const m = q?.materiais.find(x => x.codigo === codigo);
     if (!m) return;
     const pode = Math.min(Math.max(0, m.necessaria - m.reservado), m.estoque);
     if (pode <= 0) return;
-    mutate(quadroId, codigo, mm => {
-      mm.reservado += pode; mm.estoque -= pode;
-      mm.status = recalcStatus(mm);
-      return mm;
-    });
-    toast({ description: `${pode} un reservadas · ${m.descricao.slice(0, 40)} · ${quadroId}` });
-  }, [quadros, mutate, toast]);
+    
+    try {
+      await reserveMaterial({ materialId: matId, quantidade: pode, boardId: quadroId, codigo, descricao: matDescricao });
+      toast({ description: `${pode} un reservadas · ${m.descricao.slice(0, 40)}` });
+    } catch (e: any) {
+      toast({ title: "Erro ao reservar", description: e.message, variant: "destructive" });
+    }
+  }, [quadros, reserveMaterial, toast]);
 
-  const onBaixa = useCallback((quadroId: string, codigo: string) => {
+  const onBaixa = useCallback(async (quadroId: string, codigo: string, matId: string, matDescricao: string) => {
     const q = quadros.find(x => x.id === quadroId);
     const m = q?.materiais.find(x => x.codigo === codigo);
     if (!m) return;
-    mutate(quadroId, codigo, mm => { mm.baixa = true; mm.status = "reservado"; return mm; });
-    toast({ description: `Baixa registrada · ${m.descricao.slice(0, 40)} · ${quadroId}` });
-  }, [quadros, mutate, toast]);
+
+    try {
+      await baixaMaterial({ materialId: matId, codigo, descricao: matDescricao });
+      toast({ description: `Baixa registrada · ${m.descricao.slice(0, 40)}` });
+    } catch (e: any) {
+      toast({ title: "Erro na baixa", description: e.message, variant: "destructive" });
+    }
+  }, [quadros, baixaMaterial, toast]);
 
   // ── Buy dialog ────────────────────────────────────────────────────────────
   const openBuyAll = () => {
@@ -181,23 +189,25 @@ export default function InternalMaterials() {
     setBuyDialogOpen(true);
   };
 
-  const confirmBuy = () => {
+  const confirmBuy = async () => {
     const prazo = buyPrazo || null;
-    setQuadros(prev => prev.map(q => ({
-      ...q, materiais: q.materiais.map(m => {
-        const qty = buyQtds[m.codigo];
-        if (!qty || qty <= 0) return m;
-        const falta = Math.max(0, m.necessaria - m.reservado - m.comprado - m.estoque);
-        if (falta <= 0) return m;
-        const mm = { ...m, comprado: m.comprado + falta };
-        if (prazo) mm.prazo = prazo;
-        mm.status = recalcStatus(mm);
-        return mm;
-      }),
-    })));
-    setBuyDialogOpen(false);
-    const totalUn = Object.values(buyQtds).reduce((s, v) => s + v, 0);
-    toast({ description: `SC gerada · ${buyItems.length} códigos · ${totalUn} un · ${buyFornecedor}` });
+    
+    // Build items payload
+    const itemsPayload = buyItems.map(item => ({
+      ...item,
+      quantidade: buyQtds[item.codigo] ?? 0
+    })).filter(i => i.quantidade > 0);
+
+    if (itemsPayload.length === 0) return;
+
+    try {
+      await createPurchaseOrder({ fornecedor: buyFornecedor, prazo, items: itemsPayload });
+      setBuyDialogOpen(false);
+      const totalUn = Object.values(buyQtds).reduce((s, v) => s + v, 0);
+      toast({ description: `SC gerada · ${itemsPayload.length} códigos · ${totalUn} un · ${buyFornecedor}` });
+    } catch (e: any) {
+      toast({ title: "Erro ao criar pedido", description: e.message, variant: "destructive" });
+    }
   };
 
   const toggle = (id: string) => setExpanded(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -294,14 +304,20 @@ export default function InternalMaterials() {
       <div className="flex-1 flex flex-col min-h-0 px-5 md:px-7 py-5">
         <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0">
           <div className="border border-border rounded-[6px] bg-card overflow-hidden min-w-[860px]">
-            {visible.length === 0 && (
+            {isLoading && (
+              <div className="flex flex-col items-center gap-2 py-16 text-muted-foreground">
+                <span className="loading-spinner">Carregando...</span>
+              </div>
+            )}
+            
+            {!isLoading && visible.length === 0 && (
               <div className="flex flex-col items-center gap-2 py-16 text-muted-foreground">
                 <AlertCircle className="h-6 w-6 text-border" />
                 <p className="text-[12.5px]">Nenhum quadro para os filtros selecionados.</p>
               </div>
             )}
 
-            {visible.map(quadro => {
+            {!isLoading && visible.map(quadro => {
               const calc = quadroCalc(quadro);
               const isOpen = expanded.has(quadro.id) || !!search;
 
@@ -385,17 +401,17 @@ export default function InternalMaterials() {
                               {aComprar > 0 ? aComprar : "—"}
                             </p>
 
-                            <StatusBadge status={mat.baixa ? "reservado" : mat.status} />
+                            <StatusBadge status={mat.baixa ? "reservado" : recalcStatus(mat)} />
 
                             <div className="flex items-center gap-1.5">
                               {podeReservar > 0 && !mat.baixa && (
-                                <button onClick={() => onReservar(quadro.id, mat.codigo)}
+                                <button onClick={() => onReservar(quadro.id, mat.codigo, mat.id, mat.descricao)}
                                   className="inline-flex items-center gap-1 h-6 px-2.5 border border-dashed border-border/80 rounded text-[11px] font-medium text-muted-foreground hover:border-primary/50 hover:text-primary hover:bg-primary/5 transition-colors duration-200 cursor-pointer">
                                   <Plus className="h-3 w-3" />{podeReservar}
                                 </button>
                               )}
                               {mat.reservado >= mat.necessaria && !mat.baixa && (
-                                <button onClick={() => onBaixa(quadro.id, mat.codigo)}
+                                <button onClick={() => onBaixa(quadro.id, mat.codigo, mat.id, mat.descricao)}
                                   className="inline-flex items-center gap-1 h-6 px-2.5 border border-border rounded text-[11px] font-medium text-muted-foreground hover:bg-accent/40 hover:text-foreground transition-colors duration-200 cursor-pointer whitespace-nowrap">
                                   Dar baixa
                                 </button>
