@@ -256,6 +256,14 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
             </div>
           </div>
         </div>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between bg-muted/30 group-hover:bg-primary/[0.03] border-t border-border/50 transition-colors duration-200" style={{ padding: '10px 24px' }}>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
+              <StatusIcon className="h-2.5 w-2.5 text-muted-foreground/70" aria-hidden />
+              <span className="text-muted-foreground/60">{statusInfo.clientLabel}</span>
+            </span>
             {micro && (
               <>
                 <span className="text-muted-foreground/20">·</span>

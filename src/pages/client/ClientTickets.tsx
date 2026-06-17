@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { LoadingState } from '@/components/loading/LoadingState';
 import {
-  ResponsiveModal, ResponsiveModalContent, ResponsiveModalHeader, ResponsiveModalTitle, ResponsiveModalDescription, ResponsiveModalFooter,
+  ResponsiveModal, ResponsiveModalContent, ResponsiveModalHeader, ResponsiveModalTitle, ResponsiveModalDescription,
 } from '@/components/ui/responsive-modal';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -384,13 +384,13 @@ const ClientTickets = () => {
             </div>
           </div>
 
-          <ResponsiveModalFooter className="px-6 pb-6 pt-4 border-t border-border/50">
+          <div className="px-6 pb-6 pt-4 border-t border-border/50 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Cancelar</Button>
             <Button onClick={handleSubmit} disabled={submitting}>
               {submitting && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
               Registrar chamado
             </Button>
-          </ResponsiveModalFooter>
+          </div>
         </ResponsiveModalContent>
       </ResponsiveModal>
     </div>
