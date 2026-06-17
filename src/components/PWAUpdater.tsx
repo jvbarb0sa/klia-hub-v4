@@ -1,8 +1,11 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button } from '@/components/ui/button';
 import { RefreshCw, ArrowUpCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export function PWAUpdater() {
+  const [persistentUpdate, setPersistentUpdate] = useState(false);
+
   const {
     needRefresh: [needUpdate],
     updateServiceWorker,
@@ -12,12 +15,13 @@ export function PWAUpdater() {
       if (r) {
         // Checar por atualizações a cada 1 minuto (extra rápido)
         setInterval(() => {
+          if (r.waiting) return; // Se já tem atualização esperando, não checa de novo para não bugar o estado
           r.update();
         }, 60 * 1000);
 
         // Também checar imediatamente quando a aba/janela ganhar foco
         window.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') {
+          if (document.visibilityState === 'visible' && !r.waiting) {
             r.update();
           }
         });
@@ -28,7 +32,14 @@ export function PWAUpdater() {
     },
   });
 
-  if (!needUpdate) return null;
+  // Garante que se a barra apareceu, ela não vai sumir sozinha por causa de re-renders ou re-checagens do SW
+  useEffect(() => {
+    if (needUpdate) {
+      setPersistentUpdate(true);
+    }
+  }, [needUpdate]);
+
+  if (!persistentUpdate && !needUpdate) return null;
 
   const version = import.meta.env.VITE_APP_VERSION || "1.5.9";
 
@@ -52,7 +63,10 @@ export function PWAUpdater() {
       <Button 
         size="sm" 
         className="shrink-0 h-8 rounded-full text-xs font-bold bg-white text-emerald-700 hover:bg-emerald-50 border-none shadow-sm transition-all hover:scale-[1.02] active:scale-95 px-4 ml-3"
-        onClick={() => updateServiceWorker(true)}
+        onClick={() => {
+          // Chama a atualização do Service Worker que forçará o reload da página
+          updateServiceWorker(true);
+        }}
       >
         <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
         Atualizar
