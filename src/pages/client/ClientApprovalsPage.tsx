@@ -24,6 +24,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, ShieldCheck, Clock, CheckCircle2, XCircle, ArrowUpRight, ImageIcon,
 } from 'lucide-react';
+import { useHaptics } from '@/hooks/useHaptics';
 import { Link } from 'react-router-dom';
 
 type StatusFilter = 'pending' | 'approved' | 'rejected' | 'all';
@@ -62,6 +63,7 @@ export default function ClientApprovalsPage() {
   const respondMutation = useRespondApproval();
   const { toast } = useToast();
   const qc = useQueryClient();
+  const haptics = useHaptics();
 
   const [responding, setResponding] = useState<RowApproval | null>(null);
   const [responseAction, setResponseAction] = useState<'approved' | 'rejected'>('approved');
@@ -119,6 +121,7 @@ export default function ClientApprovalsPage() {
   }, [approvals, status, projectFilter, search, projectMap]);
 
   function openRespond(a: RowApproval, action: 'approved' | 'rejected') {
+    haptics.trigger('light');
     setResponding(a);
     setResponseAction(action);
     setResponseNote('');
@@ -140,6 +143,11 @@ export default function ClientApprovalsPage() {
       },
     );
     setJustResolved(id);
+    if (action === 'approved') {
+      haptics.trigger('success');
+    } else {
+      haptics.trigger('warning');
+    }
     toast({
       title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
       description: responding.title,

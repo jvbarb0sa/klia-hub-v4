@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Smartphone, QrCode, CheckCircle2, Scissors } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { useHaptics } from '@/hooks/useHaptics';
 import {
   ResponsiveModal,
   ResponsiveModalContent,
@@ -24,6 +25,15 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
     : `${window.location.origin}/client/projects?view=mobile`;
 
   const [isTorn, setIsTorn] = useState(false);
+  const haptics = useHaptics();
+
+  const handleTear = () => {
+    if (!isTorn) {
+      haptics.trigger('heavy');
+      setIsTorn(true);
+      setTimeout(() => haptics.trigger('success'), 400);
+    }
+  };
 
   return (
     <ResponsiveModal>
@@ -65,7 +75,7 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
           {/* Apple Wallet Style Ticket */}
           <div 
             className={cn("relative w-full max-w-[300px] flex flex-col mx-auto cursor-pointer group transition-all duration-500", isTorn ? "pointer-events-none" : "hover:scale-[1.02]")} 
-            onClick={() => !isTorn && setIsTorn(true)}
+            onClick={handleTear}
           >
             
             {/* Top Piece */}

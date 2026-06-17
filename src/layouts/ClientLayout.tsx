@@ -35,9 +35,10 @@ import {
   SidebarProvider,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { CalendarDays, FileText, Settings, Home, LayoutGrid, LogOut, Users, ShieldCheck, LifeBuoy, ClipboardList, Monitor, Sun, Moon, Check } from 'lucide-react';
+import { Check, CalendarDays, FileText, Settings, Home, LayoutGrid, LogOut, Users, ShieldCheck, LifeBuoy, ClipboardList, Monitor, Sun, Moon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AnimatePresence } from 'framer-motion';
+import { PullToRefresh } from '@/components/PullToRefresh';
 
 type BadgeKey = 'approvals';
 type ClientNavItem = {
@@ -415,11 +416,13 @@ export default function ClientLayout() {
           </header>
 
           <main className="min-w-0 max-w-full flex-1 overflow-auto pb-[calc(60px+env(safe-area-inset-bottom)+1.5rem)] md:pb-0">
-            <AnimatePresence mode="wait">
-              <PageTransition key={location.pathname}>
-                <Outlet />
-              </PageTransition>
-            </AnimatePresence>
+            <PullToRefresh onRefresh={async () => window.location.reload()}>
+              <AnimatePresence mode="wait">
+                <PageTransition key={location.pathname}>
+                  <Outlet />
+                </PageTransition>
+              </AnimatePresence>
+            </PullToRefresh>
           </main>
         </div>
       </div>
