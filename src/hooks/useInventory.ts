@@ -5,16 +5,22 @@ import { QUADROS_NEXUS710 } from '@/data/nexus710';
 
 // --- QUERIES ---
 
-export function useBoards() {
+export function useBoards(projectId?: string) {
   return useQuery({
-    queryKey: ['inventory-boards'],
+    queryKey: ['inventory-boards', projectId],
     queryFn: async () => {
       // First try to fetch from Supabase. If tables don't exist yet, this might fail,
       // so we should handle errors gracefully or fallback to empty array.
-      const { data: boardsData, error: boardsErr } = await supabase
+      let query = supabase
         .from('project_boards')
         .select('*')
         .order('created_at', { ascending: true });
+        
+      if (projectId && projectId !== 'mock-nexus-710') {
+        query = query.eq('project_id', projectId);
+      }
+
+      const { data: boardsData, error: boardsErr } = await query;
 
       if (boardsErr) {
         console.error('Error fetching boards:', boardsErr);
@@ -22,19 +28,22 @@ export function useBoards() {
           console.warn('Tables missing. Run the migration SQL in your Supabase dashboard.');
         }
         // FALLBACK TO MOCK DATA if migration not applied yet
-        return QUADROS_NEXUS710.map(q => ({
-          ...q,
-          project_id: null,
-          created_at: new Date().toISOString(),
-          materiais: q.materiais.map((m, idx) => ({
-            ...m,
-            id: `mock-mat-${q.id}-${idx}`,
-            board_id: q.id,
-            baixa: !!m.baixa,
-            prazo: m.prazo || null,
-            created_at: new Date().toISOString()
-          }))
-        })) as unknown as BoardWithMaterials[];
+        if (projectId === 'mock-nexus-710' || !projectId) {
+          return QUADROS_NEXUS710.map(q => ({
+            ...q,
+            project_id: null,
+            created_at: new Date().toISOString(),
+            materiais: q.materiais.map((m, idx) => ({
+              ...m,
+              id: `mock-mat-${q.id}-${idx}`,
+              board_id: q.id,
+              baixa: !!m.baixa,
+              prazo: m.prazo || null,
+              created_at: new Date().toISOString()
+            }))
+          })) as unknown as BoardWithMaterials[];
+        }
+        return [];
       }
 
       const { data: materialsData, error: materialsErr } = await supabase

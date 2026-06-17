@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { OBRA_META } from "@/data/nexus710";
 import { useBoards, useReserveMaterial, useBaixaMaterial, useCreatePurchaseOrder } from "@/hooks/useInventory";
+import { useProjectsQuery } from "@/hooks/useSupabaseData";
 import type { BoardWithMaterials, BoardMaterial } from "@/types/inventory";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
@@ -85,7 +86,10 @@ export default function InternalMaterials() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const { data: boardsData, isLoading } = useBoards();
+  const { data: projects } = useProjectsQuery();
+  const project = projects?.find((p: any) => p.id === id);
+
+  const { data: boardsData, isLoading } = useBoards(id);
   const quadros = boardsData || [];
 
   const { mutateAsync: reserveMaterial } = useReserveMaterial();
@@ -224,6 +228,14 @@ export default function InternalMaterials() {
     { key: "aguardando", label: "Aguardando" },
   ];
 
+  const pageTitle = id === "mock-nexus-710" 
+    ? `Proposta ${OBRA_META.proposta} · ${OBRA_META.codigo} · ${OBRA_META.cliente}`
+    : project ? `Projeto ${project.name}` : `Detalhes do Projeto`;
+    
+  const pageSubtitle = id === "mock-nexus-710"
+    ? `${OBRA_META.contato} · Prazo ${OBRA_META.prazo} · ${OBRA_META.responsavel}`
+    : project ? `${project.status} · ${project.city || ''}` : `Gestão de suprimentos e quadros`;
+
   return (
     <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
       {/* ── Header ──────────────────────────────────────────────────────── */}
@@ -239,13 +251,13 @@ export default function InternalMaterials() {
               </button>
             </div>
             <p className="font-mono text-[11px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
-              {id === "mock-nexus-710" ? `Proposta ${OBRA_META.proposta} · ${OBRA_META.codigo} · ${OBRA_META.cliente}` : `Detalhes do Projeto`}
+              {pageTitle}
             </p>
             <h1 className="text-base font-semibold tracking-tight text-foreground">
               Controlador de Matéria-Prima
             </h1>
             <p className="text-[13px] text-muted-foreground mt-0.5">
-              {id === "mock-nexus-710" ? `${OBRA_META.contato} · Prazo ${OBRA_META.prazo} · ${OBRA_META.responsavel}` : `Gestão de suprimentos e quadros`}
+              {pageSubtitle}
             </p>
           </div>
 
