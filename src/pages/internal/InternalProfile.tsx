@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { User, Settings, Shield, Users, CreditCard, Code, Activity, Plug } from 'lucide-react';
 
 import AccountTab from '@/components/settings/AccountTab';
@@ -10,27 +10,11 @@ import TeamTab from '@/components/settings/TeamTab';
 import ApiTab from '@/components/settings/ApiTab';
 import AuditTab from '@/components/compliance/AuditTab';
 import IntegrationsTab from '@/components/settings/IntegrationsTab';
-import { LoadingState } from '@/components/loading/LoadingState';
 
 type TabKey = 'account' | 'preferences' | 'security' | 'team' | 'compliance' | 'api' | 'integrations';
 
-const fadeUp = {
-  initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
-  exit: { opacity: 0, y: -12, transition: { duration: 0.2, ease: 'easeIn' } }
-};
-
 export default function InternalProfile() {
-  const { user, profile } = useAuth();
-  const profileEmail = user?.email || '';
-
   const [activeTab, setActiveTab] = useState<TabKey>('account');
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const t = setTimeout(() => setReady(true), 120);
-    return () => clearTimeout(t);
-  }, []);
 
   const tabs = [
     { key: 'account' as TabKey, label: 'Minha conta', icon: User },
@@ -55,58 +39,81 @@ export default function InternalProfile() {
     }
   };
 
-  if (!ready) return <LoadingState variant="profile" audience="internal" />;
-
   return (
-    <div className="min-h-full bg-background">
-      <div className="w-full max-w-7xl mx-auto p-5 md:p-8 box-border flex flex-col md:flex-row gap-8 lg:gap-12">
-        
-        {/* Left Sidebar Menu */}
-        <motion.div 
-          className="w-full md:w-64 shrink-0 flex flex-col gap-6"
-          variants={fadeUp} 
-          initial="initial" 
-          animate="animate"
-        >
-          <div>
-            <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Configurações</h1>
-            <p className="text-[13px] text-muted-foreground mt-2">{profileEmail || 'Workspace Settings'}</p>
-          </div>
+    <div className="flex flex-col md:flex-row h-full overflow-hidden bg-background">
+      {/* ── Sidebar Navigation ── */}
+      <div className="md:w-[240px] lg:w-[280px] shrink-0 border-b md:border-b-0 md:border-r border-border bg-card/50 overflow-x-auto md:overflow-y-auto no-scrollbar">
+        <div className="p-4 md:p-6">
+          <h1 className="text-[20px] font-semibold tracking-tight text-foreground hidden md:block mb-6">
+            Configurações
+          </h1>
           
-          <nav className="flex flex-col gap-1 border-t border-border pt-4 md:border-t-0 md:pt-0">
-            {tabs.map(tab => (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-3 px-3 py-2.5 text-[13px] rounded-md transition-colors text-left ${
-                  activeTab === tab.key
-                    ? 'font-medium bg-muted text-foreground'
-                    : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
-                }`}
-              >
-                <tab.icon className={`h-4 w-4 shrink-0 ${activeTab === tab.key ? 'text-foreground' : 'text-muted-foreground'}`} />
-                {tab.label}
-              </button>
-            ))}
-          </nav>
-        </motion.div>
+          {/* Mobile Tab List (Horizontal Scroll) */}
+          <div className="md:hidden flex items-center gap-2" role="tablist">
+            {tabs.map(tab => {
+              const active = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`flex items-center gap-2 h-10 px-4 rounded-full text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                    active
+                      ? 'bg-foreground text-background shadow-sm'
+                      : 'bg-muted/50 text-muted-foreground hover:text-foreground hover:bg-muted'
+                  }`}
+                >
+                  <tab.icon className={`h-4 w-4 ${active ? '' : 'opacity-70'}`} />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Right Content Area */}
-        <div className="flex-1 min-w-0">
+          {/* Desktop Tab List (Vertical List) */}
+          <nav className="hidden md:flex flex-col gap-1">
+            {tabs.map((tab, idx) => {
+              const active = activeTab === tab.key;
+              // Grouping headers
+              return (
+                <div key={tab.key}>
+                  {idx === 0 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 px-3 mb-2">Pessoal</p>}
+                  {idx === 3 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 px-3 mb-2 mt-6">Workspace</p>}
+                  {idx === 5 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 px-3 mb-2 mt-6">Avançado</p>}
+                  
+                  <button
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[8px] text-[13px] font-medium transition-all duration-200 ${
+                      active
+                        ? 'bg-primary/10 text-primary font-semibold'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                    }`}
+                  >
+                    <tab.icon className={`h-4 w-4 ${active ? 'text-primary' : 'text-muted-foreground/70'}`} />
+                    {tab.label}
+                  </button>
+                </div>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+      {/* ── Content Area ── */}
+      <div className="flex-1 overflow-y-auto bg-background/50">
+        <div className="w-full px-4 py-6 md:px-8 md:py-10 pb-24 md:pb-12">
+          {/* Header Mobile Title */}
+          <div className="md:hidden mb-6">
+            <h2 className="text-xl font-bold text-foreground">
+              {tabs.find(t => t.key === activeTab)?.label}
+            </h2>
+          </div>
+
           <AnimatePresence mode="wait">
-            <motion.div 
-              key={activeTab} 
-              variants={fadeUp} 
-              initial="initial" 
-              animate="animate" 
-              exit="exit"
-              className="pb-12"
-            >
-              {renderActiveTab()}
-            </motion.div>
+            {renderActiveTab()}
           </AnimatePresence>
         </div>
-
       </div>
     </div>
   );
