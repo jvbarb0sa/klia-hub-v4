@@ -1,5 +1,7 @@
-import React from 'react';
-import { Smartphone, QrCode } from 'lucide-react';
+import React, { useState } from 'react';
+import { Smartphone, QrCode, CheckCircle2, Scissors } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { cn } from '@/lib/utils';
 import {
   ResponsiveModal,
   ResponsiveModalContent,
@@ -21,6 +23,8 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
     ? `${window.location.origin}/client/projects/${projectId}?view=mobile` 
     : `${window.location.origin}/client/projects?view=mobile`;
 
+  const [isTorn, setIsTorn] = useState(false);
+
   return (
     <ResponsiveModal>
       <ResponsiveModalTrigger asChild>
@@ -39,56 +43,103 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
           </ResponsiveModalTitle>
         </ResponsiveModalHeader>
 
-        <div className="flex flex-col items-center pb-8 pt-4 px-6 bg-muted/20 md:bg-transparent">
+        <div className="relative flex flex-col items-center pb-8 pt-4 px-6 bg-muted/20 md:bg-transparent min-h-[500px] justify-center">
+          
+          {/* Success Background (Revealed when torn) */}
+          <div className={cn("absolute inset-0 flex flex-col items-center justify-center transition-all duration-700", isTorn ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none")}>
+            <motion.div 
+              initial={false}
+              animate={isTorn ? { scale: [0, 1.2, 1], rotate: [0, 15, 0] } : { scale: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="h-20 w-20 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mb-5"
+            >
+              <CheckCircle2 className="h-10 w-10" />
+            </motion.div>
+            <h3 className="text-2xl font-bold text-foreground tracking-tight">Acesso Validado</h3>
+            <p className="text-muted-foreground text-[14px] mt-1.5 font-medium">O dispositivo foi conectado à obra.</p>
+            <Button variant="ghost" className="mt-8 text-[13px] text-muted-foreground hover:text-foreground" onClick={(e) => { e.stopPropagation(); setIsTorn(false); }}>
+              Gerar novo passe
+            </Button>
+          </div>
+
           {/* Apple Wallet Style Ticket */}
-          <div className="relative w-full max-w-[300px] shadow-2xl rounded-[20px] flex flex-col overflow-hidden isolate mx-auto">
+          <div 
+            className={cn("relative w-full max-w-[300px] flex flex-col mx-auto cursor-pointer group transition-all duration-500", isTorn ? "pointer-events-none" : "hover:scale-[1.02]")} 
+            onClick={() => !isTorn && setIsTorn(true)}
+          >
             
-            {/* Top Section */}
-            <div className="bg-[#1C1C1E] text-white p-6 relative">
-              <div className="flex justify-between items-center mb-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="h-8 w-8 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center">
-                    <Smartphone className="w-4 h-4 text-white" />
+            {/* Top Piece */}
+            <motion.div 
+              animate={isTorn ? { y: -40, opacity: 0, rotate: 5 } : { y: 0, opacity: 1, rotate: 0 }}
+              transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
+              className="relative shadow-2xl rounded-t-[20px] flex flex-col overflow-hidden isolate"
+            >
+              {/* Top Section */}
+              <div className="bg-[#1C1C1E] text-white p-6 relative">
+                <div className="flex justify-between items-center mb-5">
+                  <div className="flex items-center gap-2.5">
+                    <div className="h-8 w-8 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center">
+                      <Smartphone className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="font-semibold tracking-tight text-[15px]">KLIA HUB</span>
                   </div>
-                  <span className="font-semibold tracking-tight text-[15px]">KLIA HUB</span>
+                  <span className="text-[10px] uppercase font-bold tracking-[0.15em] text-white/50">PASSE</span>
                 </div>
-                <span className="text-[10px] uppercase font-bold tracking-[0.15em] text-white/50">PASSE</span>
-              </div>
-              <div className="space-y-0.5">
-                <p className="text-white/60 text-[11px] uppercase font-medium tracking-wider">Acesso ao Cliente</p>
-                <h3 className="text-[22px] font-bold tracking-tight">Portal Digital</h3>
-              </div>
-            </div>
-
-            {/* Middle Cutout Section */}
-            <div className="bg-white dark:bg-[#2C2C2E] relative h-6 flex items-center justify-center z-10">
-              {/* Cutouts */}
-              <div className="absolute -left-3 top-0 bottom-0 my-auto w-6 h-6 bg-muted/20 md:bg-background rounded-full shadow-inner" />
-              <div className="absolute -right-3 top-0 bottom-0 my-auto w-6 h-6 bg-muted/20 md:bg-background rounded-full shadow-inner" />
-              {/* Dashed Line */}
-              <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 border-t-[1.5px] border-dashed border-black/10 dark:border-white/10" />
-            </div>
-
-            {/* Bottom Section */}
-            <div className="bg-white dark:bg-[#2C2C2E] p-6 pt-2 flex flex-col items-center">
-              <p className="text-[13px] text-center text-muted-foreground mb-6 px-1 leading-relaxed">
-                Aponte a câmera do celular para este passe e acesse a obra na palma da sua mão.
-              </p>
-              
-              <div className="bg-white p-3 rounded-[16px] border border-black/5 shadow-sm inline-flex">
-                <QRCodeBlock value={passUrl} size={150} />
-              </div>
-              
-              {/* Barcode Mock */}
-              <div className="mt-8 flex flex-col items-center gap-2 opacity-50 dark:opacity-40">
-                <div className="h-10 w-full max-w-[200px] flex gap-[2px] items-end justify-center">
-                   {[1,3,2,1,4,1,2,3,1,1,2,1,4,2,1,3,1,2].map((w, i) => (
-                     <div key={i} className="bg-foreground h-full" style={{ width: `${w * 2}px` }} />
-                   ))}
+                <div className="space-y-0.5">
+                  <p className="text-white/60 text-[11px] uppercase font-medium tracking-wider">Acesso ao Cliente</p>
+                  <h3 className="text-[22px] font-bold tracking-tight">Portal Digital</h3>
                 </div>
-                <span className="text-[10px] tracking-[0.25em] font-mono text-muted-foreground">KLIA-MOBILE-PASS</span>
               </div>
-            </div>
+
+              {/* Middle Cutout Section (Top Half) */}
+              <div className="bg-white dark:bg-[#2C2C2E] relative h-3 flex items-start justify-center z-10 overflow-hidden">
+                <div className="absolute -left-3 top-0 w-6 h-6 bg-muted/20 md:bg-background rounded-full shadow-inner" />
+                <div className="absolute -right-3 top-0 w-6 h-6 bg-muted/20 md:bg-background rounded-full shadow-inner" />
+                <div className="absolute inset-x-6 bottom-0 border-b-[1.5px] border-dashed border-black/10 dark:border-white/10" />
+              </div>
+            </motion.div>
+
+            {/* Bottom Piece */}
+            <motion.div 
+              animate={isTorn ? { y: 200, rotate: -15, opacity: 0 } : { y: 0, rotate: 0, opacity: 1 }}
+              transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
+              className="relative shadow-2xl rounded-b-[20px] flex flex-col overflow-hidden isolate"
+            >
+              {/* Middle Cutout Section (Bottom Half) */}
+              <div className="bg-white dark:bg-[#2C2C2E] relative h-3 flex items-end justify-center z-10 overflow-hidden">
+                <div className="absolute -left-3 bottom-0 w-6 h-6 bg-muted/20 md:bg-background rounded-full shadow-inner" />
+                <div className="absolute -right-3 bottom-0 w-6 h-6 bg-muted/20 md:bg-background rounded-full shadow-inner" />
+                <div className="absolute inset-x-6 top-0 border-t-[1.5px] border-dashed border-transparent" />
+              </div>
+
+              {/* Bottom Section */}
+              <div className="bg-white dark:bg-[#2C2C2E] p-6 pt-0 flex flex-col items-center">
+                <p className="text-[13px] text-center text-muted-foreground mb-6 px-1 leading-relaxed">
+                  Aponte a câmera do celular para este passe e acesse a obra na palma da sua mão.
+                </p>
+                
+                <div className="bg-white p-3 rounded-[16px] border border-black/5 shadow-sm inline-flex">
+                  <QRCodeBlock value={passUrl} size={150} />
+                </div>
+                
+                {/* Barcode Mock */}
+                <div className="mt-8 flex flex-col items-center gap-2 opacity-50 dark:opacity-40">
+                  <div className="h-10 w-full max-w-[200px] flex gap-[2px] items-end justify-center">
+                     {[1,3,2,1,4,1,2,3,1,1,2,1,4,2,1,3,1,2].map((w, i) => (
+                       <div key={i} className="bg-foreground h-full" style={{ width: `${w * 2}px` }} />
+                     ))}
+                  </div>
+                  <span className="text-[10px] tracking-[0.25em] font-mono text-muted-foreground">KLIA-MOBILE-PASS</span>
+                </div>
+
+                {/* Tear Instruction */}
+                <div className="mt-6 border-t border-black/5 dark:border-white/5 pt-5 w-full flex items-center justify-center">
+                  <span className="text-[10px] uppercase tracking-widest font-bold text-primary/70 group-hover:text-primary transition-colors flex items-center gap-2">
+                    <Scissors className="w-3.5 h-3.5" /> Clique para rasgar e validar
+                  </span>
+                </div>
+              </div>
+            </motion.div>
           </div>
         </div>
       </ResponsiveModalContent>
