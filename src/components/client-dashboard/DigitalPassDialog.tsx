@@ -73,15 +73,12 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
           </div>
 
           {/* Apple Wallet Style Ticket */}
-          <div 
-            className={cn("relative w-full max-w-[300px] flex flex-col mx-auto cursor-pointer group transition-all duration-500", isTorn ? "pointer-events-none" : "hover:scale-[1.02]")} 
-            onClick={handleTear}
-          >
+          <div className={cn("relative w-full max-w-[300px] flex flex-col mx-auto transition-all duration-500", isTorn ? "pointer-events-none" : "")}>
             
             {/* Top Piece */}
             <motion.div 
-              animate={isTorn ? { y: -40, opacity: 0, rotate: 5 } : { y: 0, opacity: 1, rotate: 0 }}
-              transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
+              animate={isTorn ? { y: -20, opacity: 0, rotate: 2 } : { y: 0, opacity: 1, rotate: 0 }}
+              transition={{ duration: 1.2, ease: [0.25, 1, 0.5, 1] }}
               className="relative shadow-2xl rounded-t-[20px] flex flex-col overflow-hidden isolate"
             >
               {/* Top Section */}
@@ -111,8 +108,8 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
 
             {/* Bottom Piece */}
             <motion.div 
-              animate={isTorn ? { y: 200, rotate: -15, opacity: 0 } : { y: 0, rotate: 0, opacity: 1 }}
-              transition={{ duration: 0.8, type: "spring", bounce: 0.4 }}
+              animate={isTorn ? { y: 250, rotate: -6, opacity: 0 } : { y: 0, rotate: 0, opacity: 1 }}
+              transition={{ duration: 1.4, ease: [0.4, 0, 0.2, 1] }}
               className="relative shadow-2xl rounded-b-[20px] flex flex-col overflow-hidden isolate"
             >
               {/* Middle Cutout Section (Bottom Half) */}
@@ -143,11 +140,14 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
                 </div>
 
                 {/* Tear Instruction */}
-                <div className="mt-6 border-t border-black/5 dark:border-white/5 pt-5 w-full flex items-center justify-center">
-                  <span className="text-[10px] uppercase tracking-widest font-bold text-primary/70 group-hover:text-primary transition-colors flex items-center gap-2">
+                <button 
+                  onClick={handleTear}
+                  className="mt-6 w-[calc(100%+48px)] -mx-6 -mb-6 border-t border-black/5 dark:border-white/5 p-5 flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 rounded-b-[20px] transition-colors cursor-pointer group/btn"
+                >
+                  <span className="text-[10px] uppercase tracking-widest font-bold text-primary/80 group-hover/btn:text-primary transition-colors flex items-center gap-2">
                     <Scissors className="w-3.5 h-3.5" /> Clique para rasgar e validar
                   </span>
-                </div>
+                </button>
               </div>
             </motion.div>
           </div>
