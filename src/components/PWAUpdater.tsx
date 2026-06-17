@@ -3,6 +3,40 @@ import { Button } from '@/components/ui/button';
 import { RefreshCw, ArrowUpCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+function playUpdateSound() {
+  try {
+    const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioContext) return;
+    const ctx = new AudioContext();
+    
+    const playNote = (freq: number, startTime: number, duration: number) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, startTime);
+      
+      // Soft attack and smooth decay for a premium "Apple-like" feel
+      gain.gain.setValueAtTime(0, startTime);
+      gain.gain.linearRampToValueAtTime(0.12, startTime + 0.03); 
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    };
+
+    const now = ctx.currentTime;
+    // Pleasant "Ding-Ding" (A5 to E6)
+    playNote(880.00, now, 0.4);        // A5
+    playNote(1318.51, now + 0.12, 0.6); // E6
+  } catch(e) {
+    console.log("Audio play blocked or not supported", e);
+  }
+}
+
 export function PWAUpdater() {
   const [persistentUpdate, setPersistentUpdate] = useState(false);
 
@@ -35,6 +69,10 @@ export function PWAUpdater() {
   // Garante que se a barra apareceu, ela não vai sumir sozinha por causa de re-renders ou re-checagens do SW
   useEffect(() => {
     if (needUpdate) {
+      // Tocar o som apenas na primeira vez que a notificação aparece
+      if (localStorage.getItem('hasPendingUpdate') !== 'true') {
+        playUpdateSound();
+      }
       localStorage.setItem('hasPendingUpdate', 'true');
       setPersistentUpdate(true);
     }
