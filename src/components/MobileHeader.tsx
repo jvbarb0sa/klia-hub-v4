@@ -14,7 +14,7 @@ export function MobileHeader({ children, className, variant = 'light' }: MobileH
   return (
     <header
       className={cn(
-        'md:hidden sticky top-0 z-nav backdrop-blur-lg border-b transition-opacity duration-200 ease-out',
+        'md:hidden z-nav backdrop-blur-lg border-b transition-opacity duration-200 ease-out',
         variant === 'dark'
           ? 'bg-sidebar/95 border-sidebar-border text-sidebar-foreground'
           : 'bg-card/95 border-border',

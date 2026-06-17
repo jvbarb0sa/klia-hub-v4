@@ -144,10 +144,10 @@ const ClientProjectDetail = () => {
   ];
 
   return (
-    <motion.div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background" initial="initial" animate="animate" variants={stagger}>
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex-1 flex flex-col min-h-0 overflow-hidden">
+    <motion.div className="flex-1 flex flex-col w-full bg-background" initial="initial" animate="animate" variants={stagger}>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex-1 flex flex-col">
         
-        <div className="flex-1 flex flex-col min-h-0 overflow-y-auto pb-24 md:pb-8">
+        <div className="flex-1 flex flex-col pb-24 md:pb-8">
           {/* Header Area (Now Scrollable) */}
           <motion.div variants={fadeUp} className="px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-6">
             <ProjectDetailHero

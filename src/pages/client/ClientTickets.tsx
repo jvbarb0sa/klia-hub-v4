@@ -16,8 +16,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { LoadingState } from '@/components/loading/LoadingState';
 import {
-  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter,
-} from '@/components/ui/dialog';
+  ResponsiveModal, ResponsiveModalContent, ResponsiveModalHeader, ResponsiveModalTitle, ResponsiveModalDescription, ResponsiveModalFooter,
+} from '@/components/ui/responsive-modal';
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select';
@@ -25,6 +25,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { PullToRefresh } from '@/components/ui/pull-to-refresh';
+import { useHaptics } from '@/hooks/useHaptics';
 
 type TicketType = 'duvida' | 'solicitacao' | 'documento' | 'ajuste' | 'acesso_local' | 'outro';
 type TicketUrgency = 'normal' | 'alta';
@@ -74,6 +75,7 @@ const ClientTickets = () => {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
+  const haptics = useHaptics();
 
   // form
   const [projectId, setProjectId] = useState('');
@@ -109,7 +111,8 @@ const ClientTickets = () => {
   };
 
   const openDialog = () => {
-    resetForm();
+    haptics.trigger('light');
+    if (projects.length > 0) setProjectId(projects[0].id);
     setOpen(true);
   };
 
@@ -152,6 +155,7 @@ const ClientTickets = () => {
       });
       if (error) throw error;
 
+      haptics.trigger('success');
       toast({ title: 'Chamado registrado', description: 'A equipe vai retornar pelo canal de comunicação.' });
       setOpen(false);
       resetForm();
@@ -260,16 +264,16 @@ const ClientTickets = () => {
         </PullToRefresh>
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Abrir chamado</DialogTitle>
-            <DialogDescription>
+      <ResponsiveModal open={open} onOpenChange={setOpen}>
+        <ResponsiveModalContent className="sm:max-w-lg p-0">
+          <ResponsiveModalHeader className="px-6 pt-6 pb-2">
+            <ResponsiveModalTitle>Abrir chamado</ResponsiveModalTitle>
+            <ResponsiveModalDescription>
               Estruture o pedido para a equipe responder com clareza.
-            </DialogDescription>
-          </DialogHeader>
+            </ResponsiveModalDescription>
+          </ResponsiveModalHeader>
 
-          <div className="space-y-4">
+          <div className="space-y-4 px-6">
             <div className="space-y-1.5">
               <Label className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">Projeto</Label>
               <Select value={projectId} onValueChange={setProjectId}>
@@ -380,15 +384,15 @@ const ClientTickets = () => {
             </div>
           </div>
 
-          <DialogFooter>
+          <ResponsiveModalFooter className="px-6 pb-6 pt-4 border-t border-border/50">
             <Button variant="outline" onClick={() => setOpen(false)} disabled={submitting}>Cancelar</Button>
             <Button onClick={handleSubmit} disabled={submitting}>
               {submitting && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
               Registrar chamado
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </ResponsiveModalFooter>
+        </ResponsiveModalContent>
+      </ResponsiveModal>
     </div>
   );
 };

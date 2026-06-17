@@ -370,7 +370,7 @@ export default function ClientLayout() {
       <div className="flex h-full w-full bg-background">
         <ClientSidebar />
 
-        <div className="flex min-w-0 max-w-full flex-1 flex-col">
+        <div className="flex min-w-0 max-w-full flex-1 flex-col overflow-y-auto overflow-x-hidden">
           <SimulationBanner />
           <MobileHeader variant="dark">
             <div className="flex items-center justify-between gap-3 px-4 py-3">
@@ -415,7 +415,7 @@ export default function ClientLayout() {
             </div>
           </header>
 
-          <main className="min-w-0 max-w-full flex-1 overflow-auto pb-[calc(60px+env(safe-area-inset-bottom)+1.5rem)] md:pb-0">
+          <main className="min-w-0 max-w-full flex-1 flex flex-col pb-[calc(60px+env(safe-area-inset-bottom)+1.5rem)] md:pb-0">
             <PullToRefresh onRefresh={async () => window.location.reload()}>
               <AnimatePresence mode="wait">
                 <PageTransition key={location.pathname}>
