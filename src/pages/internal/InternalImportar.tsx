@@ -205,7 +205,7 @@ export default function InternalImportar({ onImport }: Props) {
   };
 
   return (
-    <div className="flex-1 flex flex-col w-full min-h-[calc(100vh-4rem)] h-full overflow-hidden bg-background">
+    <div className="absolute inset-0 flex flex-col bg-background">
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div className="flex-shrink-0 px-5 md:px-7 pt-6 pb-5 border-b border-border/60 bg-card/50 backdrop-blur-md sticky top-0 z-10">
         <div className="flex items-start justify-between gap-6 flex-wrap">
@@ -239,7 +239,7 @@ export default function InternalImportar({ onImport }: Props) {
               animate="animate"
               exit="exit"
               transition={{ duration: 0.3 }}
-              className="flex-1 flex flex-col gap-6 min-h-0 max-w-4xl mx-auto w-full h-full"
+              className="flex-1 flex flex-col gap-6 w-full max-w-4xl mx-auto min-h-full"
             >
               <input ref={inputRef} type="file" accept=".xlsx" className="hidden"
                 onChange={e => handleFile(e.target.files?.[0])} />
@@ -248,7 +248,7 @@ export default function InternalImportar({ onImport }: Props) {
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.99 }}
                 className={cn(
-                  "flex-1 border-2 border-dashed rounded-xl flex flex-col items-center justify-center gap-4 p-8 cursor-pointer transition-all duration-300 min-h-[400px] h-full relative overflow-hidden group",
+                  "flex-1 border-2 border-dashed rounded-xl flex flex-col items-center justify-center gap-4 p-8 cursor-pointer transition-all duration-300 relative overflow-hidden group min-h-[300px]",
                   hover ? "border-primary bg-primary/10 shadow-[0_0_30px_hsla(var(--primary)/0.15)]" : "border-border/80 bg-muted/40 hover:border-primary/50 hover:bg-muted/60"
                 )}
                 onDragOver={e => { e.preventDefault(); setHover(true); }}
