@@ -144,24 +144,23 @@ const ClientProjectDetail = () => {
   ];
 
   return (
-    <motion.div className="p-5 md:p-8 space-y-6" initial="initial" animate="animate" variants={stagger}>
-      <motion.div variants={fadeUp}>
-        <ProjectDetailHero
-          project={project}
-          stages={stages}
-          progress={progress}
-          currentStage={currentStage}
-          nextStage={nextStage}
-          daysLeft={daysLeft}
-          generatingReport={generatingReport}
-          onGenerateReport={handleGenerateReport}
-        />
-      </motion.div>
+    <motion.div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-background" initial="initial" animate="animate" variants={stagger}>
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full flex-1 flex flex-col min-h-0 overflow-hidden">
+        
+        {/* Fixed Header Area */}
+        <motion.div variants={fadeUp} className="flex-none px-5 md:px-8 py-5 md:py-6 border-b border-border bg-background space-y-6 relative z-10">
+          <ProjectDetailHero
+            project={project}
+            stages={stages}
+            progress={progress}
+            currentStage={currentStage}
+            nextStage={nextStage}
+            daysLeft={daysLeft}
+            generatingReport={generatingReport}
+            onGenerateReport={handleGenerateReport}
+          />
 
-      {/* Main Content Area: Tabbed interface */}
-      <motion.div variants={fadeUp}>
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="mb-6 w-full h-11 p-1 gap-1 bg-[#F8F9FA] border border-border/50 rounded-[10px] overflow-x-auto no-scrollbar flex-nowrap justify-start shadow-sm">
+          <TabsList className="w-full h-11 p-1 gap-1 bg-[#F8F9FA] border border-border/50 rounded-[10px] overflow-x-auto no-scrollbar flex-nowrap justify-start shadow-sm">
             {tabConfig.map(tab => {
               const isActive = activeTab === tab.value;
               return (
@@ -197,130 +196,135 @@ const ClientProjectDetail = () => {
               );
             })}
           </TabsList>
+        </motion.div>
 
-          <TabsContent value="updates">
-            <motion.div className="space-y-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-              {/* Quick Comment box at top for faster access */}
-              <div className="panel p-4 md:p-6 border-primary/20 bg-primary/5">
-                <div className="flex items-center gap-2 mb-3">
-                  <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full bg-primary/10 flex items-center justify-center">
-                    <MessageSquare className="h-3.5 w-3.5 text-primary" />
+        {/* Scrollable Content Area */}
+        <div className="flex-1 overflow-y-auto p-5 md:px-8 py-6 pb-24 md:pb-8">
+          <div className="max-w-[1200px] mx-auto space-y-6">
+            <TabsContent value="updates" className="mt-0">
+              <motion.div className="space-y-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+                {/* Quick Comment box at top for faster access */}
+                <div className="panel p-4 md:p-6 border-primary/20 bg-primary/5">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full bg-primary/10 flex items-center justify-center">
+                      <MessageSquare className="h-3.5 w-3.5 text-primary" />
+                    </div>
+                    <h3 className="text-sm font-semibold text-foreground">Dúvida ou feedback rápido?</h3>
                   </div>
-                  <h3 className="text-sm font-semibold text-foreground">Dúvida ou feedback rápido?</h3>
-                </div>
-                <MentionTextarea
-                  value={comment}
-                  onChange={setComment}
-                  members={getTeamMembers()}
-                  placeholder="Escreva sua mensagem aqui. Use @ para marcar alguém da equipe..."
-                  rows={2}
-                  className="mb-3 bg-background/50 border-primary/10 focus-visible:ring-primary/20"
-                />
-                <div className="flex justify-end">
-                  <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment} className="px-6">
-                    Enviar Mensagem
-                  </Button>
-                </div>
-              </div>
-
-              <div className="panel p-4 md:p-6">
-                <UpdateTimeline entries={timeline} />
-              </div>
-            </motion.div>
-          </TabsContent>
-
-          <TabsContent value="gallery">
-            <motion.div className="panel p-4 md:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-              <ProjectGallery projectId={project.id} />
-            </motion.div>
-          </TabsContent>
-
-          <TabsContent value="documents">
-            <motion.div className="panel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-              {documents.length === 0 ? (
-                <EmptyState
-                  icon={FileText}
-                  title="Nenhum documento"
-                  description="Os documentos do seu projeto aparecerão aqui assim que forem enviados pela equipe."
-                />
-              ) : (
-                <DocumentList documents={documents} />
-              )}
-            </motion.div>
-          </TabsContent>
-
-          <TabsContent value="calls">
-            <motion.div className="space-y-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-              <div className="flex justify-end">
-                <Button variant="outline" size="sm" onClick={() => setCallDialogOpen(true)}>Solicitar Chamada</Button>
-              </div>
-              {projectCalls.length === 0 ? (
-                <div className="panel">
-                  <EmptyState
-                    icon={Phone}
-                    title="Nenhuma chamada"
-                    description="Agende uma chamada com a equipe para discutir o andamento do seu projeto."
-                    actionLabel="Solicitar Chamada"
-                    onAction={() => setCallDialogOpen(true)}
+                  <MentionTextarea
+                    value={comment}
+                    onChange={setComment}
+                    members={getTeamMembers()}
+                    placeholder="Escreva sua mensagem aqui. Use @ para marcar alguém da equipe..."
+                    rows={2}
+                    className="mb-3 bg-background/50 border-primary/10 focus-visible:ring-primary/20"
                   />
+                  <div className="flex justify-end">
+                    <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment} className="px-6">
+                      Enviar Mensagem
+                    </Button>
+                  </div>
                 </div>
-              ) : (
-                <div className="panel divide-y divide-border">
-                  {projectCalls.map((call) => {
-                    const attendeeNames = call.attendees.map((aid) => {
-                      const member = getTeamMember(aid);
-                      if (member) return member.name;
-                      const cl = getStoreClients().find(c => c.id === aid);
-                      return cl?.name || aid;
-                    });
 
-                    return (
-                      <div key={call.id} className="flex items-center px-4 md:px-5 py-3 md:py-4 gap-3 md:gap-4 hover:bg-accent/40 transition-colors">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-foreground">{call.title}</p>
-                          <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{call.notes || 'Sem notas'}</p>
+                <div className="panel p-4 md:p-6">
+                  <UpdateTimeline entries={timeline} />
+                </div>
+              </motion.div>
+            </TabsContent>
+
+            <TabsContent value="gallery" className="mt-0">
+              <motion.div className="panel p-4 md:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+                <ProjectGallery projectId={project.id} />
+              </motion.div>
+            </TabsContent>
+
+            <TabsContent value="documents" className="mt-0">
+              <motion.div className="panel" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+                {documents.length === 0 ? (
+                  <EmptyState
+                    icon={FileText}
+                    title="Nenhum documento"
+                    description="Os documentos do seu projeto aparecerão aqui assim que forem enviados pela equipe."
+                  />
+                ) : (
+                  <DocumentList documents={documents} />
+                )}
+              </motion.div>
+            </TabsContent>
+
+            <TabsContent value="calls" className="mt-0">
+              <motion.div className="space-y-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+                <div className="flex justify-end">
+                  <Button variant="outline" size="sm" onClick={() => setCallDialogOpen(true)}>Solicitar Chamada</Button>
+                </div>
+                {projectCalls.length === 0 ? (
+                  <div className="panel">
+                    <EmptyState
+                      icon={Phone}
+                      title="Nenhuma chamada"
+                      description="Agende uma chamada com a equipe para discutir o andamento do seu projeto."
+                      actionLabel="Solicitar Chamada"
+                      onAction={() => setCallDialogOpen(true)}
+                    />
+                  </div>
+                ) : (
+                  <div className="panel divide-y divide-border">
+                    {projectCalls.map((call) => {
+                      const attendeeNames = call.attendees.map((aid) => {
+                        const member = getTeamMember(aid);
+                        if (member) return member.name;
+                        const cl = getStoreClients().find(c => c.id === aid);
+                        return cl?.name || aid;
+                      });
+
+                      return (
+                        <div key={call.id} className="flex items-center px-4 md:px-5 py-3 md:py-4 gap-3 md:gap-4 hover:bg-accent/40 transition-colors">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-foreground">{call.title}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{call.notes || 'Sem notas'}</p>
+                          </div>
+                          <StatusBadge status={call.status} />
+                          <div className="text-right shrink-0">
+                            <p className="text-sm text-foreground">
+                              {format(new Date(call.date), "dd MMM", { locale: ptBR })}
+                            </p>
+                            {call.duration && <p className="text-xs text-muted-foreground">{call.duration}min</p>}
+                          </div>
                         </div>
-                        <StatusBadge status={call.status} />
-                        <div className="text-right shrink-0">
-                          <p className="text-sm text-foreground">
-                            {format(new Date(call.date), "dd MMM", { locale: ptBR })}
-                          </p>
-                          {call.duration && <p className="text-xs text-muted-foreground">{call.duration}min</p>}
-                        </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
+                )}
+              </motion.div>
+            </TabsContent>
+
+            <TabsContent value="approvals" className="mt-0">
+              <motion.div className="panel p-4 md:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+                <ClientApprovals projectId={project.id} />
+              </motion.div>
+            </TabsContent>
+
+            {/* Technical/Support Info Section (Map & Checklist) */}
+            <motion.div variants={fadeUp} className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+              {project.latitude != null && project.longitude != null && (
+                <div className="space-y-3">
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider ml-1">Localização</h3>
+                  <ProjectLocationMap project={project} />
+                </div>
+              )}
+              
+              {stages.some(s => s.checklist && s.checklist.length > 0) && (
+                <div className="space-y-3">
+                  <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider ml-1">Progresso por Checklist</h3>
+                  <div className="panel p-4 bg-card border border-border rounded-lg">
+                    <ClientStageChecklist stages={stages} />
+                  </div>
                 </div>
               )}
             </motion.div>
-          </TabsContent>
-
-          <TabsContent value="approvals">
-            <motion.div className="panel p-4 md:p-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-              <ClientApprovals projectId={project.id} />
-            </motion.div>
-          </TabsContent>
-        </Tabs>
-      </motion.div>
-
-      {/* Technical/Support Info Section (Map & Checklist) */}
-      <motion.div variants={fadeUp} className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
-        {project.latitude != null && project.longitude != null && (
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider ml-1">Localização</h3>
-            <ProjectLocationMap project={project} />
           </div>
-        )}
-        
-        {stages.some(s => s.checklist && s.checklist.length > 0) && (
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider ml-1">Progresso por Checklist</h3>
-            <div className="panel p-4 bg-card border border-border rounded-lg">
-              <ClientStageChecklist stages={stages} />
-            </div>
-          </div>
-        )}
-      </motion.div>
+        </div>
+      </Tabs>
 
       <ProjectCallDialog
         open={callDialogOpen}

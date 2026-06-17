@@ -376,6 +376,7 @@ const ClientProjects = () => {
             </div>
           )}
         </motion.div>
+        </motion.div>
       </div>
     </div>
   );

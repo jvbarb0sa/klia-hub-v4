@@ -156,7 +156,7 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
     >
       <Link
         to={`/client/projects/${project.id}`}
-        className="group block bg-card border border-border rounded-lg overflow-hidden transition-all duration-200 ease-out hover:border-primary/30 hover:shadow-lg hover:shadow-primary/[0.03] active:scale-[0.985]"
+        className="group block bg-card border border-border rounded-lg overflow-hidden transition-colors duration-200 ease-out hover:border-border/80 hover:bg-muted/20"
       >
         {/* Top section */}
         <div style={{ padding: '20px 24px 16px' }}>

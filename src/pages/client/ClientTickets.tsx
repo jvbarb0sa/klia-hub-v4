@@ -180,9 +180,10 @@ const ClientTickets = () => {
   if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
-    <div className="p-5 md:p-8 space-y-4">
-      <motion.div {...fadeUp} className="flex items-end justify-between border-b border-border pb-3">
-        <div>
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
+        <motion.div {...fadeUp} className="flex items-end justify-between">
+          <div>
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Chamados</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5">Solicitações estruturadas para a equipe da KL</p>
         </div>
@@ -196,9 +197,11 @@ const ClientTickets = () => {
             <Plus className="h-3.5 w-3.5" /> Abrir chamado
           </Button>
         </div>
-      </motion.div>
+        </motion.div>
+      </div>
 
-      {tickets.length === 0 ? (
+      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 pb-24 md:pb-8">
+        {tickets.length === 0 ? (
         <motion.div {...fadeUp} transition={{ delay: 0.05 }}>
           <div className="rounded-[6px] border border-dashed border-border bg-card py-14 px-6 flex flex-col items-center text-center">
             <Inbox className="h-5 w-5 text-muted-foreground/40 mb-3" />
@@ -242,12 +245,13 @@ const ClientTickets = () => {
             <TabsContent value="open">
               <TicketList tickets={groups.open} projects={projects} />
             </TabsContent>
-            <TabsContent value="closed">
-              <TicketList tickets={groups.closed} projects={projects} />
-            </TabsContent>
-          </Tabs>
-        </motion.div>
-      )}
+              <TabsContent value="closed">
+                <TicketList tickets={groups.closed} projects={projects} />
+              </TabsContent>
+            </Tabs>
+          </motion.div>
+        )}
+      </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-lg">

@@ -221,17 +221,18 @@ export default function ClientWeeklySummary() {
   }, []);
 
   return (
-    <div className="p-5 md:p-8 space-y-6 max-w-[1600px] mx-auto pb-24 md:pb-8">
-      <motion.div {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between border-b border-border pb-6 gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
-            <TrendingUp className="h-3 w-3" />
-            <span>{periodLabel}</span>
-            {activityDiff !== 0 && (
-              <span className={cn(
-                "ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold",
-                activityDiff > 0 ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"
-              )}>
+    <div className="flex-1 flex flex-col min-h-0 overflow-hidden bg-background">
+      <div className="flex-none p-5 md:px-8 md:py-6 border-b border-border space-y-4">
+        <motion.div {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between gap-4 max-w-[1600px] mx-auto w-full">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
+              <TrendingUp className="h-3 w-3" />
+              <span>{periodLabel}</span>
+              {activityDiff !== 0 && (
+                <span className={cn(
+                  "ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold",
+                  activityDiff > 0 ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"
+                )}>
                 {activityDiff > 0 ? `+${activityDiff}` : activityDiff} em relação à anterior
               </span>
             )}
@@ -296,9 +297,12 @@ export default function ClientWeeklySummary() {
             </button>
           </div>
         </div>
-      </motion.div>
+        </motion.div>
+      </div>
 
-      {/* Empty State / Vácuo de Informação */}
+      <div className="flex-1 overflow-y-auto p-5 md:px-8 md:py-6 space-y-6">
+        <div className="max-w-[1600px] mx-auto space-y-6 pb-24 md:pb-8">
+          {/* Empty State / Vácuo de Informação */}
       {!hasData && (
         <motion.div {...fadeUp} className="flex flex-col items-center justify-center py-20 px-4 text-center border rounded-xl bg-accent/5">
           <div className="h-12 w-12 rounded-full bg-accent flex items-center justify-center mb-4">
@@ -458,6 +462,8 @@ export default function ClientWeeklySummary() {
           </div>
         </>
       )}
+        </div>
+      </div>
     </div>
   );
 }

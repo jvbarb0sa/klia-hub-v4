@@ -89,9 +89,10 @@ const ClientDocuments = () => {
 
   return (
 
-    <div className="p-5 md:p-7 flex flex-col gap-5">
-      <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
-        <div className="min-w-0">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
+        <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
+          <div className="min-w-0">
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Documentos</h1>
           <p className="text-[11px] text-muted-foreground mt-1">
             {clientDocuments.length} {clientDocuments.length === 1 ? 'arquivo' : 'arquivos'} · {clientProjects.length} {clientProjects.length === 1 ? 'projeto' : 'projetos'}
@@ -106,10 +107,12 @@ const ClientDocuments = () => {
           <Upload className="h-3.5 w-3.5" />
           Enviar
         </Button>
-      </motion.header>
+        </motion.header>
+      </div>
 
-      <motion.div variants={container} initial="initial" animate="animate" className="flex flex-col gap-4">
-        {/* Toolbar: search + segmented filter */}
+      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 gap-5 pb-24 md:pb-8">
+        <motion.div variants={container} initial="initial" animate="animate" className="flex flex-col gap-4">
+          {/* Toolbar: search + segmented filter */}
         <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="relative w-full sm:max-w-sm">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/70" />
@@ -167,8 +170,9 @@ const ClientDocuments = () => {
               <DocumentList documents={filtered} canDelete={false} />
             </div>
           )}
+          </motion.div>
         </motion.div>
-      </motion.div>
+      </div>
 
       <AddDocumentDialog
         open={open}

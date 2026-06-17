@@ -156,8 +156,8 @@ const ClientDashboard = () => {
   }
 
   return (
-    <div className="min-h-full w-full bg-background">
-      <div className="flex w-full flex-col gap-7 px-5 pt-6 pb-2 md:gap-5 md:p-7">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-6">
           <div className="min-w-0">
             <h1 className="text-[22px] font-semibold tracking-[-0.01em] leading-tight text-foreground md:text-[28px] md:tracking-[-0.02em] md:leading-none">
@@ -193,7 +193,9 @@ const ClientDashboard = () => {
             <DigitalPassDialog projectId={spotlightProject?.id} />
           </div>
         </motion.header>
+      </div>
 
+      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 gap-7 md:gap-5 pb-24 md:pb-8">
         {spotlightProject ? (
           <motion.div {...pageMotion} className="w-full space-y-5">
             <DashboardNextAction />
