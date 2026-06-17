@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { 
   Building2, CalendarDays, ArrowRight, PackageSearch, 
-  BarChart3, Activity, Clock
+  BarChart3, Activity, Clock, Search, Briefcase, ChevronRight
 } from "lucide-react";
 import { useProjectsQuery, useClientsQuery } from "@/hooks/useSupabaseData";
 import { cn } from "@/lib/utils";
