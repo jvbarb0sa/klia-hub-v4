@@ -9,6 +9,7 @@ import { ClientProjectCompactCard } from '@/components/clients/ClientProjectComp
 import { ClientProjectListRow } from '@/components/clients/ClientProjectListRow';
 import { ClientMiniGantt } from '@/components/clients/ClientMiniGantt';
 import { useCountUp } from '@/hooks/useCountUp';
+import { useHaptics } from '@/hooks/useHaptics';
 import { Briefcase, Search, TrendingUp, Clock, Shield, BarChart3, AlertCircle, ChevronDown, LayoutGrid, List } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
@@ -96,6 +97,8 @@ const ClientProjects = () => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showGantt, setShowGantt] = useState(true);
   const [ready, setReady] = useState(false);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const { hapticSelection, hapticLight } = useHaptics();
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 120);
@@ -197,7 +200,10 @@ const ClientProjects = () => {
         </div>
         {activeProjects.length > 0 && (
           <button
-            onClick={() => setShowGantt(v => !v)}
+            onClick={() => {
+              hapticLight();
+              setShowGantt(v => !v);
+            }}
             className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 md:h-8 px-4 md:px-3 rounded-[6px] text-[12px] font-medium border transition-colors ${
               showGantt
                 ? 'bg-muted text-foreground border-border'
@@ -281,16 +287,18 @@ const ClientProjects = () => {
 
         {/* ═══ Filtros ═══ */}
         <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
-          <div className="relative w-full sm:max-w-xs">
+          <div className={cn("relative w-full sm:max-w-xs transition-all duration-300", isSearchFocused ? "scale-[1.02] sm:scale-100 shadow-md sm:max-w-sm z-10" : "")}>
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               placeholder="Buscar obra…"
               value={search}
+              onFocus={() => setIsSearchFocused(true)}
+              onBlur={() => setIsSearchFocused(false)}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9 h-11 text-[16px] md:h-9 md:text-[13px] bg-card border-border placeholder:text-muted-foreground"
+              className={cn("pl-9 h-11 text-[16px] md:h-9 md:text-[13px] bg-card border-border placeholder:text-muted-foreground transition-all duration-300", isSearchFocused ? "border-primary/50 ring-1 ring-primary/20" : "")}
             />
           </div>
-          <div className="flex flex-wrap sm:flex-nowrap gap-1.5 p-1 bg-muted/50 border border-border rounded-lg sm:w-max">
+          <div className="flex overflow-x-auto hide-scrollbar gap-1.5 p-1 bg-muted/50 border border-border rounded-lg relative sm:w-max max-w-[100vw] snap-x">
             {visibleTabs.map(t => {
               const isActive = tab === t.key;
               const isPendingHot = t.key === 'pending' && tabCounts[t.key] > 0;
@@ -299,20 +307,30 @@ const ClientProjects = () => {
               return (
                 <button
                   key={t.key}
-                  onClick={() => setTab(t.key)}
-                  className={`relative px-4 min-h-[44px] md:min-h-0 md:py-2 text-[12px] rounded-md font-semibold transition-all whitespace-nowrap active:scale-[0.97] flex items-center justify-center gap-2 ${
-                    isActive
-                      ? 'bg-card text-foreground shadow-sm border border-border/50'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                  } ${
-                    (isPendingHot || isRiskHot) && !isActive ? 'ring-1 ring-status-warning/30' : ''
-                  }`}
+                  onClick={() => {
+                    if (!isActive) {
+                      hapticSelection();
+                      setTab(t.key);
+                    }
+                  }}
+                  className={cn(
+                    "relative px-4 min-h-[44px] md:min-h-0 md:py-2 text-[12px] rounded-md font-semibold transition-colors whitespace-nowrap active:scale-[0.97] flex items-center justify-center gap-2 isolate snap-start",
+                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                    (isPendingHot || isRiskHot) && !isActive ? "ring-1 ring-status-warning/30" : ""
+                  )}
                 >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeFilterTab"
+                      className="absolute inset-0 bg-card rounded-md shadow-sm border border-border/50 -z-10"
+                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    />
+                  )}
                   {t.icon && <t.icon className={cn("h-3.5 w-3.5", (isPendingHot || isRiskHot) ? "text-status-warning" : "")} />}
                   {t.label}
                   <span className={cn(
-                    "flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold",
-                    isActive ? "bg-muted text-foreground" : 
+                    "flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold transition-colors",
+                    isActive ? "bg-muted/80 text-foreground" : 
                     (isPendingHot || isRiskHot) ? "bg-status-warning/20 text-status-warning" : "bg-muted/50 text-muted-foreground"
                   )}>
                     {tabCounts[t.key]}
@@ -325,21 +343,42 @@ const ClientProjects = () => {
             })}
           </div>
 
-          <div className="hidden lg:flex items-center gap-1 p-1 bg-muted/50 border border-border rounded-lg ml-auto shrink-0">
+          <div className="hidden lg:flex items-center gap-1 p-1 bg-muted/50 border border-border rounded-lg ml-auto shrink-0 relative isolate">
+            <motion.div
+              layoutId="viewModeIndicator"
+              className="absolute bg-card rounded-md shadow-sm border border-border/50 -z-10"
+              initial={false}
+              animate={{
+                left: viewMode === 'grid' ? 4 : 48,
+                width: 40,
+                height: 40,
+              }}
+              transition={{ type: "spring", stiffness: 400, damping: 30 }}
+            />
             <button
-              onClick={() => setViewMode('grid')}
+              onClick={() => {
+                if (viewMode !== 'grid') {
+                  hapticLight();
+                  setViewMode('grid');
+                }
+              }}
               className={cn(
-                "min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 rounded-md transition-all flex items-center justify-center",
-                viewMode === 'grid' ? "bg-card text-foreground shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                "w-10 h-10 p-1.5 rounded-md transition-colors flex items-center justify-center",
+                viewMode === 'grid' ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
               )}
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
-              onClick={() => setViewMode('list')}
+              onClick={() => {
+                if (viewMode !== 'list') {
+                  hapticLight();
+                  setViewMode('list');
+                }
+              }}
               className={cn(
-                "min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 rounded-md transition-all flex items-center justify-center",
-                viewMode === 'list' ? "bg-card text-foreground shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                "w-10 h-10 p-1.5 rounded-md transition-colors flex items-center justify-center",
+                viewMode === 'list' ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
               )}
             >
               <List className="w-4 h-4" />
@@ -348,24 +387,42 @@ const ClientProjects = () => {
         </motion.div>
 
         {/* ═══ Grid/List de obras ═══ */}
-        <motion.div variants={fadeUp}>
+        <motion.div variants={fadeUp} layout>
           {filtered.length > 0 ? (
-            viewMode === 'grid' ? (
-              <div
-                className="grid gap-4"
-                style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))' }}
-              >
-                {filtered.map((project, i) => (
-                  <ClientProjectCompactCard key={project.id} project={project} index={i} />
-                ))}
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {filtered.map((project, i) => (
-                  <ClientProjectListRow key={project.id} project={project} index={i} />
-                ))}
-              </div>
-            )
+            <AnimatePresence mode="popLayout">
+              {viewMode === 'grid' ? (
+                <motion.div
+                  key="grid"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="grid gap-4"
+                  style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))' }}
+                >
+                  <AnimatePresence>
+                    {filtered.map((project, i) => (
+                      <ClientProjectCompactCard key={project.id} project={project} index={i} />
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="list"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                  className="flex flex-col gap-3"
+                >
+                  <AnimatePresence>
+                    {filtered.map((project, i) => (
+                      <ClientProjectListRow key={project.id} project={project} index={i} />
+                    ))}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+            </AnimatePresence>
           ) : projects.length === 0 ? (
             <div className="border border-dashed border-border rounded-[6px] py-16 text-center">
               <Briefcase className="h-6 w-6 text-muted-foreground/40 mx-auto mb-3" />

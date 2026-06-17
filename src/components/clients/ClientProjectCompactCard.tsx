@@ -148,15 +148,17 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
   const StatusIcon = statusIcon[project.status] || Circle;
 
   return (
-    <motion.div
-      custom={index}
-      initial="hidden"
-      animate="visible"
-      variants={cardVariants}
+    <motion.div 
+      layout
+      initial={{ opacity: 0, scale: 0.95 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.95 }}
+      transition={{ duration: 0.2, delay: index * 0.05 }}
+      className="group relative bg-card rounded-[8px] border border-border overflow-hidden hover:shadow-md transition-all hover:border-primary/20 flex flex-col min-h-[160px]"
     >
       <Link
         to={`/client/projects/${project.id}`}
-        className="group block bg-card border border-border rounded-lg overflow-hidden transition-all duration-200 ease-out cursor-pointer outline-none hover:border-border/80 hover:bg-muted/20 focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.99]"
+        className="block flex-1 outline-none hover:bg-muted/20 active:scale-[0.99] transition-transform"
       >
         {/* Top section */}
         <div style={{ padding: '20px 24px 16px' }}>
@@ -254,14 +256,6 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
             </div>
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between bg-muted/30 group-hover:bg-primary/[0.03] border-t border-border/50 transition-colors duration-200" style={{ padding: '10px 24px' }}>
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
-              <StatusIcon className="h-2.5 w-2.5 text-muted-foreground/70" aria-hidden />
-              <span className="text-muted-foreground/60">{statusInfo.clientLabel}</span>
-            </span>
             {micro && (
               <>
                 <span className="text-muted-foreground/20">·</span>

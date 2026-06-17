@@ -86,6 +86,7 @@ export function ClientProjectListRow({ project, index }: ClientProjectListRowPro
 
   return (
     <motion.div
+      layout
       custom={index}
       initial="hidden"
       animate="visible"
