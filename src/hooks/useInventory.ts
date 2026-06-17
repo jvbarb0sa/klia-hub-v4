@@ -53,9 +53,9 @@ export function useBoards(projectId?: string) {
       if (materialsErr) throw new Error(materialsErr.message);
 
       // Link materials to boards
-      const boards: BoardWithMaterials[] = boardsData.map((b: any) => ({
+      const boards: BoardWithMaterials[] = (boardsData || []).map((b: any) => ({
         ...b,
-        materiais: materialsData.filter((m: any) => m.board_id === b.id)
+        materiais: (materialsData || []).filter((m: any) => m.board_id === b.id)
       }));
 
       return boards;
