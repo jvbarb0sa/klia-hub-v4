@@ -11,6 +11,7 @@ import {
   type Quadro, type Material,
 } from "@/data/nexus710";
 import { useBoards, useReserveMaterial, useBaixaMaterial } from "@/hooks/useInventory";
+import { PrintTagDialog } from "@/components/PrintTagDialog";
 
 // ─── types ───────────────────────────────────────────────────────────────────
 interface LedgerEntry {
@@ -424,7 +425,7 @@ export default function InternalEstoque() {
                       : <span className="text-[12px] text-muted-foreground/30">—</span>}
                   </div>
 
-                  <div className="flex justify-end">
+                  <div className="flex justify-end gap-1 items-center">
                     {c.aCaminho > 0 ? (
                       <Button size="sm" className="h-10 sm:h-7 gap-1 text-[11.5px] bg-primary hover:bg-primary/90"
                         onClick={() => onReceber(c.codigo)}>
@@ -438,6 +439,13 @@ export default function InternalEstoque() {
                     ) : (
                       <StatusPill variant={st.variant} label={st.label} />
                     )}
+                    
+                    {/* Botão de gerar etiqueta QR */}
+                    <PrintTagDialog 
+                      codigo={c.codigo} 
+                      descricao={c.descricao} 
+                      fabricante={c.fabricante} 
+                    />
                   </div>
                 </div>
 

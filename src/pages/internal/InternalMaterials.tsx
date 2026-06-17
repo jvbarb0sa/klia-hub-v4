@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ChevronRight, Package, Minus, Plus, AlertCircle,
-  ArrowRight, ShoppingCart, ChevronsUpDown, ArrowLeft
+  ArrowRight, ShoppingCart, ChevronsUpDown, ArrowLeft, Smartphone
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -15,6 +15,7 @@ import { OBRA_META } from "@/data/nexus710";
 import { useBoards, useReserveMaterial, useBaixaMaterial, useCreatePurchaseOrder } from "@/hooks/useInventory";
 import { useProjectsQuery } from "@/hooks/useSupabaseData";
 import type { BoardWithMaterials, BoardMaterial } from "@/types/inventory";
+import { MobileUploadDialog } from "@/components/MobileUploadDialog";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 function clone<T>(x: T): T { return JSON.parse(JSON.stringify(x)); }
@@ -321,6 +322,16 @@ export default function InternalMaterials() {
               <span className="ml-0.5 bg-white/20 rounded-full px-1.5 text-[10px] font-mono">{kpi.faltando}</span>
             )}
           </Button>
+
+          <MobileUploadDialog 
+            onUploadSuccess={() => toast({ description: "Comprovante anexado aos documentos do projeto." })}
+            trigger={
+              <Button size="sm" variant="outline" className="h-10 sm:h-8 gap-1.5 text-[12px] hover:text-primary">
+                <Smartphone className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Magic Upload</span>
+              </Button>
+            }
+          />
         </div>
       </div>
 

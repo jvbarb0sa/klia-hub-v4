@@ -11,6 +11,7 @@ import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardAc
 import { DashboardResponsibleCard } from '@/components/client-dashboard/DashboardResponsibleCard';
 import { DashboardNextAction } from '@/components/client-dashboard/DashboardNextAction';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
+import { DigitalPassDialog } from '@/components/client-dashboard/DigitalPassDialog';
 import { LoadingState } from '@/components/loading/LoadingState';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
@@ -187,6 +188,9 @@ const ClientDashboard = () => {
                 </span>
               )}
             </p>
+          </div>
+          <div className="flex shrink-0 items-center">
+            <DigitalPassDialog projectId={spotlightProject?.id} />
           </div>
         </motion.header>
 

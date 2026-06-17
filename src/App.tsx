@@ -18,7 +18,8 @@ const Activate = lazy(() => import("./pages/Activate"));
 const DesignSystem = lazy(() => import("./pages/DesignSystem"));
 const Install = lazy(() => import("./pages/Install"));
 const ClientNDA = lazy(() => import("./pages/client/ClientNDA"));
-
+const MobileUpload = lazy(() => import("./pages/MobileUpload"));
+const EstoqueCheckin = lazy(() => import("./pages/EstoqueCheckin"));
 
 // Layouts — lazy
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
@@ -153,6 +154,8 @@ const App = () => (
 
                 </Route>
 
+                <Route path="/upload-mobile/:token" element={<MobileUpload />} />
+                <Route path="/estoque/checkin/:codigo" element={<EstoqueCheckin />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
