@@ -6,9 +6,10 @@ import { useProjectStore, getProjectStages } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { Sparkline } from '@/components/dashboard/Sparkline';
 import { ClientProjectCompactCard } from '@/components/clients/ClientProjectCompactCard';
+import { ClientProjectListRow } from '@/components/clients/ClientProjectListRow';
 import { ClientMiniGantt } from '@/components/clients/ClientMiniGantt';
 import { useCountUp } from '@/hooks/useCountUp';
-import { Briefcase, Search, TrendingUp, Clock, Shield, BarChart3, AlertCircle, ChevronDown } from 'lucide-react';
+import { Briefcase, Search, TrendingUp, Clock, Shield, BarChart3, AlertCircle, ChevronDown, LayoutGrid, List } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { LoadingState } from '@/components/loading/LoadingState';
@@ -91,6 +92,7 @@ const ClientProjects = () => {
   useChecklistStore();
   const [tab, setTab] = useState<string>('all');
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showGantt, setShowGantt] = useState(true);
   const [ready, setReady] = useState(false);
 
@@ -179,9 +181,10 @@ const ClientProjects = () => {
   if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
-    <div className="px-5 pt-6 pb-2 space-y-7 md:p-8 md:space-y-6">
-      {/* ═══ HEADER (editorial, sem hero inflado) ═══ */}
-      <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
+        {/* ═══ HEADER (editorial, sem hero inflado) ═══ */}
+        <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
             Minhas Obras
@@ -205,9 +208,11 @@ const ClientProjects = () => {
             <ChevronDown className={`h-3 w-3 transition-transform ${showGantt ? 'rotate-180' : ''}`} />
           </button>
         )}
-      </motion.div>
+        </motion.div>
+      </div>
 
-      <motion.div variants={container} initial="initial" animate="animate" className="space-y-5">
+      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 pb-24 md:pb-8">
+        <motion.div variants={container} initial="initial" animate="animate" className="space-y-5">
         {/* ═══ KPI STRIP — denso, sem cards aninhados ═══ */}
         <motion.div
           variants={fadeUp}
@@ -313,19 +318,48 @@ const ClientProjects = () => {
               );
             })}
           </div>
+
+          <div className="hidden lg:flex items-center gap-1 p-1 bg-muted/50 border border-border rounded-lg ml-auto shrink-0">
+            <button
+              onClick={() => setViewMode('grid')}
+              className={cn(
+                "p-1.5 rounded-md transition-all",
+                viewMode === 'grid' ? "bg-card text-foreground shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+            >
+              <LayoutGrid className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={cn(
+                "p-1.5 rounded-md transition-all",
+                viewMode === 'list' ? "bg-card text-foreground shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+            >
+              <List className="w-4 h-4" />
+            </button>
+          </div>
         </motion.div>
 
-        {/* ═══ Grid de obras ═══ */}
+        {/* ═══ Grid/List de obras ═══ */}
         <motion.div variants={fadeUp}>
           {filtered.length > 0 ? (
-            <div
-              className="grid gap-4"
-              style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))' }}
-            >
-              {filtered.map((project, i) => (
-                <ClientProjectCompactCard key={project.id} project={project} index={i} />
-              ))}
-            </div>
+            viewMode === 'grid' ? (
+              <div
+                className="grid gap-4"
+                style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))' }}
+              >
+                {filtered.map((project, i) => (
+                  <ClientProjectCompactCard key={project.id} project={project} index={i} />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-3">
+                {filtered.map((project, i) => (
+                  <ClientProjectListRow key={project.id} project={project} index={i} />
+                ))}
+              </div>
+            )
           ) : projects.length === 0 ? (
             <div className="border border-dashed border-border rounded-[6px] py-16 text-center">
               <Briefcase className="h-6 w-6 text-muted-foreground/40 mx-auto mb-3" />
@@ -342,7 +376,7 @@ const ClientProjects = () => {
             </div>
           )}
         </motion.div>
-      </motion.div>
+      </div>
     </div>
   );
 };

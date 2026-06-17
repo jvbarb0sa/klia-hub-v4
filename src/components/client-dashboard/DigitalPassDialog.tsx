@@ -31,32 +31,42 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl">
+        <DialogHeader className="pt-6 px-6 pb-2">
           <DialogTitle className="flex items-center gap-2 text-foreground">
-            <Smartphone className="w-5 h-5 text-primary" />
-            Passe Digital
+            <Smartphone className="w-4 h-4 text-primary" />
+            <span className="text-[15px] font-medium">Passe Digital</span>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col items-center py-6">
-          <div className="text-center mb-6 px-4">
-            <h3 className="font-semibold text-lg text-slate-900 tracking-tight">Leve sua obra no bolso</h3>
-            <p className="text-sm text-slate-500 leading-relaxed mt-1">
-              Aponte a câmera do seu celular para acompanhar o andamento, fotos e relatórios de onde estiver.
-            </p>
-          </div>
+        <div className="flex flex-col items-center pb-8 pt-4 px-6 bg-muted/20">
+          {/* Card Ticket */}
+          <div className="relative w-full max-w-[280px] bg-card border border-border/60 rounded-[24px] p-6 flex flex-col items-center overflow-hidden">
+            {/* Subtle Gradient Glow */}
+            <div className="absolute inset-0 bg-gradient-to-b from-primary/[0.03] to-transparent pointer-events-none" />
+            
+            <div className="text-center mb-6 relative z-10">
+              <h3 className="font-semibold text-[17px] tracking-tight text-foreground">Acesso Mobile</h3>
+              <p className="text-[13px] text-muted-foreground leading-relaxed mt-1.5 px-2">
+                Escaneie com a câmera do celular para abrir o portal de acompanhamento.
+              </p>
+            </div>
 
-          <div className="bg-white p-3 rounded-2xl border border-border/50">
-            <QRCodeBlock 
-              value={passUrl} 
-              size={180}
-            />
+            <div className="bg-white p-3.5 rounded-[18px] border border-black/5 shadow-sm relative z-10">
+              <QRCodeBlock 
+                value={passUrl} 
+                size={160}
+              />
+            </div>
+            
+            <div className="mt-6 pt-5 w-full border-t border-dashed border-border/80 flex items-center justify-center gap-1.5 text-[11px] font-medium text-status-success uppercase tracking-widest relative z-10">
+              <span className="relative flex h-2 w-2 mr-1">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-success opacity-40"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-status-success"></span>
+              </span>
+              Link Seguro
+            </div>
           </div>
-          
-          <p className="text-[11px] font-mono text-muted-foreground/60 mt-6 uppercase tracking-widest">
-            Acesso Seguro
-          </p>
         </div>
       </DialogContent>
     </Dialog>

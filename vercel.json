@@ -2,5 +2,11 @@
   "framework": "vite",
   "installCommand": "bun install",
   "buildCommand": "bun run build",
-  "ignoreCommand": "git log -1 --stat | grep -qE '\\.md$'"
+  "ignoreCommand": "git log -1 --stat | grep -qE '\\.md$'",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
