@@ -45,6 +45,7 @@ const InternalAgenda = lazy(() => import("./pages/internal/InternalAgenda"));
 const InternalDsAudit = lazy(() => import("./pages/internal/InternalDsAudit"));
 const InternalComingSoon = lazy(() => import("./pages/internal/InternalComingSoon"));
 const InternalMaterials = lazy(() => import("./pages/internal/InternalMaterials"));
+const InternalSupplyProjects = lazy(() => import("./pages/internal/InternalSupplyProjects"));
 const InternalPurchases = lazy(() => import("./pages/internal/InternalPurchases"));
 const InternalEstoque = lazy(() => import("./pages/internal/InternalEstoque"));
 const InternalImportar = lazy(() => import("./pages/internal/InternalImportar"));
@@ -120,7 +121,8 @@ const App = () => (
                   <Route path="signals" element={<InternalSignals />} />
                   <Route path="proposals" element={<InternalComingSoon />} />
                   <Route path="project-reader" element={<InternalComingSoon />} />
-                  <Route path="materials" element={<InternalMaterials />} />
+                  <Route path="materials" element={<InternalSupplyProjects />} />
+                  <Route path="materials/:id" element={<InternalMaterials />} />
                   <Route path="purchases" element={<InternalPurchases />} />
                   <Route path="estoque" element={<InternalEstoque />} />
                   <Route path="importar" element={<InternalImportar />} />

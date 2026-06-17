@@ -35,9 +35,16 @@ export function PWAUpdater() {
   // Garante que se a barra apareceu, ela não vai sumir sozinha por causa de re-renders ou re-checagens do SW
   useEffect(() => {
     if (needUpdate) {
+      localStorage.setItem('hasPendingUpdate', 'true');
       setPersistentUpdate(true);
     }
   }, [needUpdate]);
+
+  useEffect(() => {
+    if (localStorage.getItem('hasPendingUpdate') === 'true') {
+      setPersistentUpdate(true);
+    }
+  }, []);
 
   if (!persistentUpdate && !needUpdate) return null;
 
@@ -64,6 +71,7 @@ export function PWAUpdater() {
         size="sm" 
         className="shrink-0 h-8 rounded-full text-xs font-bold bg-white text-emerald-700 hover:bg-emerald-50 border-none shadow-sm transition-all hover:scale-[1.02] active:scale-95 px-4 ml-3"
         onClick={() => {
+          localStorage.removeItem('hasPendingUpdate');
           // Chama a atualização do Service Worker que forçará o reload da página
           updateServiceWorker(true);
         }}

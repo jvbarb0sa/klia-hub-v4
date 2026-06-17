@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import {
   ChevronRight, Package, Minus, Plus, AlertCircle,
-  ArrowRight, ShoppingCart, ChevronsUpDown,
+  ArrowRight, ShoppingCart, ChevronsUpDown, ArrowLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -81,6 +82,9 @@ const FORNECEDORES = ["Sonepar", "Dimensional", "Rexel", "Compra direta — fabr
 type FilterKey = "todos" | "pronto" | "parcial" | "faltando" | "aguardando";
 
 export default function InternalMaterials() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+
   const { data: boardsData, isLoading } = useBoards();
   const quadros = boardsData || [];
 
@@ -226,14 +230,22 @@ export default function InternalMaterials() {
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div>
+            <div className="flex items-center gap-2 mb-2">
+              <button 
+                onClick={() => navigate('/internal/materials')}
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="h-3 w-3" /> Voltar para Propostas
+              </button>
+            </div>
             <p className="font-mono text-[11px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
-              Proposta {OBRA_META.proposta} · {OBRA_META.codigo} · {OBRA_META.cliente}
+              {id === "mock-nexus-710" ? `Proposta ${OBRA_META.proposta} · ${OBRA_META.codigo} · ${OBRA_META.cliente}` : `Detalhes do Projeto`}
             </p>
             <h1 className="text-base font-semibold tracking-tight text-foreground">
               Controlador de Matéria-Prima
             </h1>
             <p className="text-[13px] text-muted-foreground mt-0.5">
-              {OBRA_META.contato} · Prazo {OBRA_META.prazo} · {OBRA_META.responsavel}
+              {id === "mock-nexus-710" ? `${OBRA_META.contato} · Prazo ${OBRA_META.prazo} · ${OBRA_META.responsavel}` : `Gestão de suprimentos e quadros`}
             </p>
           </div>
 
