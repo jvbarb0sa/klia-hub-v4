@@ -288,17 +288,17 @@ const ClientProjects = () => {
         {/* ═══ Filtros ═══ */}
         <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
           <div className={cn("relative w-full sm:max-w-xs transition-all duration-300", isSearchFocused ? "scale-[1.02] sm:scale-100 shadow-md sm:max-w-sm z-10" : "")}>
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar obra…"
               value={search}
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
               onChange={e => setSearch(e.target.value)}
-              className={cn("pl-9 h-11 text-[16px] md:h-9 md:text-[13px] bg-card border-border placeholder:text-muted-foreground transition-all duration-300", isSearchFocused ? "border-primary/50 ring-1 ring-primary/20" : "")}
+              className={cn("pl-9 h-12 md:h-10 text-[16px] md:text-[13px] bg-card border-border placeholder:text-muted-foreground rounded-lg transition-all duration-300", isSearchFocused ? "border-primary/50 ring-1 ring-primary/20" : "")}
             />
           </div>
-          <div className="flex overflow-x-auto hide-scrollbar gap-1.5 p-1 bg-muted/50 border border-border rounded-lg relative sm:w-max max-w-[100vw] snap-x">
+          <div className="flex items-center overflow-x-auto hide-scrollbar gap-1 p-1 bg-muted/40 border border-border rounded-lg relative sm:w-max max-w-[100vw] snap-x h-12 md:h-10">
             {visibleTabs.map(t => {
               const isActive = tab === t.key;
               const isPendingHot = t.key === 'pending' && tabCounts[t.key] > 0;
@@ -314,8 +314,8 @@ const ClientProjects = () => {
                     }
                   }}
                   className={cn(
-                    "relative px-4 min-h-[44px] md:min-h-0 md:py-2 text-[12px] rounded-md font-semibold transition-colors whitespace-nowrap active:scale-[0.97] flex items-center justify-center gap-2 isolate snap-start",
-                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                    "relative px-4 h-full text-[12px] rounded-md font-semibold transition-colors whitespace-nowrap active:scale-[0.97] flex items-center justify-center gap-2 isolate snap-start",
+                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/60",
                     (isPendingHot || isRiskHot) && !isActive ? "ring-1 ring-status-warning/30" : ""
                   )}
                 >
@@ -343,15 +343,15 @@ const ClientProjects = () => {
             })}
           </div>
 
-          <div className="hidden lg:flex items-center gap-1 p-1 bg-muted/50 border border-border rounded-lg ml-auto shrink-0 relative isolate">
+          <div className="hidden lg:flex items-center gap-1 p-1 bg-muted/40 border border-border rounded-lg ml-auto shrink-0 relative isolate h-10">
             <motion.div
               layoutId="viewModeIndicator"
               className="absolute bg-card rounded-md shadow-sm border border-border/50 -z-10"
               initial={false}
               animate={{
-                left: viewMode === 'grid' ? 4 : 48,
-                width: 40,
-                height: 40,
+                left: viewMode === 'grid' ? 4 : 40,
+                width: 32,
+                height: 32,
               }}
               transition={{ type: "spring", stiffness: 400, damping: 30 }}
             />
@@ -363,8 +363,8 @@ const ClientProjects = () => {
                 }
               }}
               className={cn(
-                "w-10 h-10 p-1.5 rounded-md transition-colors flex items-center justify-center",
-                viewMode === 'grid' ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                "w-8 h-full rounded-md transition-colors flex items-center justify-center",
+                viewMode === 'grid' ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
               )}
             >
               <LayoutGrid className="w-4 h-4" />
@@ -377,8 +377,8 @@ const ClientProjects = () => {
                 }
               }}
               className={cn(
-                "w-10 h-10 p-1.5 rounded-md transition-colors flex items-center justify-center",
-                viewMode === 'list' ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                "w-8 h-full rounded-md transition-colors flex items-center justify-center",
+                viewMode === 'list' ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
               )}
             >
               <List className="w-4 h-4" />
