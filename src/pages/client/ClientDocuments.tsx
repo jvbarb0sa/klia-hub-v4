@@ -8,7 +8,7 @@ import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Upload, Search, FileText, ShieldAlert } from 'lucide-react';
+import { Upload, Search, FileText, Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 
@@ -68,7 +68,7 @@ const ClientDocuments = () => {
 
   if (!hasNDA) {
     return (
-      <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+      <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-secondary/20">
         <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
           <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
             <div className="min-w-0">
@@ -78,22 +78,21 @@ const ClientDocuments = () => {
           </motion.header>
         </div>
 
-        <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 gap-5 pb-24 md:pb-8">
-          <motion.div {...fadeUp} transition={{ delay: 0.05 }} className="flex-1 flex flex-col items-center justify-center">
-            <div className="flex flex-col items-center justify-center border border-dashed border-amber-500/30 bg-amber-500/5 rounded-[12px] py-16 text-center px-4 w-full max-w-lg mx-auto">
-              <div className="h-16 w-16 bg-amber-500/20 rounded-full flex items-center justify-center mb-4">
-                <ShieldAlert className="h-8 w-8 text-amber-600 dark:text-amber-500" />
+        <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 gap-5 pb-24 md:pb-8 items-center justify-center">
+          <motion.div {...fadeUp} transition={{ delay: 0.05 }} className="w-full max-w-md">
+            <div className="flex flex-col items-center justify-center border border-border bg-card rounded-[16px] shadow-sm py-16 text-center px-6 sm:px-8 w-full">
+              <div className="h-16 w-16 bg-muted/40 rounded-full flex items-center justify-center mb-5 ring-4 ring-background">
+                <Lock className="h-7 w-7 text-foreground/70" />
               </div>
-              <p className="text-[15px] font-semibold text-foreground mb-1">
-                Acesso Restrito
+              <p className="text-[18px] font-semibold tracking-[-0.02em] text-foreground mb-2">
+                Conteúdo Protegido
               </p>
-              <p className="text-[13px] text-muted-foreground max-w-[360px] mx-auto leading-relaxed mb-6">
-                Para visualizar e baixar documentos técnicos e contratos, é necessário assinar o Termo de Confidencialidade (NDA) da KL Engenharia.
+              <p className="text-[14px] text-muted-foreground leading-relaxed mb-8">
+                Assine o Termo de Confidencialidade (NDA) da KL Engenharia para liberar o acesso a todos os contratos e relatórios técnicos.
               </p>
-              <Button asChild className="h-10 sm:h-8 gap-1.5" variant="default">
+              <Button asChild className="h-11 px-8 rounded-full font-medium w-full sm:w-auto" variant="default">
                 <Link to="/client/nda">
-                  <FileText className="h-3.5 w-3.5" />
-                  Ver Termo e Assinar
+                  Assinar Termo de Acesso
                 </Link>
               </Button>
             </div>
