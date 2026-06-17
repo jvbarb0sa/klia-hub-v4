@@ -222,8 +222,8 @@ export default function ClientWeeklySummary() {
 
   return (
     <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
-      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-4">
-        <motion.div {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between gap-4 max-w-[1600px] mx-auto w-full">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
+        <motion.header {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between gap-4 flex-wrap">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
               <TrendingUp className="h-3 w-3" />
@@ -297,11 +297,11 @@ export default function ClientWeeklySummary() {
             </button>
           </div>
         </div>
-        </motion.div>
+        </motion.header>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-5 md:px-8 md:py-6 space-y-6">
-        <div className="max-w-[1600px] mx-auto space-y-6 pb-24 md:pb-8">
+      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 space-y-6 pb-24 md:pb-8">
+        <div className="flex flex-col space-y-6">
           {/* Empty State / Vácuo de Informação */}
       {!hasData && (
         <motion.div {...fadeUp} className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 md:py-24 px-6 text-center">

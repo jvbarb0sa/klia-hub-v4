@@ -382,6 +382,7 @@ const ClientProjects = () => {
             </div>
           )}
         </motion.div>
+            </motion.div>
           </div>
         </PullToRefresh>
       </div>
