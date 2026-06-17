@@ -1,9 +1,11 @@
 import { useState, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { 
-  Building2, PackageSearch, Clock, Search, Briefcase, ChevronRight
+  Building2, CalendarDays, ArrowRight, PackageSearch, 
+  BarChart3, Activity, Clock
 } from "lucide-react";
 import { useProjectsQuery, useClientsQuery } from "@/hooks/useSupabaseData";
+import { cn } from "@/lib/utils";
 
 export default function InternalSupplyProjects() {
   const { data: projectsData, isLoading: isLoadingProjects } = useProjectsQuery();
@@ -13,14 +15,11 @@ export default function InternalSupplyProjects() {
   const [search, setSearch] = useState("");
 
   const projects = useMemo(() => {
-    if (!projectsData || !Array.isArray(projectsData)) return [];
+    if (!projectsData) return [];
     let list = projectsData;
     if (search) {
       const q = search.toLowerCase();
-      list = list.filter(p => 
-        (p?.name?.toLowerCase() || "").includes(q) || 
-        (p?.description?.toLowerCase() || "").includes(q)
-      );
+      list = list.filter(p => p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q));
     }
     return list;
   }, [projectsData, search]);
@@ -132,11 +131,11 @@ export default function InternalSupplyProjects() {
 
             {/* Outros Projetos */}
             {projects.map(project => {
-              const client = clientsData?.find(c => c?.id === project?.clientId);
+              const client = clientsData?.find(c => c.id === project.clientId);
               return (
                 <div
-                  key={project?.id || Math.random()}
-                  onClick={() => navigate(`/internal/materials/${project?.id}`)}
+                  key={project.id}
+                  onClick={() => navigate(`/internal/materials/${project.id}`)}
                   className="group flex flex-col sm:flex-row sm:items-center justify-between p-4 rounded-2xl border border-transparent hover:border-border/60 bg-transparent hover:bg-muted/30 transition-all duration-200 cursor-pointer gap-4"
                 >
                   <div className="flex items-start sm:items-center gap-4 min-w-0">
@@ -145,7 +144,7 @@ export default function InternalSupplyProjects() {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <h3 className="text-base font-semibold text-foreground tracking-tight truncate">{project?.name || "Sem Nome"}</h3>
+                        <h3 className="text-base font-semibold text-foreground tracking-tight truncate">{project.name}</h3>
                       </div>
                       <p className="text-[13px] text-muted-foreground flex items-center gap-1.5 truncate">
                         <Building2 className="h-3.5 w-3.5 shrink-0" /> <span className="truncate">{client?.name || 'Cliente não definido'}</span>
@@ -157,7 +156,7 @@ export default function InternalSupplyProjects() {
                     <div className="flex-1 sm:w-32">
                       <div className="flex items-center justify-between text-[11px] font-medium mb-1.5">
                         <span className="text-muted-foreground uppercase tracking-wider">Status</span>
-                        <span className="text-foreground capitalize">{project?.status || "N/A"}</span>
+                        <span className="text-foreground capitalize">{project.status}</span>
                       </div>
                       <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
                         <div className="h-full bg-muted-foreground/20 rounded-full" style={{ width: '0%' }} />
