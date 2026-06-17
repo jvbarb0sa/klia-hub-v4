@@ -25,12 +25,12 @@ import { ptBR } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Camera, ChevronDown, ClipboardList, FileText, Image, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
+import { Camera, ChevronDown, ClipboardList, FileText, Image, MessageSquare, Phone, ShieldCheck, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ProjectDetailHero } from '@/components/client-project/ProjectDetailHero';
 import { ProjectCallDialog } from '@/components/client-project/ProjectCallDialog';
 import { ProjectLocationMap } from '@/components/ProjectLocationMap';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const fadeUp = {
   initial: { opacity: 0, y: 12 },
@@ -284,6 +284,7 @@ const ClientProjectDetail = () => {
                             <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{call.notes || 'Sem notas'}</p>
                           </div>
                           <StatusBadge status={call.status} />
+
                           <div className="text-right shrink-0">
                             <p className="text-sm text-foreground">
                               {format(new Date(call.date), "dd MMM", { locale: ptBR })}

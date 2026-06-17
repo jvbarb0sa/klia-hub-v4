@@ -7,8 +7,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { Camera, ChevronLeft, ChevronRight, Columns, X } from 'lucide-react';
-
-interface ProjectGalleryProps {
+import { motion, AnimatePresence } from 'framer-motion';interface ProjectGalleryProps {
   projectId: string;
 }
 
@@ -188,43 +187,95 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
         ))}
       </div>
 
-      {/* Lightbox */}
-      <Dialog open={lightboxIndex !== null} onOpenChange={() => setLightboxIndex(null)}>
-        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-none sm:rounded-[6px] overflow-hidden [&>button]:hidden">
-          {currentPhoto && (
-            <div className="relative flex flex-col h-[90vh]">
+      {/* Native-like Fullscreen Lightbox */}
+      <AnimatePresence>
+        {lightboxIndex !== null && currentPhoto && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-md"
+          >
+            {/* Header / Actions */}
+            <div className="absolute top-0 inset-x-0 z-50 flex justify-end p-4 bg-gradient-to-b from-black/60 to-transparent pointer-events-none">
               <button
                 onClick={() => setLightboxIndex(null)}
-                className="absolute top-3 right-3 z-dropdown h-9 w-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
+                className="h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors pointer-events-auto backdrop-blur-md"
               >
-                <X className="h-5 w-5 text-white" />
+                <X className="h-6 w-6 text-white" />
               </button>
-              <div className="flex-1 flex items-center justify-center p-4 min-h-0">
-                <img src={currentPhoto.url} alt={currentPhoto.caption || ''} className="max-w-full max-h-full object-contain rounded" />
-              </div>
-              <div className="shrink-0 px-5 py-3 bg-black/60 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  {currentPhoto.caption && <p className="text-sm text-white truncate">{currentPhoto.caption}</p>}
-                  <p className="text-xs text-white/60">
-                    {currentStageName} · {format(new Date(currentPhoto.createdAt), "dd MMM yyyy", { locale: ptBR })}
-                  </p>
-                </div>
-                <p className="text-xs text-white/40 shrink-0 font-mono">{(lightboxIndex ?? 0) + 1}/{flatPhotos.length}</p>
-              </div>
-              {lightboxIndex !== null && lightboxIndex > 0 && (
-                <button onClick={() => navigateLightbox(-1)} className="absolute left-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-                  <ChevronLeft className="h-6 w-6 text-white" />
+            </div>
+
+            {/* Main Image Area with Drag */}
+            <div className="flex-1 relative flex items-center justify-center overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={currentPhoto.id}
+                  initial={{ opacity: 0, scale: 0.95, x: 20 }}
+                  animate={{ opacity: 1, scale: 1, x: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, x: -20 }}
+                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={1}
+                  onDragEnd={(e, { offset, velocity }) => {
+                    const swipeThreshold = 50;
+                    if (offset.x > swipeThreshold) {
+                      navigateLightbox(-1);
+                    } else if (offset.x < -swipeThreshold) {
+                      navigateLightbox(1);
+                    }
+                  }}
+                  src={currentPhoto.url}
+                  alt={currentPhoto.caption || ''}
+                  className="max-w-full max-h-full object-contain rounded cursor-grab active:cursor-grabbing"
+                />
+              </AnimatePresence>
+
+              {/* Navigation Arrows (Desktop mostly) */}
+              {lightboxIndex > 0 && (
+                <button 
+                  onClick={() => navigateLightbox(-1)} 
+                  className="absolute left-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/5 hover:bg-white/20 hidden md:flex items-center justify-center transition-colors backdrop-blur-md"
+                >
+                  <ChevronLeft className="h-8 w-8 text-white" />
                 </button>
               )}
-              {lightboxIndex !== null && lightboxIndex < flatPhotos.length - 1 && (
-                <button onClick={() => navigateLightbox(1)} className="absolute right-2 top-1/2 -translate-y-1/2 h-10 w-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-                  <ChevronRight className="h-6 w-6 text-white" />
+              {lightboxIndex < flatPhotos.length - 1 && (
+                <button 
+                  onClick={() => navigateLightbox(1)} 
+                  className="absolute right-4 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/5 hover:bg-white/20 hidden md:flex items-center justify-center transition-colors backdrop-blur-md"
+                >
+                  <ChevronRight className="h-8 w-8 text-white" />
                 </button>
               )}
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
+
+            {/* Footer / Info */}
+            <div className="shrink-0 px-5 py-6 bg-gradient-to-t from-black/80 to-transparent flex items-end justify-between gap-4 z-50">
+              <div className="min-w-0 flex-1">
+                {currentPhoto.caption && <p className="text-base font-medium text-white mb-1 line-clamp-2">{currentPhoto.caption}</p>}
+                <p className="text-sm text-white/70">
+                  {currentStageName} · {format(new Date(currentPhoto.createdAt), "dd MMM yyyy", { locale: ptBR })}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-mono text-white/50 tracking-widest bg-white/10 px-3 py-1 rounded-full backdrop-blur-sm">
+                  {(lightboxIndex ?? 0) + 1} / {flatPhotos.length}
+                </p>
+              </div>
+            </div>
+
+            {/* Mobile Swipe Hint */}
+            <div className="absolute bottom-24 left-0 right-0 flex justify-center md:hidden pointer-events-none opacity-50">
+               <span className="text-white text-[10px] uppercase tracking-widest bg-black/40 px-3 py-1 rounded-full backdrop-blur-sm">
+                 Deslize p/ os lados
+               </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Compare dialog */}
       <Dialog open={showCompare} onOpenChange={(o) => { if (!o) { setShowCompare(false); setCompareSelection([null, null]); setCompareMode(false); } }}>
