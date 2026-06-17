@@ -68,21 +68,37 @@ const ClientDocuments = () => {
 
   if (!hasNDA) {
     return (
-      <div className="p-5 md:p-7 flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6">
-        <div className="h-16 w-16 bg-amber-100 dark:bg-amber-950/30 rounded-full flex items-center justify-center">
-          <ShieldAlert className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-amber-600" />
+      <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+        <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
+          <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
+            <div className="min-w-0">
+              <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Documentos</h1>
+              <p className="text-[11px] text-muted-foreground mt-1">Acesso protegido</p>
+            </div>
+          </motion.header>
         </div>
-        <div className="space-y-2 max-w-md">
-          <h2 className="text-xl font-semibold text-foreground">Acesso Restrito</h2>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Para visualizar e baixar documentos técnicos e contratos, é necessário assinar o Termo de Confidencialidade (NDA) da KL Engenharia.
-          </p>
+
+        <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 gap-5 pb-24 md:pb-8">
+          <motion.div {...fadeUp} transition={{ delay: 0.05 }} className="flex-1 flex flex-col items-center justify-center">
+            <div className="flex flex-col items-center justify-center border border-dashed border-amber-500/30 bg-amber-500/5 rounded-[12px] py-16 text-center px-4 w-full max-w-lg mx-auto">
+              <div className="h-16 w-16 bg-amber-500/20 rounded-full flex items-center justify-center mb-4">
+                <ShieldAlert className="h-8 w-8 text-amber-600 dark:text-amber-500" />
+              </div>
+              <p className="text-[15px] font-semibold text-foreground mb-1">
+                Acesso Restrito
+              </p>
+              <p className="text-[13px] text-muted-foreground max-w-[360px] mx-auto leading-relaxed mb-6">
+                Para visualizar e baixar documentos técnicos e contratos, é necessário assinar o Termo de Confidencialidade (NDA) da KL Engenharia.
+              </p>
+              <Button asChild className="h-10 sm:h-8 gap-1.5" variant="default">
+                <Link to="/client/nda">
+                  <FileText className="h-3.5 w-3.5" />
+                  Ver Termo e Assinar
+                </Link>
+              </Button>
+            </div>
+          </motion.div>
         </div>
-        <Button asChild className="gap-2">
-          <Link to="/client/nda">
-            Ver Termo e Assinar
-          </Link>
-        </Button>
       </div>
     );
   }
