@@ -31,6 +31,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon, Check } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
+import { AnimatePresence } from 'framer-motion';
 
 const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
@@ -478,9 +479,11 @@ export default function InternalLayout() {
             </main>
           ) : (
             <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative pb-20 md:pb-0">
-              <PageTransition key={location.pathname}>
-                <Outlet />
-              </PageTransition>
+              <AnimatePresence mode="wait">
+                <PageTransition key={location.pathname}>
+                  <Outlet />
+                </PageTransition>
+              </AnimatePresence>
             </main>
           )}
         </div>

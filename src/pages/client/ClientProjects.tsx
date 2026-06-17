@@ -13,6 +13,7 @@ import { Briefcase, Search, TrendingUp, Clock, Shield, BarChart3, AlertCircle, C
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { LoadingState } from '@/components/loading/LoadingState';
+import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 
 const statusTabs = [
   { key: 'all', label: 'Todas', icon: Briefcase },
@@ -211,8 +212,13 @@ const ClientProjects = () => {
         </motion.div>
       </div>
 
-      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 pb-24 md:pb-8">
-        <motion.div variants={container} initial="initial" animate="animate" className="space-y-5">
+      <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
+        <PullToRefresh onRefresh={async () => {
+          // Simulate fetching fresh data
+          await new Promise(r => setTimeout(r, 1000));
+        }}>
+          <div className="flex flex-col px-5 md:px-7 py-5 pb-24 md:pb-8">
+            <motion.div variants={container} initial="initial" animate="animate" className="space-y-5">
         {/* ═══ KPI STRIP — denso, sem cards aninhados ═══ */}
         <motion.div
           variants={fadeUp}
@@ -376,7 +382,8 @@ const ClientProjects = () => {
             </div>
           )}
         </motion.div>
-        </motion.div>
+          </div>
+        </PullToRefresh>
       </div>
     </div>
   );

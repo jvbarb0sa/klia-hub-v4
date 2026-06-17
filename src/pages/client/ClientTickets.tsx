@@ -24,6 +24,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { PullToRefresh } from '@/components/ui/pull-to-refresh';
 
 type TicketType = 'duvida' | 'solicitacao' | 'documento' | 'ajuste' | 'acesso_local' | 'outro';
 type TicketUrgency = 'normal' | 'alta';
@@ -200,8 +201,12 @@ const ClientTickets = () => {
         </motion.div>
       </div>
 
-      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 pb-24 md:pb-8">
-        {tickets.length === 0 ? (
+      <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
+        <PullToRefresh onRefresh={async () => {
+          await loadTickets();
+        }}>
+          <div className="flex flex-col px-5 md:px-7 py-5 pb-24 md:pb-8">
+            {tickets.length === 0 ? (
         <motion.div {...fadeUp} transition={{ delay: 0.05 }}>
           <div className="rounded-[6px] border border-dashed border-border bg-card py-14 px-6 flex flex-col items-center text-center">
             <Inbox className="h-5 w-5 text-muted-foreground/40 mb-3" />
@@ -251,6 +256,8 @@ const ClientTickets = () => {
             </Tabs>
           </motion.div>
         )}
+          </div>
+        </PullToRefresh>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>

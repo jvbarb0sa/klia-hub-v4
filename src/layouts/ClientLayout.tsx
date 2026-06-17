@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/sidebar';
 import { CalendarDays, FileText, Settings, Home, LayoutGrid, LogOut, Users, ShieldCheck, LifeBuoy, ClipboardList, Monitor, Sun, Moon, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { AnimatePresence } from 'framer-motion';
 
 type BadgeKey = 'approvals';
 type ClientNavItem = {
@@ -414,9 +415,11 @@ export default function ClientLayout() {
           </header>
 
           <main className="min-w-0 max-w-full flex-1 overflow-auto pb-[calc(60px+env(safe-area-inset-bottom)+1.5rem)] md:pb-0">
-            <PageTransition key={location.pathname}>
-              <Outlet />
-            </PageTransition>
+            <AnimatePresence mode="wait">
+              <PageTransition key={location.pathname}>
+                <Outlet />
+              </PageTransition>
+            </AnimatePresence>
           </main>
         </div>
       </div>

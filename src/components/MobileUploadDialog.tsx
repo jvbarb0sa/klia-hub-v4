@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react"
 import { Smartphone, CheckCircle2, QrCode } from "lucide-react"
 import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger 
-} from "@/components/ui/dialog"
+  ResponsiveModal, 
+  ResponsiveModalContent, 
+  ResponsiveModalDescription, 
+  ResponsiveModalHeader, 
+  ResponsiveModalTitle, 
+  ResponsiveModalTrigger 
+} from "@/components/ui/responsive-modal"
 import { Button } from "@/components/ui/button"
 import { QRCodeBlock } from "@/components/ui/qr-code"
 
@@ -57,25 +57,25 @@ export function MobileUploadDialog({
   }, [open, onUploadSuccess])
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
+    <ResponsiveModal open={open} onOpenChange={setOpen}>
+      <ResponsiveModalTrigger asChild>
         {trigger || (
           <Button variant="outline" className="gap-2">
             <Smartphone className="w-4 h-4" />
             <span>Upload via Celular</span>
           </Button>
         )}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl shadow-2xl">
-        <DialogHeader className="pt-6 px-6 pb-2">
-          <DialogTitle className="flex items-center gap-2 text-foreground">
+      </ResponsiveModalTrigger>
+      <ResponsiveModalContent className="sm:max-w-[380px] p-0 overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl shadow-2xl">
+        <ResponsiveModalHeader className="pt-6 px-6 pb-2">
+          <ResponsiveModalTitle className="flex items-center gap-2 text-foreground">
             <QrCode className="w-4 h-4 text-primary" />
             <span className="text-[15px] font-medium">{title}</span>
-          </DialogTitle>
-          <DialogDescription className="text-[13px] mt-1.5">
+          </ResponsiveModalTitle>
+          <ResponsiveModalDescription className="text-[13px] mt-1.5">
             {description}
-          </DialogDescription>
-        </DialogHeader>
+          </ResponsiveModalDescription>
+        </ResponsiveModalHeader>
 
         <div className="flex flex-col items-center pb-8 pt-4 px-6 bg-muted/20">
           {receivedFile ? (
@@ -116,7 +116,7 @@ export function MobileUploadDialog({
             </div>
           )}
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
   )
 }

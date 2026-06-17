@@ -1,12 +1,12 @@
 import React, { useRef } from "react"
 import { Printer, QrCode } from "lucide-react"
 import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
-  DialogTitle, 
-  DialogTrigger 
-} from "@/components/ui/dialog"
+  ResponsiveModal, 
+  ResponsiveModalContent, 
+  ResponsiveModalHeader, 
+  ResponsiveModalTitle, 
+  ResponsiveModalTrigger 
+} from "@/components/ui/responsive-modal"
 import { Button } from "@/components/ui/button"
 import { QRCodeBlock } from "@/components/ui/qr-code"
 
@@ -64,21 +64,21 @@ export function PrintTagDialog({
   }
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
+    <ResponsiveModal>
+      <ResponsiveModalTrigger asChild>
         {trigger || (
           <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
             <QrCode className="h-4 w-4" />
           </Button>
         )}
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-[380px] p-0 overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl shadow-2xl">
-        <DialogHeader className="pt-6 px-6 pb-2">
-          <DialogTitle className="flex items-center gap-2 text-foreground">
+      </ResponsiveModalTrigger>
+      <ResponsiveModalContent className="sm:max-w-[380px] p-0 overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl shadow-2xl">
+        <ResponsiveModalHeader className="pt-6 px-6 pb-2">
+          <ResponsiveModalTitle className="flex items-center gap-2 text-foreground">
             <QrCode className="w-4 h-4 text-primary" />
             <span className="text-[15px] font-medium">Etiqueta de Material</span>
-          </DialogTitle>
-        </DialogHeader>
+          </ResponsiveModalTitle>
+        </ResponsiveModalHeader>
 
         <div className="flex flex-col items-center pb-8 pt-4 px-6 bg-muted/20">
           <div className="relative w-full max-w-[280px] bg-card border border-border/60 rounded-[24px] p-6 flex flex-col items-center overflow-hidden">
@@ -109,7 +109,7 @@ export function PrintTagDialog({
             </Button>
           </div>
         </div>
-      </DialogContent>
-    </Dialog>
+      </ResponsiveModalContent>
+    </ResponsiveModal>
   )
 }
