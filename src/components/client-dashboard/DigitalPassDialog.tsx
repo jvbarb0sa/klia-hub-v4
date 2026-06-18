@@ -31,9 +31,19 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
     if (!isTorn) {
       haptics.trigger('heavy');
       setIsTorn(true);
-      setTimeout(() => haptics.trigger('success'), 400);
+      setTimeout(() => haptics.trigger('success'), 600);
     }
   };
+
+  React.useEffect(() => {
+    // Simular validação automática do QR Code (só para testes de interface)
+    if (!isTorn) {
+      const timer = setTimeout(() => {
+        handleTear();
+      }, 5000); // 5 segundos para rasgar automaticamente
+      return () => clearTimeout(timer);
+    }
+  }, [isTorn]);
 
   return (
     <ResponsiveModal>
@@ -77,8 +87,8 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
             
             {/* Top Piece */}
             <motion.div 
-              animate={isTorn ? { y: -20, opacity: 0, rotate: 2 } : { y: 0, opacity: 1, rotate: 0 }}
-              transition={{ duration: 1.2, ease: [0.25, 1, 0.5, 1] }}
+              animate={isTorn ? { y: -5, opacity: 0, rotate: 1 } : { y: 0, opacity: 1, rotate: 0 }}
+              transition={{ duration: 1.5, ease: [0.3, 0, 0.2, 1] }}
               className="relative shadow-2xl rounded-t-[20px] flex flex-col overflow-hidden isolate"
             >
               {/* Top Section */}
@@ -108,8 +118,8 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
 
             {/* Bottom Piece */}
             <motion.div 
-              animate={isTorn ? { y: 250, rotate: -6, opacity: 0 } : { y: 0, rotate: 0, opacity: 1 }}
-              transition={{ duration: 1.4, ease: [0.4, 0, 0.2, 1] }}
+              animate={isTorn ? { y: 400, rotate: -12, opacity: 0 } : { y: 0, rotate: 0, opacity: 1 }}
+              transition={{ duration: 2.2, ease: [0.4, 0, 0.2, 1] }}
               className="relative shadow-2xl rounded-b-[20px] flex flex-col overflow-hidden isolate"
             >
               {/* Middle Cutout Section (Bottom Half) */}
@@ -140,14 +150,11 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
                 </div>
 
                 {/* Tear Instruction */}
-                <button 
-                  onClick={handleTear}
-                  className="mt-6 w-[calc(100%+48px)] -mx-6 -mb-6 border-t border-black/5 dark:border-white/5 p-5 flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/5 rounded-b-[20px] transition-colors cursor-pointer group/btn"
-                >
-                  <span className="text-[10px] uppercase tracking-widest font-bold text-primary/80 group-hover/btn:text-primary transition-colors flex items-center gap-2">
-                    <Scissors className="w-3.5 h-3.5" /> Clique para rasgar e validar
+                <div className="mt-6 w-[calc(100%+48px)] -mx-6 -mb-6 border-t border-black/5 dark:border-white/5 p-5 flex items-center justify-center bg-black/[0.02] dark:bg-white/[0.02] rounded-b-[20px]">
+                  <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground/60 flex items-center gap-2">
+                    Aguardando leitura...
                   </span>
-                </button>
+                </div>
               </div>
             </motion.div>
           </div>

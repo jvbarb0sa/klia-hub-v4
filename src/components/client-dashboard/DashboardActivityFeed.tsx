@@ -40,9 +40,9 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
       <h2 className="text-[15px] font-semibold text-foreground pl-0.5">
         Atividade recente
       </h2>
-      <div className="bg-card border border-border overflow-hidden w-full rounded-[6px]">
-        <div className="flex items-center justify-between border-b border-border/60 px-5 py-3">
-          <p className="text-[13px] font-semibold text-foreground">Feed</p>
+      <div className="bg-card border border-border/60 overflow-hidden w-full rounded-[6px]">
+        <div className="flex items-center justify-between px-5 pt-4 pb-2">
+          <p className="text-[14px] font-semibold text-foreground md:text-[15px]">Feed</p>
           <Link
             to="/client/timeline"
             className="group flex items-center gap-1 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"
@@ -58,7 +58,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
             <p className="text-[11px] text-muted-foreground/70 mt-1">Tudo conforme o planejado</p>
           </div>
         ) : (
-          <ul>
+          <ul className="flex flex-col gap-1 p-2">
             {items.map((item, i) => {
               const cfg = typeConfig[item.type] || { Icon: Activity, iconClass: 'text-muted-foreground', label: '' };
               return (
@@ -68,7 +68,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
                   initial="hidden"
                   animate="visible"
                   variants={itemVariants}
-                  className="flex items-start gap-3 px-5 py-3 border-b border-border/40 last:border-b-0 hover:bg-accent/40 transition-colors duration-150 cursor-pointer"
+                  className="group/item flex items-start gap-3 px-3 py-2.5 rounded-[6px] hover:bg-accent/50 transition-colors duration-200 cursor-pointer"
                 >
                   <cfg.Icon className={`h-4 w-4 shrink-0 mt-[2px] ${cfg.iconClass}`} strokeWidth={1.8} />
                   <div className="flex-1 min-w-0">

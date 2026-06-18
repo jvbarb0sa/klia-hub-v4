@@ -40,16 +40,16 @@ function MiniGanttImpl({ items }: { items: GanttItem[] }) {
           const isRisk = item.status === 'risk';
 
           const trackColor = isOverdue
-            ? 'bg-destructive/15 border-destructive/25'
+            ? 'bg-[hsl(var(--status-risk))]/15'
             : isRisk
-            ? 'bg-destructive/10 border-destructive/20'
-            : 'bg-primary/10 border-primary/15';
+            ? 'bg-[hsl(var(--status-warning))]/15'
+            : 'bg-primary/15';
 
           const fillColor = isOverdue
-            ? 'bg-destructive/70'
+            ? 'bg-[hsl(var(--status-risk))]'
             : isRisk
-            ? 'bg-destructive/55'
-            : 'bg-primary/60';
+            ? 'bg-[hsl(var(--status-warning))]'
+            : 'bg-primary';
 
           return (
             <Link
@@ -83,14 +83,14 @@ function MiniGanttImpl({ items }: { items: GanttItem[] }) {
                 />
                 {/* Bar track */}
                 <div
-                  className={cn('absolute top-1/2 -translate-y-1/2 h-3 md:h-2.5 rounded-sm border', trackColor)}
+                  className={cn('absolute top-1/2 -translate-y-1/2 h-3 md:h-2.5 rounded-full', trackColor)}
                   style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                 >
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <div className="absolute inset-0">
                         <div
-                          className={cn('h-full rounded-sm', fillColor)}
+                          className={cn('h-full rounded-full', fillColor)}
                           style={{ width: `${item.progress}%` }}
                         />
                       </div>

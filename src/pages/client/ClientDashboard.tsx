@@ -6,10 +6,8 @@ import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/che
 import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { DashboardProjectSpotlight } from '@/components/client-dashboard/DashboardProjectSpotlight';
-import { DashboardHeroCard } from '@/components/client-dashboard/DashboardHeroCard';
 import { DashboardActivityFeed } from '@/components/client-dashboard/DashboardActivityFeed';
 import { DashboardResponsibleCard } from '@/components/client-dashboard/DashboardResponsibleCard';
-import { DashboardNextAction } from '@/components/client-dashboard/DashboardNextAction';
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { DigitalPassDialog } from '@/components/client-dashboard/DigitalPassDialog';
 import { LoadingState } from '@/components/loading/LoadingState';
@@ -198,17 +196,13 @@ const ClientDashboard = () => {
       <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 gap-7 md:gap-5 pb-24 md:pb-8">
         {spotlightProject ? (
           <motion.div {...pageMotion} className="w-full space-y-5">
-            <DashboardNextAction />
-            <DashboardHeroCard project={spotlightProject} />
-            <div className="hidden md:block">
-              <DashboardProjectSpotlight
-                project={spotlightProject}
-                otherProjects={otherProjects}
-                now={now}
-                pendingApprovals={totalPendingApprovals}
-                approvalsHref={approvalsHref}
-              />
-            </div>
+            <DashboardProjectSpotlight
+              project={spotlightProject}
+              otherProjects={otherProjects}
+              now={now}
+              pendingApprovals={totalPendingApprovals}
+              approvalsHref={approvalsHref}
+            />
           </motion.div>
         ) : (
           <motion.section {...pageMotion} className="w-full space-y-2">

@@ -60,31 +60,31 @@ function KpiChip({
     : 'text-foreground';
 
   return (
-    <div className="flex items-center justify-between gap-3 px-4 py-3 min-w-0">
-      <div className="min-w-0">
-        <p className="text-[11px] font-medium text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">
+    <div className="flex flex-col justify-between gap-2 px-4 md:px-5 py-4 bg-card border border-border/50 rounded-[12px] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.02)] min-w-0 transition-all hover:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.06)] hover:-translate-y-0.5">
+      <div className="flex items-center justify-between min-w-0 w-full gap-2">
+        <p className="text-[12px] font-medium text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">
           {label}
         </p>
-        <div className="flex items-baseline gap-1.5 mt-1 overflow-hidden">
-          <p className={`text-[18px] font-semibold leading-none shrink-0 ${toneText}`}>
-            {displayValue}<span className="text-[12px] font-medium text-muted-foreground ml-0.5">{suffix || ''}</span>
-          </p>
-          {subValue && (
-            <span className="text-[10px] text-muted-foreground/60 truncate font-medium">
-              {subValue}
-            </span>
-          )}
-        </div>
+        {sparkData && sparkData.length >= 2 && (
+          <Sparkline
+            data={sparkData}
+            width={40}
+            height={14}
+            color={sparkColor || 'hsl(var(--muted-foreground))'}
+            className="shrink-0 opacity-60"
+          />
+        )}
       </div>
-      {sparkData && sparkData.length >= 2 && (
-        <Sparkline
-          data={sparkData}
-          width={44}
-          height={16}
-          color={sparkColor || 'hsl(var(--muted-foreground))'}
-          className="shrink-0 opacity-70"
-        />
-      )}
+      <div className="flex items-baseline gap-1.5 overflow-hidden mt-1">
+        <p className={`text-[24px] tracking-tight font-semibold leading-none shrink-0 ${toneText}`}>
+          {displayValue}<span className="text-[13px] font-medium text-muted-foreground/80 ml-0.5">{suffix || ''}</span>
+        </p>
+        {subValue && (
+          <span className="text-[11px] text-muted-foreground/60 truncate font-medium">
+            {subValue}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -228,7 +228,7 @@ const ClientProjects = () => {
         {/* ═══ KPI STRIP — denso, sem cards aninhados ═══ */}
         <motion.div
           variants={fadeUp}
-          className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-border border border-border rounded-[6px] bg-card overflow-hidden"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4"
         >
           <KpiChip
             label="Ativas"

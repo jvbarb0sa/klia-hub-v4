@@ -35,9 +35,7 @@ const QRCodeBlock = React.forwardRef<HTMLDivElement, QRCodeProps>(
         {...props}
       >
         <div className="bg-white p-4 rounded-2xl border border-border/40 flex items-center justify-center relative overflow-hidden group">
-          {/* subtle glow effect behind */}
-          <div className="absolute inset-0 bg-primary/5 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full scale-150" />
-          
+
           <div className="relative z-10 bg-white p-2 rounded-xl">
             <QRCode
               value={value}

@@ -161,42 +161,44 @@ const ClientProjectDetail = () => {
               onGenerateReport={handleGenerateReport}
             />
 
-            <TabsList className="w-full h-11 p-1 gap-1 bg-secondary/40 border border-border/50 rounded-[10px] overflow-x-auto no-scrollbar flex-nowrap justify-start shadow-sm">
-              {tabConfig.map(tab => {
-                const isActive = activeTab === tab.value;
-                return (
-                  <TabsTrigger
-                    key={tab.value}
-                    value={tab.value}
-                    className={cn(
-                      'flex items-center gap-2 h-9 px-3.5 transition-all duration-200 rounded-md whitespace-nowrap min-w-fit border border-transparent outline-none focus-visible:ring-1 focus-visible:ring-primary/20',
-                      isActive 
-                        ? 'bg-background text-foreground shadow-[0_1px_3px_rgba(0,0,0,0.08)] border-border/40' 
-                        : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
-                    )}
-                  >
-                    <tab.icon className={cn(
-                      "h-4 w-4 shrink-0 transition-colors",
-                      isActive ? "text-primary" : "text-muted-foreground/60"
-                    )} />
-                    <span className={cn(
-                      "text-[13px] font-medium tracking-tight",
-                      isActive ? "text-foreground" : "text-muted-foreground"
-                    )}>{tab.label}</span>
-                    {(tab.count !== undefined || tab.badge !== undefined) && (
-                      <span className={cn(
-                        'text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full font-bold px-1.5 transition-colors ml-0.5',
+            <div className="relative w-full overflow-hidden border-b border-border/40 pb-px -mb-px">
+              <TabsList className="w-full justify-start h-auto p-0 bg-transparent border-none rounded-none overflow-x-auto hide-scrollbar flex-nowrap gap-6">
+                {tabConfig.map(tab => {
+                  const isActive = activeTab === tab.value;
+                  return (
+                    <TabsTrigger
+                      key={tab.value}
+                      value={tab.value}
+                      className={cn(
+                        'relative flex items-center gap-2 h-10 px-1 py-2 transition-all duration-200 whitespace-nowrap min-w-fit outline-none bg-transparent rounded-none border-b-2',
                         isActive 
-                          ? 'bg-primary/10 text-primary' 
-                          : 'bg-muted/50 text-muted-foreground/70'
-                      )}>
-                        {tab.count ?? tab.badge}
-                      </span>
-                    )}
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
+                          ? 'border-primary text-foreground shadow-none' 
+                          : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border/60'
+                      )}
+                    >
+                      <tab.icon className={cn(
+                        "h-4 w-4 shrink-0 transition-colors",
+                        isActive ? "text-primary" : "text-muted-foreground/60"
+                      )} />
+                      <span className={cn(
+                        "text-[13px] font-semibold tracking-tight",
+                        isActive ? "text-foreground" : "text-muted-foreground"
+                      )}>{tab.label}</span>
+                      {(tab.count !== undefined || tab.badge !== undefined) && (
+                        <span className={cn(
+                          'text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full font-bold px-1.5 transition-colors ml-0.5',
+                          isActive 
+                            ? 'bg-primary/15 text-primary' 
+                            : 'bg-muted text-muted-foreground'
+                        )}>
+                          {tab.count ?? tab.badge}
+                        </span>
+                      )}
+                    </TabsTrigger>
+                  );
+                })}
+              </TabsList>
+            </div>
           </motion.div>
 
           {/* Tab Content Area */}
@@ -204,12 +206,13 @@ const ClientProjectDetail = () => {
             <TabsContent value="updates" className="mt-0">
               <motion.div className="space-y-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
                 {/* Quick Comment box at top for faster access */}
-                <div className="panel p-4 md:p-6 border-primary/20 bg-primary/5">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-full bg-primary/10 flex items-center justify-center">
-                      <MessageSquare className="h-3.5 w-3.5 text-primary" />
+                {/* Quick Comment box at top for faster access */}
+                <div className="rounded-[12px] p-5 border border-border bg-card shadow-sm mb-6">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                      <MessageSquare className="h-4 w-4 text-primary" />
                     </div>
-                    <h3 className="text-sm font-semibold text-foreground">Dúvida ou feedback rápido?</h3>
+                    <h3 className="text-[14px] font-semibold text-foreground tracking-tight">Dúvida ou feedback rápido?</h3>
                   </div>
                   <MentionTextarea
                     value={comment}
@@ -217,10 +220,10 @@ const ClientProjectDetail = () => {
                     members={getTeamMembers()}
                     placeholder="Escreva sua mensagem aqui. Use @ para marcar alguém da equipe..."
                     rows={2}
-                    className="mb-3 bg-background/50 border-primary/10 focus-visible:ring-primary/20"
+                    className="mb-4 resize-none bg-background border-border focus-visible:ring-primary/20 text-[13px]"
                   />
                   <div className="flex justify-end">
-                    <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment} className="px-6">
+                    <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment} className="h-9 px-5 text-[12px] font-semibold rounded-[6px]">
                       Enviar Mensagem
                     </Button>
                   </div>

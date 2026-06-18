@@ -2,6 +2,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthProvider';
 import { Button } from '@/components/ui/button';
 import { ShieldAlert } from 'lucide-react';
+import { KliaLoader } from '@/components/loading/KliaLoader';
 
 interface ProtectedRouteProps {
   expectedPortal: 'client' | 'internal';
@@ -14,14 +15,7 @@ export default function ProtectedRoute({ expectedPortal, children }: ProtectedRo
 
   // Show loading while auth state is being resolved
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-muted-foreground">Verificando autenticação...</p>
-        </div>
-      </div>
-    );
+    return <KliaLoader fullScreen text="Verificando autenticação..." />;
   }
 
   if (!user) {
