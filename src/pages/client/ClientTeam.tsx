@@ -6,6 +6,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { StatusBadge } from '@/components/StatusBadge';
 import { LoadingState } from '@/components/loading/LoadingState';
 import { Input } from '@/components/ui/input';
+import { EmptyState } from '@/components/EmptyState';
 import { cn } from '@/lib/utils';
 import { useState, useMemo, useEffect } from 'react';
 import { Briefcase, Mail, Search } from 'lucide-react';
@@ -127,33 +128,21 @@ const ClientTeam = () => {
 
         {clientTeam.length === 0 && (
           <motion.div variants={fadeUp}>
-            <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 text-center px-4">
-              <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
-                <Briefcase className="h-8 w-8 text-muted-foreground/60" />
-              </div>
-              <p className="text-[15px] font-semibold text-foreground mb-1">
-                Nenhum profissional atribuído
-              </p>
-              <p className="text-[13px] text-muted-foreground max-w-[360px] mx-auto leading-relaxed">
-                A equipe técnica do seu projeto aparecerá aqui assim que os profissionais forem alocados.
-              </p>
-            </div>
+            <EmptyState 
+              icon={Briefcase}
+              title="Nenhum profissional atribuído"
+              description="A equipe técnica do seu projeto aparecerá aqui assim que os profissionais forem alocados."
+            />
           </motion.div>
         )}
 
         {activeMembers.length === 0 && otherMembers.length === 0 && clientTeam.length > 0 && (
           <motion.div variants={fadeUp}>
-            <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 text-center px-4">
-              <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
-                <Search className="h-8 w-8 text-muted-foreground/60" />
-              </div>
-              <p className="text-[15px] font-semibold text-foreground mb-1">
-                Nenhum resultado encontrado
-              </p>
-              <p className="text-[13px] text-muted-foreground max-w-[360px] mx-auto leading-relaxed">
-                Não encontramos nenhum profissional correspondente à sua busca.
-              </p>
-            </div>
+            <EmptyState 
+              icon={Search}
+              title="Nenhum resultado encontrado"
+              description="Não encontramos nenhum profissional correspondente à sua busca."
+            />
           </motion.div>
         )}
         </motion.div>
@@ -174,25 +163,29 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
   const activeProject = activeStage ? projects.find((p: any) => p.id === activeStage.projectId) : null;
 
   return (
-    <div className="bg-card border border-border hover:border-border/80 hover:bg-accent/30 transition-colors group relative flex flex-col rounded-[6px] p-4">
-      <div className="flex items-start gap-3 mb-3">
+    <div className="bg-card/50 backdrop-blur-sm border border-border/60 hover:border-border hover:bg-card/80 transition-all duration-300 group relative flex flex-col rounded-[16px] p-5 overflow-hidden shadow-sm hover:shadow-md">
+      {/* Spotlight Glow Effect on Hover */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+
+      <div className="flex items-start gap-4 mb-4 relative z-10">
         <div className="relative shrink-0">
           <div className={cn(
-            "flex items-center justify-center w-10 h-10 rounded-[6px] text-[12px] font-semibold",
-            isActive ? "bg-status-success/10 text-status-success" : "bg-muted text-foreground"
+            "flex items-center justify-center w-12 h-12 rounded-full text-[14px] font-semibold tracking-tight transition-transform duration-300 group-hover:scale-105 border",
+            isActive ? "bg-status-success/10 text-status-success border-status-success/20" : "bg-muted text-foreground border-border/50"
           )}>
             {member.name.split(' ').map((n: string) => n[0]).join('').slice(0, 2)}
           </div>
           {isOnline && (
-            <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-status-success border-2 border-card" />
+            <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-status-success border-[2.5px] border-card shadow-sm" />
           )}
         </div>
 
-        <div className="flex-1 min-w-0">
-          <p className="truncate text-foreground text-[13px] font-semibold">{member.name}</p>
-          <p className="truncate text-muted-foreground text-[12px]">{member.role}</p>
+        <div className="flex-1 min-w-0 pt-0.5">
+          <p className="truncate text-foreground text-[14px] font-semibold tracking-tight">{member.name}</p>
+          <p className="truncate text-muted-foreground text-[12px] mt-0.5">{member.role}</p>
           {isActive && activeStage && activeProject && (
-            <p className="truncate text-status-success text-[11px] mt-0.5">
+            <p className="truncate text-status-success text-[11px] font-medium mt-1.5 flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-status-success/60" />
               {activeProject.name} · {activeStage.name}
             </p>
           )}
@@ -200,25 +193,27 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
       </div>
 
       {memberStages.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 mb-3">
+        <div className="flex flex-wrap items-center gap-1.5 mb-4 relative z-10">
           {memberStages.slice(0, 3).map(stage => (
-            <StatusBadge key={stage.id} status={stage.status} className="text-[10px]" />
+            <StatusBadge key={stage.id} status={stage.status} className="text-[10px] rounded-[6px] px-2 py-0.5 bg-background/50 backdrop-blur-md" />
           ))}
           {memberStages.length > 3 && (
-            <span className="text-muted-foreground text-[11px] tabular-nums">
+            <span className="text-muted-foreground text-[11px] font-medium tabular-nums ml-1">
               +{memberStages.length - 3}
             </span>
           )}
         </div>
       )}
 
-      <a
-        href={`mailto:${member.email}`}
-        className="mt-auto pt-3 border-t border-border flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-      >
-        <Mail className="h-3.5 w-3.5 shrink-0" />
-        <span className="truncate text-[12px]">{member.email}</span>
-      </a>
+      <div className="mt-auto pt-4 border-t border-border/50 relative z-10 flex gap-2">
+        <a
+          href={`mailto:${member.email}`}
+          className="flex-1 flex items-center justify-center gap-2 bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-200 h-9 rounded-[10px]"
+        >
+          <Mail className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate text-[12px] font-medium">E-mail</span>
+        </a>
+      </div>
     </div>
   );
 }

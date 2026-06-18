@@ -17,43 +17,7 @@ interface DashboardProjectSpotlightProps {
   approvalsHref?: string;
 }
 
-/* ── Progress Ring (Apple Activity-style) ── */
-function ProgressRing({ progress, size = 44 }: { progress: number; size?: number }) {
-  const stroke = 4;
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (Math.min(100, Math.max(0, progress)) / 100) * circumference;
-  return (
-    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90 drop-shadow-sm">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="var(--border)"
-          strokeWidth={stroke}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="var(--primary)"
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          style={{ transition: 'stroke-dashoffset 700ms cubic-bezier(0.4, 0, 0.2, 1)' }}
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-foreground tabular-nums text-[12px] font-semibold">
-        {progress}
-      </span>
-    </div>
-  );
-}
-
+/* ── Progress Component removido em favor de barra horizontal no SpotlightCard ── */
 /* ── Insight line ── */
 function InsightLine({ stages, progress, project }: { stages: Stage[]; progress: number; project: Project }) {
   const insight = getOperationalInsight(stages, progress, project);
@@ -162,73 +126,94 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
   });
 
   return (
-    <div className="bg-card w-full rounded-2xl border border-border/60 shadow-sm transition-all duration-300 hover:shadow-md overflow-hidden relative">
-      {/* Decoração sutil de fundo (Glassmorphism concept) */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10 translate-x-1/3 -translate-y-1/3 pointer-events-none" />
+    <div className="group relative bg-card border border-border/60 rounded-[20px] p-6 md:p-8 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+      {/* Subtle Glow */}
+      <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-primary/5 blur-3xl transition-transform duration-500 group-hover:scale-110 pointer-events-none" />
 
-      <div className="p-6 md:p-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex-1 min-w-0 space-y-4">
-            <div>
-              <Link to={`/client/projects/${project.id}`} className="group inline-flex items-center gap-1.5 hover:opacity-80 transition-opacity">
-                <h3 className="truncate text-2xl md:text-[28px] font-bold tracking-tight text-foreground">
-                  {project.name}
-                </h3>
-                <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1" />
-              </Link>
-              
-              {currentStage && (
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                  <span className="text-[14px] font-medium text-muted-foreground">Etapa atual: <span className="text-foreground">{currentStage.name}</span></span>
-                </div>
-              )}
-            </div>
+      <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-8">
+        
+        {/* Left: Info */}
+        <div className="flex-1 space-y-6">
+          <div>
+            <Link to={`/client/projects/${project.id}`} className="inline-flex items-center gap-2 hover:opacity-80 transition-opacity">
+              <h3 className="text-[24px] md:text-[32px] font-bold tracking-tight text-foreground leading-none">
+                {project.name}
+              </h3>
+              <ChevronRight className="h-6 w-6 text-muted-foreground" />
+            </Link>
             
-            <InsightLine stages={stages} progress={progress} project={project} />
-          </div>
-
-          <div className="flex items-center gap-6 md:gap-8 shrink-0">
-            <div className="flex flex-col items-center gap-1.5">
-              <ProgressRing progress={progress} size={72} />
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-                Progresso
-              </span>
-            </div>
-            
-            <div className="w-px h-12 bg-border/60 hidden md:block" />
-            
-            <div className="flex flex-col justify-center">
-              <div className="flex items-center gap-1.5">
-                {daysLeft < 0 ? (
-                  <AlertTriangle className="h-4 w-4 text-destructive" />
-                ) : (
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                )}
-                <span
-                  className={`text-xl font-bold tracking-tight ${
-                    daysLeft < 0
-                      ? 'text-destructive'
-                      : daysLeft < 30
-                        ? 'text-[hsl(var(--status-warning))]'
-                        : 'text-foreground'
-                  }`}
-                >
-                  {daysLeft < 0 ? Math.abs(daysLeft) : daysLeft}
+            {currentStage && (
+              <div className="mt-4 flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+                </span>
+                <span className="text-[14px] md:text-[15px] font-medium text-muted-foreground">
+                  Etapa atual: <span className="text-foreground">{currentStage.name}</span>
                 </span>
               </div>
-              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mt-1">
-                {daysLeft < 0 ? 'Dias atrasado' : 'Dias restantes'}
-              </span>
+            )}
+            
+            <div className="mt-3">
+              <InsightLine stages={stages} progress={progress} project={project} />
+            </div>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="max-w-md pt-2">
+            <div className="flex items-center justify-between text-[13px] mb-2.5">
+              <span className="font-semibold text-foreground">Progresso da Obra</span>
+              <span className="font-bold text-primary tabular-nums">{progress}%</span>
+            </div>
+            <div className="h-2 w-full bg-secondary overflow-hidden rounded-full">
+              <motion.div 
+                initial={{ width: 0 }}
+                animate={{ width: `${progress}%` }}
+                transition={{ duration: 1, ease: "easeOut" }}
+                className="h-full bg-primary rounded-full relative overflow-hidden"
+              >
+                <div 
+                  className="absolute inset-0 w-[200%] h-full opacity-30" 
+                  style={{ 
+                    backgroundImage: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
+                    animation: 'shimmer 2s infinite linear' 
+                  }} 
+                />
+              </motion.div>
+            </div>
+            <style>{`
+              @keyframes shimmer {
+                0% { transform: translateX(-100%); }
+                100% { transform: translateX(50%); }
+              }
+            `}</style>
+          </div>
+        </div>
+
+        {/* Right: Metrics */}
+        <div className="flex flex-row md:flex-col items-center md:items-end gap-4 shrink-0">
+          <div className={`flex items-center gap-4 px-5 py-4 rounded-2xl border ${
+            daysLeft < 0 ? 'bg-destructive/5 border-destructive/20 text-destructive' : 
+            daysLeft < 30 ? 'bg-amber-500/5 border-amber-500/20 text-amber-600 dark:text-amber-500' : 
+            'bg-secondary/50 border-border/60 text-foreground'
+          }`}>
+            <div className={`p-2.5 rounded-full ${daysLeft < 0 ? 'bg-destructive/10' : daysLeft < 30 ? 'bg-amber-500/10' : 'bg-background shadow-sm'}`}>
+              <Clock className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-[24px] font-bold leading-none tracking-tight tabular-nums">
+                {daysLeft < 0 ? Math.abs(daysLeft) : daysLeft}
+              </div>
+              <div className="text-[11px] font-bold uppercase tracking-wider opacity-80 mt-1">
+                {daysLeft < 0 ? 'Dias Atrasado' : 'Dias Restantes'}
+              </div>
             </div>
           </div>
         </div>
 
-        <SpotlightNextAction approvals={approvals} project={project} />
       </div>
+
+      <SpotlightNextAction approvals={approvals} project={project} />
     </div>
   );
 }
