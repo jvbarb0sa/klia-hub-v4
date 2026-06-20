@@ -60,7 +60,7 @@ const ClientTeam = () => {
   if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
-    <div className="min-h-full w-full flex flex-col bg-background">
+    <div className="flex-1 h-full w-full flex flex-col bg-background">
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.div {...fadeUp} className="flex items-end justify-between">
           <div>

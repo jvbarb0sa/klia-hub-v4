@@ -144,12 +144,9 @@ const InternalTeam = () => {
     <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
-        <div className="flex items-start justify-between gap-6 flex-wrap">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 flex-wrap">
           <div>
-            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
-              Colaboradores
-            </p>
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
+            <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
               Equipe
             </h1>
             <p className="text-[12px] text-muted-foreground mt-0.5">

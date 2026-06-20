@@ -277,7 +277,7 @@ export default function ClientWeeklySummary() {
   const unifiedTimeline = [...timelineEvents, ...currentEvents, ...futureEvents];
 
   return (
-    <div className="min-h-full w-full flex flex-col bg-background">
+    <div className="flex-1 h-full w-full flex flex-col bg-background">
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.header {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between gap-4 flex-wrap">
           <div className="space-y-1">
@@ -357,7 +357,7 @@ export default function ClientWeeklySummary() {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50/50 dark:bg-background/90">
-        <div className="max-w-[1200px] mx-auto px-5 md:px-7 py-8 md:py-10 pb-24">
+        <div className="w-full px-5 md:px-7 py-8 md:py-10 pb-24">
           {!hasData && (
             <motion.div {...fadeUp} className="flex flex-col items-center justify-center border border-dashed border-border bg-card/50 rounded-[6px] py-20 md:py-32 px-6 text-center shadow-sm">
               <div className="h-20 w-20 bg-muted/40 rounded-full flex items-center justify-center mb-6">
