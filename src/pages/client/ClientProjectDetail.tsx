@@ -161,8 +161,8 @@ const ClientProjectDetail = () => {
               onGenerateReport={handleGenerateReport}
             />
 
-            <div className="relative w-full overflow-hidden border-b border-border/40 pb-px -mb-px">
-              <TabsList className="w-full justify-start h-auto p-0 bg-transparent border-none rounded-none overflow-x-auto hide-scrollbar flex-nowrap gap-6">
+            <div className="relative w-full overflow-hidden pb-4">
+              <TabsList className="inline-flex h-11 items-center justify-start rounded-full bg-muted/50 p-1 text-muted-foreground overflow-x-auto hide-scrollbar flex-nowrap w-full md:w-auto">
                 {tabConfig.map(tab => {
                   const isActive = activeTab === tab.value;
                   return (
@@ -170,30 +170,36 @@ const ClientProjectDetail = () => {
                       key={tab.value}
                       value={tab.value}
                       className={cn(
-                        'relative flex items-center gap-2 h-10 px-1 py-2 transition-all duration-200 whitespace-nowrap min-w-fit outline-none bg-transparent rounded-none border-b-2',
+                        'relative flex items-center justify-center gap-2 h-9 px-4 transition-all duration-200 whitespace-nowrap min-w-fit outline-none rounded-full data-[state=active]:bg-transparent data-[state=active]:shadow-none',
                         isActive 
-                          ? 'border-primary text-foreground shadow-none' 
-                          : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border/60'
+                          ? 'text-foreground font-semibold' 
+                          : 'text-muted-foreground hover:text-foreground'
                       )}
                     >
-                      <tab.icon className={cn(
-                        "h-4 w-4 shrink-0 transition-colors",
-                        isActive ? "text-primary" : "text-muted-foreground/60"
-                      )} />
-                      <span className={cn(
-                        "text-[13px] font-semibold tracking-tight",
-                        isActive ? "text-foreground" : "text-muted-foreground"
-                      )}>{tab.label}</span>
-                      {(tab.count !== undefined || tab.badge !== undefined) && (
-                        <span className={cn(
-                          'text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full font-bold px-1.5 transition-colors ml-0.5',
-                          isActive 
-                            ? 'bg-primary/15 text-primary' 
-                            : 'bg-muted text-muted-foreground'
-                        )}>
-                          {tab.count ?? tab.badge}
-                        </span>
+                      {isActive && (
+                        <motion.div
+                          layoutId="client-project-tabs"
+                          className="absolute inset-0 bg-background rounded-full shadow-sm"
+                          transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                        />
                       )}
+                      <span className="relative z-10 flex items-center gap-2">
+                        <tab.icon className={cn(
+                          "h-4 w-4 shrink-0 transition-colors",
+                          isActive ? "text-primary" : "text-muted-foreground/60"
+                        )} />
+                        <span className="text-[13px] tracking-tight">{tab.label}</span>
+                        {(tab.count !== undefined || tab.badge !== undefined) && (
+                          <span className={cn(
+                            'text-[10px] min-w-[18px] h-[18px] flex items-center justify-center rounded-full font-bold px-1.5 transition-colors ml-0.5',
+                            isActive 
+                              ? 'bg-primary/15 text-primary' 
+                              : 'bg-muted-foreground/10 text-muted-foreground'
+                          )}>
+                            {tab.count ?? tab.badge}
+                          </span>
+                        )}
+                      </span>
                     </TabsTrigger>
                   );
                 })}
@@ -206,26 +212,27 @@ const ClientProjectDetail = () => {
             <TabsContent value="updates" className="mt-0">
               <motion.div className="space-y-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
                 {/* Quick Comment box at top for faster access */}
-                {/* Quick Comment box at top for faster access */}
-                <div className="rounded-[12px] p-5 border border-border bg-card shadow-sm mb-6">
-                  <div className="flex items-center gap-3 mb-4">
+                <div className="rounded-[6px] p-5 border border-border bg-card/60 backdrop-blur-xl shadow-sm mb-6">
+                  <div className="flex items-center gap-3 mb-3">
                     <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
                       <MessageSquare className="h-4 w-4 text-primary" />
                     </div>
                     <h3 className="text-[14px] font-semibold text-foreground tracking-tight">Dúvida ou feedback rápido?</h3>
                   </div>
-                  <MentionTextarea
-                    value={comment}
-                    onChange={setComment}
-                    members={getTeamMembers()}
-                    placeholder="Escreva sua mensagem aqui. Use @ para marcar alguém da equipe..."
-                    rows={2}
-                    className="mb-4 resize-none bg-background border-border focus-visible:ring-primary/20 text-[13px]"
-                  />
-                  <div className="flex justify-end">
-                    <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment} className="h-9 px-5 text-[12px] font-semibold rounded-[6px]">
-                      Enviar Mensagem
-                    </Button>
+                  <div className="relative">
+                    <MentionTextarea
+                      value={comment}
+                      onChange={setComment}
+                      members={getTeamMembers()}
+                      placeholder="Escreva sua mensagem aqui. Use @ para marcar alguém da equipe..."
+                      rows={2}
+                      className="min-h-[80px] w-full resize-none rounded-[6px] border border-border/50 bg-muted/30 px-4 py-3 text-[14px] placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                    />
+                    <div className="absolute bottom-3 right-3 flex items-center gap-2">
+                      <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment} className="h-8 px-4 text-[12px] font-bold rounded-full shadow-sm hover:scale-105 transition-transform active:scale-95">
+                        Enviar
+                      </Button>
+                    </div>
                   </div>
                 </div>
 
@@ -320,7 +327,7 @@ const ClientProjectDetail = () => {
               {stages.some(s => s.checklist && s.checklist.length > 0) && (
                 <div className="space-y-3">
                   <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider ml-1">Progresso por Checklist</h3>
-                  <div className="panel p-4 bg-card border border-border rounded-lg">
+                  <div className="panel p-4 bg-card border border-border rounded-[6px]">
                     <ClientStageChecklist stages={stages} />
                   </div>
                 </div>

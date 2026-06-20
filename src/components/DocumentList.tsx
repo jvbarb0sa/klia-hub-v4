@@ -3,6 +3,7 @@ import type { ProjectDocument } from '@/types';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -88,83 +89,119 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
           const Icon = getDocumentVisual(doc).icon;
           const versionStatus = versionMap[doc.id];
           return (
-            <li
-              key={doc.id}
-              className="group flex items-center gap-3 px-4 py-2.5 hover:bg-accent/40 transition-colors duration-150"
-            >
-              <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 shrink-0 rounded-[6px] border border-border bg-secondary/60 flex items-center justify-center">
-                <Icon className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.8} />
-              </div>
+            <HoverCard key={doc.id} openDelay={300} closeDelay={150}>
+              <HoverCardTrigger asChild>
+                <li
+                  className="group flex items-center gap-3 px-4 py-2.5 hover:bg-accent/40 transition-colors duration-150 cursor-default"
+                >
+                  <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 shrink-0 rounded-[6px] border border-border bg-secondary/60 flex items-center justify-center group-hover:border-primary/20 group-hover:bg-primary/5 transition-colors">
+                    <Icon className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={1.8} />
+                  </div>
 
-              <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-medium text-foreground truncate">{doc.name}</p>
-                <div className="flex items-center gap-2 mt-0.5 text-[10px] text-muted-foreground font-mono-data tabular-nums">
-                  <span className="uppercase tracking-wider font-semibold text-muted-foreground/80">
-                    {typeLabel[doc.type] || doc.type}
-                  </span>
-                  {versionStatus && (
-                    <>
-                      <span className="text-muted-foreground/40">·</span>
-                      <span
-                        className={cn(
-                          'inline-flex items-center h-4 px-1.5 rounded-[4px] text-[9px] font-semibold uppercase tracking-wider border',
-                          versionStatus === 'current'
-                            ? 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5'
-                            : 'border-border text-muted-foreground/70 bg-secondary/40 line-through decoration-muted-foreground/40',
-                        )}
-                      >
-                        {versionStatus === 'current' ? 'Vigente' : 'Substituído'}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-medium text-foreground truncate">{doc.name}</p>
+                    <div className="flex items-center gap-2 mt-0.5 text-[10px] text-muted-foreground font-mono-data tabular-nums">
+                      <span className="uppercase tracking-wider font-semibold text-muted-foreground/80">
+                        {typeLabel[doc.type] || doc.type}
                       </span>
-                    </>
-                  )}
-                  {doc.size && <><span className="text-muted-foreground/40">·</span><span>{doc.size}</span></>}
-                  <span className="text-muted-foreground/40">·</span>
-                  <span>{format(new Date(doc.uploadedAt), 'dd/MM/yyyy')}</span>
-                </div>
-              </div>
+                      {versionStatus && (
+                        <>
+                          <span className="text-muted-foreground/40">·</span>
+                          <span
+                            className={cn(
+                              'inline-flex items-center h-4 px-1.5 rounded-[4px] text-[9px] font-semibold uppercase tracking-wider border',
+                              versionStatus === 'current'
+                                ? 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5'
+                                : 'border-border text-muted-foreground/70 bg-secondary/40 line-through decoration-muted-foreground/40',
+                            )}
+                          >
+                            {versionStatus === 'current' ? 'Vigente' : 'Substituído'}
+                          </span>
+                        </>
+                      )}
+                      {doc.size && <><span className="text-muted-foreground/40">·</span><span>{doc.size}</span></>}
+                      <span className="text-muted-foreground/40">·</span>
+                      <span>{format(new Date(doc.uploadedAt), 'dd/MM/yyyy')}</span>
+                    </div>
+                  </div>
 
-              <div className="flex items-center gap-0.5 opacity-60 group-hover:opacity-100 transition-opacity">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={() => setPreviewDoc(doc)}
-                      className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-                      aria-label="Visualizar"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>Visualizar</TooltipContent>
-                </Tooltip>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <a
-                      href={doc.url}
-                      download={doc.name}
-                      className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-                      aria-label="Baixar"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                    </a>
-                  </TooltipTrigger>
-                  <TooltipContent>Baixar</TooltipContent>
-                </Tooltip>
-                {canDelete && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        onClick={() => setDeleteDoc(doc)}
-                        className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
-                        aria-label="Excluir"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>Excluir</TooltipContent>
-                  </Tooltip>
-                )}
-              </div>
-            </li>
+                  <div className="flex items-center gap-0.5 opacity-60 group-hover:opacity-100 transition-opacity">
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button
+                          onClick={() => setPreviewDoc(doc)}
+                          className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                          aria-label="Visualizar"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent>Visualizar</TooltipContent>
+                    </Tooltip>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <a
+                          href={doc.url}
+                          download={doc.name}
+                          className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                          aria-label="Baixar"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                        </a>
+                      </TooltipTrigger>
+                      <TooltipContent>Baixar</TooltipContent>
+                    </Tooltip>
+                    {canDelete && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => setDeleteDoc(doc)}
+                            className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                            aria-label="Excluir"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Excluir</TooltipContent>
+                      </Tooltip>
+                    )}
+                  </div>
+                </li>
+              </HoverCardTrigger>
+              <HoverCardContent 
+                side="left" 
+                align="center" 
+                sideOffset={24}
+                className="w-72 p-0 overflow-hidden rounded-2xl border-border/50 bg-background/80 backdrop-blur-xl shadow-2xl z-50 animate-in zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
+              >
+                <div className="bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-8 flex flex-col items-center justify-center border-b border-border/40 relative">
+                  <div className="absolute inset-0 bg-grid-white/10 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] dark:bg-grid-black/10" />
+                  <Icon className="w-14 h-14 text-primary drop-shadow-md mb-3 relative z-10" strokeWidth={1} />
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-primary/80 relative z-10">{typeLabel[doc.type] || doc.type}</span>
+                </div>
+                <div className="p-5 space-y-3">
+                  <p className="text-[14px] font-semibold text-foreground line-clamp-2 leading-snug">{doc.name}</p>
+                  <div className="flex flex-col gap-1.5 text-[12px] text-muted-foreground">
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground/60">Data:</span>
+                      <span className="font-medium">{format(new Date(doc.uploadedAt), "dd MMM yyyy")}</span>
+                    </div>
+                    {doc.size && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground/60">Tamanho:</span>
+                        <span className="font-medium">{doc.size}</span>
+                      </div>
+                    )}
+                    {versionStatus === 'superseded' && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground/60">Status:</span>
+                        <span className="font-medium text-amber-500">Substituído</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </HoverCardContent>
+            </HoverCard>
           );
         })}
       </ul>

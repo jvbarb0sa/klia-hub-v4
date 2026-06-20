@@ -68,7 +68,7 @@ const ClientDocuments = () => {
 
   if (!hasNDA) {
     return (
-      <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-secondary/20">
+      <div className="min-h-full w-full flex flex-col bg-secondary/20">
         <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
           <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
             <div className="min-w-0">
@@ -80,7 +80,7 @@ const ClientDocuments = () => {
 
         <div className="flex-1 flex flex-col min-h-0 overflow-y-auto px-5 md:px-7 py-5 gap-5 pb-24 md:pb-8 items-center justify-center">
           <motion.div {...fadeUp} transition={{ delay: 0.05 }} className="w-full max-w-md">
-            <div className="flex flex-col items-center justify-center border border-border bg-card rounded-[16px] shadow-sm py-16 text-center px-6 sm:px-8 w-full">
+            <div className="flex flex-col items-center justify-center border border-border bg-card rounded-[6px] shadow-sm py-16 text-center px-6 sm:px-8 w-full">
               <div className="h-16 w-16 bg-muted/40 rounded-full flex items-center justify-center mb-5 ring-4 ring-background">
                 <Lock className="h-7 w-7 text-foreground/70" />
               </div>
@@ -104,7 +104,7 @@ const ClientDocuments = () => {
 
   return (
 
-    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+    <div className="min-h-full w-full flex flex-col bg-background">
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.header {...fadeUp} className="flex items-baseline justify-between gap-4 flex-wrap">
           <div className="min-w-0">

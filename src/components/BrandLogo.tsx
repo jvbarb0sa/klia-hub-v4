@@ -1,5 +1,3 @@
-import { useTheme } from 'next-themes';
-import { useEffect, useState } from 'react';
 import logoWhite from '@/assets/logo-klia-white.svg';
 import logoDark from '@/assets/logo-klia-dark.svg';
 import { cn } from '@/lib/utils';
@@ -10,17 +8,16 @@ interface BrandLogoProps {
 }
 
 /**
- * KLIA logo that auto-swaps with the active theme.
+ * KLIA logo that auto-swaps with the active theme using CSS.
  * - dark theme → white logo
  * - light theme → dark logo
- * Renders the white logo on first paint to avoid hydration flicker.
+ * Avoids hydration flicker by relying entirely on CSS media/classes instead of React state.
  */
 export function BrandLogo({ className, alt = 'KLIA Hub' }: BrandLogoProps) {
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  const src = mounted && resolvedTheme === 'light' ? logoDark : logoWhite;
-
-  return <img src={src} alt={alt} className={cn(className)} />;
+  return (
+    <>
+      <img src={logoDark} alt={alt} className={cn(className, "dark:hidden")} />
+      <img src={logoWhite} alt={alt} className={cn(className, "hidden dark:block")} />
+    </>
+  );
 }

@@ -126,7 +126,7 @@ export default function ClientProfile() {
                     
                     <button
                       onClick={() => setActiveTab(tab.key)}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[8px] text-[13px] font-medium transition-all duration-200 ${
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-[6px] text-[13px] font-medium transition-all duration-200 ${
                         active
                           ? 'bg-primary/10 text-primary font-semibold'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'

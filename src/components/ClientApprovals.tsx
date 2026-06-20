@@ -9,6 +9,7 @@ import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { CheckCircle2, Clock, ShieldCheck, XCircle, ArrowRight, FileText, ListChecks, Camera, Sparkles } from 'lucide-react';
+import { SwipeToApprove } from '@/components/ui/swipe-to-approve';
 
 interface ClientApprovalsProps {
   projectId: string;
@@ -38,23 +39,32 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
     if (!respondingTo) return;
     const id = respondingTo.id;
     const action = responseAction;
-    respondMutation.mutate({
-      approvalId: id,
-      projectId,
-      status: action,
-      responseNote: responseNote.trim() || undefined,
-    });
 
-    // Visual feedback
-    setJustResolved(id);
-    toast({
-      title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
-      description: respondingTo.title,
-    });
-    setTimeout(() => setJustResolved(null), 2000);
+    const runMutation = () => {
+      respondMutation.mutate({
+        approvalId: id,
+        projectId,
+        status: action,
+        responseNote: responseNote.trim() || undefined,
+      });
 
-    setRespondingTo(null);
-    setResponseNote('');
+      // Visual feedback
+      setJustResolved(id);
+      toast({
+        title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
+        description: respondingTo.title,
+      });
+      setTimeout(() => setJustResolved(null), 2000);
+
+      setRespondingTo(null);
+      setResponseNote('');
+    };
+
+    if (action === 'approved') {
+      setTimeout(runMutation, 400); // Wait for the swipe checkmark animation to be visible
+    } else {
+      runMutation();
+    }
   }
 
   if (isLoading) {
@@ -260,15 +270,25 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
               />
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setRespondingTo(null)}>Cancelar</Button>
-            <Button
-              onClick={handleRespond}
-              disabled={respondMutation.isPending}
-              variant={responseAction === 'rejected' ? 'destructive' : 'default'}
-            >
-              {responseAction === 'approved' ? 'Confirmar Aprovação' : 'Confirmar Rejeição'}
-            </Button>
+          <DialogFooter className="mt-4 pt-2 border-t border-border/40 sm:border-0 sm:pt-0 sm:mt-0 flex flex-col sm:flex-row gap-2">
+            <Button variant="ghost" className="w-full sm:w-auto rounded-full h-14 sm:h-12" onClick={() => setRespondingTo(null)}>Cancelar</Button>
+            {responseAction === 'approved' ? (
+              <div className="w-full sm:w-[260px]">
+                <SwipeToApprove 
+                  onApprove={handleRespond} 
+                  isLoading={respondMutation.isPending} 
+                />
+              </div>
+            ) : (
+              <Button
+                onClick={handleRespond}
+                disabled={respondMutation.isPending}
+                className="w-full sm:w-auto rounded-full h-14 sm:h-12 px-8 font-bold shadow-sm"
+                variant="destructive"
+              >
+                Confirmar Rejeição
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

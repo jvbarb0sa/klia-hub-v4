@@ -95,7 +95,7 @@ export function PullToRefresh({ children, onRefresh }: PullToRefreshProps) {
   }, [isRefreshing, onRefresh, haptics]);
 
   return (
-    <div ref={containerRef} className="relative w-full h-full">
+    <div ref={containerRef} className="relative w-full">
       <motion.div 
         className="absolute top-0 left-0 right-0 flex justify-center overflow-hidden z-0"
         initial={{ height: 0 }}
@@ -115,7 +115,7 @@ export function PullToRefresh({ children, onRefresh }: PullToRefreshProps) {
       <motion.div
         animate={{ y: isRefreshing ? 60 : pullProgress }}
         transition={{ type: "spring", damping: 20, stiffness: 300 }}
-        className="w-full h-full relative z-10 bg-background"
+        className="relative z-10 bg-background"
       >
         {children}
       </motion.div>

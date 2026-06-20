@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 function HeroSkeleton() {
   return (
-    <div className="rounded-[10px] border border-border bg-card p-5 md:p-6 space-y-4">
+    <div className="rounded-[6px] border border-border bg-card p-5 md:p-6 space-y-4">
       {/* Top accent line */}
       <Skeleton className="h-[3px] w-24 rounded-full" />
       {/* Greeting + subtitle */}
@@ -22,7 +22,7 @@ function HeroSkeleton() {
 
 function SpotlightSkeleton() {
   return (
-    <div className="rounded-[10px] border border-border bg-card p-5 md:p-6 space-y-5">
+    <div className="rounded-[6px] border border-border bg-card p-5 md:p-6 space-y-5">
       {/* Title row */}
       <div className="flex items-center justify-between">
         <Skeleton className="h-5 w-40" />
@@ -45,7 +45,7 @@ function SpotlightSkeleton() {
       {/* Compact cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
         {[1, 2].map(i => (
-          <div key={i} className="rounded-[8px] border border-border/50 p-4 space-y-2">
+          <div key={i} className="rounded-[6px] border border-border/50 p-4 space-y-2">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-3 w-24" />
             <div className="flex gap-1">
@@ -62,7 +62,7 @@ function SpotlightSkeleton() {
 
 function FeedSkeleton() {
   return (
-    <div className="rounded-[10px] border border-border bg-card p-5 space-y-4">
+    <div className="rounded-[6px] border border-border bg-card p-5 space-y-4">
       <Skeleton className="h-4 w-32" />
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="flex items-start gap-3">
@@ -80,7 +80,7 @@ function FeedSkeleton() {
 
 function QuickAccessSkeleton() {
   return (
-    <div className="rounded-[10px] border border-border bg-card p-5 space-y-3">
+    <div className="rounded-[6px] border border-border bg-card p-5 space-y-3">
       <Skeleton className="h-4 w-28" />
       {Array.from({ length: 5 }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 py-1">

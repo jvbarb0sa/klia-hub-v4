@@ -40,6 +40,7 @@ const InternalTeam = () => {
 
   const [deleteMember, setDeleteMember] = useState<TeamMember | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [successorId, setSuccessorId] = useState<string>('');
   const [spotlightMember, setSpotlightMember] = useState<TeamMember | null>(null);
 
   const [search, setSearch] = useState('');
@@ -80,10 +81,18 @@ const InternalTeam = () => {
   };
 
   const handleDelete = () => {
-    if (!deleteMember || deleteConfirmText.trim().toLowerCase() !== deleteMember.name.trim().toLowerCase()) return;
-    removeMember.mutate(deleteMember.id);
+    if (!deleteMember) return;
+    const stagesCount = (memberStagesMap[deleteMember.id] || []).length;
+    
+    // Se tem etapas, precisa escolher um sucessor
+    if (stagesCount > 0 && !successorId) return;
+    // Se não tem etapas, precisa digitar o nome para confirmar
+    if (stagesCount === 0 && deleteConfirmText.trim().toLowerCase() !== deleteMember.name.trim().toLowerCase()) return;
+
+    removeMember.mutate({ id: deleteMember.id, successorId: stagesCount > 0 ? successorId : undefined });
     setDeleteMember(null);
     setDeleteConfirmText('');
+    setSuccessorId('');
   };
 
   // Derived data
@@ -144,21 +153,7 @@ const InternalTeam = () => {
               Equipe
             </h1>
             <p className="text-[12px] text-muted-foreground mt-0.5">
-              <span className="font-mono text-foreground font-semibold">{teamMembers.length}</span> membros
-              <span className="text-muted-foreground/60"> · </span>
-              <span className="font-mono text-foreground font-semibold">{activeCount}</span> com etapa ativa
-              {overloadedCount > 0 && (
-                <>
-                  <span className="text-muted-foreground/60"> · </span>
-                  <span className="font-mono text-status-warning font-semibold">{overloadedCount}</span> sobrecarga
-                </>
-              )}
-              {idleCount > 0 && (
-                <>
-                  <span className="text-muted-foreground/60"> · </span>
-                  <span className="font-mono text-muted-foreground font-semibold">{idleCount}</span> sem etapas ativas
-                </>
-              )}
+              <span className="font-mono text-foreground font-semibold">{teamMembers.length}</span> membros registrados no HUB
             </p>
           </div>
           <Button className="gap-1.5 h-10 sm:h-8 bg-primary hover:bg-primary/90" size="sm" onClick={() => setOpen(true)}>
@@ -253,24 +248,26 @@ const InternalTeam = () => {
             </div>
           </div>
 
+          <motion.div layout className="relative w-full flex-1">
           {viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <motion.div layout key="grid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {filteredMembers.map((member, i) => (
-                <TeamMemberCard
-                  key={member.id}
-                  member={member}
-                  stages={memberStagesMap[member.id] || []}
-                  projectNames={projectNames}
-                  isOnline={onlineUsers.has(member.id)}
-                  index={i}
-                  onEdit={openEdit}
-                  onDelete={setDeleteMember}
-                  onSpotlight={setSpotlightMember}
-                />
+                <motion.div layout key={member.id}>
+                  <TeamMemberCard
+                    member={member}
+                    stages={memberStagesMap[member.id] || []}
+                    projectNames={projectNames}
+                    isOnline={onlineUsers.has(member.id)}
+                    index={i}
+                    onEdit={openEdit}
+                    onDelete={setDeleteMember}
+                    onSpotlight={setSpotlightMember}
+                  />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           ) : (
-            <div className="hidden md:flex flex-col flex-1 rounded-[6px] border border-border bg-card overflow-hidden min-h-0">
+            <motion.div layout key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="hidden md:flex flex-col flex-1 rounded-[6px] border border-border bg-card overflow-hidden min-h-0">
               {/* Header de colunas — desktop only */}
               <div className="flex-shrink-0 grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-10 sm:h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <span className="w-7" aria-hidden />
@@ -295,8 +292,9 @@ const InternalTeam = () => {
                   ))}
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
+          </motion.div>
 
           {filteredMembers.length === 0 && (
             <p className="text-[12px] text-muted-foreground py-2">Nenhum profissional corresponde à busca.</p>
@@ -363,50 +361,90 @@ const InternalTeam = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation — exige digitar o nome */}
+      {/* Offboarding / Delete Confirmation */}
       <Dialog
         open={!!deleteMember}
         onOpenChange={(v) => {
           if (!v) {
             setDeleteMember(null);
             setDeleteConfirmText('');
+            setSuccessorId('');
           }
         }}
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Remover membro</DialogTitle>
+            <DialogTitle>
+              {(deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0) ? 'Offboarding de Membro' : 'Remover membro'}
+            </DialogTitle>
             <DialogDescription>
-              Esta ação é permanente. {deleteMember?.name} será removido da equipe e desvinculado das etapas.
+              {deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0 ? (
+                <>
+                  <span className="text-foreground font-medium block mt-1 mb-2">
+                    {deleteMember.name} é responsável por {(memberStagesMap[deleteMember.id] || []).length} etapa(s) ativa(s).
+                  </span>
+                  Para remover este profissional, selecione quem assumirá suas responsabilidades:
+                </>
+              ) : (
+                `Esta ação é permanente. ${deleteMember?.name} será removido da equipe.`
+              )}
             </DialogDescription>
           </DialogHeader>
+
           <div className="space-y-2 py-2">
-            <Label className="text-[12px] text-muted-foreground">
-              Digite <span className="font-mono-data text-foreground">{deleteMember?.name}</span> para confirmar
-            </Label>
-            <Input
-              value={deleteConfirmText}
-              onChange={(e) => setDeleteConfirmText(e.target.value)}
-              placeholder={deleteMember?.name}
-              autoComplete="off"
-            />
+            {deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0 ? (
+              <Select value={successorId} onValueChange={setSuccessorId}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Selecione o sucessor" />
+                </SelectTrigger>
+                <SelectContent>
+                  {teamMembers.filter(m => m.id !== deleteMember.id).map(m => (
+                    <SelectItem key={m.id} value={m.id}>
+                      <span className="flex items-center justify-between w-full pr-4">
+                        <span>{m.name}</span>
+                        <span className="text-muted-foreground text-[10px] ml-4">{m.role}</span>
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <>
+                <Label className="text-[12px] text-muted-foreground">
+                  Digite <span className="font-mono-data text-foreground">{deleteMember?.name}</span> para confirmar
+                </Label>
+                <Input
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  placeholder={deleteMember?.name}
+                  autoComplete="off"
+                />
+              </>
+            )}
           </div>
+
           <DialogFooter>
             <Button
               variant="outline"
               onClick={() => {
                 setDeleteMember(null);
                 setDeleteConfirmText('');
+                setSuccessorId('');
               }}
             >
               Cancelar
             </Button>
             <Button
               onClick={handleDelete}
-              disabled={!deleteMember || deleteConfirmText.trim().toLowerCase() !== deleteMember.name.trim().toLowerCase()}
+              disabled={
+                !deleteMember ||
+                ((memberStagesMap[deleteMember.id] || []).length > 0
+                  ? !successorId
+                  : deleteConfirmText.trim().toLowerCase() !== deleteMember.name.trim().toLowerCase())
+              }
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Remover
+              {deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0 ? 'Transferir e Remover' : 'Remover'}
             </Button>
           </DialogFooter>
         </DialogContent>

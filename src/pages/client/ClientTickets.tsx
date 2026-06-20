@@ -185,7 +185,7 @@ const ClientTickets = () => {
   if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
-    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+    <div className="min-h-full w-full flex flex-col bg-background">
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.div {...fadeUp} className="flex items-end justify-between">
           <div>
@@ -400,7 +400,7 @@ const ClientTickets = () => {
 function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: string; name: string }[] }) {
   if (tickets.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 text-center px-4">
+      <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[6px] py-16 text-center px-4">
         <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
           <Inbox className="h-8 w-8 text-muted-foreground/60" />
         </div>
@@ -414,47 +414,62 @@ function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: 
     );
   }
   return (
-    <div className="rounded-[6px] border border-border bg-card divide-y divide-border overflow-hidden">
-      {tickets.map(t => {
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      {tickets.map((t, index) => {
         const Icon = typeMeta[t.type].icon;
         const status = statusMeta[t.status];
         const project = projects.find(p => p.id === t.project_id);
         return (
-          <div key={t.id} className="flex items-start gap-3 px-4 py-3 hover:bg-accent/40 transition-colors">
-            <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 shrink-0 rounded-[6px] border border-border bg-secondary/60 flex items-center justify-center mt-0.5">
-              <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">
-                  {typeMeta[t.type].label}
+          <motion.div 
+            key={t.id}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: index * 0.05, duration: 0.3, ease: "easeOut" }}
+            whileHover={{ y: -2, scale: 1.01 }}
+            className="group rounded-[6px] border border-border/50 bg-card p-5 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all duration-300 flex flex-col gap-3.5 relative overflow-hidden cursor-pointer"
+          >
+             <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+             <div className="flex justify-between items-start gap-4">
+               <div className="flex items-center gap-3">
+                  <div className="h-10 w-10 shrink-0 rounded-[6px] bg-secondary/60 border border-border flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors duration-300">
+                    <Icon className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors duration-300" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[11px] uppercase tracking-wider font-bold text-muted-foreground/80 group-hover:text-primary/90 transition-colors duration-300">
+                      {typeMeta[t.type].label}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground/60 truncate max-w-[150px]">{project?.name || 'Projeto'}</span>
+                  </div>
+               </div>
+               <span className={cn('shrink-0 inline-flex items-center gap-1.5 h-5 px-2 rounded-full border text-[9px] font-bold uppercase tracking-wider', status.tone)}>
+                  <status.icon className="h-3 w-3" aria-hidden />
+                  {status.label}
+               </span>
+             </div>
+             
+             <p className="text-[13.5px] text-foreground font-medium line-clamp-2 leading-relaxed flex-1 mt-1">
+               {t.description}
+             </p>
+
+             <div className="flex items-center justify-between mt-auto pt-4 border-t border-border/30">
+                <div className="flex items-center gap-2">
+                  {t.urgency === 'alta' && (
+                    <span className="inline-flex items-center gap-1 h-5 px-2 rounded-[6px] bg-amber-500/10 text-[9px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                      <AlertTriangle className="h-3 w-3" /> Alta
+                    </span>
+                  )}
+                  {t.attachments.length > 0 && (
+                    <span className="inline-flex items-center gap-1 h-5 px-2 rounded-[6px] bg-secondary/60 text-[10px] font-medium text-muted-foreground border border-border/50">
+                      <Paperclip className="h-3 w-3" />
+                      {t.attachments.length}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] text-muted-foreground/70 font-mono-data tabular-nums font-medium">
+                  {format(new Date(t.created_at), "dd MMM · HH:mm", { locale: ptBR })}
                 </span>
-                {t.urgency === 'alta' && (
-                  <span className="inline-flex items-center gap-1 h-4 px-1.5 rounded-[4px] border border-amber-500/40 bg-amber-500/5 text-[9px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                    <AlertTriangle className="h-2.5 w-2.5" /> Alta
-                  </span>
-                )}
-                <span className="text-[10px] text-muted-foreground/60">·</span>
-                <span className="text-[11px] text-muted-foreground truncate">{project?.name || 'Projeto'}</span>
-              </div>
-              <p className="text-[13px] text-foreground mt-0.5 line-clamp-2">{t.description}</p>
-              {t.attachments.length > 0 && (
-                <p className="text-[11px] text-muted-foreground mt-1 inline-flex items-center gap-1">
-                  <Paperclip className="h-3 w-3" />
-                  {t.attachments.length} {t.attachments.length === 1 ? 'anexo' : 'anexos'}
-                </p>
-              )}
-            </div>
-            <div className="flex flex-col items-end gap-1 shrink-0">
-              <span className={cn('inline-flex items-center gap-1 h-5 px-1.5 rounded-[4px] border text-[10px] font-semibold uppercase tracking-wider', status.tone)}>
-                <status.icon className="h-2.5 w-2.5" aria-hidden />
-                {status.label}
-              </span>
-              <span className="text-[10px] text-muted-foreground tabular-nums">
-                {format(new Date(t.created_at), "dd MMM · HH:mm", { locale: ptBR })}
-              </span>
-            </div>
-          </div>
+             </div>
+          </motion.div>
         );
       })}
     </div>

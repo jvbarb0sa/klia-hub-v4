@@ -52,7 +52,7 @@ function SpotlightNextAction({ approvals, project }: { approvals: Approval[]; pr
     return (
       <Link
         to={`/client/projects/${oldestApproval.project_id}?tab=approvals`}
-        className={`group flex items-center gap-4 mt-5 p-4 rounded-xl border ${
+        className={`group flex items-center gap-4 mt-5 p-4 rounded-[6px] border ${
           isUrgent ? 'border-amber-500/30 bg-amber-500/5' : 'border-border/60 bg-secondary/30'
         } transition-all duration-300 hover:scale-[1.01] hover:bg-accent/40`}
       >
@@ -83,7 +83,7 @@ function SpotlightNextAction({ approvals, project }: { approvals: Approval[]; pr
     return (
       <Link
         to={`/client/projects/${project.id}`}
-        className="group flex items-center gap-4 mt-5 p-4 rounded-xl border border-border/60 bg-secondary/30 transition-all duration-300 hover:scale-[1.01] hover:bg-accent/40"
+        className="group flex items-center gap-4 mt-5 p-4 rounded-[6px] border border-border/60 bg-secondary/30 transition-all duration-300 hover:scale-[1.01] hover:bg-accent/40"
       >
         <div className="p-2 rounded-full bg-primary/10 text-primary">
           <Flag className="h-4 w-4" />
@@ -126,7 +126,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
   });
 
   return (
-    <div className="group relative bg-card border border-border/60 rounded-[20px] p-6 md:p-8 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
+    <div className="group relative bg-card border border-border/60 rounded-[6px] p-6 md:p-8 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
       {/* Subtle Glow */}
       <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-primary/5 blur-3xl transition-transform duration-500 group-hover:scale-110 pointer-events-none" />
 
@@ -192,7 +192,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
 
         {/* Right: Metrics */}
         <div className="flex flex-row md:flex-col items-center md:items-end gap-4 shrink-0">
-          <div className={`flex items-center gap-4 px-5 py-4 rounded-2xl border ${
+          <div className={`flex items-center gap-4 px-5 py-4 rounded-[6px] border ${
             daysLeft < 0 ? 'bg-destructive/5 border-destructive/20 text-destructive' : 
             daysLeft < 30 ? 'bg-amber-500/5 border-amber-500/20 text-amber-600 dark:text-amber-500' : 
             'bg-secondary/50 border-border/60 text-foreground'

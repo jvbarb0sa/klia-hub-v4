@@ -60,24 +60,26 @@ function KpiChip({
     : 'text-foreground';
 
   return (
-    <div className="flex flex-col justify-between gap-2 px-4 md:px-5 py-4 bg-card border border-border/50 rounded-[12px] shadow-[0_2px_10px_-4px_rgba(0,0,0,0.02)] min-w-0 transition-all hover:shadow-[0_8px_24px_-8px_rgba(0,0,0,0.06)] hover:-translate-y-0.5">
-      <div className="flex items-center justify-between min-w-0 w-full gap-2">
-        <p className="text-[12px] font-medium text-muted-foreground whitespace-nowrap overflow-hidden text-ellipsis">
+    <div className="group bg-card border border-border rounded-[6px] p-4 md:p-5 shadow-sm flex flex-col justify-between hover:border-border/80 hover:shadow-md transition-all">
+      <div className="flex items-center justify-between min-w-0 w-full gap-2 mb-3">
+        <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider whitespace-nowrap overflow-hidden text-ellipsis">
           {label}
         </p>
         {sparkData && sparkData.length >= 2 && (
-          <Sparkline
-            data={sparkData}
-            width={40}
-            height={14}
-            color={sparkColor || 'hsl(var(--muted-foreground))'}
-            className="shrink-0 opacity-60"
-          />
+          <div className="transition-transform group-hover:scale-110 opacity-70 group-hover:opacity-100">
+            <Sparkline
+              data={sparkData}
+              width={48}
+              height={16}
+              color={sparkColor || 'hsl(var(--primary))'}
+              className="shrink-0"
+            />
+          </div>
         )}
       </div>
-      <div className="flex items-baseline gap-1.5 overflow-hidden mt-1">
-        <p className={`text-[24px] tracking-tight font-semibold leading-none shrink-0 ${toneText}`}>
-          {displayValue}<span className="text-[13px] font-medium text-muted-foreground/80 ml-0.5">{suffix || ''}</span>
+      <div className="flex items-baseline gap-1.5 overflow-hidden">
+        <p className={`text-[28px] tracking-tight font-bold leading-none shrink-0 ${toneText}`}>
+          {displayValue}<span className="text-[13px] font-medium text-muted-foreground ml-0.5">{suffix || ''}</span>
         </p>
         {subValue && (
           <span className="text-[11px] text-muted-foreground/60 truncate font-medium">
@@ -185,7 +187,7 @@ const ClientProjects = () => {
   if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
-    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+    <div className="min-h-full w-full flex flex-col bg-background">
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         {/* ═══ HEADER (editorial, sem hero inflado) ═══ */}
         <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
@@ -204,15 +206,16 @@ const ClientProjects = () => {
               hapticLight();
               setShowGantt(v => !v);
             }}
-            className={`inline-flex items-center justify-center gap-1.5 min-h-[44px] md:min-h-0 md:h-8 px-4 md:px-3 rounded-[6px] text-[12px] font-medium border transition-colors ${
+            className={cn(
+              "inline-flex items-center justify-center gap-2 h-9 px-4 rounded-[6px] text-[13px] font-semibold transition-all shadow-sm",
               showGantt
-                ? 'bg-muted text-foreground border-border'
-                : 'bg-card text-muted-foreground border-border hover:text-foreground hover:bg-muted'
-            }`}
+                ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                : "bg-background border border-border text-foreground hover:bg-accent"
+            )}
           >
-            <BarChart3 className="h-3.5 w-3.5" />
+            <BarChart3 className="h-4 w-4" />
             Cronograma
-            <ChevronDown className={`h-3 w-3 transition-transform ${showGantt ? 'rotate-180' : ''}`} />
+            <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", showGantt ? "rotate-180" : "")} />
           </button>
         )}
         </motion.div>
@@ -295,10 +298,10 @@ const ClientProjects = () => {
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setIsSearchFocused(false)}
               onChange={e => setSearch(e.target.value)}
-              className={cn("pl-9 h-12 md:h-10 text-[16px] md:text-[13px] bg-card border-border placeholder:text-muted-foreground rounded-lg transition-all duration-300", isSearchFocused ? "border-primary/50 ring-1 ring-primary/20" : "")}
+              className={cn("pl-9 h-12 md:h-10 text-[16px] md:text-[13px] bg-card border-border placeholder:text-muted-foreground rounded-[6px] transition-all duration-300", isSearchFocused ? "border-primary/50 ring-1 ring-primary/20" : "")}
             />
           </div>
-          <div className="flex items-center overflow-x-auto hide-scrollbar gap-1 p-1 bg-muted/40 border border-border rounded-lg relative sm:w-max max-w-[100vw] snap-x h-12 md:h-10">
+          <div className="flex items-center overflow-x-auto hide-scrollbar gap-1 p-1 bg-muted/40 border border-border rounded-[6px] relative sm:w-max max-w-[100vw] snap-x h-12 md:h-10">
             {visibleTabs.map(t => {
               const isActive = tab === t.key;
               const isPendingHot = t.key === 'pending' && tabCounts[t.key] > 0;
@@ -343,7 +346,7 @@ const ClientProjects = () => {
             })}
           </div>
 
-          <div className="hidden lg:flex items-center gap-1 p-1 bg-muted/40 border border-border rounded-lg ml-auto shrink-0 relative isolate h-10">
+          <div className="hidden lg:flex items-center gap-1 p-1 bg-muted/40 border border-border rounded-[6px] ml-auto shrink-0 relative isolate h-10">
             <motion.div
               layoutId="viewModeIndicator"
               className="absolute bg-card rounded-md shadow-sm border border-border/50 -z-10"

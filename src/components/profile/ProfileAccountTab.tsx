@@ -83,7 +83,7 @@ export function ProfileAccountTab({
 }
 
 export function SectionCard({ children }: { children: React.ReactNode }) {
-  return <div className="bg-card border border-border rounded-[6px] p-6">{children}</div>;
+  return <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-sm">{children}</div>;
 }
 
 export function SectionTitle({ children }: { children: React.ReactNode }) {

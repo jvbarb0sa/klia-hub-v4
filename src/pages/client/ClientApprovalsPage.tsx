@@ -24,6 +24,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, ShieldCheck, Clock, CheckCircle2, XCircle, ArrowUpRight, ImageIcon,
 } from 'lucide-react';
+import { SwipeToApprove } from '@/components/ui/swipe-to-approve';
 import { useHaptics } from '@/hooks/useHaptics';
 import { Link } from 'react-router-dom';
 
@@ -131,29 +132,38 @@ export default function ClientApprovalsPage() {
     if (!responding) return;
     const id = responding.id;
     const action = responseAction;
-    respondMutation.mutate(
-      {
-        approvalId: id,
-        projectId: responding.projectId,
-        status: action,
-        responseNote: responseNote.trim() || undefined,
-      },
-      {
-        onSuccess: () => qc.invalidateQueries({ queryKey }),
-      },
-    );
-    setJustResolved(id);
+
+    const runMutation = () => {
+      respondMutation.mutate(
+        {
+          approvalId: id,
+          projectId: responding.projectId,
+          status: action,
+          responseNote: responseNote.trim() || undefined,
+        },
+        {
+          onSuccess: () => qc.invalidateQueries({ queryKey }),
+        },
+      );
+      setJustResolved(id);
+      if (action === 'approved') {
+        haptics.trigger('success');
+      } else {
+        haptics.trigger('warning');
+      }
+      toast({
+        title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
+        description: responding.title,
+      });
+      setTimeout(() => setJustResolved(null), 1800);
+      setResponding(null);
+    };
+
     if (action === 'approved') {
-      haptics.trigger('success');
+      setTimeout(runMutation, 400); // Wait for the swipe checkmark animation to be visible
     } else {
-      haptics.trigger('warning');
+      runMutation();
     }
-    toast({
-      title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
-      description: responding.title,
-    });
-    setTimeout(() => setJustResolved(null), 1800);
-    setResponding(null);
   }
 
   if (projects.length === 0) {
@@ -169,7 +179,7 @@ export default function ClientApprovalsPage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+    <div className="min-h-full w-full flex flex-col bg-background">
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.header
           initial={{ opacity: 0, y: 8 }}
@@ -197,7 +207,7 @@ export default function ClientApprovalsPage() {
           className="space-y-6"
         >
           {/* Filter bar */}
-          <div className="panel p-2 flex flex-wrap items-center gap-2">
+          <div className="bg-card/50 backdrop-blur-xl border border-border rounded-[6px] p-2 flex flex-wrap items-center gap-2 shadow-sm">
             <SegmentedStatus value={status} onChange={setStatus} counts={counts} />
             <div className="h-5 w-px bg-border mx-1 hidden md:block" />
             <Select value={projectFilter} onValueChange={setProjectFilter}>
@@ -244,7 +254,7 @@ export default function ClientApprovalsPage() {
               />
             </div>
           ) : (
-            <ul className="panel divide-y divide-border overflow-hidden">
+            <ul className="flex flex-col gap-4">
               <AnimatePresence initial={false}>
                 {filtered.map((a) => (
                   <ApprovalRow
@@ -293,18 +303,27 @@ export default function ClientApprovalsPage() {
                 className="resize-none rounded-[16px] border-border/50 bg-accent/20 focus-visible:ring-1 text-[14px] p-4"
               />
             </div>
-            <div className="flex flex-col-reverse sm:flex-row gap-2.5 pt-2 border-t border-border/40 sm:border-0 sm:pt-0 mt-4 sm:mt-0">
-              <Button variant="outline" className="w-full sm:w-auto rounded-full h-12 sm:h-10 text-[15px] sm:text-[14px] font-semibold border-border/60 hover:bg-accent/40" onClick={() => setResponding(null)}>
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-border/40 sm:border-0 sm:pt-0 mt-4 sm:mt-0 items-center justify-end">
+              <Button variant="ghost" className="w-full sm:w-auto rounded-full h-14 sm:h-12 text-[15px] sm:text-[14px] font-semibold hover:bg-accent/40" onClick={() => setResponding(null)}>
                 Cancelar
               </Button>
-              <Button
-                onClick={handleRespond}
-                disabled={respondMutation.isPending}
-                className="w-full sm:w-auto rounded-full h-12 sm:h-10 text-[15px] sm:text-[14px] font-bold shadow-sm"
-                variant={responseAction === 'rejected' ? 'destructive' : 'default'}
-              >
-                {responseAction === 'approved' ? 'Aprovar Solicitação' : 'Rejeitar'}
-              </Button>
+              {responseAction === 'approved' ? (
+                <div className="w-full sm:w-[260px]">
+                  <SwipeToApprove 
+                    onApprove={handleRespond} 
+                    isLoading={respondMutation.isPending} 
+                  />
+                </div>
+              ) : (
+                <Button
+                  onClick={handleRespond}
+                  disabled={respondMutation.isPending}
+                  className="w-full sm:w-auto rounded-full h-14 sm:h-12 px-8 text-[15px] sm:text-[14px] font-bold shadow-sm"
+                  variant="destructive"
+                >
+                  Confirmar Rejeição
+                </Button>
+              )}
             </div>
           </ResponsiveModalContent>
         </ResponsiveModal>
@@ -355,7 +374,7 @@ function SegmentedStatus({
     { key: 'all', label: 'Todas', count: counts.all },
   ];
   return (
-    <div className="inline-flex bg-muted/40 rounded-[6px] p-0.5">
+    <div className="inline-flex bg-muted/30 p-1 rounded-[12px] overflow-x-auto hide-scrollbar">
       {items.map((it) => {
         const active = value === it.key;
         return (
@@ -364,14 +383,21 @@ function SegmentedStatus({
             type="button"
             onClick={() => onChange(it.key)}
             className={cn(
-              'px-2.5 h-7 rounded-[5px] text-[12px] font-medium transition-colors flex items-center gap-1.5',
+              'relative px-3 md:px-4 h-8 rounded-[8px] text-[13px] font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0',
               active
-                ? 'bg-background text-foreground shadow-sm'
+                ? 'text-foreground'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            {it.label}
-            <span className={cn('tabular-nums text-[11px]', active ? 'text-muted-foreground' : 'text-muted-foreground/70')}>
+            {active && (
+              <motion.div
+                layoutId="status-segmented-bg"
+                className="absolute inset-0 bg-background shadow-sm border border-border/50 rounded-[8px]"
+                transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+              />
+            )}
+            <span className="relative z-10">{it.label}</span>
+            <span className={cn('relative z-10 tabular-nums text-[11px]', active ? 'text-muted-foreground' : 'text-muted-foreground/70')}>
               {it.count}
             </span>
           </button>
@@ -400,13 +426,13 @@ function ApprovalRow({
   return (
     <motion.li
       layout
-      initial={{ opacity: 0 }}
-      animate={{ opacity: isJustResolved ? 0.45 : 1 }}
-      exit={{ opacity: 0, height: 0 }}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: isJustResolved ? 0.45 : 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95 }}
       transition={{ duration: 0.2 }}
       className={cn(
-        'group relative flex items-stretch gap-4 p-3.5 md:p-4 transition-colors hover:bg-muted/30',
-        isPending && 'before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:bg-status-warning before:rounded-r',
+        'group relative flex flex-col md:flex-row md:items-start gap-4 p-4 md:p-5 transition-all bg-card border border-border rounded-[6px] shadow-sm hover:shadow-md hover:border-border/80',
+        isPending && 'before:absolute before:left-0 before:top-4 before:bottom-4 before:w-[4px] before:bg-status-warning before:rounded-r-full',
       )}
     >
       {/* Thumb */}

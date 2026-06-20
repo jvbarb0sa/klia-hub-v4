@@ -89,7 +89,7 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
             <motion.div 
               animate={isTorn ? { y: -5, opacity: 0, rotate: 1 } : { y: 0, opacity: 1, rotate: 0 }}
               transition={{ duration: 1.5, ease: [0.3, 0, 0.2, 1] }}
-              className="relative shadow-2xl rounded-t-[20px] flex flex-col overflow-hidden isolate"
+              className="relative shadow-2xl rounded-t-[6px] flex flex-col overflow-hidden isolate"
             >
               {/* Top Section */}
               <div className="bg-[#1C1C1E] text-white p-6 relative">
@@ -120,7 +120,7 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
             <motion.div 
               animate={isTorn ? { y: 400, rotate: -12, opacity: 0 } : { y: 0, rotate: 0, opacity: 1 }}
               transition={{ duration: 2.2, ease: [0.4, 0, 0.2, 1] }}
-              className="relative shadow-2xl rounded-b-[20px] flex flex-col overflow-hidden isolate"
+              className="relative shadow-2xl rounded-b-[6px] flex flex-col overflow-hidden isolate"
             >
               {/* Middle Cutout Section (Bottom Half) */}
               <div className="bg-white dark:bg-[#2C2C2E] relative h-3 flex items-end justify-center z-10 overflow-hidden">
@@ -135,7 +135,7 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
                   Aponte a câmera do celular para este passe e acesse a obra na palma da sua mão.
                 </p>
                 
-                <div className="bg-white p-3 rounded-[16px] border border-black/5 shadow-sm inline-flex">
+                <div className="bg-white p-3 rounded-[6px] border border-black/5 shadow-sm inline-flex">
                   <QRCodeBlock value={passUrl} size={150} />
                 </div>
                 
@@ -150,7 +150,7 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
                 </div>
 
                 {/* Tear Instruction */}
-                <div className="mt-6 w-[calc(100%+48px)] -mx-6 -mb-6 border-t border-black/5 dark:border-white/5 p-5 flex items-center justify-center bg-black/[0.02] dark:bg-white/[0.02] rounded-b-[20px]">
+                <div className="mt-6 w-[calc(100%+48px)] -mx-6 -mb-6 border-t border-black/5 dark:border-white/5 p-5 flex items-center justify-center bg-black/[0.02] dark:bg-white/[0.02] rounded-b-[6px]">
                   <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground/60 flex items-center gap-2">
                     Aguardando leitura...
                   </span>

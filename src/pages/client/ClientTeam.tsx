@@ -60,7 +60,7 @@ const ClientTeam = () => {
   if (!ready) return <LoadingState variant="cards" audience="client" />;
 
   return (
-    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+    <div className="min-h-full w-full flex flex-col bg-background">
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.div {...fadeUp} className="flex items-end justify-between">
           <div>
@@ -163,7 +163,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
   const activeProject = activeStage ? projects.find((p: any) => p.id === activeStage.projectId) : null;
 
   return (
-    <div className="bg-card/50 backdrop-blur-sm border border-border/60 hover:border-border hover:bg-card/80 transition-all duration-300 group relative flex flex-col rounded-[16px] p-5 overflow-hidden shadow-sm hover:shadow-md">
+    <div className="bg-card/50 backdrop-blur-sm border border-border/60 hover:border-border hover:bg-card/80 transition-all duration-300 group relative flex flex-col rounded-[6px] p-5 overflow-hidden shadow-sm hover:shadow-md">
       {/* Spotlight Glow Effect on Hover */}
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
@@ -208,7 +208,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
       <div className="mt-auto pt-4 border-t border-border/50 relative z-10 flex gap-2">
         <a
           href={`mailto:${member.email}`}
-          className="flex-1 flex items-center justify-center gap-2 bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-200 h-9 rounded-[10px]"
+          className="flex-1 flex items-center justify-center gap-2 bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-200 h-9 rounded-[6px]"
         >
           <Mail className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate text-[12px] font-medium">E-mail</span>

@@ -42,7 +42,7 @@ const ClientTimeline = () => {
   }
 
   return (
-    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
+    <div className="min-h-full w-full flex flex-col bg-background">
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.div variants={fadeUp} className="flex items-end justify-between">
           <div>

@@ -16,7 +16,7 @@ export function EmptyState({ icon: Icon, title, description, actionLabel, onActi
       initial={{ opacity: 0, scale: 0.98, filter: 'blur(4px)' }}
       animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="relative flex flex-col items-center justify-center border border-border/40 bg-card/40 backdrop-blur-md rounded-[20px] py-20 px-6 text-center overflow-hidden shadow-[0_2px_20px_-8px_rgba(0,0,0,0.05)]"
+      className="relative flex flex-col items-center justify-center border border-border/40 bg-card/40 backdrop-blur-md rounded-[6px] py-20 px-6 text-center overflow-hidden shadow-[0_2px_20px_-8px_rgba(0,0,0,0.05)]"
     >
       {/* Background Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
@@ -25,7 +25,7 @@ export function EmptyState({ icon: Icon, title, description, actionLabel, onActi
         initial={{ y: 10, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.1, duration: 0.4 }}
-        className="relative h-20 w-20 rounded-[20px] bg-gradient-to-b from-muted/80 to-muted/20 border border-border/50 flex items-center justify-center mb-6 shadow-sm"
+        className="relative h-20 w-20 rounded-[6px] bg-gradient-to-b from-muted/80 to-muted/20 border border-border/50 flex items-center justify-center mb-6 shadow-sm"
       >
         <Icon className="h-9 w-9 text-foreground/70" strokeWidth={1.5} />
       </motion.div>
@@ -55,7 +55,7 @@ export function EmptyState({ icon: Icon, title, description, actionLabel, onActi
           transition={{ delay: 0.4, duration: 0.4 }}
           className="relative"
         >
-          <Button onClick={onAction} className="h-10 px-6 rounded-[10px] shadow-sm font-semibold text-[13px] hover:-translate-y-0.5 active:scale-95 transition-all">
+          <Button onClick={onAction} className="h-10 px-6 rounded-[6px] shadow-sm font-semibold text-[13px] hover:-translate-y-0.5 active:scale-95 transition-all">
             {actionLabel}
           </Button>
         </motion.div>

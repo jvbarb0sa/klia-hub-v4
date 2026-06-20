@@ -15,7 +15,7 @@ const SUPABASE_ANON_KEY_FALLBACK =
 export default defineConfig(({ mode }) => ({
   define: {
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(
-      process.env.npm_package_version || "1.5.9"
+      process.env.npm_package_version || "1.6.0"
     ),
     "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
       process.env.VITE_SUPABASE_URL || SUPABASE_URL_FALLBACK

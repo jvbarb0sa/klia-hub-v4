@@ -607,15 +607,37 @@ export function useUpdateTeamMember() {
 export function useDeleteTeamMember() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async ({ id, successorId }: { id: string; successorId?: string }) => {
+      // Offboarding inteligente: transfere etapas se houver sucessor
+      if (successorId) {
+        // Pega as etapas lideradas pelo ex-membro
+        const { data: stages } = await supabase.from('stages').select('id').eq('leader_id', id);
+        if (stages && stages.length > 0) {
+          // Faz update do leader_id para o sucessor
+          const { error: updateErr } = await supabase
+            .from('stages')
+            .update({ leader_id: successorId })
+            .eq('leader_id', id);
+          if (updateErr) throw updateErr;
+        }
+      }
+
       const { error } = await supabase.from('team_members').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['team_members'] });
-      toast.success('Membro removido');
+      qc.invalidateQueries({ queryKey: ['stages'] });
+      toast.success('Offboarding realizado e membro removido');
     },
-    onError: () => toast.error('Erro ao remover membro'),
+    onError: (err: any) => {
+      console.error('useDeleteTeamMember error:', err);
+      if (err?.message?.includes('foreign key') || err?.code === '23503') {
+        toast.error('Não é possível remover. Reatribua as obras usando a seleção de sucessor.');
+      } else {
+        toast.error('Erro ao remover membro');
+      }
+    },
   });
 }
 

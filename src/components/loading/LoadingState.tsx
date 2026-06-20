@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PageSkeleton } from '@/components/PageSkeleton';
 import { useLoadingPhase } from '@/hooks/useLoadingPhase';
+import { KliaLoader } from '@/components/loading/KliaLoader';
 
 type PageSkeletonVariant =
   | 'dashboard' | 'table' | 'cards' | 'detail'
@@ -81,7 +82,13 @@ export function LoadingState({
           <span>{copy.hint}</span>
         </div>
       )}
-      {skeleton ?? <PageSkeleton variant={variant} />}
+      {audience === 'client' ? (
+        <div className="flex items-center justify-center min-h-[40vh]">
+          <KliaLoader fullScreen={false} text={null} />
+        </div>
+      ) : (
+        skeleton ?? <PageSkeleton variant={variant} />
+      )}
     </div>
   );
 }
