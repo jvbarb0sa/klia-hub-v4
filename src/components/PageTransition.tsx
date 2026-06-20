@@ -11,7 +11,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
         duration: 0.25, 
         ease: [0.22, 1, 0.36, 1]
       }}
-      className="w-full"
+      className="w-full h-full flex flex-col flex-1"
     >
       {children}
     </motion.div>
