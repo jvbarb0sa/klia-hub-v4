@@ -343,24 +343,22 @@ export default function ClientWeeklySummary() {
               {/* Left Column */}
               <div className="xl:col-span-8 flex flex-col gap-5">
                 
-                {/* KPI Strip - Unified Bento */}
-                <div className="overflow-hidden rounded-[6px] border border-border bg-card">
-                  <div className="divide-y divide-border sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-px sm:divide-y-0 sm:bg-border">
-                    {[
-                      { label: 'Eventos', value: total, icon: <Activity className="w-4 h-4" /> },
-                      { label: 'Etapas Feitas', value: stagesCompleted.length, icon: <CheckCircle2 className="w-4 h-4" /> },
-                      { label: 'Documentos', value: docsReleased.length, icon: <FileText className="w-4 h-4" /> },
-                      { label: 'Aprovações', value: pendingApprovals.length, icon: <AlertCircle className="w-4 h-4" /> },
-                    ].map((metric, i) => (
-                      <div key={i} className="flex flex-col bg-card px-5 py-4 transition-colors hover:bg-accent/40">
-                        <div className="flex items-center justify-between mb-3 text-muted-foreground">
-                          <span className="text-[12px] font-medium tracking-wide">{metric.label}</span>
-                          {metric.icon}
-                        </div>
-                        <span className="font-semibold text-[26px] tracking-tight text-foreground leading-none">{metric.value}</span>
+                {/* KPI Strip - Independent Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[
+                    { label: 'Eventos', value: total, icon: <Activity className="w-4 h-4 text-muted-foreground" /> },
+                    { label: 'Etapas Feitas', value: stagesCompleted.length, icon: <CheckCircle2 className="w-4 h-4 text-muted-foreground" /> },
+                    { label: 'Documentos', value: docsReleased.length, icon: <FileText className="w-4 h-4 text-muted-foreground" /> },
+                    { label: 'Aprovações', value: pendingApprovals.length, icon: <AlertCircle className="w-4 h-4 text-muted-foreground" /> },
+                  ].map((metric, i) => (
+                    <div key={i} className="flex flex-col gap-3 bg-card rounded-[8px] p-6 border border-border/60 shadow-sm transition-all duration-200">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[13px] font-medium text-muted-foreground tracking-wide">{metric.label}</span>
+                        {metric.icon}
                       </div>
-                    ))}
-                  </div>
+                      <span className="font-semibold text-[32px] tracking-[-0.02em] text-foreground leading-none">{metric.value}</span>
+                    </div>
+                  ))}
                 </div>
 
                 {/* Priority Action Card */}

@@ -97,13 +97,13 @@ const InternalDashboard = () => {
 
   return (
     <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
-      <div className="flex-shrink-0 px-4 md:px-8 pt-5 pb-4 border-b border-border bg-card space-y-4">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-lg font-bold text-foreground leading-tight">Olá, {firstName}</h1>
-        <p className="text-[12px] text-muted-foreground uppercase tracking-widest font-medium">
-          {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })}
-        </p>
-      </header>
+      <div className="flex-shrink-0 px-5 md:px-8 pt-6 pb-5 border-b border-border bg-card">
+        <header className="flex flex-col gap-1.5">
+          <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-foreground leading-none">Olá, {firstName}</h1>
+          <p className="text-[12px] text-muted-foreground uppercase tracking-wider font-medium">
+            {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })}
+          </p>
+        </header>
       </div>
 
       <div className="flex-1 flex flex-col min-h-0 px-4 md:px-8 py-5 space-y-8 pb-24 md:pb-8 overflow-y-auto">
