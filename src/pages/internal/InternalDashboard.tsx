@@ -16,7 +16,7 @@ import { CriticalMissions } from '@/components/dashboard/CriticalMissions';
 import { ActiveBottlenecks } from '@/components/dashboard/ActiveBottlenecks';
 import { PendingDecisions } from '@/components/dashboard/PendingDecisions';
 import { formatCurrency } from '@/lib/utils';
-import { LayoutGrid, Activity } from 'lucide-react';
+import { LayoutGrid, Activity, AlertTriangle, ClipboardCheck, Clock, Zap } from 'lucide-react';
 
 const InternalDashboard = () => {
   useChecklistStore();
@@ -37,12 +37,55 @@ const InternalDashboard = () => {
     const activeProjects = projects.filter(p => p.status === 'active' || p.status === 'risk');
     const riskProjects = projects.filter(p => p.status === 'risk');
     
-    // Command Strip Items
+    const overdueSignals = signals.filter(s => s.id.startsWith('overdue'));
+    const overdueCount = overdueSignals.length;
+    const totalActiveProjects = activeProjects.length;
+
+    // Command Strip Items — com contexto real
     const kpis: CommandKpi[] = [
-      { label: 'Obras em Risco', value: riskProjects.length, tone: riskProjects.length > 0 ? 'critical' : 'default', href: '/internal/projects' },
-      { label: 'Decisões Pendentes', value: pendingApprovalsCount, tone: pendingApprovalsCount > 0 ? 'attention' : 'default', href: '/internal/projects' },
-      { label: 'Vencidos', value: signals.filter(s => s.id.startsWith('overdue')).length, tone: 'critical' },
-      { label: 'Sinais de Atenção', value: signals.length, tone: 'attention', href: '/internal/signals' }
+      {
+        label: 'Obras em Risco',
+        value: riskProjects.length,
+        description: riskProjects.length === 0
+          ? `${totalActiveProjects} obra${totalActiveProjects !== 1 ? 's' : ''} ativa${totalActiveProjects !== 1 ? 's' : ''} em andamento`
+          : `De ${totalActiveProjects} ativa${totalActiveProjects !== 1 ? 's' : ''} — requer atenção imediata`,
+        badge: riskProjects.length > 0 ? 'Ação necessária' : 'Tudo sob controle',
+        tone: riskProjects.length > 0 ? 'critical' : 'positive',
+        icon: AlertTriangle,
+        href: '/internal/projects',
+      },
+      {
+        label: 'Decisões Pendentes',
+        value: pendingApprovalsCount,
+        description: pendingApprovalsCount === 0
+          ? 'Nenhuma aprovação aguardando cliente'
+          : `${pendingApprovalsCount} aprovação${pendingApprovalsCount !== 1 ? 'ões' : ''} aguardando resposta do cliente`,
+        badge: pendingApprovalsCount > 0 ? 'Aguardando cliente' : 'Sem pendências',
+        tone: pendingApprovalsCount > 0 ? 'attention' : 'default',
+        icon: ClipboardCheck,
+        href: '/internal/projects',
+      },
+      {
+        label: 'Vencidos',
+        value: overdueCount,
+        description: overdueCount === 0
+          ? 'Nenhuma parcela ou etapa vencida'
+          : `${overdueCount} item${overdueCount !== 1 ? 'ns' : ''} com prazo expirado — impacto no cronograma`,
+        badge: overdueCount > 0 ? 'Prazo expirado' : 'Em dia',
+        tone: overdueCount > 0 ? 'critical' : 'positive',
+        icon: Clock,
+      },
+      {
+        label: 'Sinais de Atenção',
+        value: signals.length,
+        description: signals.length === 0
+          ? 'Operação saudável, sem alertas ativos'
+          : `${signals.length} alerta${signals.length !== 1 ? 's' : ''} operacional${signals.length !== 1 ? 'is' : ''} detectado${signals.length !== 1 ? 's' : ''}`,
+        badge: signals.length > 3 ? 'Alta atividade' : signals.length > 0 ? 'Monitorar' : 'Normal',
+        tone: signals.length > 3 ? 'critical' : signals.length > 0 ? 'attention' : 'positive',
+        icon: Zap,
+        href: '/internal/signals',
+      },
     ];
 
     // Bottlenecks data
