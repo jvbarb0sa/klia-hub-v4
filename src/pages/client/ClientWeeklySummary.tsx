@@ -235,18 +235,16 @@ export default function ClientWeeklySummary() {
     <div className="flex-1 h-full w-full flex flex-col bg-background">
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
-        <div className="flex items-start justify-between gap-6 flex-wrap">
+        <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
           <div>
-            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
-              {isCurrentWeek ? 'Tempo Real' : 'Histórico'}
-            </p>
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
+            <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">
               Resumo da obra
             </h1>
-            <p className="text-[12px] text-muted-foreground mt-0.5">
-              {format(start, "dd/MM/yyyy")} a {format(end, "dd/MM/yyyy")}
+            <p className="text-xs text-muted-foreground mt-1">
+              <span className="font-medium text-foreground/80">{isCurrentWeek ? 'Tempo Real' : 'Histórico'}</span>
+              {' · '}{format(start, "dd/MM/yyyy")} a {format(end, "dd/MM/yyyy")}
               {activityDiff !== 0 && (
-                <> · <span className={cn("font-mono font-semibold", activityDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
+                <> · <span className={cn("font-medium", activityDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
                   {activityDiff > 0 ? `+${activityDiff}` : activityDiff} movimentações
                 </span> vs sem. passada</>
               )}
@@ -305,7 +303,7 @@ export default function ClientWeeklySummary() {
               </button>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto bg-background">
