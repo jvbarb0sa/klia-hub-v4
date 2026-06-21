@@ -34,18 +34,7 @@ export default defineConfig(({ mode }) => ({
       overlay: false,
     },
   },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom', 'framer-motion', 'lucide-react'],
-          charts: ['recharts', 'leaflet'],
-          utils: ['exceljs', 'jspdf', 'html2canvas', 'gsap', 'three', 'postprocessing'],
-          ui: ['@radix-ui/react-accordion', '@radix-ui/react-dialog', '@radix-ui/react-popover', '@radix-ui/react-select', '@radix-ui/react-tabs']
-        }
-      }
-    }
-  },
+
   plugins: [
     react(),
     mode === "development" && componentTagger(),
@@ -144,14 +133,15 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
-        entryFileNames: `assets/[name]-[hash]-${Date.now()}.js`,
-        chunkFileNames: `assets/[name]-[hash]-${Date.now()}.js`,
-        assetFileNames: `assets/[name]-[hash]-${Date.now()}.[ext]`,
+        entryFileNames: `assets/[name]-[hash].js`,
+        chunkFileNames: `assets/[name]-[hash].js`,
+        assetFileNames: `assets/[name]-[hash].[ext]`,
         manualChunks(id) {
           if (id.includes('node_modules/recharts')) return 'recharts';
           if (id.includes('node_modules/date-fns')) return 'date-fns';
           if (id.includes('node_modules/lucide-react')) return 'lucide-react';
           if (id.includes('node_modules/framer-motion')) return 'framer-motion';
+          if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router-dom')) return 'vendor';
         },
       },
     },
