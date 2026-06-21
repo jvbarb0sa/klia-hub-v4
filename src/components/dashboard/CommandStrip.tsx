@@ -54,9 +54,9 @@ function KpiCard({ item }: { item: CommandKpi }) {
   return (
     <div
       className={cn(
-        'group relative flex flex-col justify-between gap-4 bg-card rounded-[10px] p-5 border shadow-sm transition-all duration-200 min-h-[130px]',
+        'group relative flex flex-col justify-between gap-4 bg-card rounded-[10px] p-5 border transition-all duration-200 min-h-[130px]',
         styles.card,
-        item.href && 'hover:shadow-md hover:border-primary/30 cursor-pointer'
+        item.href && 'hover:border-primary/30 cursor-pointer'
       )}
     >
       {/* Top row: label + icon */}
