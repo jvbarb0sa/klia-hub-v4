@@ -312,8 +312,8 @@ export default function ClientWeeklySummary() {
         </motion.div>
       </div>
 
-      <div className="flex-1 min-h-0">
-        <div className="w-full px-5 md:px-7 py-8 pb-32">
+      <div className="flex-1 flex flex-col min-h-0">
+        <div className="flex-1 flex flex-col w-full px-5 md:px-7 py-5 pb-24 md:pb-5">
           {!hasData && (
             <motion.div {...fadeUp} className="flex flex-col items-center justify-center py-32 px-6 text-center">
               <p className="text-[14px] font-medium text-foreground mb-2">Período sem movimentação</p>
@@ -337,7 +337,8 @@ export default function ClientWeeklySummary() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="grid grid-cols-1 xl:grid-cols-12 gap-5 max-w-[1200px]"
+              className="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-5 w-full"
+              style={{ alignContent: 'start' }}
             >
               {/* Left Column */}
               <div className="xl:col-span-8 flex flex-col gap-5">
