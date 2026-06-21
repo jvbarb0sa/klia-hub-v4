@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { endOfWeek, format, isWithinInterval, startOfWeek, subWeeks } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag, Calendar, ChevronDown, MessageSquare, FileText, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, Activity, ChevronLeft, ChevronRight, Calendar, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   useProjectStore,
@@ -40,11 +40,11 @@ type TimelineEvent = {
   date: Date | null;
   title: string;
   subtitle: string;
-  icon: any;
   href?: string;
   progress?: number;
 };
 
+// Heurística Jony Ive: Timeline Invisível
 function TimelineNode({ event, index, isLast }: { event: TimelineEvent, index: number, isLast: boolean }) {
   const isPast = event.type.startsWith('past_');
   const isCurrent = event.type === 'current_stage';
@@ -56,70 +56,41 @@ function TimelineNode({ event, index, isLast }: { event: TimelineEvent, index: n
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.5), ease: "easeOut" }}
-      className="relative flex gap-4 group"
+      className="relative flex gap-5 group"
     >
-      {/* Timeline Line & Node */}
-      <div className="flex flex-col items-center">
+      {/* Invisible Timeline Line & Micro Node */}
+      <div className="flex flex-col items-center mt-1.5">
         <div className={cn(
-          "w-8 h-8 rounded-full flex items-center justify-center shrink-0 z-10 border transition-all duration-300",
-          isCurrent && "bg-foreground border-foreground text-background shadow-sm",
-          isPast && "bg-card border-border text-muted-foreground",
-          isFuture && "bg-transparent border-dashed border-border text-muted-foreground/40"
-        )}>
-          <event.icon className={cn("h-3.5 w-3.5")} />
-        </div>
+          "w-1.5 h-1.5 rounded-full z-10 transition-all duration-300",
+          isCurrent ? "bg-foreground ring-4 ring-foreground/10" : 
+          isPast ? "bg-border" : "bg-border/40"
+        )} />
         {!isLast && (
           <div className={cn(
-            "w-[1px] flex-1 my-1.5",
-            isFuture ? "bg-border/50 border-dashed border-l" : "bg-border"
+            "w-[1px] flex-1 my-2",
+            isFuture ? "bg-border/30 border-dashed" : "bg-border/40"
           )} />
         )}
       </div>
 
       {/* Content */}
-      <div className={cn(
-        "flex-1 pb-6",
-        isFuture && "opacity-60"
-      )}>
+      <div className={cn("flex-1 pb-8", isFuture && "opacity-50")}>
         {event.date && (
-          <p className="font-mono-data text-[10px] text-muted-foreground/70 mb-1.5">
-            {format(event.date, "dd MMM yyyy", { locale: ptBR })}
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60 mb-1">
+            {format(event.date, "dd MMM", { locale: ptBR })}
           </p>
         )}
         <Link 
           to={event.href || '#'} 
-          className={cn(
-            "block p-4 rounded-[6px] border transition-all duration-200",
-            isCurrent ? "bg-accent/50 border-border hover:bg-accent hover:border-foreground/20" : 
-            isPast ? "bg-card border-transparent hover:border-border hover:bg-accent/30" :
-            "bg-transparent border-transparent hover:bg-secondary/20"
-          )}
+          className="block group-hover:opacity-70 transition-opacity"
         >
           <div className="flex justify-between items-start gap-4">
             <div className="flex-1">
-              <h3 className={cn("text-[14px] font-semibold leading-tight mb-1", isCurrent ? "text-foreground" : "text-foreground/80")}>
+              <h3 className={cn("text-[14px] font-medium leading-snug mb-0.5", isCurrent ? "text-foreground font-semibold" : "text-foreground/80")}>
                 {event.title}
               </h3>
-              <p className="text-[12px] text-muted-foreground">{event.subtitle}</p>
-              
-              {isCurrent && event.progress !== undefined && (
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="h-1 flex-1 max-w-[120px] bg-secondary rounded-full overflow-hidden">
-                    <motion.div 
-                      initial={{ width: 0 }}
-                      whileInView={{ width: `${event.progress}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
-                      className="h-full bg-foreground"
-                    />
-                  </div>
-                  <span className="font-mono-data text-[10px] text-foreground">{event.progress}%</span>
-                </div>
-              )}
+              <p className="text-[12px] text-muted-foreground font-light">{event.subtitle}</p>
             </div>
-            {event.href && (
-              <ArrowRight className="h-4 w-4 text-muted-foreground/40 shrink-0 mt-0.5 transition-transform group-hover:translate-x-1 group-hover:text-foreground" />
-            )}
           </div>
         </Link>
       </div>
@@ -219,7 +190,6 @@ export default function ClientWeeklySummary() {
       date: new Date(s.stage.endDate!),
       title: `Etapa concluída: ${s.stage.name}`,
       subtitle: s.project!.name,
-      icon: CheckCircle2,
       href: `/client/projects/${s.project!.id}`,
     })),
     ...docsReleased.map(d => ({
@@ -228,7 +198,6 @@ export default function ClientWeeklySummary() {
       date: new Date(d.doc.uploadedAt),
       title: `Documento liberado: ${d.doc.name}`,
       subtitle: d.project.name,
-      icon: FileText,
       href: `/client/documents`,
     })),
     ...visibleUpdatesThisWeek.map(u => ({
@@ -237,7 +206,6 @@ export default function ClientWeeklySummary() {
       date: new Date(u.u.createdAt),
       title: u.u.title,
       subtitle: u.p.name,
-      icon: MessageSquare,
       href: `/client/projects/${u.p.id}`,
     }))
   ].sort((a, b) => b.date!.getTime() - a.date!.getTime());
@@ -248,7 +216,6 @@ export default function ClientWeeklySummary() {
     date: null,
     title: s.stage.name,
     subtitle: s.project.name,
-    icon: Activity,
     href: `/client/projects/${s.project.id}`,
     progress: s.stage.progress,
   }));
@@ -259,7 +226,6 @@ export default function ClientWeeklySummary() {
     date: s.stage.startDate ? new Date(s.stage.startDate) : null,
     title: s.stage.name,
     subtitle: s.project.name,
-    icon: Flag,
     href: `/client/projects/${s.project.id}`,
   }));
 
@@ -343,19 +309,18 @@ export default function ClientWeeklySummary() {
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto bg-background">
-        <div className="w-full px-5 md:px-7 py-8 pb-24">
+        <div className="w-full px-5 md:px-10 py-10 pb-32">
           {!hasData && (
-            <motion.div {...fadeUp} className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[6px] py-20 px-6 text-center">
-              <Activity className="h-8 w-8 text-muted-foreground/30 mb-4" />
-              <p className="text-[14px] font-semibold text-foreground mb-1">Sem registros no período</p>
-              <p className="text-[13px] text-muted-foreground max-w-[300px] mx-auto mb-6">
-                Nenhuma movimentação foi gravada nesta janela de datas.
+            <motion.div {...fadeUp} className="flex flex-col items-center justify-center py-32 px-6 text-center">
+              <p className="text-[14px] font-medium text-foreground mb-2">Período sem movimentação</p>
+              <p className="text-[13px] text-muted-foreground max-w-[300px] mx-auto mb-8">
+                Nenhum evento ou progresso foi registrado nas obras selecionadas para esta semana.
               </p>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setOffset(o => o + 1)}
-                className="h-8 text-[12px]"
+                className="h-8 text-[12px] rounded-full shadow-none"
               >
                 <ChevronLeft className="h-3.5 w-3.5 mr-1.5" />
                 Semana anterior
@@ -368,53 +333,42 @@ export default function ClientWeeklySummary() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 max-w-[1200px]"
             >
-              {/* Left Column: KPI, Action, Progress */}
-              <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-8">
+              {/* Left Column: Data & Metrics (De-boxed) */}
+              <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-10">
                 
-                {/* KPI Strip - Monocromático, Seco */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {/* KPI Strip - Desmaterializado (Jony Ive) */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 md:gap-10 pb-8 border-b border-border/40">
                   {[
-                    { label: 'Movimentações', value: total, icon: Activity },
-                    { label: 'Etapas Feitas', value: stagesCompleted.length, icon: CheckCircle2 },
-                    { label: 'Documentos', value: docsReleased.length, icon: FileText },
-                    { label: 'Aprovações', value: pendingApprovals.length, icon: ShieldCheck },
+                    { label: 'Eventos', value: total },
+                    { label: 'Etapas Feitas', value: stagesCompleted.length },
+                    { label: 'Documentos', value: docsReleased.length },
+                    { label: 'Aprovações', value: pendingApprovals.length },
                   ].map((metric, i) => (
-                    <div 
-                      key={i}
-                      className="bg-card border border-border rounded-[6px] p-4 flex flex-col justify-between group"
-                    >
-                      <div className="flex justify-between items-start mb-3">
-                        <metric.icon className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                      <div>
-                        <span className="font-mono-data text-[24px] font-semibold tracking-tight leading-none text-foreground">{metric.value}</span>
-                        <p className="text-[11px] font-medium text-muted-foreground mt-1.5">{metric.label}</p>
-                      </div>
+                    <div key={i} className="flex flex-col">
+                      <span className="font-light text-[40px] tracking-tighter leading-none text-foreground mb-1.5">{metric.value}</span>
+                      <p className="text-[12px] font-medium text-muted-foreground tracking-wide">{metric.label}</p>
                     </div>
                   ))}
                 </div>
 
-                {/* Priority Action Card - Corporativo, Urgente */}
+                {/* Priority Action Card - Foco Tipográfico e Minimalista */}
                 {pendingApprovals.length > 0 && (
-                  <div className="rounded-[6px] border border-status-warning/40 bg-status-warning/5 p-5">
-                    <div className="flex items-center gap-2 mb-4">
-                      <ShieldCheck className="h-4 w-4 text-status-warning" />
-                      <h2 className="text-[13px] font-bold text-foreground">
-                        Ações Pendentes ({pendingApprovals.length})
-                      </h2>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="pb-8 border-b border-border/40">
+                    <h2 className="text-[12px] font-bold uppercase tracking-widest text-foreground mb-6">
+                      Ações Pendentes
+                    </h2>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       {pendingApprovals.map(({ a, project }) => (
-                        <div key={a.id} className="bg-card rounded-[6px] p-3 border border-border flex flex-col gap-3">
+                        <div key={a.id} className="flex flex-col gap-3 group">
                           <div>
-                            <p className="text-[11px] text-muted-foreground font-medium mb-1 truncate">{project?.name}</p>
-                            <h3 className="text-[13px] font-semibold text-foreground leading-snug">{a.title}</h3>
+                            <p className="text-[11px] text-muted-foreground font-mono mb-1 truncate">{project?.name}</p>
+                            <h3 className="text-[14px] font-medium text-foreground leading-snug">{a.title}</h3>
                           </div>
                           <Link 
                             to={`/client/projects/${a.project_id}?tab=approvals`}
-                            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[4px] bg-foreground text-background text-[12px] font-medium hover:bg-foreground/90 transition-colors w-full"
+                            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full bg-foreground text-background text-[11.5px] font-medium hover:opacity-80 transition-opacity w-fit px-5"
                           >
                             Revisar <ArrowRight className="h-3 w-3" />
                           </Link>
@@ -424,13 +378,13 @@ export default function ClientWeeklySummary() {
                   </div>
                 )}
 
-                {/* Active Projects Progress - Linear fino */}
+                {/* Active Projects Progress - Linear ultrafino */}
                 {activeProjects.length > 0 && (
                   <div>
-                    <h2 className="text-[13px] font-bold text-foreground mb-4">
+                    <h2 className="text-[12px] font-bold uppercase tracking-widest text-foreground mb-8">
                       Andamento
                     </h2>
-                    <div className="space-y-5">
+                    <div className="space-y-8">
                       {activeProjects.map(p => {
                         const pStages = getProjectStages(p.id);
                         const completed = pStages.filter(s => s.status === 'completed').length;
@@ -439,26 +393,26 @@ export default function ClientWeeklySummary() {
                         const inProgress = pStages.find(s => s.status === 'in_progress');
 
                         return (
-                          <div key={p.id} className="flex flex-col gap-2">
+                          <div key={p.id} className="flex flex-col gap-2.5">
                             <div className="flex justify-between items-baseline">
-                              <Link to={`/client/projects/${p.id}`} className="text-[14px] font-semibold text-foreground hover:underline">
+                              <Link to={`/client/projects/${p.id}`} className="text-[14px] font-medium text-foreground hover:opacity-70 transition-opacity">
                                 {p.name}
                               </Link>
-                              <span className="font-mono-data text-[12px] font-medium text-muted-foreground">{overallProgress}%</span>
+                              <span className="font-light text-[14px] tracking-tight text-muted-foreground">{overallProgress}%</span>
                             </div>
                             
-                            <div className="h-1 w-full bg-secondary rounded-full overflow-hidden">
+                            <div className="h-[3px] w-full bg-secondary rounded-full overflow-hidden">
                               <motion.div 
                                 initial={{ width: 0 }}
                                 whileInView={{ width: `${overallProgress}%` }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 1, delay: 0.1, ease: "easeOut" }}
-                                className="h-full bg-foreground"
+                                className="h-full bg-foreground rounded-full"
                               />
                             </div>
                             
                             {inProgress && (
-                              <p className="text-[11px] text-muted-foreground">Em execução: <span className="font-medium text-foreground">{inProgress.name}</span></p>
+                              <p className="text-[11px] text-muted-foreground mt-0.5">Em execução: <span className="text-foreground">{inProgress.name}</span></p>
                             )}
                           </div>
                         );
@@ -470,11 +424,11 @@ export default function ClientWeeklySummary() {
 
               {/* Right Column: Timeline - Minimalista */}
               {unifiedTimeline.length > 0 && (
-                <div className="lg:col-span-5 xl:col-span-4 flex flex-col">
-                  <h2 className="text-[13px] font-bold text-foreground mb-4">
+                <div className="lg:col-span-5 xl:col-span-4 flex flex-col pt-2 lg:pt-0">
+                  <h2 className="text-[12px] font-bold uppercase tracking-widest text-foreground mb-8">
                     Atividades Recentes
                   </h2>
-                  <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-1">
+                  <div className="flex-1 overflow-y-visible space-y-1">
                     {unifiedTimeline.map((event, index) => (
                       <TimelineNode 
                         key={event.id} 
