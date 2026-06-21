@@ -137,6 +137,11 @@ export default defineConfig(({ mode }) => ({
         chunkFileNames: `assets/[name]-[hash].js`,
         assetFileNames: `assets/[name]-[hash].[ext]`,
         manualChunks(id) {
+          if (id.includes('node_modules/exceljs')) return 'exceljs';
+          if (id.includes('node_modules/jspdf')) return 'jspdf';
+          if (id.includes('node_modules/html2canvas')) return 'html2canvas';
+          if (id.includes('node_modules/leaflet') || id.includes('node_modules/@types/leaflet')) return 'leaflet';
+          if (id.includes('node_modules/@supabase')) return 'supabase';
           if (id.includes('node_modules/recharts')) return 'recharts';
           if (id.includes('node_modules/date-fns')) return 'date-fns';
           if (id.includes('node_modules/lucide-react')) return 'lucide-react';
