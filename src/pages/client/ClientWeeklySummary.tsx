@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { endOfWeek, format, isWithinInterval, startOfWeek, subWeeks } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Activity, ChevronLeft, ChevronRight, Calendar, ChevronDown, CheckCircle2, FileText, AlertCircle, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, Activity, ChevronLeft, ChevronRight, Calendar, ChevronDown, CheckCircle2, FileText, AlertCircle, ArrowUpRight, GanttChart, List } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   useProjectStore,
@@ -17,6 +17,7 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 
 type Approval = { id: string; title: string; project_id: string; created_at: string };
 
@@ -237,7 +238,7 @@ export default function ClientWeeklySummary() {
   const unifiedTimeline = [...timelineEvents, ...currentEvents, ...futureEvents];
 
   return (
-    <div className="min-h-[calc(100dvh-52px)] w-full flex flex-col bg-muted/30">
+    <div className="min-h-[calc(100dvh-52px)] w-full flex flex-col bg-background">
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.div {...fadeUp} className="flex items-end justify-between gap-4 flex-wrap">
@@ -336,47 +337,52 @@ export default function ClientWeeklySummary() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 max-w-[1200px]"
+              className="grid grid-cols-1 xl:grid-cols-12 gap-5 max-w-[1200px]"
             >
-              {/* Left Column: Data & Metrics (Bento Box Pattern) */}
-              <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-6">
+              {/* Left Column */}
+              <div className="xl:col-span-8 flex flex-col gap-5">
                 
-                {/* KPI Strip - Bento Cards */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  {[
-                    { label: 'Eventos', value: total, icon: <Activity className="w-4 h-4" /> },
-                    { label: 'Etapas Feitas', value: stagesCompleted.length, icon: <CheckCircle2 className="w-4 h-4" /> },
-                    { label: 'Documentos', value: docsReleased.length, icon: <FileText className="w-4 h-4" /> },
-                    { label: 'Aprovações', value: pendingApprovals.length, icon: <AlertCircle className="w-4 h-4" /> },
-                  ].map((metric, i) => (
-                    <div key={i} className="flex flex-col bg-card border border-border/60 rounded-2xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                      <div className="flex items-center justify-between mb-4 text-muted-foreground">
-                        <span className="text-[12px] font-medium tracking-wide">{metric.label}</span>
-                        {metric.icon}
+                {/* KPI Strip - Unified Bento */}
+                <div className="overflow-hidden rounded-[6px] border border-border bg-card">
+                  <div className="divide-y divide-border sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-px sm:divide-y-0 sm:bg-border">
+                    {[
+                      { label: 'Eventos', value: total, icon: <Activity className="w-4 h-4" /> },
+                      { label: 'Etapas Feitas', value: stagesCompleted.length, icon: <CheckCircle2 className="w-4 h-4" /> },
+                      { label: 'Documentos', value: docsReleased.length, icon: <FileText className="w-4 h-4" /> },
+                      { label: 'Aprovações', value: pendingApprovals.length, icon: <AlertCircle className="w-4 h-4" /> },
+                    ].map((metric, i) => (
+                      <div key={i} className="flex flex-col bg-card px-5 py-4 transition-colors hover:bg-accent/40">
+                        <div className="flex items-center justify-between mb-3 text-muted-foreground">
+                          <span className="text-[12px] font-medium tracking-wide">{metric.label}</span>
+                          {metric.icon}
+                        </div>
+                        <span className="font-semibold text-[26px] tracking-tight text-foreground leading-none">{metric.value}</span>
                       </div>
-                      <span className="font-semibold text-3xl tracking-tight text-foreground leading-none">{metric.value}</span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
 
-                {/* Priority Action Card - Tinted Bento */}
+                {/* Priority Action Card */}
                 {pendingApprovals.length > 0 && (
-                  <div className="bg-primary/[0.03] border border-primary/20 rounded-2xl p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                    <h2 className="text-[12px] font-bold uppercase tracking-widest text-primary mb-5 flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4" /> Ações Pendentes
-                    </h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="bg-primary/[0.03] border border-primary/20 rounded-[6px] overflow-hidden">
+                    <div className="px-5 py-4">
+                      <h2 className="text-[14px] font-semibold text-primary flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4" /> Ações Pendentes
+                      </h2>
+                    </div>
+                    <Separator className="bg-primary/10" />
+                    <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {pendingApprovals.map(({ a, project }) => (
                         <Link 
                           key={a.id}
                           to={`/client/projects/${a.project_id}?tab=approvals`}
-                          className="flex flex-col gap-3 group bg-card border border-border/60 rounded-xl p-4 hover:shadow-md transition-all hover:border-primary/30"
+                          className="flex flex-col gap-3 group bg-card border border-border/60 rounded-[6px] p-4 hover:shadow-md transition-all hover:border-primary/30"
                         >
                           <div>
                             <p className="text-[11px] text-muted-foreground font-mono mb-1 truncate">{project?.name}</p>
                             <h3 className="text-[14px] font-medium text-foreground leading-snug">{a.title}</h3>
                           </div>
-                          <div className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-primary/10 text-primary text-[11.5px] font-medium group-hover:bg-primary group-hover:text-primary-foreground transition-colors w-fit px-4 mt-auto">
+                          <div className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md bg-primary/10 text-primary text-[11.5px] font-medium group-hover:bg-primary group-hover:text-primary-foreground transition-colors w-fit px-4 mt-auto">
                             Revisar <ArrowRight className="h-3 w-3" />
                           </div>
                         </Link>
@@ -385,13 +391,17 @@ export default function ClientWeeklySummary() {
                   </div>
                 )}
 
-                {/* Active Projects Progress - Bento Card */}
+                {/* Active Projects Progress */}
                 {activeProjects.length > 0 && (
-                  <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
-                    <h2 className="text-[12px] font-bold uppercase tracking-widest text-foreground mb-6">
-                      Andamento
-                    </h2>
-                    <div className="space-y-7">
+                  <div className="overflow-hidden rounded-[6px] border border-border bg-card">
+                    <div className="flex items-center gap-2 px-5 py-4">
+                      <GanttChart className="h-4 w-4 text-muted-foreground" />
+                      <h2 className="text-[14px] font-semibold text-foreground md:text-[15px]">
+                        Andamento
+                      </h2>
+                    </div>
+                    <Separator />
+                    <div className="p-5 space-y-7">
                       {activeProjects.map(p => {
                         const pStages = getProjectStages(p.id);
                         const completed = pStages.filter(s => s.status === 'completed').length;
@@ -409,7 +419,7 @@ export default function ClientWeeklySummary() {
                               <span className="font-medium text-[14px] tracking-tight text-foreground">{overallProgress}%</span>
                             </div>
                             
-                            <div className="h-2 w-full bg-secondary rounded-full overflow-hidden">
+                            <div className="h-1.5 w-full bg-secondary rounded-full overflow-hidden">
                               <motion.div 
                                 initial={{ width: 0 }}
                                 whileInView={{ width: `${overallProgress}%` }}
@@ -420,10 +430,10 @@ export default function ClientWeeklySummary() {
                             </div>
                             
                             {inProgress && (
-                              <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1.5">
-                                <span className="relative flex h-2 w-2">
+                              <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1.5">
+                                <span className="relative flex h-1.5 w-1.5">
                                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-40"></span>
-                                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-primary"></span>
                                 </span>
                                 Em execução: <span className="text-foreground font-medium">{inProgress.name}</span>
                               </p>
@@ -436,14 +446,18 @@ export default function ClientWeeklySummary() {
                 )}
               </div>
 
-              {/* Right Column: Timeline - Bento Card */}
+              {/* Right Column: Timeline */}
               {unifiedTimeline.length > 0 && (
-                <div className="lg:col-span-5 xl:col-span-4 flex flex-col pt-0">
-                  <div className="bg-card border border-border/60 rounded-2xl p-6 shadow-[0_1px_2px_rgba(0,0,0,0.02)] flex-1 h-full flex flex-col">
-                    <h2 className="text-[12px] font-bold uppercase tracking-widest text-foreground mb-6">
-                      Atividades Recentes
-                    </h2>
-                    <div className="flex-1 overflow-y-visible space-y-1">
+                <div className="xl:col-span-4 flex flex-col pt-0">
+                  <div className="overflow-hidden rounded-[6px] border border-border bg-card flex-1 flex flex-col">
+                    <div className="flex items-center gap-2 px-5 py-4 shrink-0">
+                      <List className="h-4 w-4 text-muted-foreground" />
+                      <h2 className="text-[14px] font-semibold text-foreground md:text-[15px]">
+                        Atividades Recentes
+                      </h2>
+                    </div>
+                    <Separator />
+                    <div className="flex-1 overflow-y-visible p-5 space-y-1">
                       {unifiedTimeline.map((event, index) => (
                         <TimelineNode 
                           key={event.id} 
