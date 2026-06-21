@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { endOfWeek, format, isWithinInterval, startOfWeek, subWeeks } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag, TrendingUp, Calendar, ChevronDown, MessageSquare, FileText, CheckCircle2 } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Activity, ChevronLeft, ChevronRight, Flag, Calendar, ChevronDown, MessageSquare, FileText, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   useProjectStore,
@@ -41,7 +41,6 @@ type TimelineEvent = {
   title: string;
   subtitle: string;
   icon: any;
-  color: string;
   href?: string;
   progress?: number;
 };
@@ -57,69 +56,69 @@ function TimelineNode({ event, index, isLast }: { event: TimelineEvent, index: n
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.4, delay: Math.min(index * 0.05, 0.5), ease: "easeOut" }}
-      className="relative flex gap-4 md:gap-6 group"
+      className="relative flex gap-4 group"
     >
       {/* Timeline Line & Node */}
       <div className="flex flex-col items-center">
         <div className={cn(
-          "w-10 h-10 rounded-full flex items-center justify-center shrink-0 z-10 shadow-sm border-2 transition-all duration-500",
-          isCurrent && "bg-background border-primary text-primary shadow-[0_0_15px_rgba(59,130,246,0.3)] dark:shadow-[0_0_15px_rgba(96,165,250,0.3)]",
-          isPast && "bg-emerald-50 border-emerald-500 text-emerald-600 dark:bg-emerald-500/10 dark:border-emerald-400 dark:text-emerald-400",
-          isFuture && "bg-secondary/50 border-border text-muted-foreground border-dashed"
+          "w-8 h-8 rounded-full flex items-center justify-center shrink-0 z-10 border transition-all duration-300",
+          isCurrent && "bg-foreground border-foreground text-background shadow-sm",
+          isPast && "bg-card border-border text-muted-foreground",
+          isFuture && "bg-transparent border-dashed border-border text-muted-foreground/40"
         )}>
-          <event.icon className={cn("h-4 w-4", isCurrent && "animate-pulse")} />
+          <event.icon className={cn("h-3.5 w-3.5")} />
         </div>
         {!isLast && (
           <div className={cn(
-            "w-px flex-1 mt-2 mb-2",
-            isFuture ? "bg-border/50 border-dashed border-l" : "bg-gradient-to-b from-border to-border"
+            "w-[1px] flex-1 my-1.5",
+            isFuture ? "bg-border/50 border-dashed border-l" : "bg-border"
           )} />
         )}
       </div>
 
       {/* Content */}
       <div className={cn(
-        "flex-1 pb-8",
+        "flex-1 pb-6",
         isFuture && "opacity-60"
       )}>
         {event.date && (
-          <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1.5 ml-1">
-            {format(event.date, "dd MMM", { locale: ptBR })}
+          <p className="font-mono-data text-[10px] text-muted-foreground/70 mb-1.5">
+            {format(event.date, "dd MMM yyyy", { locale: ptBR })}
           </p>
         )}
         <Link 
           to={event.href || '#'} 
           className={cn(
-            "block p-4 md:p-5 rounded-[6px] border transition-all duration-300",
-            isCurrent ? "bg-primary/5 border-primary/20 hover:border-primary/40 hover:bg-primary/10 shadow-sm hover:shadow" : 
-            isPast ? "bg-card border-border hover:border-border/80 hover:bg-accent/40 shadow-sm hover:shadow" :
-            "bg-transparent border-dashed border-border hover:bg-secondary/20"
+            "block p-4 rounded-[6px] border transition-all duration-200",
+            isCurrent ? "bg-accent/50 border-border hover:bg-accent hover:border-foreground/20" : 
+            isPast ? "bg-card border-transparent hover:border-border hover:bg-accent/30" :
+            "bg-transparent border-transparent hover:bg-secondary/20"
           )}
         >
           <div className="flex justify-between items-start gap-4">
             <div className="flex-1">
-              <h3 className={cn("text-[14px] md:text-[15px] font-semibold leading-tight mb-1", isCurrent ? "text-foreground" : "text-foreground/90")}>
+              <h3 className={cn("text-[14px] font-semibold leading-tight mb-1", isCurrent ? "text-foreground" : "text-foreground/80")}>
                 {event.title}
               </h3>
               <p className="text-[12px] text-muted-foreground">{event.subtitle}</p>
               
               {isCurrent && event.progress !== undefined && (
-                <div className="mt-4 flex items-center gap-3">
-                  <div className="h-1.5 flex-1 max-w-[120px] bg-primary/20 rounded-full overflow-hidden">
+                <div className="mt-3 flex items-center gap-3">
+                  <div className="h-1 flex-1 max-w-[120px] bg-secondary rounded-full overflow-hidden">
                     <motion.div 
                       initial={{ width: 0 }}
                       whileInView={{ width: `${event.progress}%` }}
                       viewport={{ once: true }}
                       transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
-                      className="h-full bg-primary"
+                      className="h-full bg-foreground"
                     />
                   </div>
-                  <span className="text-[10px] font-bold text-primary">{event.progress}%</span>
+                  <span className="font-mono-data text-[10px] text-foreground">{event.progress}%</span>
                 </div>
               )}
             </div>
             {event.href && (
-              <ArrowRight className="h-4 w-4 text-muted-foreground/40 shrink-0 mt-1 transition-transform group-hover:translate-x-1 group-hover:text-foreground" />
+              <ArrowRight className="h-4 w-4 text-muted-foreground/40 shrink-0 mt-0.5 transition-transform group-hover:translate-x-1 group-hover:text-foreground" />
             )}
           </div>
         </Link>
@@ -195,11 +194,6 @@ export default function ClientWeeklySummary() {
     .filter((x): x is { stage: ReturnType<typeof getProjectStages>[number]; project: typeof activeProjects[number] } => !!x);
 
   const isCurrentWeek = offset === 0;
-  const periodLabel = isCurrentWeek
-    ? 'Esta semana'
-    : offset === 1
-      ? 'Semana passada'
-      : `${offset} semanas atrás`;
 
   const total = currentActivity + stagesInProgress.length + pendingApprovals.length + nextSteps.length;
   const hasData = total > 0;
@@ -213,7 +207,7 @@ export default function ClientWeeklySummary() {
       return {
         offset: i,
         label: i === 0 ? 'Esta semana' : i === 1 ? 'Semana passada' : `Há ${i} semanas`,
-        range: `${format(s, 'dd/MM')} - ${format(e, 'dd/MM')}`
+        range: `${format(s, 'dd/MM/yy')} - ${format(e, 'dd/MM/yy')}`
       };
     });
   }, []);
@@ -226,7 +220,6 @@ export default function ClientWeeklySummary() {
       title: `Etapa concluída: ${s.stage.name}`,
       subtitle: s.project!.name,
       icon: CheckCircle2,
-      color: 'emerald',
       href: `/client/projects/${s.project!.id}`,
     })),
     ...docsReleased.map(d => ({
@@ -236,7 +229,6 @@ export default function ClientWeeklySummary() {
       title: `Documento liberado: ${d.doc.name}`,
       subtitle: d.project.name,
       icon: FileText,
-      color: 'blue',
       href: `/client/documents`,
     })),
     ...visibleUpdatesThisWeek.map(u => ({
@@ -246,7 +238,6 @@ export default function ClientWeeklySummary() {
       title: u.u.title,
       subtitle: u.p.name,
       icon: MessageSquare,
-      color: 'indigo',
       href: `/client/projects/${u.p.id}`,
     }))
   ].sort((a, b) => b.date!.getTime() - a.date!.getTime());
@@ -258,7 +249,6 @@ export default function ClientWeeklySummary() {
     title: s.stage.name,
     subtitle: s.project.name,
     icon: Activity,
-    color: 'amber',
     href: `/client/projects/${s.project.id}`,
     progress: s.stage.progress,
   }));
@@ -270,7 +260,6 @@ export default function ClientWeeklySummary() {
     title: s.stage.name,
     subtitle: s.project.name,
     icon: Flag,
-    color: 'slate',
     href: `/client/projects/${s.project.id}`,
   }));
 
@@ -278,110 +267,99 @@ export default function ClientWeeklySummary() {
 
   return (
     <div className="flex-1 h-full w-full flex flex-col bg-background">
+      {/* HEADER CORPORATIVO (Sem inline styles, tipografia seca) */}
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.header {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between gap-4 flex-wrap">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.08em] text-muted-foreground/70 font-medium">
-              <TrendingUp className="h-3 w-3" />
-              <span>{periodLabel}</span>
+          <div className="space-y-1.5">
+            <h1 className="text-[15px] font-semibold tracking-tight text-foreground flex items-center gap-2">
+              Resumo da Obra
+              {isCurrentWeek && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
+            </h1>
+            <div className="flex items-center gap-3 font-mono-data text-[12px] text-muted-foreground">
+              <span>{format(start, "dd/MM/yyyy")} a {format(end, "dd/MM/yyyy")}</span>
               {activityDiff !== 0 && (
                 <span className={cn(
-                  "ml-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold",
-                  activityDiff > 0 ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"
+                  "px-1.5 py-0.5 bg-muted rounded-[4px] font-medium",
+                  activityDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
                 )}>
-                {activityDiff > 0 ? `+${activityDiff}` : activityDiff} em relação à anterior
-              </span>
-            )}
+                  {activityDiff > 0 ? `+${activityDiff}` : activityDiff} vs sem. passada
+                </span>
+              )}
+            </div>
           </div>
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-none text-foreground">Resumo da sua obra</h1>
-          <p className="text-[12px] text-muted-foreground">
-            {format(start, "dd MMM", { locale: ptBR })} – {format(end, "dd MMM yyyy", { locale: ptBR })}
-          </p>
-        </div>
-        
-        <div className="flex items-center gap-2">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="h-9 gap-2 text-[13px] font-semibold border-slate-400/50 hover:border-slate-500 hover:bg-slate-50 transition-all text-slate-800 shadow-sm"
-              >
-                <Calendar className="h-4 w-4 text-slate-600" />
-                Selecionar Período
-                <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-56 p-2" align="end">
-              <div className="space-y-1">
-                <p className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">Semanas Recentes</p>
-                {quickWeeks.map((w) => (
-                  <button
-                    key={w.offset}
-                    onClick={() => setOffset(w.offset)}
-                    className={cn(
-                      "w-full text-left px-2 py-2 rounded-[6px] transition-colors",
-                      offset === w.offset ? "bg-primary/10 text-primary" : "hover:bg-accent"
-                    )}
-                  >
-                    <p className="text-xs font-semibold">{w.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{w.range}</p>
-                  </button>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
+          
+          <div className="flex items-center gap-2">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="h-8 gap-2 text-[12px] font-medium shadow-none"
+                >
+                  <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                  Trocar Período
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground/50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-56 p-1" align="end">
+                <div className="space-y-0.5">
+                  <p className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Histórico</p>
+                  {quickWeeks.map((w) => (
+                    <button
+                      key={w.offset}
+                      onClick={() => setOffset(w.offset)}
+                      className={cn(
+                        "w-full flex items-center justify-between px-2 py-1.5 rounded-[4px] transition-colors",
+                        offset === w.offset ? "bg-accent text-foreground" : "hover:bg-muted text-muted-foreground"
+                      )}
+                    >
+                      <span className="text-[13px] font-medium">{w.label}</span>
+                      <span className="font-mono-data text-[10px]">{w.range}</span>
+                    </button>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
 
-          <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-[6px] border border-slate-300 shadow-sm">
-            <button
-              type="button"
-              onClick={() => setOffset(o => o + 1)}
-              className="inline-flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded-[4px] text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm"
-              aria-label="Semana anterior"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="w-[1px] h-4 bg-slate-300 mx-0.5" />
-            <button
-              type="button"
-              onClick={() => setOffset(o => Math.max(0, o - 1))}
-              disabled={offset === 0}
-              className="inline-flex h-10 w-10 sm:h-7 sm:w-7 items-center justify-center rounded-[4px] text-slate-700 transition-colors hover:bg-white hover:text-slate-900 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-30"
-              aria-label="Próxima semana"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+            <div className="flex items-center bg-muted/50 p-0.5 rounded-[6px] border border-border">
+              <button
+                type="button"
+                onClick={() => setOffset(o => o + 1)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground hover:shadow-sm"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOffset(o => Math.max(0, o - 1))}
+                disabled={offset === 0}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground hover:shadow-sm disabled:opacity-30 disabled:hover:bg-transparent"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
-        </div>
         </motion.header>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto bg-slate-50/50 dark:bg-background/90">
-        <div className="w-full px-5 md:px-7 py-8 md:py-10 pb-24">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-background">
+        <div className="w-full px-5 md:px-7 py-8 pb-24">
           {!hasData && (
-            <motion.div {...fadeUp} className="flex flex-col items-center justify-center border border-dashed border-border bg-card/50 rounded-[6px] py-20 md:py-32 px-6 text-center shadow-sm">
-              <div className="h-20 w-20 bg-muted/40 rounded-full flex items-center justify-center mb-6">
-                <Activity className="h-10 w-10 text-muted-foreground/50" />
-              </div>
-              <p className="text-[17px] font-semibold text-foreground mb-2">Sem atividades nesta janela</p>
-              <p className="text-[14px] text-muted-foreground max-w-[400px] mx-auto leading-relaxed mb-8">
-                Não houve movimentações registradas para o período selecionado. Tente voltar algumas semanas.
+            <motion.div {...fadeUp} className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[6px] py-20 px-6 text-center">
+              <Activity className="h-8 w-8 text-muted-foreground/30 mb-4" />
+              <p className="text-[14px] font-semibold text-foreground mb-1">Sem registros no período</p>
+              <p className="text-[13px] text-muted-foreground max-w-[300px] mx-auto mb-6">
+                Nenhuma movimentação foi gravada nesta janela de datas.
               </p>
-              <div className="flex gap-4">
-                <button
-                  onClick={() => setOffset(o => o + 1)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors shadow-sm"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  Ver semana anterior
-                </button>
-                <Link
-                  to="/client/projects"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[6px] border border-border bg-card text-foreground text-sm font-semibold hover:bg-accent transition-colors shadow-sm"
-                >
-                  Ver meus projetos
-                </Link>
-              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setOffset(o => o + 1)}
+                className="h-8 text-[12px]"
+              >
+                <ChevronLeft className="h-3.5 w-3.5 mr-1.5" />
+                Semana anterior
+              </Button>
             </motion.div>
           )}
 
@@ -390,84 +368,70 @@ export default function ClientWeeklySummary() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-6"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8"
             >
               {/* Left Column: KPI, Action, Progress */}
-              <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-6">
+              <div className="lg:col-span-7 xl:col-span-8 flex flex-col gap-8">
                 
-                {/* Hero Metrics (KPI Cards) */}
+                {/* KPI Strip - Monocromático, Seco */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {[
-                    { label: 'Movimentações', value: total, icon: Activity, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-                    { label: 'Etapas Feitas', value: stagesCompleted.length, icon: CheckCircle2, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-                    { label: 'Documentos', value: docsReleased.length, icon: FileText, color: 'text-indigo-500', bg: 'bg-indigo-500/10' },
-                    { label: 'Aprovações', value: pendingApprovals.length, icon: ShieldCheck, color: 'text-amber-500', bg: 'bg-amber-500/10' },
+                    { label: 'Movimentações', value: total, icon: Activity },
+                    { label: 'Etapas Feitas', value: stagesCompleted.length, icon: CheckCircle2 },
+                    { label: 'Documentos', value: docsReleased.length, icon: FileText },
+                    { label: 'Aprovações', value: pendingApprovals.length, icon: ShieldCheck },
                   ].map((metric, i) => (
-                    <motion.div 
+                    <div 
                       key={i}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: i * 0.05 }}
-                      className="bg-card border border-border rounded-[6px] p-4 shadow-sm flex flex-col justify-between group hover:border-border/80 hover:shadow-md transition-all"
+                      className="bg-card border border-border rounded-[6px] p-4 flex flex-col justify-between group"
                     >
-                      <div className="flex justify-between items-start mb-4">
-                        <div className={cn("h-8 w-8 rounded-full flex items-center justify-center transition-transform group-hover:scale-110", metric.bg)}>
-                          <metric.icon className={cn("h-4 w-4", metric.color)} />
-                        </div>
+                      <div className="flex justify-between items-start mb-3">
+                        <metric.icon className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div>
-                        <span className="text-[28px] font-bold text-foreground leading-none tracking-tight">{metric.value}</span>
-                        <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mt-1">{metric.label}</p>
+                        <span className="font-mono-data text-[24px] font-semibold tracking-tight leading-none text-foreground">{metric.value}</span>
+                        <p className="text-[11px] font-medium text-muted-foreground mt-1.5">{metric.label}</p>
                       </div>
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
 
-                {/* Priority Action Card */}
+                {/* Priority Action Card - Corporativo, Urgente */}
                 {pendingApprovals.length > 0 && (
-                  <motion.div 
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="relative overflow-hidden rounded-[6px] border border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/20 p-6 shadow-[0_4px_24px_rgba(245,158,11,0.15)]"
-                  >
-                    <div className="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-amber-400/20 blur-3xl animate-pulse" />
-                    <div className="flex items-center gap-2 mb-4 relative z-10">
-                      <ShieldCheck className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                      <h2 className="text-[14px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
-                        Ação Necessária
+                  <div className="rounded-[6px] border border-status-warning/40 bg-status-warning/5 p-5">
+                    <div className="flex items-center gap-2 mb-4">
+                      <ShieldCheck className="h-4 w-4 text-status-warning" />
+                      <h2 className="text-[13px] font-bold text-foreground">
+                        Ações Pendentes ({pendingApprovals.length})
                       </h2>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-10">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {pendingApprovals.map(({ a, project }) => (
-                        <div key={a.id} className="bg-white/60 dark:bg-black/20 backdrop-blur-sm rounded-[6px] p-4 border border-amber-200/50 dark:border-amber-900/50 flex flex-col justify-between gap-4">
+                        <div key={a.id} className="bg-card rounded-[6px] p-3 border border-border flex flex-col gap-3">
                           <div>
-                            <p className="text-[10px] uppercase tracking-widest text-amber-600/80 font-bold mb-1">{project?.name}</p>
-                            <h3 className="text-[15px] font-semibold text-amber-950 dark:text-amber-100 leading-snug">{a.title}</h3>
+                            <p className="text-[11px] text-muted-foreground font-medium mb-1 truncate">{project?.name}</p>
+                            <h3 className="text-[13px] font-semibold text-foreground leading-snug">{a.title}</h3>
                           </div>
                           <Link 
                             to={`/client/projects/${a.project_id}?tab=approvals`}
-                            className="inline-flex h-9 items-center justify-center gap-2 rounded-[6px] bg-amber-500 text-white text-[12px] font-bold hover:bg-amber-600 transition-colors shadow-sm w-full"
+                            className="inline-flex h-8 items-center justify-center gap-1.5 rounded-[4px] bg-foreground text-background text-[12px] font-medium hover:bg-foreground/90 transition-colors w-full"
                           >
-                            Analisar e Aprovar <ArrowRight className="h-3.5 w-3.5" />
+                            Revisar <ArrowRight className="h-3 w-3" />
                           </Link>
                         </div>
                       ))}
                     </div>
-                  </motion.div>
+                  </div>
                 )}
 
-                {/* Active Projects Progress */}
+                {/* Active Projects Progress - Linear fino */}
                 {activeProjects.length > 0 && (
-                  <div className="bg-card border border-border rounded-[6px] p-6 shadow-sm flex-1">
-                    <div className="flex items-center gap-2 mb-6">
-                      <Flag className="h-4 w-4 text-muted-foreground" />
-                      <h2 className="text-[13px] font-bold uppercase tracking-wider text-muted-foreground">
-                        Progresso dos Projetos
-                      </h2>
-                    </div>
-                    <div className="space-y-6">
+                  <div>
+                    <h2 className="text-[13px] font-bold text-foreground mb-4">
+                      Andamento
+                    </h2>
+                    <div className="space-y-5">
                       {activeProjects.map(p => {
-                        // Estimate overall project progress based on its stages
                         const pStages = getProjectStages(p.id);
                         const completed = pStages.filter(s => s.status === 'completed').length;
                         const totalStages = pStages.length;
@@ -475,27 +439,27 @@ export default function ClientWeeklySummary() {
                         const inProgress = pStages.find(s => s.status === 'in_progress');
 
                         return (
-                          <div key={p.id} className="space-y-2.5">
-                            <div className="flex justify-between items-end">
-                              <div>
-                                <Link to={`/client/projects/${p.id}`} className="text-[15px] font-bold text-foreground hover:text-primary transition-colors">
-                                  {p.name}
-                                </Link>
-                                {inProgress && (
-                                  <p className="text-[12px] text-muted-foreground mt-0.5">Etapa atual: <span className="font-semibold text-foreground/80">{inProgress.name}</span></p>
-                                )}
-                              </div>
-                              <span className="text-[16px] font-bold tracking-tighter text-primary">{overallProgress}%</span>
+                          <div key={p.id} className="flex flex-col gap-2">
+                            <div className="flex justify-between items-baseline">
+                              <Link to={`/client/projects/${p.id}`} className="text-[14px] font-semibold text-foreground hover:underline">
+                                {p.name}
+                              </Link>
+                              <span className="font-mono-data text-[12px] font-medium text-muted-foreground">{overallProgress}%</span>
                             </div>
-                            <div className="h-2.5 w-full bg-secondary rounded-full overflow-hidden">
+                            
+                            <div className="h-1 w-full bg-secondary rounded-full overflow-hidden">
                               <motion.div 
                                 initial={{ width: 0 }}
                                 whileInView={{ width: `${overallProgress}%` }}
                                 viewport={{ once: true }}
-                                transition={{ duration: 1, delay: 0.2, ease: "easeOut" }}
-                                className="h-full bg-primary"
+                                transition={{ duration: 1, delay: 0.1, ease: "easeOut" }}
+                                className="h-full bg-foreground"
                               />
                             </div>
+                            
+                            {inProgress && (
+                              <p className="text-[11px] text-muted-foreground">Em execução: <span className="font-medium text-foreground">{inProgress.name}</span></p>
+                            )}
                           </div>
                         );
                       })}
@@ -504,26 +468,21 @@ export default function ClientWeeklySummary() {
                 )}
               </div>
 
-              {/* Right Column: Timeline */}
+              {/* Right Column: Timeline - Minimalista */}
               {unifiedTimeline.length > 0 && (
                 <div className="lg:col-span-5 xl:col-span-4 flex flex-col">
-                  <div className="bg-card border border-border rounded-[6px] p-6 shadow-sm flex-1 flex flex-col max-h-[800px]">
-                    <div className="flex items-center gap-2 mb-6 shrink-0">
-                      <Activity className="h-4 w-4 text-primary" />
-                      <h2 className="text-[13px] font-bold uppercase tracking-wider text-primary">
-                        Linha do Tempo
-                      </h2>
-                    </div>
-                    <div className="flex-1 overflow-y-auto pr-3 -mr-3 space-y-2 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
-                      {unifiedTimeline.map((event, index) => (
-                        <TimelineNode 
-                          key={event.id} 
-                          event={event} 
-                          index={index} 
-                          isLast={index === unifiedTimeline.length - 1} 
-                        />
-                      ))}
-                    </div>
+                  <h2 className="text-[13px] font-bold text-foreground mb-4">
+                    Atividades Recentes
+                  </h2>
+                  <div className="flex-1 overflow-y-auto pr-2 -mr-2 space-y-1">
+                    {unifiedTimeline.map((event, index) => (
+                      <TimelineNode 
+                        key={event.id} 
+                        event={event} 
+                        index={index} 
+                        isLast={index === unifiedTimeline.length - 1} 
+                      />
+                    ))}
                   </div>
                 </div>
               )}
