@@ -28,3 +28,21 @@ playwright-report
 *.sln
 *.sw?
 .vercel
+
+# Agent & Temporary Directories
+.agent/
+.agents/
+.gemini/
+.gsd/
+.lovable/
+.rtk/
+.temp_repos/
+tmp_suprimentos/
+taste-skill/
+scripts/
+caveman/
+caveman-code/
+rtk/
+adapters/
+agent/
+mem/
