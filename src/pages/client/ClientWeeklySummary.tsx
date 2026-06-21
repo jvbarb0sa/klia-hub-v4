@@ -267,25 +267,24 @@ export default function ClientWeeklySummary() {
 
   return (
     <div className="flex-1 h-full w-full flex flex-col bg-background">
-      {/* HEADER CORPORATIVO (Sem inline styles, tipografia seca) */}
+      {/* ── Header ──────────────────────────────────────────────────────── */}
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
-        <motion.header {...fadeUp} className="flex flex-col md:flex-row md:items-end justify-between gap-4 flex-wrap">
-          <div className="space-y-1.5">
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground flex items-center gap-2">
-              Resumo da Obra
-              {isCurrentWeek && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
+        <div className="flex items-start justify-between gap-6 flex-wrap">
+          <div>
+            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
+              {isCurrentWeek ? 'Tempo Real' : 'Histórico'}
+            </p>
+            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
+              Resumo da obra
             </h1>
-            <div className="flex items-center gap-3 font-mono-data text-[12px] text-muted-foreground">
-              <span>{format(start, "dd/MM/yyyy")} a {format(end, "dd/MM/yyyy")}</span>
+            <p className="text-[12px] text-muted-foreground mt-0.5">
+              {format(start, "dd/MM/yyyy")} a {format(end, "dd/MM/yyyy")}
               {activityDiff !== 0 && (
-                <span className={cn(
-                  "px-1.5 py-0.5 bg-muted rounded-[4px] font-medium",
-                  activityDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
-                )}>
-                  {activityDiff > 0 ? `+${activityDiff}` : activityDiff} vs sem. passada
-                </span>
+                <> · <span className={cn("font-mono font-semibold", activityDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>
+                  {activityDiff > 0 ? `+${activityDiff}` : activityDiff} movimentações
+                </span> vs sem. passada</>
               )}
-            </div>
+            </p>
           </div>
           
           <div className="flex items-center gap-2">
@@ -294,16 +293,17 @@ export default function ClientWeeklySummary() {
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="h-8 gap-2 text-[12px] font-medium shadow-none"
+                  className="h-10 sm:h-8 gap-2 text-[12.5px] shadow-none"
                 >
                   <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-                  Trocar Período
+                  <span className="hidden sm:inline">Período</span>
+                  <span className="sm:hidden">Filtrar</span>
                   <ChevronDown className="h-3.5 w-3.5 text-muted-foreground/50" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-56 p-1" align="end">
                 <div className="space-y-0.5">
-                  <p className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Histórico</p>
+                  <p className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Semanas Recentes</p>
                   {quickWeeks.map((w) => (
                     <button
                       key={w.offset}
@@ -325,7 +325,7 @@ export default function ClientWeeklySummary() {
               <button
                 type="button"
                 onClick={() => setOffset(o => o + 1)}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground hover:shadow-sm"
+                className="inline-flex h-9 sm:h-7 w-9 sm:w-7 items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground hover:shadow-sm"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -333,13 +333,13 @@ export default function ClientWeeklySummary() {
                 type="button"
                 onClick={() => setOffset(o => Math.max(0, o - 1))}
                 disabled={offset === 0}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground hover:shadow-sm disabled:opacity-30 disabled:hover:bg-transparent"
+                className="inline-flex h-9 sm:h-7 w-9 sm:w-7 items-center justify-center rounded-[4px] text-muted-foreground transition-colors hover:bg-background hover:text-foreground hover:shadow-sm disabled:opacity-30 disabled:hover:bg-transparent"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
-        </motion.header>
+        </div>
       </div>
 
       <div className="flex-1 min-h-0 overflow-y-auto bg-background">
