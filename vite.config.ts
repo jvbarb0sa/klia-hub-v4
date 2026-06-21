@@ -15,7 +15,16 @@ const SUPABASE_ANON_KEY_FALLBACK =
 export default defineConfig(({ mode }) => ({
   define: {
     "import.meta.env.VITE_APP_VERSION": JSON.stringify(
-      process.env.npm_package_version || "1.6.0"
+      (() => {
+        // Usa a versão do package.json injetada pelo npm.
+        // Na Vercel o npm_package_version fica disponível via npm run build.
+        // Como fallback usamos major.minor do package + patch baseado no timestamp.
+        const base = process.env.npm_package_version;
+        if (base) return base;
+        const now = new Date();
+        const patch = `${now.getFullYear().toString().slice(2)}${String(now.getMonth() + 1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+        return `1.5.${patch}`;
+      })()
     ),
     "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(
       process.env.VITE_SUPABASE_URL || SUPABASE_URL_FALLBACK

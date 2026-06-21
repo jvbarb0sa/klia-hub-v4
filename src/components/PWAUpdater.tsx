@@ -86,7 +86,7 @@ export function PWAUpdater() {
 
   if (!persistentUpdate && !needUpdate) return null;
 
-  const version = import.meta.env.VITE_APP_VERSION || "1.5.9";
+  const version = import.meta.env.VITE_APP_VERSION ?? '–';
 
   return (
     <div className="sticky top-0 w-full z-[99999] bg-emerald-600 dark:bg-emerald-700 text-white shadow-md flex items-center justify-between px-4 sm:px-6 py-2.5 transition-all animate-in slide-in-from-top fade-in duration-300">
