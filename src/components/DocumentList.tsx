@@ -9,8 +9,9 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Download, Eye, FileImage, FileText, FileType2, Map, Ruler, Trash2 } from 'lucide-react';
+import { Download, Eye, FileImage, FileText, FileType2, Map, Ruler, Trash2, Loader2 } from 'lucide-react';
 import { useDeleteDocument } from '@/hooks/useSupabaseMutations';
+import { supabase } from '@/integrations/supabase/client';
 
 interface DocumentListProps {
   documents: ProjectDocument[];
@@ -69,8 +70,9 @@ function buildVersionMap(docs: ProjectDocument[]): Record<string, 'current' | 's
 }
 
 export function DocumentList({ documents, className, canDelete = true }: DocumentListProps) {
-  const [previewDoc, setPreviewDoc] = useState<ProjectDocument | null>(null);
+  const [previewDoc, setPreviewDoc] = useState<(ProjectDocument & { resolvedUrl?: string }) | null>(null);
   const [deleteDoc, setDeleteDoc] = useState<ProjectDocument | null>(null);
+  const [loadingActionId, setLoadingActionId] = useState<string | null>(null);
   const deleteMutation = useDeleteDocument();
   const versionMap = buildVersionMap(documents);
 
@@ -81,6 +83,53 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
       </div>
     );
   }
+
+  const handleAction = async (doc: ProjectDocument, action: 'preview' | 'download') => {
+    setLoadingActionId(`${doc.id}-${action}`);
+    let path = '';
+    let isExternal = false;
+
+    if (doc.url.startsWith('private:')) {
+      path = doc.url.replace('private:', '');
+    } else if (doc.url.includes('/public/company-assets/')) {
+      // Fallback para legados convertidos a Signed (caso o bucket seja fechado na console amanhã)
+      path = doc.url.split('/public/company-assets/')[1];
+    } else {
+      isExternal = true;
+    }
+
+    try {
+      let finalUrl = doc.url;
+      
+      if (!isExternal) {
+        // Geramos o Link Assinado do bucket. Duração: 10 minutos (600s)
+        const { data, error } = await supabase.storage
+          .from('company-assets')
+          .createSignedUrl(path, 600, { download: action === 'download' });
+          
+        if (error) throw error;
+        finalUrl = data?.signedUrl || doc.url;
+      }
+
+      if (action === 'download') {
+        const a = document.createElement('a');
+        a.href = finalUrl;
+        a.download = doc.name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } else {
+        setPreviewDoc({ ...doc, resolvedUrl: finalUrl });
+      }
+    } catch (err) {
+      console.error('Erro ao gerar Signed URL:', err);
+      // Fallback para tentar link direto se a Policy permitir temporariamente
+      if (action === 'download') window.open(doc.url, '_blank');
+      else setPreviewDoc({ ...doc, resolvedUrl: doc.url });
+    } finally {
+      setLoadingActionId(null);
+    }
+  };
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -129,25 +178,26 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button
-                          onClick={() => setPreviewDoc(doc)}
-                          className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                          onClick={() => handleAction(doc, 'preview')}
+                          disabled={loadingActionId === `${doc.id}-preview`}
+                          className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors disabled:opacity-50"
                           aria-label="Visualizar"
                         >
-                          <Eye className="h-3.5 w-3.5" />
+                          {loadingActionId === `${doc.id}-preview` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />}
                         </button>
                       </TooltipTrigger>
                       <TooltipContent>Visualizar</TooltipContent>
                     </Tooltip>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <a
-                          href={doc.url}
-                          download={doc.name}
-                          className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                        <button
+                          onClick={() => handleAction(doc, 'download')}
+                          disabled={loadingActionId === `${doc.id}-download`}
+                          className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-[6px] flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors disabled:opacity-50"
                           aria-label="Baixar"
                         >
-                          <Download className="h-3.5 w-3.5" />
-                        </a>
+                          {loadingActionId === `${doc.id}-download` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                        </button>
                       </TooltipTrigger>
                       <TooltipContent>Baixar</TooltipContent>
                     </Tooltip>
@@ -213,15 +263,15 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
             <DialogTitle className="truncate text-[15px] font-semibold">{previewDoc?.name}</DialogTitle>
           </DialogHeader>
           <div className="flex-1 min-h-0 overflow-auto rounded-[6px] bg-muted/30">
-            {previewDoc && isImageUrl(previewDoc.url) ? (
+            {previewDoc && previewDoc.resolvedUrl && isImageUrl(previewDoc.url) ? (
               <img
-                src={previewDoc.url}
+                src={previewDoc.resolvedUrl}
                 alt={previewDoc.name}
                 className="w-full h-auto max-h-[70vh] object-contain mx-auto"
               />
-            ) : previewDoc ? (
+            ) : previewDoc && previewDoc.resolvedUrl ? (
               <iframe
-                src={previewDoc.url}
+                src={previewDoc.resolvedUrl}
                 title={previewDoc.name}
                 className="w-full h-[70vh] border-0 rounded-[6px]"
               />

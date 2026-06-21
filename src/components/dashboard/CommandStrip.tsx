@@ -15,16 +15,27 @@ export function CommandStrip({ items }: { items: CommandKpi[] }) {
         <div 
           key={i}
           className={cn(
-            "px-4 py-3 rounded-[6px] border border-border bg-card flex flex-col gap-0.5",
+            "px-4 py-3 rounded-[6px] border border-border bg-card flex flex-col gap-1.5 relative overflow-hidden",
             item.href && "hover:border-primary/30 transition-colors"
           )}
         >
-          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{item.label}</span>
-          <span className={cn(
-            "text-lg font-semibold tabular-nums",
-            item.tone === 'critical' ? 'text-destructive' : 
-            item.tone === 'attention' ? 'text-status-warning' : 'text-foreground'
-          )}>
+          {item.tone === 'critical' && <div className="absolute top-0 left-0 w-1 h-full bg-destructive" />}
+          {item.tone === 'attention' && <div className="absolute top-0 left-0 w-1 h-full bg-status-warning" />}
+          
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{item.label}</span>
+            {item.tone === 'critical' && (
+              <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive">
+                Risco
+              </span>
+            )}
+            {item.tone === 'attention' && (
+              <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-status-warning/10 text-status-warning">
+                Atenção
+              </span>
+            )}
+          </div>
+          <span className="text-xl font-semibold tabular-nums text-foreground ml-1">
             {item.value}
           </span>
         </div>

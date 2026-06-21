@@ -27,6 +27,7 @@ import {
 import { SwipeToApprove } from '@/components/ui/swipe-to-approve';
 import { useHaptics } from '@/hooks/useHaptics';
 import { Link } from 'react-router-dom';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
 
 type StatusFilter = 'pending' | 'approved' | 'rejected' | 'all';
 
@@ -332,7 +333,7 @@ export default function ClientApprovalsPage() {
         <Dialog open={!!lightbox} onOpenChange={(o) => { if (!o) setLightbox(null); }}>
           <DialogContent className="max-w-3xl p-0 bg-background">
             {lightbox && (
-              <img src={lightbox} alt="" className="w-full h-auto rounded-[6px]" />
+              <OptimizedImage src={lightbox} alt="" className="w-full h-auto rounded-[6px]" />
             )}
           </DialogContent>
         </Dialog>
@@ -447,7 +448,7 @@ function ApprovalRow({
       >
         {cover ? (
           <>
-            <img src={cover} alt="" className="h-full w-full object-cover" loading="lazy" />
+            <OptimizedImage src={cover} alt="" className="h-full w-full object-cover" />
             {extras > 0 && (
               <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded-[4px] bg-background/85 text-foreground text-[10px] tabular-nums leading-none">
                 +{extras}

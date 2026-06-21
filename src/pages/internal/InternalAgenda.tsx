@@ -7,6 +7,7 @@ import {
   Calendar as CalendarIcon, CalendarDays, List,
   ChevronDown,
 } from 'lucide-react';
+import { PageSkeleton } from '@/components/PageSkeleton';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
@@ -494,11 +495,8 @@ export default function InternalAgenda() {
           <div className="flex-1 p-4 md:p-6 overflow-hidden">
             <div className="h-full">
               {isLoading ? (
-                <div className="flex items-center justify-center h-full text-muted-foreground text-[13px]">
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="h-5 w-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                    <span>Carregando agenda…</span>
-                  </div>
+                <div className="pt-2 h-full overflow-hidden">
+                  <PageSkeleton variant="table" />
                 </div>
               ) : viewMode === 'week' ? (
                 <WeekView

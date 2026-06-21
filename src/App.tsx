@@ -9,6 +9,7 @@ import { DataProvider } from "@/components/DataProvider";
 import { AuthProvider } from "@/components/AuthProvider";
 import { PWAUpdater } from "@/components/PWAUpdater";
 import { NetworkIndicator } from "@/components/NetworkIndicator";
+import { OfflineSyncManager } from "@/components/OfflineSyncManager";
 import ProtectedRoute from "@/components/ProtectedRoute";
 
 // Public / auth pages — lazy
@@ -81,6 +82,7 @@ const App = () => (
         <div className="flex flex-col h-[100dvh] w-full overflow-hidden">
           <PWAUpdater />
           <NetworkIndicator />
+          <OfflineSyncManager />
           <div className="flex-1 min-h-0 w-full relative">
             <BrowserRouter>
               <AuthProvider>

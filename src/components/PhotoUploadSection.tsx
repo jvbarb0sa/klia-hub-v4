@@ -13,6 +13,9 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { Camera, Image as ImageIcon, Upload, X } from 'lucide-react';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
+import { addPhotoToOfflineQueue } from '@/lib/offlineQueue';
+import { useOfflineQueue } from '@/hooks/useOfflineQueue';
 
 interface PhotoUploadSectionProps {
   projectId: string;
@@ -22,6 +25,7 @@ export function PhotoUploadSection({ projectId }: PhotoUploadSectionProps) {
   const { data: photos, isLoading } = useProjectPhotos(projectId);
   const stages = getProjectStages(projectId);
   const qc = useQueryClient();
+  const { pendingCount } = useOfflineQueue();
 
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -34,6 +38,19 @@ export function PhotoUploadSection({ projectId }: PhotoUploadSectionProps) {
     mutationFn: async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Não autenticado');
+
+      if (!navigator.onLine) {
+        for (const file of files) {
+          await addPhotoToOfflineQueue({
+            projectId,
+            stageId: stageId || null,
+            caption: caption || null,
+            file,
+            uploadedBy: user.id,
+          });
+        }
+        return 'offline';
+      }
 
       for (const file of files) {
         const ext = file.name.split('.').pop() || 'jpg';
@@ -57,10 +74,15 @@ export function PhotoUploadSection({ projectId }: PhotoUploadSectionProps) {
         });
         if (error) throw error;
       }
+      return 'online';
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['project_photos', projectId] });
-      toast.success(`${files.length} foto(s) enviada(s)`);
+    onSuccess: (status) => {
+      if (status === 'offline') {
+        toast.info(`${files.length} foto(s) salva(s) no dispositivo. Serão enviadas quando a rede voltar.`);
+      } else {
+        qc.invalidateQueries({ queryKey: ['project_photos', projectId] });
+        toast.success(`${files.length} foto(s) enviada(s)`);
+      }
       resetForm();
     },
     onError: () => toast.error('Erro ao enviar fotos'),
@@ -85,7 +107,14 @@ export function PhotoUploadSection({ projectId }: PhotoUploadSectionProps) {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="text-sm font-semibold text-foreground">Fotos da Obra</h3>
-          <p className="text-xs text-muted-foreground">{photos?.length || 0} fotos registradas</p>
+          <div className="flex items-center gap-2 mt-0.5">
+            <p className="text-xs text-muted-foreground">{photos?.length || 0} fotos registradas</p>
+            {pendingCount > 0 && (
+              <span className="text-[9px] font-medium px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-700 animate-pulse">
+                {pendingCount} offline pendente
+              </span>
+            )}
+          </div>
         </div>
         <Button size="sm" onClick={() => setOpen(true)}>
           <Camera className="h-4 w-4 mr-1.5" /> Enviar Fotos
@@ -97,7 +126,7 @@ export function PhotoUploadSection({ projectId }: PhotoUploadSectionProps) {
         <div className="grid grid-cols-4 md:grid-cols-6 gap-2">
           {photos.slice(0, 12).map(photo => (
             <div key={photo.id} className="aspect-square rounded-md overflow-hidden bg-muted">
-              <img src={photo.url} alt={photo.caption || ''} className="w-full h-full object-cover" loading="lazy" />
+              <OptimizedImage src={photo.url} alt={photo.caption || ''} className="w-full h-full object-cover" />
             </div>
           ))}
         </div>
@@ -118,7 +147,7 @@ export function PhotoUploadSection({ projectId }: PhotoUploadSectionProps) {
               {previews.length > 0 ? (
                 <div className="grid grid-cols-3 gap-2">
                   {previews.map((src, i) => (
-                    <img key={i} src={src} alt="" className="h-20 w-full object-cover rounded-md" />
+                    <OptimizedImage key={i} src={src} alt="" className="h-20 w-full object-cover rounded-md" />
                   ))}
                 </div>
               ) : (

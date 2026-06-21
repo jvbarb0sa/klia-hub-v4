@@ -110,10 +110,8 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
           .upload(path, proofFile, { contentType: proofFile.type });
         if (uploadError) throw uploadError;
 
-        const { data: { publicUrl } } = supabase.storage
-          .from('payment-proofs')
-          .getPublicUrl(path);
-        proofUrl = publicUrl;
+        // [SIGNED URLs] Usamos prefixo private: para sinalizar Signed URL posterior
+        proofUrl = `private:${path}`;
       } catch (err) {
         console.error('Upload error:', err);
         setUploading(false);

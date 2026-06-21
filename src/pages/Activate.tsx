@@ -105,7 +105,7 @@ const Activate = () => {
       toast({ title: 'Nome obrigatório', description: 'Informe seu nome completo.', variant: 'destructive' });
       return;
     }
-    if (password.length < 6) {
+    if (password.length < 8) {
       toast({ title: 'Senha muito curta', description: 'A senha deve ter no mínimo 6 caracteres.', variant: 'destructive' });
       return;
     }
@@ -252,7 +252,7 @@ const Activate = () => {
             </div>
             <div className="space-y-2">
               <Label htmlFor="activate-password">Senha</Label>
-              <Input id="activate-password" type="password" placeholder="Mínimo 6 caracteres" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <Input id="activate-password" type="password" placeholder="Mínimo 8 caracteres" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="activate-confirm">Confirmar senha</Label>

@@ -16,6 +16,7 @@ import {
   TrendingUp, ChevronDown, FileText, ShieldAlert, Loader2, Info,
   DollarSign, Ban
 } from 'lucide-react';
+import { openSignedUrl } from '@/lib/storage';
 import type { Installment, Payment } from '@/hooks/useProjectFinancial';
 
 interface EditInstallmentDialogProps {
@@ -433,9 +434,9 @@ export function EditInstallmentDialog({
                               </span>
                               <span className="flex-1" />
                               {pay.proof_url ? (
-                                <a href={pay.proof_url} target="_blank" rel="noopener noreferrer" className="text-[9px] text-emerald-600 hover:underline flex items-center gap-0.5">
+                                <button type="button" onClick={() => openSignedUrl(pay.proof_url!, 'payment-proofs')} className="text-[9px] text-emerald-600 hover:underline flex items-center gap-0.5">
                                   <FileText className="h-2.5 w-2.5" /> Comprovante
-                                </a>
+                                </button>
                               ) : (
                                 <span className="text-[9px] text-muted-foreground/50 flex items-center gap-0.5">
                                   <ShieldAlert className="h-2.5 w-2.5" /> Sem comprovante

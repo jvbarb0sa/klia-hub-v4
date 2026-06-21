@@ -186,6 +186,7 @@ const Login = () => {
 
   const validatePassword = (value: string): string | null => {
     if (!value) return 'Senha é obrigatória';
+    if (value.length < 8) return 'Mínimo de 8 caracteres';
     return null;
   };
 

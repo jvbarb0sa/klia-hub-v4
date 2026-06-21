@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { useProjectsQuery, useClientsQuery } from "@/hooks/useSupabaseData";
 import { cn } from "@/lib/utils";
+import { SkeletonCardGrid } from "@/components/PageSkeleton";
 
 export default function InternalSupplyProjects() {
   const { data: projectsData, isLoading: isLoadingProjects } = useProjectsQuery();
@@ -64,11 +65,8 @@ export default function InternalSupplyProjects() {
       {/* List Area */}
       <div className="flex-1 overflow-y-auto px-5 md:px-7 py-6">
         {isLoadingProjects ? (
-          <div className="flex items-center justify-center h-40">
-            <div className="flex flex-col items-center gap-3 text-muted-foreground">
-              <div className="h-5 w-5 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-              <span className="text-sm font-medium tracking-tight">Carregando propostas...</span>
-            </div>
+          <div className="pt-2">
+            <SkeletonCardGrid count={8} />
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">

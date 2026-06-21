@@ -7,7 +7,10 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { Camera, ChevronLeft, ChevronRight, Columns, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';interface ProjectGalleryProps {
+import { motion, AnimatePresence } from 'framer-motion';
+import { OptimizedImage } from '@/components/ui/OptimizedImage';
+
+interface ProjectGalleryProps {
   projectId: string;
 }
 
@@ -163,11 +166,10 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
                       compareMode && selIdx ? 'border-primary ring-2 ring-primary/30' : 'border-border hover:border-primary/40'
                     )}
                   >
-                    <img
+                    <OptimizedImage
                       src={photo.url}
                       alt={photo.caption || 'Foto da obra'}
                       className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      loading="lazy"
                     />
                     {compareMode && selIdx && (
                       <div className="absolute top-2 left-2 h-6 w-6 rounded-full bg-primary flex items-center justify-center">
@@ -301,7 +303,7 @@ export function ProjectGallery({ projectId }: ProjectGalleryProps) {
                   return (
                     <div key={photo!.id} className={cn('flex-1 flex flex-col', i === 0 && 'border-r border-white/10')}>
                       <div className="flex-1 flex items-center justify-center p-3 min-h-0">
-                        <img src={photo!.url} alt={photo!.caption || ''} className="max-w-full max-h-full object-contain rounded" />
+                        <OptimizedImage src={photo!.url} alt={photo!.caption || ''} className="max-w-full max-h-full object-contain rounded" />
                       </div>
                       <div className="shrink-0 px-4 py-2 bg-black/40 text-center">
                         <p className="text-[11px] text-white/80 font-medium">{i === 0 ? 'ANTES' : 'DEPOIS'}</p>

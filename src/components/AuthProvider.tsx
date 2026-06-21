@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { clear } from 'idb-keyval';
 import type { User } from '@supabase/supabase-js';
 
 type PortalRole = 'client' | 'internal';
@@ -219,6 +220,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user?.id]);
 
   const signOut = async () => {
+    try {
+      // Evita o envenenamento de cache IndexedDB (Data Leak) entre logins no mesmo tablet
+      await clear();
+    } catch (err) {
+      console.error('Erro ao limpar base offline:', err);
+    }
     await supabase.auth.signOut();
   };
 

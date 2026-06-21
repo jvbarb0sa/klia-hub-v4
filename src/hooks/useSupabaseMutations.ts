@@ -660,9 +660,9 @@ export function useAddDocument() {
         .upload(storagePath, data.file, { upsert: true });
       if (uploadErr) throw uploadErr;
 
-      const { data: urlData } = supabase.storage
-        .from('company-assets')
-        .getPublicUrl(storagePath);
+      // [SIGNED URLs] Usamos um prefixo 'private:' para sinalizar à interface que 
+      // este documento precisa ter sua URL assinada dinamicamente (createSignedUrl)
+      const privateUrlPath = `private:${storagePath}`;
 
       const size = data.file.size < 1024 * 1024
         ? `${(data.file.size / 1024).toFixed(0)} KB`
@@ -670,7 +670,7 @@ export function useAddDocument() {
 
       const { error } = await supabase.from('documents').insert({
         id, project_id: data.projectId, name: data.name, type: data.type,
-        url: urlData.publicUrl, size, uploaded_by: user.id,
+        url: privateUrlPath, size, uploaded_by: user.id,
         uploaded_at: new Date().toISOString().slice(0, 10),
       });
       if (error) throw error;
@@ -692,23 +692,14 @@ export function useDeleteDocument() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error('Não autenticado');
 
-      // Try to remove storage object if it's hosted in our bucket
-      try {
-        const marker = '/storage/v1/object/public/company-assets/';
-        const idx = doc.url.indexOf(marker);
-        if (idx !== -1) {
-          const path = doc.url.substring(idx + marker.length);
-          await supabase.storage.from('company-assets').remove([path]);
-        }
-      } catch {
-        // ignore storage errors, still delete row
-      }
+      // [SOFT DELETE]: Arquivo não será mais excluído do Storage fisicamente pelo frontend para preservar lixeira (retenção de dados).
+      // A lógica anterior de remover o arquivo físico (.remove([path])) foi desabilitada.
 
-      // Insert audit log before deleting the document
+      // Insert audit log before soft-deleting the document
       try {
         await supabase.from('audit_logs').insert({
           user_id: user.id,
-          action: 'DELETE',
+          action: 'SOFT_DELETE',
           table_name: 'documents',
           record_id: doc.id,
           old_value: {
@@ -717,14 +708,15 @@ export function useDeleteDocument() {
             project_id: doc.projectId || null,
             url: doc.url,
           },
-          new_value: null,
+          new_value: { status: 'moved_to_trash' },
         });
       } catch (auditErr) {
         // Don't block deletion if audit log fails
         console.warn('Failed to create audit log:', auditErr);
       }
 
-      const { error } = await supabase.from('documents').delete().eq('id', doc.id);
+      // Realizamos um soft delete alterando a coluna deleted_at no banco
+      const { error } = await supabase.from('documents').update({ deleted_at: new Date().toISOString() }).eq('id', doc.id);
       if (error) throw error;
     },
     onSuccess: () => {

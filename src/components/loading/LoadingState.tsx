@@ -82,13 +82,7 @@ export function LoadingState({
           <span>{copy.hint}</span>
         </div>
       )}
-      {audience === 'client' ? (
-        <div className="flex items-center justify-center min-h-[40vh]">
-          <KliaLoader fullScreen={false} text={null} />
-        </div>
-      ) : (
-        skeleton ?? <PageSkeleton variant={variant} />
-      )}
+      {skeleton ?? <PageSkeleton variant={variant} />}
     </div>
   );
 }

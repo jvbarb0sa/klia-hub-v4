@@ -1,6 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import { formatCurrency } from '@/lib/utils';
 import { CreditCard, FileText, ExternalLink } from 'lucide-react';
+import { openSignedUrl } from '@/lib/storage';
 import type { Payment, Installment } from '@/hooks/useProjectFinancial';
 
 interface Props {
@@ -40,16 +41,14 @@ export function PaymentTimeline({ payments, installments }: Props) {
               <div className="flex items-center gap-2 mt-0.5">
                 {p.notes && <p className="text-[11px] text-muted-foreground truncate">{p.notes}</p>}
                 {p.proof_url && (
-                  <a
-                    href={p.proof_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    onClick={() => openSignedUrl(p.proof_url!, 'payment-proofs')}
                     className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline shrink-0"
                   >
                     <FileText className="h-3 w-3" />
                     Comprovante
                     <ExternalLink className="h-2.5 w-2.5" />
-                  </a>
+                  </button>
                 )}
               </div>
             </div>
