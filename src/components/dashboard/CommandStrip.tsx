@@ -10,36 +10,39 @@ export interface CommandKpi {
 
 export function CommandStrip({ items }: { items: CommandKpi[] }) {
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-      {items.map((item, i) => (
-        <div 
-          key={i}
-          className={cn(
-            "px-4 py-3 rounded-[6px] border border-border bg-card flex flex-col gap-1.5 relative overflow-hidden",
-            item.href && "hover:border-primary/30 transition-colors"
-          )}
-        >
-          {item.tone === 'critical' && <div className="absolute top-0 left-0 w-1 h-full bg-destructive" />}
-          {item.tone === 'attention' && <div className="absolute top-0 left-0 w-1 h-full bg-status-warning" />}
-          
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground ml-1">{item.label}</span>
-            {item.tone === 'critical' && (
-              <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-destructive/10 text-destructive">
-                Risco
+    <div className="overflow-hidden rounded-[6px] border border-border bg-card">
+      <div className="divide-y divide-border sm:grid sm:grid-cols-2 md:grid-cols-4 sm:gap-px sm:divide-y-0 sm:bg-border">
+        {items.map((item, i) => {
+          const inner = (
+            <div
+              className={cn(
+                'flex flex-col gap-1.5 bg-card px-5 py-4 transition-colors',
+                item.href && 'hover:bg-accent/40 cursor-pointer'
+              )}
+            >
+              <span className="text-[11px] font-medium text-muted-foreground tracking-wide">
+                {item.label}
               </span>
-            )}
-            {item.tone === 'attention' && (
-              <span className="text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-full bg-status-warning/10 text-status-warning">
-                Atenção
+              <span
+                className={cn(
+                  'text-[26px] font-semibold tabular-nums leading-none tracking-tight',
+                  item.tone === 'critical' && 'text-destructive',
+                  item.tone === 'attention' && 'text-[hsl(var(--status-warning))]',
+                  (!item.tone || item.tone === 'default') && 'text-foreground'
+                )}
+              >
+                {item.value}
               </span>
-            )}
-          </div>
-          <span className="text-xl font-semibold tabular-nums text-foreground ml-1">
-            {item.value}
-          </span>
-        </div>
-      ))}
+            </div>
+          );
+
+          return item.href ? (
+            <Link key={i} to={item.href}>{inner}</Link>
+          ) : (
+            <div key={i}>{inner}</div>
+          );
+        })}
+      </div>
     </div>
   );
 }
