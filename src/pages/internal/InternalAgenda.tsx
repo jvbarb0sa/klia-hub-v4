@@ -295,7 +295,7 @@ export default function InternalAgenda() {
         .eq('id', payload.id);
       if (error) throw error;
 
-      await supabase.from('calendar_event_attendees').delete().eq('event_id', payload.id);
+      await supabase.from('calendar_event_attendees').update({ deleted_at: new Date().toISOString() }).eq('event_id', payload.id);
       if (payload.attendeeIds.length > 0) {
         await supabase.from('calendar_event_attendees').insert(
           payload.attendeeIds.map((uid) => ({
@@ -322,7 +322,7 @@ export default function InternalAgenda() {
     mutationFn: async (eventId: string) => {
       const { error } = await supabase
         .from('calendar_events')
-        .delete()
+        .update({ deleted_at: new Date().toISOString() })
         .eq('id', eventId);
       if (error) throw error;
     },

@@ -65,7 +65,7 @@ const ClientApprovalsPage = lazy(() => import("./pages/client/ClientApprovalsPag
 const ClientTickets = lazy(() => import("./pages/client/ClientTickets"));
 
 
-const queryClient = new QueryClient();
+import { queryClient } from "@/lib/queryClient";
 
 import { KliaLoader } from "@/components/loading/KliaLoader";
 

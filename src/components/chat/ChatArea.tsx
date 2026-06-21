@@ -154,7 +154,7 @@ export function ChatArea({ conversation, messages, onToggleInfo, onSendMessage, 
 
   const handleReact = useCallback(async (messageId: string, emoji: string) => {
     const { data: existing } = await supabase.from('message_reactions').select('id').eq('message_id', messageId).eq('user_id', currentUserId).eq('emoji', emoji).maybeSingle();
-    if (existing) await supabase.from('message_reactions').delete().eq('id', existing.id);
+    if (existing) await supabase.from('message_reactions').update({ deleted_at: new Date().toISOString() }).eq('id', existing.id);
     else await supabase.from('message_reactions').insert({ message_id: messageId, user_id: currentUserId, emoji });
   }, [currentUserId]);
 

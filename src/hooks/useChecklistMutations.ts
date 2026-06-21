@@ -25,7 +25,7 @@ export function useDeleteChecklistItem() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('checklist_items').delete().eq('id', id);
+      const { error } = await supabase.from('checklist_items').update({ deleted_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {

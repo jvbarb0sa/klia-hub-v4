@@ -145,7 +145,7 @@ export function useDeleteClient() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('clients').delete().eq('id', id);
+      const { error } = await supabase.from('clients').update({ deleted_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
       return id;
     },
@@ -212,19 +212,19 @@ export function useDeleteProject() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      await supabase.from('costs').delete().eq('project_id', id);
-      await supabase.from('calls').delete().eq('project_id', id);
-      await supabase.from('documents').delete().eq('project_id', id);
+      await supabase.from('costs').update({ deleted_at: new Date().toISOString() }).eq('project_id', id);
+      await supabase.from('calls').update({ deleted_at: new Date().toISOString() }).eq('project_id', id);
+      await supabase.from('documents').update({ deleted_at: new Date().toISOString() }).eq('project_id', id);
       const { data: projectUpdates } = await supabase.from('updates').select('id').eq('project_id', id);
-      if (projectUpdates?.length) {
-        await supabase.from('comments').delete().in('update_id', projectUpdates.map(u => u.id));
+      if (projectUpdates && projectUpdates.length > 0) {
+        await supabase.from('comments').update({ deleted_at: new Date().toISOString() }).in('update_id', projectUpdates.map(u => u.id));
       }
-      await supabase.from('updates').delete().eq('project_id', id);
-      await supabase.from('checklist_items').delete().in('stage_id',
+      await supabase.from('updates').update({ deleted_at: new Date().toISOString() }).eq('project_id', id);
+      await supabase.from('checklist_items').update({ deleted_at: new Date().toISOString() }).in('stage_id',
         (await supabase.from('stages').select('id').eq('project_id', id)).data?.map(s => s.id) || []
       );
-      await supabase.from('stages').delete().eq('project_id', id);
-      const { error } = await supabase.from('projects').delete().eq('id', id);
+      await supabase.from('stages').update({ deleted_at: new Date().toISOString() }).eq('project_id', id);
+      const { error } = await supabase.from('projects').update({ deleted_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
       return id;
     },
@@ -467,7 +467,7 @@ export function useDeleteCost() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('costs').delete().eq('id', id);
+      const { error } = await supabase.from('costs').update({ deleted_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
     },
     onMutate: async (id) => {
@@ -520,8 +520,8 @@ export function useDeleteStage() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      await supabase.from('checklist_items').delete().eq('stage_id', id);
-      const { error } = await supabase.from('stages').delete().eq('id', id);
+      await supabase.from('checklist_items').update({ deleted_at: new Date().toISOString() }).eq('stage_id', id);
+      const { error } = await supabase.from('stages').update({ deleted_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
       return id;
     },
@@ -622,7 +622,7 @@ export function useDeleteTeamMember() {
         }
       }
 
-      const { error } = await supabase.from('team_members').delete().eq('id', id);
+      const { error } = await supabase.from('team_members').update({ deleted_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {

@@ -1,6 +1,10 @@
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./lib/gsapSetup";
+import { initTelemetry } from "./lib/telemetry";
+
+// Inicializa telemetria (Modo Batman: Observabilidade Nível Deus)
+initTelemetry();
 
 // PWA: Prevent service worker interference in Lovable preview/iframe
 const isInIframe = (() => {

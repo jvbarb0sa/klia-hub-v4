@@ -98,7 +98,7 @@ export function useDeleteInstallment() {
   const { toast } = useToast();
   return useMutation({
     mutationFn: async ({ id, projectId }: { id: string; projectId: string }) => {
-      const { error } = await supabase.from('installments').delete().eq('id', id);
+      const { error } = await supabase.from('installments').update({ deleted_at: new Date().toISOString() }).eq('id', id);
       if (error) throw error;
     },
     onSuccess: (_, vars) => {

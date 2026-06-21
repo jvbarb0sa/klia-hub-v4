@@ -226,7 +226,7 @@ export default function InternalEstoque() {
   // ── Empenhar ───────────────────────────────────────────────────────────────
   const onEmpenhar = useCallback(async (codigo: string) => {
     // Collect all materials that need this code and can be reserved
-    let remainingToReserve = 0;
+    const remainingToReserve = 0;
     
     // Calculate total pool available
     let pool = 0;
