@@ -5,13 +5,9 @@ function getBuildEnv(): { mode: 'preview' | 'published'; label: string; fullVers
   const isPreview = host.includes('id-preview') || host.includes('localhost') || host.includes('127.0.0.1');
   const fullVersion = import.meta.env.VITE_APP_VERSION || "1.0.0";
   
-  // Extrai apenas Major.Minor para exibir de forma elegante (ex: "1.5.61" -> "1.5")
-  const parts = fullVersion.split('.');
-  const displayVersion = parts.length >= 2 ? `${parts[0]}.${parts[1]}` : fullVersion;
-
   return isPreview
     ? { mode: 'preview', label: 'Preview', fullVersion }
-    : { mode: 'published', label: `v${displayVersion}`, fullVersion };
+    : { mode: 'published', label: `v${fullVersion}`, fullVersion };
 }
 
 export function BuildIndicator() {
