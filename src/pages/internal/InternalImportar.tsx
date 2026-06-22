@@ -63,10 +63,10 @@ function PStep({ step, idx, current }: { step: PipelineStep; idx: number; curren
       className={cn("flex items-start gap-3 py-3 border-b border-border/30 last:border-b-0")}
     >
       <div className={cn("flex-shrink-0 h-5 w-5 rounded-sm border flex items-center justify-center mt-0.5 transition-colors duration-300",
-        state === "done" ? "bg-primary border-primary text-primary-foreground" :
-        state === "active" ? "border-primary bg-primary/10 text-primary" : "border-border/50 bg-muted/50 text-transparent")}>
+        state === "done" ? "bg-foreground border-foreground text-background" :
+        state === "active" ? "border-foreground bg-accent/10 text-foreground" : "border-border bg-muted/50 text-transparent")}>
         {state === "done" && <Check className="h-3.5 w-3.5" />}
-        {state === "active" && <div className="h-1.5 w-1.5 rounded-sm bg-primary animate-pulse" />}
+        {state === "active" && <div className="h-1.5 w-1.5 rounded-sm bg-foreground animate-pulse" />}
       </div>
       <div>
         <p className={cn("text-[13px] font-medium transition-colors", state === "wait" ? "text-muted-foreground" : "text-foreground")}>{step.label}</p>
@@ -242,16 +242,16 @@ export default function InternalImportar({ onImport }: Props) {
 
               <div
                 className={cn(
-                  "border border-border bg-card rounded-xl flex flex-col items-center justify-center p-12 transition-all duration-200 cursor-pointer min-h-[340px]",
-                  hover ? "border-primary bg-primary/5" : "hover:border-primary/50 hover:bg-accent/30"
+                  "border border-border bg-background rounded-lg flex flex-col items-center justify-center p-12 transition-all duration-200 cursor-pointer min-h-[340px]",
+                  hover ? "border-foreground bg-accent/5" : "hover:border-foreground/50 hover:bg-accent/5"
                 )}
                 onDragOver={e => { e.preventDefault(); setHover(true); }}
                 onDragLeave={() => setHover(false)}
                 onDrop={e => { e.preventDefault(); setHover(false); handleFile(e.dataTransfer.files?.[0]); }}
                 onClick={() => inputRef.current?.click()}
               >
-                <div className={cn("h-14 w-14 rounded-lg flex items-center justify-center mb-6 transition-colors duration-200",
-                  hover ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+                <div className={cn("h-14 w-14 rounded-md flex items-center justify-center mb-6 transition-colors duration-200",
+                  hover ? "bg-foreground text-background" : "bg-muted text-muted-foreground")}>
                   <UploadCloud className="h-7 w-7" strokeWidth={1.5} />
                 </div>
                 <h3 className="text-[16px] font-semibold text-foreground mb-1">
@@ -260,24 +260,24 @@ export default function InternalImportar({ onImport }: Props) {
                 <p className="text-[13px] text-muted-foreground text-center max-w-[280px]">
                   Arquivo Excel (.xlsx) contendo a planilha orçamentária no padrão KL.
                 </p>
-                <Button size="sm" variant={hover ? "default" : "outline"} className="mt-8 gap-2 rounded-sm pointer-events-none">
+                <Button size="sm" variant={hover ? "default" : "outline"} className="mt-8 gap-2 rounded-sm pointer-events-none border-border">
                   <Upload className="h-4 w-4" /> Selecionar arquivo
                 </Button>
               </div>
 
               {/* Demo shortcut */}
               <div 
-                className="border border-border rounded-xl p-4 flex items-center gap-4 bg-card hover:bg-accent/40 transition-colors cursor-pointer group"
+                className="border border-border rounded-lg p-4 flex items-center gap-4 bg-background hover:bg-accent/5 transition-colors cursor-pointer group"
                 onClick={() => loadDemo()}
               >
-                <div className="h-10 w-10 rounded bg-muted flex items-center justify-center group-hover:bg-primary/10 transition-colors">
-                  <FileText className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={1.5} />
+                <div className="h-10 w-10 rounded-md bg-muted flex items-center justify-center group-hover:bg-foreground/5 transition-colors">
+                  <FileText className="h-5 w-5 text-muted-foreground group-hover:text-foreground transition-colors" strokeWidth={1.5} />
                 </div>
                 <div className="flex-1">
-                  <p className="text-[13px] font-medium text-foreground group-hover:text-primary transition-colors">Carregar proposta de exemplo</p>
+                  <p className="text-[13px] font-medium text-foreground transition-colors">Carregar proposta de exemplo</p>
                   <p className="text-[12px] text-muted-foreground">Proposta 379 · BRASAL Incorporação · 115 itens</p>
                 </div>
-                <div className="flex items-center text-[12px] font-medium text-muted-foreground group-hover:text-primary transition-colors pr-2">
+                <div className="flex items-center text-[12px] font-medium text-muted-foreground group-hover:text-foreground transition-colors pr-2">
                   Testar fluxo <ChevronRight className="h-4 w-4 ml-1" />
                 </div>
               </div>
@@ -328,10 +328,10 @@ export default function InternalImportar({ onImport }: Props) {
               transition={{ duration: 0.25 }}
               className="max-w-xl mx-auto w-full mt-12"
             >
-              <div className="border border-border rounded-xl bg-card overflow-hidden">
+              <div className="border border-border rounded-lg bg-background overflow-hidden">
                 <div className="h-1 w-full bg-muted">
                   <motion.div
-                    className="h-full bg-primary"
+                    className="h-full bg-foreground"
                     initial={{ width: "0%" }}
                     animate={{ width: `${Math.min(100, Math.max(0, (step / pipeline.length) * 100))}%` }}
                     transition={{ duration: 0.4 }}
@@ -339,7 +339,7 @@ export default function InternalImportar({ onImport }: Props) {
                 </div>
                 
                 {fileMeta && (
-                  <div className="px-5 py-4 border-b border-border bg-muted/20 flex items-center gap-3">
+                  <div className="px-5 py-4 border-b border-border bg-muted/10 flex items-center gap-3">
                     <FileText className="h-4 w-4 text-muted-foreground" />
                     <div className="flex-1 flex justify-between items-center min-w-0">
                       <span className="text-[13px] font-medium text-foreground truncate mr-2">{fileMeta.name}</span>
@@ -372,17 +372,17 @@ export default function InternalImportar({ onImport }: Props) {
               transition={{ duration: 0.25 }}
               className="flex flex-col gap-6 max-w-5xl mx-auto w-full pb-10"
             >
-              <div className="flex items-center justify-between gap-4 border border-primary/20 bg-primary/5 rounded-xl px-5 py-4">
+              <div className="flex items-center justify-between gap-4 border border-border bg-muted/10 rounded-lg px-5 py-4">
                 <div className="flex items-center gap-3.5">
-                  <CheckCircle2 className="h-5 w-5 text-primary" />
+                  <CheckCircle2 className="h-5 w-5 text-foreground" />
                   <div>
-                    <p className="text-[14px] font-medium text-primary">Leitura concluída com sucesso</p>
+                    <p className="text-[14px] font-bold text-foreground">Leitura concluída com sucesso</p>
                     <p className="text-[13px] text-muted-foreground mt-0.5">
                       Identificamos <strong className="text-foreground">{o.totalItens} itens</strong> e <strong className="text-foreground">{o.totalSubitens} componentes</strong> prontos para importação.
                     </p>
                   </div>
                 </div>
-                <Button onClick={confirmImport} className="gap-2 rounded-sm bg-primary hover:bg-primary/90 text-primary-foreground h-9 px-5">
+                <Button onClick={confirmImport} className="gap-2 rounded-sm bg-foreground hover:bg-foreground/90 text-background border-0 h-9 px-5">
                   <Check className="h-4 w-4" />
                   Importar
                 </Button>
@@ -401,7 +401,7 @@ export default function InternalImportar({ onImport }: Props) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.05, duration: 0.2 }}
                     key={i}
-                    className="border border-border bg-card rounded-xl px-5 py-4"
+                    className="border border-border bg-background rounded-lg px-5 py-4"
                   >
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">{k.label}</p>
                     <p className="text-[14px] font-medium text-foreground truncate" title={k.value}>{k.value || "—"}</p>
@@ -410,8 +410,8 @@ export default function InternalImportar({ onImport }: Props) {
               </div>
 
               {/* Table section */}
-              <div className="border border-border rounded-xl bg-card overflow-hidden flex flex-col">
-                <div className="px-5 py-4 border-b border-border bg-muted/20 flex items-center justify-between">
+              <div className="border border-border rounded-lg bg-background overflow-hidden flex flex-col">
+                <div className="px-5 py-4 border-b border-border bg-muted/10 flex items-center justify-between">
                   <h3 className="text-[14px] font-semibold text-foreground">Visão geral dos itens</h3>
                   <div className="flex items-center gap-4 text-[12px]">
                     <span className="text-muted-foreground"><strong className="text-foreground">{result.quadros.filter(q => q.detalhado).length}</strong> quadros detalhados</span>
@@ -420,7 +420,7 @@ export default function InternalImportar({ onImport }: Props) {
 
                 <div className="overflow-x-auto">
                   <div className="min-w-[700px]">
-                    <div className="grid grid-cols-[80px_1fr_80px_120px_120px] items-center gap-4 px-5 h-11 border-b border-border bg-card text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    <div className="grid grid-cols-[80px_1fr_80px_120px_120px] items-center gap-4 px-5 h-11 border-b border-border bg-background text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                       <span>Cód.</span>
                       <span>Descrição / Quadro</span>
                       <span className="text-right">Qtd</span>
@@ -435,18 +435,18 @@ export default function InternalImportar({ onImport }: Props) {
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: i * 0.02 + 0.1, duration: 0.2 }}
                           key={q.id}
-                          className="grid grid-cols-[80px_1fr_80px_120px_120px] items-center gap-4 px-5 py-3 hover:bg-accent/30 transition-colors"
+                          className="grid grid-cols-[80px_1fr_80px_120px_120px] items-center gap-4 px-5 py-3 hover:bg-accent/5 transition-colors"
                         >
                           <span className="font-mono text-[12px] font-medium text-muted-foreground">{q.id}</span>
                           <span className="text-[13px] font-medium text-foreground truncate">{q.codigo}</span>
                           <span className="font-mono text-[13px] text-right text-muted-foreground">{q.qtd}</span>
                           <div className="flex justify-end">
                             {q.materiais.length > 0 ? (
-                              <span className="inline-flex items-center font-mono text-[11px] font-medium px-2 py-0.5 rounded-sm border border-primary/20 bg-primary/10 text-primary">
+                              <span className="inline-flex items-center font-mono text-[11px] font-medium px-2 py-0.5 rounded-sm bg-muted text-foreground">
                                 {q.materiais.length} mtr
                               </span>
                             ) : (
-                              <span className="inline-flex items-center font-mono text-[11px] font-medium px-2 py-0.5 rounded-sm border border-border bg-muted text-muted-foreground">
+                              <span className="inline-flex items-center font-mono text-[11px] font-medium px-2 py-0.5 rounded-sm border border-border bg-background text-muted-foreground">
                                 0
                               </span>
                             )}

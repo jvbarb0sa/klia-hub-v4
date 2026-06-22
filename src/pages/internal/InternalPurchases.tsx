@@ -155,7 +155,7 @@ export default function InternalPurchases() {
         <div className="max-w-[1200px] mx-auto space-y-3">
           
           {/* Header da Tabela */}
-          <div className="grid items-center gap-3 px-4 h-10 border border-border/80 rounded-lg bg-card text-[10px] font-bold uppercase tracking-wider text-muted-foreground shadow-sm"
+          <div className="grid items-center gap-3 px-4 h-10 border border-border rounded-xl bg-muted/30 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
             style={{ gridTemplateColumns: "32px 140px 1fr 140px 100px 100px 110px" }}>
             <div />
             <div>Documento</div>
@@ -198,12 +198,12 @@ export default function InternalPurchases() {
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   className={cn(
-                    "bg-card border rounded-lg overflow-hidden transition-shadow duration-200",
-                    isExpanded ? "border-primary/20 shadow-md ring-1 ring-primary/5" : "border-border hover:border-border/80 hover:shadow-sm"
+                    "bg-card border rounded-xl overflow-hidden transition-colors duration-200",
+                    isExpanded ? "border-primary/40 ring-1 ring-primary/40" : "border-border hover:border-primary/20 hover:bg-accent/5"
                   )}
                 >
                   <div 
-                    className="w-full grid gap-3 items-center px-4 py-3.5 text-left cursor-pointer bg-card hover:bg-muted/20 transition-colors"
+                    className="w-full grid gap-3 items-center px-4 py-3.5 text-left cursor-pointer bg-transparent transition-colors"
                     style={{ gridTemplateColumns: "32px 140px 1fr 140px 100px 100px 110px" }}
                     onClick={() => toggle(order.id)}
                   >
@@ -250,7 +250,7 @@ export default function InternalPurchases() {
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2, ease: "easeInOut" }}
-                        className="overflow-hidden border-t border-border/40 bg-muted/5"
+                        className="overflow-hidden border-t border-border bg-muted/10"
                       >
                         <div className="p-5 md:p-6 lg:p-8">
                           {/* Sub-header do Documento */}
@@ -265,7 +265,7 @@ export default function InternalPurchases() {
                               <Button 
                                 size="sm" 
                                 onClick={() => handleReceive(order.id, order.purchase_items)} 
-                                className="bg-foreground text-background hover:bg-foreground/90 gap-2 shadow-sm"
+                                className="bg-foreground text-background hover:bg-foreground/90 gap-2"
                               >
                                 <Truck className="h-3.5 w-3.5" />
                                 Confirmar Entrega
@@ -274,9 +274,9 @@ export default function InternalPurchases() {
                           </div>
 
                           {/* Grid de Itens */}
-                          <div className="rounded-md border border-border/50 bg-card overflow-hidden">
-                            <div className="grid items-center px-4 py-2.5 bg-muted/40 border-b border-border/50 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground"
-                              style={{ gridTemplateColumns: "1fr 140px 80px 160px" }}>
+                          <div className="rounded-xl border border-border bg-card overflow-hidden">
+                            <div className="grid items-center px-4 py-2.5 bg-muted/40 border-b border-border text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground"
+                               style={{ gridTemplateColumns: "1fr 140px 80px 160px" }}>
                               <div>Item / Descrição</div>
                               <div>Código</div>
                               <div className="text-right">Qtd.</div>
@@ -292,7 +292,7 @@ export default function InternalPurchases() {
                                     <p className="text-[11.5px] text-muted-foreground mt-0.5">{item.fabricante}</p>
                                   </div>
                                   <div className="flex items-center">
-                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-muted text-muted-foreground border border-border/50">
+                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-muted text-muted-foreground border border-border">
                                       {item.material_code}
                                     </span>
                                   </div>

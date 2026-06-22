@@ -279,7 +279,7 @@ export default function InternalMaterials() {
                 { label: "Faltando",    value: `${kpi.faltando}`,                risk: kpi.faltando > 0 },
                 { label: "Aguardando",value: `${kpi.aguardando}` },
               ].map((k, i) => (
-                <div key={i} className="px-4 py-2 bg-muted/30 border border-border/50 rounded-lg min-w-[120px]">
+                <div key={i} className="px-4 py-2 bg-background border border-border rounded-lg min-w-[120px]">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{k.label}</p>
                   <p className={cn("font-mono text-xl font-medium tabular-nums mt-1", k.risk ? "text-rose-500" : "text-foreground")}>
                     {k.value}
@@ -302,7 +302,7 @@ export default function InternalMaterials() {
               />
             </div>
 
-            <div className="flex items-center h-9 p-1 bg-muted/40 border border-border/40 rounded-md relative">
+            <div className="flex items-center h-9 p-1 bg-muted/20 border border-border rounded-md relative">
               {FILTERS.map(f => {
                 const isActive = filter === f.key;
                 return (
@@ -312,13 +312,13 @@ export default function InternalMaterials() {
                     {isActive && (
                       <motion.div
                         layoutId="filter-active"
-                        className="absolute inset-0 bg-background rounded-[4px] shadow-sm border border-border/50"
+                        className="absolute inset-0 bg-background rounded-[4px] shadow-sm border border-border"
                         initial={false}
                         transition={{ type: "spring", stiffness: 500, damping: 35 }}
                       />
                     )}
                     <span className="relative z-10">{f.label}</span>
-                    <span className={cn("relative z-10 font-mono text-[10px] tabular-nums px-1 rounded-sm", isActive ? "bg-muted/50 text-foreground" : "bg-muted text-muted-foreground")}>
+                    <span className={cn("relative z-10 font-mono text-[10px] tabular-nums px-1 rounded-sm", isActive ? "bg-muted text-foreground" : "bg-background border border-border text-muted-foreground")}>
                       {filterCounts[f.key]}
                     </span>
                   </button>
@@ -360,7 +360,7 @@ export default function InternalMaterials() {
       {/* ── Table ───────────────────────────────────────────────────────── */}
       <div className="flex-1 flex flex-col min-h-0 px-5 md:px-7 py-5">
         <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0">
-          <div className="border border-border rounded-[6px] bg-card overflow-hidden min-w-[860px]">
+          <div className="border border-border rounded-lg bg-background overflow-hidden min-w-[860px]">
             {isLoading && (
               <div className="flex flex-col items-center gap-2 py-16 text-muted-foreground">
                 <span className="loading-spinner">Carregando...</span>
@@ -384,11 +384,11 @@ export default function InternalMaterials() {
                 : quadro.materiais;
 
               return (
-                <div key={quadro.id} className="border-t border-border/30 first:border-t-0">
+                <div key={quadro.id} className="border-t border-border first:border-t-0">
                   {/* Quadro row */}
                   <button
-                    className={cn("w-full grid items-center gap-4 px-5 py-3.5 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:bg-accent/20 group",
-                      isOpen ? "bg-muted/20" : "hover:bg-muted/10")}
+                    className={cn("w-full grid items-center gap-4 px-5 py-3.5 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:bg-accent/5 group",
+                      isOpen ? "bg-accent/5" : "hover:bg-accent/5")}
                     style={{ gridTemplateColumns: "18px 120px 1fr 180px 140px 100px" }}
                     onClick={() => toggle(quadro.id)}
                     disabled={!quadro.detalhado}
@@ -440,10 +440,10 @@ export default function InternalMaterials() {
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{ duration: 0.2, ease: "easeInOut" }}
-                        className="overflow-hidden bg-muted/5 border-t border-border/20"
+                        className="overflow-hidden bg-accent/5 border-t border-border"
                       >
                         {/* Mat head */}
-                        <div className="grid items-center gap-4 px-5 pl-[46px] h-9 bg-muted/20 border-b border-border/20"
+                        <div className="grid items-center gap-4 px-5 pl-[46px] h-9 bg-muted/10 border-b border-border"
                           style={{ gridTemplateColumns: "1fr 120px 40px 40px 56px 56px 64px 90px 90px" }}>
                           {["Componente", "Fabricante", "Nec.", "Estq.", "Reserv.", "Comprar", "Prazo", "Situação", "Ações"].map((h, i) => (
                             <span key={i} className={cn("text-[10px] font-semibold uppercase tracking-[0.05em] text-muted-foreground/70", 
@@ -461,7 +461,7 @@ export default function InternalMaterials() {
                             const status = mat.baixa ? "reservado" : recalcStatus(mat);
                             return (
                               <div key={mat.codigo}
-                                className="grid items-center gap-4 px-5 pl-[46px] py-2.5 border-b border-border/5 last:border-b-0 hover:bg-muted/30 transition-colors duration-150"
+                                className="grid items-center gap-4 px-5 pl-[46px] py-2.5 border-b border-border/40 last:border-b-0 hover:bg-muted/20 transition-colors duration-150"
                                 style={{ gridTemplateColumns: "1fr 120px 40px 40px 56px 56px 64px 90px 90px" }}>
 
                                 <div className="min-w-0 flex flex-col justify-center">
@@ -595,10 +595,10 @@ export default function InternalMaterials() {
                 {Object.values(buyQtds).reduce((s,v) => s+v, 0)}
               </span> un.
             </span>
-            <Button variant="ghost" size="sm" onClick={() => setBuyDialogOpen(false)}>Cancelar</Button>
+            <Button variant="ghost" size="sm" onClick={() => setBuyDialogOpen(false)} className="hover:bg-accent/5">Cancelar</Button>
             <Button size="sm" onClick={confirmBuy}
               disabled={Object.values(buyQtds).every(v => v === 0)}
-              className="bg-primary hover:bg-primary/90 gap-1.5">
+              className="bg-foreground text-background hover:bg-foreground/90 gap-1.5 border-0">
               <ArrowRight className="h-3.5 w-3.5" />
               Confirmar pedido
             </Button>

@@ -147,7 +147,7 @@ function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empe
               
               <div className="relative z-10 flex flex-col gap-0.5">
                 <div className="flex items-center gap-2 mb-2">
-                  <div className={cn("p-1.5 rounded-md bg-background border border-border shadow-sm", n.accent)}>
+                  <div className={cn("p-1.5 rounded-md bg-background border border-border", n.accent)}>
                     <n.icon className="h-3.5 w-3.5" />
                   </div>
                   <span className="text-[11px] font-bold tracking-wider text-foreground uppercase">{n.label}</span>
@@ -318,10 +318,10 @@ export default function InternalEstoque() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input type="search" placeholder="Buscar código, descrição ou fabricante..."
               value={query} onChange={e => setQuery(e.target.value)}
-              className="w-full h-10 pl-9 pr-4 text-sm font-medium border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm" />
+              className="w-full h-10 pl-9 pr-4 text-sm font-medium border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-border transition-all" />
           </div>
           {aReceber > 0 && (
-            <div className="flex items-center gap-2 px-3 h-10 rounded-lg bg-status-info/10 text-status-info border border-status-info/20 shadow-sm">
+            <div className="flex items-center gap-2 px-3 h-10 rounded-lg bg-status-info/10 text-status-info border border-status-info/20">
               <Truck className="h-4 w-4" />
               <span className="text-[12.5px] font-semibold">{aReceber} {aReceber === 1 ? "código" : "códigos"} a receber</span>
             </div>
@@ -330,14 +330,14 @@ export default function InternalEstoque() {
       </div>
 
       {/* ── Body ──────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col p-5 md:p-7 space-y-6 min-h-0 bg-muted/10">
+      <div className="flex-1 flex flex-col p-5 md:p-7 space-y-6 min-h-0 bg-background">
         <Lifecycle tot={tot} />
 
-        <div className="flex-1 flex flex-col border border-border/80 rounded-xl bg-card shadow-sm overflow-hidden min-h-0">
+        <div className="flex-1 flex flex-col border border-border rounded-lg bg-background overflow-hidden min-h-0">
           <div className="flex-1 overflow-y-auto overflow-x-auto min-h-0 relative">
             <div className="min-w-[960px] flex flex-col min-h-full">
               {/* Head */}
-              <div className="flex-shrink-0 grid items-center gap-3 px-4 h-10 border-b border-border bg-muted/30 text-[10px] font-bold uppercase tracking-wider text-muted-foreground sticky top-0 z-30 backdrop-blur-sm"
+              <div className="flex-shrink-0 grid items-center gap-3 px-4 h-10 border-b border-border bg-muted/20 text-[10px] font-bold uppercase tracking-wider text-muted-foreground sticky top-0 z-30"
                 style={{ gridTemplateColumns: GRID_COLS }}>
                 <div />
                 <div>Código · Componente</div>
@@ -362,10 +362,10 @@ export default function InternalEstoque() {
                 {grupos.map(([tipo, list]) => (
                   <div key={tipo} className="mb-2">
                     {/* Header do Grupo */}
-                    <div className="sticky top-10 z-20 flex items-center gap-2 px-5 py-2.5 bg-card/90 backdrop-blur-md border-y border-border/40 mt-4 first:mt-0 shadow-sm">
+                    <div className="sticky top-10 z-20 flex items-center gap-2 px-5 py-2.5 bg-background border-y border-border mt-4 first:mt-0">
                       <Box className="h-4 w-4 text-muted-foreground" />
                       <span className="text-xs font-bold uppercase tracking-wider text-foreground">{tipo}</span>
-                      <Badge variant="secondary" className="ml-2 text-[10px] h-5 px-1.5 font-mono">{list.length}</Badge>
+                      <Badge variant="secondary" className="ml-2 text-[10px] h-5 px-1.5 font-mono border-border">{list.length}</Badge>
                     </div>
 
                     <div className="flex flex-col">
@@ -375,34 +375,28 @@ export default function InternalEstoque() {
                         const podeEmpenhar = Math.min(c.livre, Math.max(0, c.necessaria - c.empenhado));
                         const cob = c.necessaria ? Math.min(1, c.empenhado / c.necessaria) : 1;
                         return (
-                          <div key={c.codigo} className="border-b border-border/30 last:border-b-0 group/row">
+                          <div key={c.codigo} className="border-b border-border last:border-b-0 group/row">
                             {/* Main row */}
                             <div className={cn(
                                 "grid items-center gap-3 px-4 py-3.5 min-w-[960px] transition-colors hover:bg-muted/30 cursor-pointer relative",
-                                isOpen && "bg-muted/20"
+                                isOpen && "bg-muted/30"
                               )}
                               style={{ gridTemplateColumns: GRID_COLS }}
                               onClick={() => toggle(c.codigo)}
                             >
                               <div className="flex justify-center">
-                                <motion.div animate={{ rotate: isOpen ? 90 : 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
-                                  <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover/row:text-foreground transition-colors" />
-                                </motion.div>
+                                <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition-transform", isOpen && "rotate-90")} />
                               </div>
 
                               <div className="min-w-0 pr-2">
                                 <div className="flex items-center gap-2">
-                                  <span className="font-mono text-xs font-semibold text-primary/80">{c.codigo}</span>
+                                  <span className="font-mono text-xs font-semibold text-foreground">{c.codigo}</span>
                                 </div>
                                 <p className="text-[13px] font-medium text-foreground leading-tight mt-0.5 truncate" title={c.descricao}>{c.descricao}</p>
                                 
                                 <div className="flex items-center gap-2 mt-1.5" onClick={e => e.stopPropagation()}>
-                                  <div className="flex-1 h-1.5 bg-border/40 rounded-full max-w-[140px] overflow-hidden">
-                                    <motion.div 
-                                      initial={{ width: 0 }}
-                                      animate={{ width: `${Math.round(cob * 100)}%` }}
-                                      className="h-full bg-status-success rounded-full"
-                                    />
+                                  <div className="flex-1 h-1 bg-border rounded-full max-w-[140px] overflow-hidden">
+                                    <div className="h-full bg-foreground rounded-full" style={{ width: `${Math.round(cob * 100)}%` }} />
                                   </div>
                                   <span className="text-[10px] text-muted-foreground font-mono">{c.empenhado}/{c.necessaria}</span>
                                 </div>
@@ -432,7 +426,7 @@ export default function InternalEstoque() {
                               
                               <div className="text-right">
                                 {c.livre > 0
-                                  ? <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-status-cooling/10 text-status-cooling font-mono text-[12px] font-bold min-w-[28px]">{c.livre}</span>
+                                  ? <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-muted text-foreground font-mono text-[12px] font-bold min-w-[28px]">{c.livre}</span>
                                   : <span className="text-[12px] text-muted-foreground/30">0</span>}
                               </div>
                               
@@ -444,12 +438,12 @@ export default function InternalEstoque() {
 
                               <div className="flex justify-end gap-1.5 items-center" onClick={e => e.stopPropagation()}>
                                 {c.aCaminho > 0 ? (
-                                  <Button size="sm" className="h-7 px-2.5 gap-1.5 text-[11px] font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+                                  <Button size="sm" className="h-7 px-2.5 gap-1.5 text-[11px] font-bold bg-foreground text-background hover:bg-foreground/90 border-0"
                                     onClick={() => onReceber(c.codigo)}>
                                     <Download className="h-3 w-3" /> Receber
                                   </Button>
                                 ) : podeEmpenhar > 0 ? (
-                                  <Button size="sm" variant="outline" className="h-7 px-2.5 gap-1.5 text-[11px] font-bold text-primary border-primary/30 hover:bg-primary/10 shadow-sm"
+                                  <Button size="sm" variant="outline" className="h-7 px-2.5 gap-1.5 text-[11px] font-bold text-foreground border-border hover:bg-muted"
                                     onClick={() => onEmpenhar(c.codigo)}>
                                     <Boxes className="h-3 w-3" /> Empenhar
                                   </Button>
@@ -467,9 +461,9 @@ export default function InternalEstoque() {
                                   initial={{ height: 0, opacity: 0 }}
                                   animate={{ height: "auto", opacity: 1 }}
                                   exit={{ height: 0, opacity: 0 }}
-                                  className="overflow-hidden bg-accent/20 border-t border-border/40"
+                                  className="overflow-hidden bg-muted/20 border-t border-border"
                                 >
-                                  <div className="grid items-center gap-3 px-4 pl-14 h-9 border-b border-border/40 text-[9px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/20"
+                                  <div className="grid items-center gap-3 px-4 pl-14 h-9 border-b border-border text-[9px] font-bold uppercase tracking-wider text-muted-foreground"
                                     style={{ gridTemplateColumns: "1fr 90px 90px 90px 90px 120px" }}>
                                     <span>Quadro de Destino</span>
                                     <span className="text-right">Necessária</span>
@@ -492,7 +486,7 @@ export default function InternalEstoque() {
                                           </div>
                                           <p className="font-mono text-xs font-medium text-right text-muted-foreground">{l.necessaria}</p>
                                           <p className={cn("font-mono text-xs font-medium text-right", l.empenhado === 0 ? "text-muted-foreground/30" : "text-foreground")}>{l.empenhado || "—"}</p>
-                                          <p className={cn("font-mono text-xs font-medium text-right", l.livre === 0 ? "text-muted-foreground/30" : "text-status-cooling")}>{l.livre || "—"}</p>
+                                          <p className={cn("font-mono text-xs font-medium text-right", l.livre === 0 ? "text-muted-foreground/30" : "text-foreground")}>{l.livre || "—"}</p>
                                           <div className="text-right">
                                             {l.aCaminho > 0
                                               ? <div className="flex flex-col items-end">
@@ -505,7 +499,7 @@ export default function InternalEstoque() {
                                             {l.baixa
                                               ? <StatusBadge variant="neutral">Consumido</StatusBadge>
                                               : podeConsumir
-                                                ? <Button size="sm" variant="outline" className="h-6 px-2 gap-1 text-[10px] font-bold text-status-success border-status-success/30 hover:bg-status-success/10 shadow-sm"
+                                                ? <Button size="sm" variant="outline" className="h-6 px-2 gap-1 text-[10px] font-bold text-status-success border-status-success/30 hover:bg-status-success/10"
                                                     onClick={() => onConsumir(l.quadroId, c.codigo)}>
                                                     <CheckCheck className="h-3 w-3" />Consumir
                                                   </Button>
@@ -531,8 +525,8 @@ export default function InternalEstoque() {
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-2 mt-2 text-[11px] font-medium text-muted-foreground/70 bg-muted/20 py-2.5 px-4 rounded-lg border border-border/50">
-          <Zap className="h-3.5 w-3.5 text-primary/70" />
+        <div className="flex items-center justify-center gap-2 mt-2 text-[11px] font-medium text-muted-foreground/70 bg-muted/10 py-2.5 px-4 rounded-xl border border-border">
+          <Zap className="h-3.5 w-3.5 text-foreground/70" />
           <p>
             <b>Receber</b> move <i className="text-foreground">A caminho → Em estoque</i>. <b>Empenhar</b> reserva o saldo livre ao quadro. <b>Consumir</b> registra a baixa na obra. Saldo físico = livre + empenhado.
           </p>
