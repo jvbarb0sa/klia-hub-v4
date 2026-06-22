@@ -2,8 +2,9 @@ import { useState, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   ChevronRight, Package, Minus, Plus, AlertCircle,
-  ArrowRight, ShoppingCart, ChevronsUpDown, ArrowLeft, Smartphone
+  ArrowRight, ShoppingCart, ChevronsUpDown, ArrowLeft, Smartphone, Check, Layers
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -48,20 +49,20 @@ function recalcStatus(m: BoardMaterial): string {
 }
 
 // ─── Status badge ─────────────────────────────────────────────────────────────
-const STATUS_CFG: Record<string, { label: string; color: string; dot: string }> = {
-  entregue:    { label: "Entregue",    color: "text-status-success", dot: "bg-status-success" },
-  reservado:   { label: "Reservado",   color: "text-status-success", dot: "bg-status-success" },
-  "a-caminho": { label: "A caminho",   color: "text-status-info",    dot: "bg-status-info" },
-  comprado:    { label: "Comprado",    color: "text-status-info",    dot: "bg-status-info" },
-  "em-estoque":{ label: "Em estoque",  color: "text-status-cooling", dot: "bg-status-cooling"  },
-  faltando:    { label: "Faltando",    color: "text-status-risk",    dot: "bg-status-risk"  },
-  aguardando:  { label: "Aguardando",  color: "text-muted-foreground",   dot: "bg-muted-foreground/40" },
+const STATUS_CFG: Record<string, { label: string; color: string; dot: string; bg: string }> = {
+  entregue:    { label: "Entregue",    color: "text-emerald-500", dot: "bg-emerald-500", bg: "bg-emerald-500/10" },
+  reservado:   { label: "Reservado",   color: "text-emerald-500", dot: "bg-emerald-500", bg: "bg-emerald-500/10" },
+  "a-caminho": { label: "A caminho",   color: "text-sky-500",     dot: "bg-sky-500",     bg: "bg-sky-500/10" },
+  comprado:    { label: "Comprado",    color: "text-sky-500",     dot: "bg-sky-500",     bg: "bg-sky-500/10" },
+  "em-estoque":{ label: "Em estoque",  color: "text-violet-500",  dot: "bg-violet-500",  bg: "bg-violet-500/10"  },
+  faltando:    { label: "Faltando",    color: "text-rose-500",    dot: "bg-rose-500",    bg: "bg-rose-500/10"  },
+  aguardando:  { label: "Aguardando",  color: "text-muted-foreground", dot: "bg-muted-foreground/40", bg: "bg-muted/50" },
 };
 
 function StatusBadge({ status }: { status: string }) {
   const s = STATUS_CFG[status] ?? STATUS_CFG["aguardando"];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium whitespace-nowrap bg-muted/20 border border-border/40", s.color)}>
+    <span className={cn("inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] uppercase tracking-wider font-semibold whitespace-nowrap", s.color, s.bg)}>
       <span className={cn("h-1.5 w-1.5 rounded-full flex-shrink-0", s.dot)} />
       {s.label}
     </span>
@@ -69,11 +70,16 @@ function StatusBadge({ status }: { status: string }) {
 }
 
 function ReadyBar({ pct }: { pct: number }) {
-  const color = pct >= 100 ? "bg-status-success" : pct >= 60 ? "bg-status-warning" : "bg-status-risk";
+  const color = pct >= 100 ? "bg-emerald-500" : pct >= 60 ? "bg-amber-500" : "bg-rose-500";
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <div className="flex-1 h-[5px] rounded-full bg-border overflow-hidden min-w-[60px]">
-        <div className={cn("h-full rounded-full transition-all duration-300 ease-in-out", color)} style={{ width: `${pct}%` }} />
+      <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden min-w-[60px]">
+        <motion.div 
+          initial={{ width: 0 }}
+          animate={{ width: `${pct}%` }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className={cn("h-full rounded-full", color)} 
+        />
       </div>
       <span className="font-mono text-[11px] tabular-nums text-muted-foreground w-8 text-right flex-shrink-0">{pct}%</span>
     </div>
@@ -245,98 +251,109 @@ export default function InternalMaterials() {
   return (
     <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
-        <div className="flex items-start justify-between gap-6 flex-wrap">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <button 
-                onClick={() => navigate('/internal/materials')}
-                className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-              >
-                <ArrowLeft className="h-3 w-3" /> Voltar para Propostas
-              </button>
-            </div>
-            <p className="font-mono text-[11px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
-              {pageTitle}
-            </p>
-            <h1 className="text-base font-semibold tracking-tight text-foreground">
-              Controlador de Matéria-Prima
-            </h1>
-            <p className="text-[13px] text-muted-foreground mt-0.5">
-              {pageSubtitle}
-            </p>
-          </div>
-
-          <div className="flex items-stretch gap-0 flex-shrink-0">
-            {[
-              { label: "Prontidão geral",   value: `${kpi.prontidao}%`,              risk: kpi.prontidao < 60 },
-              { label: "Quadros prontos",   value: `${kpi.quadrosProntos}/${kpi.total}` },
-              { label: "Itens faltando",    value: `${kpi.faltando}`,                risk: kpi.faltando > 0 },
-              { label: "Aguardando projeto",value: `${kpi.aguardando}` },
-            ].map((k, i) => (
-              <div key={i} className="px-6 py-1 border-l border-border/40 first:pl-0 first:border-l-0">
-                <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground whitespace-nowrap">{k.label}</p>
-                <p className={cn("font-mono text-2xl font-medium tabular-nums mt-0.5", k.risk ? "text-status-risk" : "text-foreground")}>
-                  {k.value}
-                </p>
+      <div className="flex-shrink-0 border-b border-border bg-card">
+        <div className="px-5 md:px-7 pt-6 pb-5 flex flex-col gap-6">
+          <div className="flex items-start justify-between gap-6 flex-wrap">
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <button 
+                  onClick={() => navigate('/internal/materials')}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.04em] text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="h-3 w-3" /> Voltar
+                </button>
               </div>
-            ))}
-          </div>
-        </div>
+              <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
+                <Layers className="h-5 w-5 text-muted-foreground" />
+                Controlador de Matéria-Prima
+              </h1>
+              <p className="text-[13px] text-muted-foreground mt-1 font-medium">
+                {pageTitle} <span className="text-border mx-1">/</span> {pageSubtitle}
+              </p>
+            </div>
 
-        {/* Toolbar */}
-        <div className="flex items-center gap-3 mt-4 flex-wrap">
-          <div className="relative w-72 flex-shrink-0">
-            <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground/50 h-3.5 w-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-            </svg>
-            <input
-              type="search" placeholder="Buscar quadro, componente, código, fabricante…"
-              value={search} onChange={e => setSearch(e.target.value)}
-              className="w-full h-10 sm:h-9 pl-9 pr-3 text-[13px] border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 transition-all duration-200"
+            <div className="flex items-stretch gap-3 flex-shrink-0">
+              {[
+                { label: "Prontidão",   value: `${kpi.prontidao}%`,              risk: kpi.prontidao < 60 },
+                { label: "Quadros Prontos",   value: `${kpi.quadrosProntos}/${kpi.total}` },
+                { label: "Faltando",    value: `${kpi.faltando}`,                risk: kpi.faltando > 0 },
+                { label: "Aguardando",value: `${kpi.aguardando}` },
+              ].map((k, i) => (
+                <div key={i} className="px-4 py-2 bg-muted/30 border border-border/50 rounded-lg min-w-[120px]">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{k.label}</p>
+                  <p className={cn("font-mono text-xl font-medium tabular-nums mt-1", k.risk ? "text-rose-500" : "text-foreground")}>
+                    {k.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Toolbar */}
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="relative w-80 flex-shrink-0 group">
+              <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 h-4 w-4 group-focus-within:text-primary transition-colors pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35" strokeWidth={2} strokeLinecap="round" />
+              </svg>
+              <input
+                type="search" placeholder="Buscar quadro, componente, código..."
+                value={search} onChange={e => setSearch(e.target.value)}
+                className="w-full h-9 pl-9 pr-3 text-[13px] border border-border/60 rounded-md bg-muted/10 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all duration-200"
+              />
+            </div>
+
+            <div className="flex items-center h-9 p-1 bg-muted/40 border border-border/40 rounded-md relative">
+              {FILTERS.map(f => {
+                const isActive = filter === f.key;
+                return (
+                  <button key={f.key} onClick={() => setFilter(f.key)}
+                    className={cn("relative h-7 px-3 text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-colors duration-200 cursor-pointer z-10",
+                      isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                    {isActive && (
+                      <motion.div
+                        layoutId="filter-active"
+                        className="absolute inset-0 bg-background rounded-[4px] shadow-sm border border-border/50"
+                        initial={false}
+                        transition={{ type: "spring", stiffness: 500, damping: 35 }}
+                      />
+                    )}
+                    <span className="relative z-10">{f.label}</span>
+                    <span className={cn("relative z-10 font-mono text-[10px] tabular-nums px-1 rounded-sm", isActive ? "bg-muted/50 text-foreground" : "bg-muted text-muted-foreground")}>
+                      {filterCounts[f.key]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex-1" />
+
+            <Button size="sm" variant="outline"
+              onClick={() => { if (allOpen) setExpanded(new Set()); else setExpanded(new Set(visible.map(q => q.id))); }}
+              className="h-9 gap-2 text-[12px] text-muted-foreground hover:text-foreground">
+              <ChevronsUpDown className="h-3.5 w-3.5" />
+              {allOpen ? "Recolher" : "Expandir"} tudo
+            </Button>
+
+            <MobileUploadDialog 
+              onUploadSuccess={() => toast({ description: "Comprovante anexado aos documentos do projeto." })}
+              trigger={
+                <Button size="sm" variant="outline" className="h-9 gap-2 text-[12px] text-muted-foreground hover:text-foreground">
+                  <Smartphone className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Magic Upload</span>
+                </Button>
+              }
             />
+
+            <Button size="sm" disabled={kpi.faltando === 0} onClick={openBuyAll}
+              className="h-9 gap-2 text-[12px] bg-foreground text-background hover:bg-foreground/90 disabled:opacity-40 border-0">
+              <ShoppingCart className="h-3.5 w-3.5" />
+              Disparar compra
+              {kpi.faltando > 0 && (
+                <span className="ml-0.5 bg-background/20 text-background rounded-md px-1.5 py-0.5 text-[10px] font-mono leading-none">{kpi.faltando}</span>
+              )}
+            </Button>
           </div>
-
-          <div className="flex items-center h-10 sm:h-9 p-1 bg-muted/30 border border-border/50 rounded-md">
-            {FILTERS.map(f => (
-              <button key={f.key} onClick={() => setFilter(f.key)}
-                className={cn("h-7 px-3 rounded text-xs font-medium flex items-center gap-1.5 whitespace-nowrap transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-                  filter === f.key ? "bg-background text-foreground shadow-sm ring-1 ring-border/50" : "text-muted-foreground hover:text-foreground hover:bg-muted/50")}>
-                {f.label}
-                <span className={cn("font-mono text-[10px] tabular-nums", filter === f.key ? "text-muted-foreground" : "text-muted-foreground/50")}>
-                  {filterCounts[f.key]}
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <div className="flex-1" />
-
-          <Button size="sm" variant="outline"
-            onClick={() => { if (allOpen) setExpanded(new Set()); else setExpanded(new Set(visible.map(q => q.id))); }}
-            className="h-10 sm:h-8 gap-1.5 text-[12px]">
-            <ChevronsUpDown className="h-3.5 w-3.5" />
-            {allOpen ? "Recolher" : "Expandir"} tudo
-          </Button>
-
-          <Button size="sm" disabled={kpi.faltando === 0} onClick={openBuyAll}
-            className="h-10 sm:h-8 gap-1.5 text-[12px] bg-primary hover:bg-primary/90 disabled:opacity-40">
-            <ShoppingCart className="h-3.5 w-3.5" />
-            Disparar compra
-            {kpi.faltando > 0 && (
-              <span className="ml-0.5 bg-white/20 rounded-full px-1.5 text-[10px] font-mono">{kpi.faltando}</span>
-            )}
-          </Button>
-
-          <MobileUploadDialog 
-            onUploadSuccess={() => toast({ description: "Comprovante anexado aos documentos do projeto." })}
-            trigger={
-              <Button size="sm" variant="outline" className="h-10 sm:h-8 gap-1.5 text-[12px] hover:text-primary">
-                <Smartphone className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Magic Upload</span>
-              </Button>
-            }
-          />
         </div>
       </div>
 
@@ -370,101 +387,144 @@ export default function InternalMaterials() {
                 <div key={quadro.id} className="border-t border-border/30 first:border-t-0">
                   {/* Quadro row */}
                   <button
-                    className={cn("w-full grid items-center gap-3 px-5 py-3.5 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:bg-accent/20",
-                      isOpen ? "bg-muted/30" : "hover:bg-accent/40")}
-                    style={{ gridTemplateColumns: "18px 112px 1fr 160px 120px 90px" }}
+                    className={cn("w-full grid items-center gap-4 px-5 py-3.5 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:bg-accent/20 group",
+                      isOpen ? "bg-muted/20" : "hover:bg-muted/10")}
+                    style={{ gridTemplateColumns: "18px 120px 1fr 180px 140px 100px" }}
                     onClick={() => toggle(quadro.id)}
                     disabled={!quadro.detalhado}
                   >
-                    <ChevronRight className={cn("h-4 w-4 text-muted-foreground/50 flex-shrink-0 transition-transform", isOpen && "rotate-90")} />
+                    <ChevronRight className={cn("h-4 w-4 text-muted-foreground/50 flex-shrink-0 transition-transform group-hover:text-foreground", isOpen && "rotate-90")} />
 
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[12px] font-semibold text-foreground">{quadro.id}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[12px] font-semibold text-foreground bg-muted/50 px-2 py-0.5 rounded-md border border-border/50">{quadro.id}</span>
                       {quadro.qtd > 1 && (
-                        <span className="font-mono text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-px rounded-full">×{quadro.qtd}</span>
+                        <span className="font-mono text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-px rounded border border-primary/20">×{quadro.qtd}</span>
                       )}
                     </div>
 
-                    <div>
-                      <p className="text-[13px] font-medium text-foreground truncate">{quadro.codigo}</p>
-                      <p className="text-[11px] text-muted-foreground">{quadro.tipo}{quadro.norma ? ` · ${quadro.norma}` : ""}</p>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-medium text-foreground truncate leading-tight">{quadro.codigo}</p>
+                      <p className="text-[11px] text-muted-foreground truncate leading-tight mt-0.5">{quadro.tipo}{quadro.norma ? ` · ${quadro.norma}` : ""}</p>
                     </div>
 
-                    {quadro.detalhado ? <ReadyBar pct={calc.pctReal} /> : (
-                      <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-                        <AlertCircle className="h-3.5 w-3.5" />Sem detalhamento
-                      </span>
-                    )}
+                    <div className="pr-4">
+                      {quadro.detalhado ? <ReadyBar pct={calc.pctReal} /> : (
+                        <span className="text-[11px] text-muted-foreground flex items-center gap-1.5 bg-muted/40 w-fit px-2 py-0.5 rounded-md">
+                          <AlertCircle className="h-3 w-3" />Sem detalhamento
+                        </span>
+                      )}
+                    </div>
 
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">
+                    <div className="flex items-center gap-2">
                       {quadro.detalhado ? (
                         calc.faltando > 0
-                          ? <><span className="text-status-risk font-medium">{calc.faltando} faltando</span> · {quadro.materiais.length} itens</>
-                          : <>{calc.prontos}/{calc.total} prontos</>
-                      ) : "—"}
-                    </span>
-                    <div />
+                          ? <><span className="text-[11px] text-rose-500 bg-rose-500/10 px-1.5 py-0.5 rounded font-medium">{calc.faltando} faltando</span> <span className="text-[11px] text-muted-foreground">· {quadro.materiais.length} itens</span></>
+                          : <><span className="text-[11px] text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded font-medium">{calc.prontos}/{calc.total} prontos</span></>
+                      ) : <span className="text-[11px] text-muted-foreground">—</span>}
+                    </div>
+                    
+                    <div className="flex justify-end pr-2">
+                      {quadro.detalhado && calc.pctReal === 100 && (
+                        <span className="text-[10px] uppercase tracking-wider font-semibold text-emerald-500 flex items-center gap-1">
+                          <Check className="h-3 w-3" strokeWidth={3} /> Pronto
+                        </span>
+                      )}
+                    </div>
                   </button>
 
                   {/* Materials */}
-                  {isOpen && quadro.detalhado && (
-                    <div className="bg-muted/10 border-t border-border/20">
-                      {/* Mat head */}
-                      <div className="grid items-center gap-3 px-5 pl-12 h-10 bg-muted/40 border-b border-border/20"
-                        style={{ gridTemplateColumns: "1fr 110px 54px 54px 54px 54px 100px 90px" }}>
-                        {["Componente / Fabricante", "Tipo", "Nec.", "Estq.", "Reserv.", "Comprar", "Situação", "Ações"].map((h, i) => (
-                          <span key={i} className="text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">{h}</span>
-                        ))}
-                      </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && quadro.detalhado && (
+                      <motion.div 
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2, ease: "easeInOut" }}
+                        className="overflow-hidden bg-muted/5 border-t border-border/20"
+                      >
+                        {/* Mat head */}
+                        <div className="grid items-center gap-4 px-5 pl-[46px] h-9 bg-muted/20 border-b border-border/20"
+                          style={{ gridTemplateColumns: "1fr 120px 40px 40px 56px 56px 64px 90px 90px" }}>
+                          {["Componente", "Fabricante", "Nec.", "Estq.", "Reserv.", "Comprar", "Prazo", "Situação", "Ações"].map((h, i) => (
+                            <span key={i} className={cn("text-[10px] font-semibold uppercase tracking-[0.05em] text-muted-foreground/70", 
+                              (i >= 2 && i <= 6) && "text-right")}>{h}</span>
+                          ))}
+                        </div>
 
-                      {matsFiltered.length === 0 && (
-                        <p className="px-12 py-5 text-[13px] text-muted-foreground">Nenhum material corresponde à busca.</p>
-                      )}
+                        {matsFiltered.length === 0 && (
+                          <p className="px-[46px] py-6 text-[13px] text-muted-foreground">Nenhum material corresponde à busca.</p>
+                        )}
 
-                      {matsFiltered.map(mat => {
-                        const { aComprar, podeReservar } = matCalc(mat);
-                        return (
-                          <div key={mat.codigo}
-                            className="grid items-center gap-3 px-5 pl-12 py-3 border-b border-border/10 last:border-b-0 hover:bg-accent/20 transition-colors duration-200"
-                            style={{ gridTemplateColumns: "1fr 110px 54px 54px 54px 54px 100px 90px" }}>
+                        <div className="py-1">
+                          {matsFiltered.map(mat => {
+                            const { aComprar, podeReservar } = matCalc(mat);
+                            const status = mat.baixa ? "reservado" : recalcStatus(mat);
+                            return (
+                              <div key={mat.codigo}
+                                className="grid items-center gap-4 px-5 pl-[46px] py-2.5 border-b border-border/5 last:border-b-0 hover:bg-muted/30 transition-colors duration-150"
+                                style={{ gridTemplateColumns: "1fr 120px 40px 40px 56px 56px 64px 90px 90px" }}>
 
-                            <div className="min-w-0">
-                              <p className="font-mono text-[10.5px] text-muted-foreground">{mat.codigo}</p>
-                              <p className="text-[13px] text-foreground font-medium leading-tight mt-px">{mat.descricao}</p>
-                              <p className="text-[11px] text-muted-foreground">{mat.fabricante}</p>
-                            </div>
-                            <p className="text-xs text-muted-foreground">{mat.tipo}</p>
-                            <p className="font-mono text-[13px] tabular-nums text-muted-foreground">{mat.necessaria}</p>
-                            <p className={cn("font-mono text-[13px] tabular-nums", mat.estoque === 0 ? "text-muted-foreground/40" : "text-foreground")}>{mat.estoque || "—"}</p>
-                            <p className={cn("font-mono text-[13px] tabular-nums", mat.reservado === 0 ? "text-muted-foreground/40" : "text-foreground")}>{mat.reservado || "—"}</p>
-                            <p className={cn("font-mono text-[13px] tabular-nums font-semibold", aComprar > 0 ? "text-status-risk" : "text-muted-foreground/40")}>
-                              {aComprar > 0 ? aComprar : "—"}
-                            </p>
+                                <div className="min-w-0 flex flex-col justify-center">
+                                  <div className="flex items-center gap-2 mb-0.5">
+                                    <p className="font-mono text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{mat.codigo}</p>
+                                    <p className="text-[10px] text-muted-foreground/60 truncate">{mat.tipo}</p>
+                                  </div>
+                                  <p className="text-[13px] text-foreground font-medium leading-snug truncate">{mat.descricao}</p>
+                                </div>
+                                <p className="text-[12px] text-muted-foreground truncate">{mat.fabricante}</p>
+                                
+                                <p className="font-mono text-[13px] tabular-nums text-foreground text-right">{mat.necessaria}</p>
+                                <p className={cn("font-mono text-[13px] tabular-nums text-right", mat.estoque === 0 ? "text-muted-foreground/40" : "text-foreground")}>{mat.estoque || "—"}</p>
+                                <p className={cn("font-mono text-[13px] tabular-nums text-right", mat.reservado === 0 ? "text-muted-foreground/40" : "text-emerald-500 font-medium")}>{mat.reservado || "—"}</p>
+                                <p className={cn("font-mono text-[13px] tabular-nums font-semibold text-right", aComprar > 0 ? "text-rose-500" : "text-muted-foreground/40")}>
+                                  {aComprar > 0 ? aComprar : "—"}
+                                </p>
+                                <p className="font-mono text-[11px] tabular-nums text-muted-foreground text-right whitespace-nowrap">
+                                  {mat.prazo ? mat.prazo : "—"}
+                                </p>
 
-                            <StatusBadge status={mat.baixa ? "reservado" : recalcStatus(mat)} />
+                                <div><StatusBadge status={status} /></div>
 
-                            <div className="flex items-center gap-1.5">
-                              {podeReservar > 0 && !mat.baixa && (
-                                <button onClick={() => onReservar(quadro.id, mat.codigo, mat.id, mat.descricao)}
-                                  className="inline-flex items-center gap-1 h-6 px-2.5 border border-dashed border-border/80 rounded text-[11px] font-medium text-muted-foreground hover:border-primary/50 hover:text-primary hover:bg-primary/5 transition-colors duration-200 cursor-pointer">
-                                  <Plus className="h-3 w-3" />{podeReservar}
-                                </button>
-                              )}
-                              {mat.reservado >= mat.necessaria && !mat.baixa && (
-                                <button onClick={() => onBaixa(quadro.id, mat.codigo, mat.id, mat.descricao)}
-                                  className="inline-flex items-center gap-1 h-6 px-2.5 border border-border rounded text-[11px] font-medium text-muted-foreground hover:bg-accent/40 hover:text-foreground transition-colors duration-200 cursor-pointer whitespace-nowrap">
-                                  Dar baixa
-                                </button>
-                              )}
-                              {mat.baixa && (
-                                <span className="text-[11px] text-status-success font-medium">✓ baixado</span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                                <div className="flex items-center gap-1.5 justify-end">
+                                  {podeReservar > 0 && !mat.baixa && (
+                                    <button onClick={() => onReservar(quadro.id, mat.codigo, mat.id, mat.descricao)}
+                                      title="Reservar do estoque para este quadro"
+                                      className="inline-flex items-center justify-center gap-1 h-6 px-2 rounded-md text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors duration-200 cursor-pointer">
+                                      <Plus className="h-3 w-3" strokeWidth={2.5} />{podeReservar}
+                                    </button>
+                                  )}
+                                  {aComprar > 0 && !mat.baixa && (
+                                    <button onClick={() => {
+                                      setBuyItems([{ ...mat, aComprar, quadroId: quadro.id, descricao: mat.descricao, fabricante: mat.fabricante, codigo: mat.codigo }]);
+                                      setBuyQtds({ [mat.codigo]: aComprar });
+                                      setBuyPrazo("");
+                                      setBuyDialogOpen(true);
+                                    }}
+                                      title="Disparar pedido de compra"
+                                      className="inline-flex items-center justify-center h-6 w-7 rounded-md text-foreground bg-muted hover:bg-foreground hover:text-background transition-colors duration-200 cursor-pointer">
+                                      <ShoppingCart className="h-3 w-3" strokeWidth={2} />
+                                    </button>
+                                  )}
+                                  {aComprar === 0 && mat.reservado >= mat.necessaria && !mat.baixa && (
+                                    <button onClick={() => onBaixa(quadro.id, mat.codigo, mat.id, mat.descricao)}
+                                      className="inline-flex items-center justify-center h-6 w-7 rounded-md text-muted-foreground border border-border/60 hover:border-emerald-500 hover:text-emerald-500 hover:bg-emerald-500/10 transition-colors duration-200 cursor-pointer"
+                                      title="Dar baixa de consumo na produção">
+                                      <Check className="h-3 w-3" strokeWidth={2.5} />
+                                    </button>
+                                  )}
+                                  {mat.baixa && (
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-500 uppercase tracking-wider pr-1">
+                                      <Check className="h-3 w-3" strokeWidth={3} /> Baixado
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}
