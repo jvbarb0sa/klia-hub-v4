@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import { CheckCircle2, Clock, Plus, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Plus, XCircle, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface ApprovalRequestSectionProps {
   projectId: string;
@@ -26,21 +27,32 @@ export function ApprovalRequestSection({ projectId }: ApprovalRequestSectionProp
   const { data: approvals, isLoading } = useApprovals(projectId);
   const createApproval = useCreateApproval();
   const stages = getProjectStages(projectId);
+  const { toast } = useToast();
 
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [stageId, setStageId] = useState('');
 
-  function handleSubmit() {
-    if (!title.trim()) return;
-    createApproval.mutate({
-      projectId, title: title.trim(),
-      description: description.trim(),
-      stageId: stageId || undefined,
-    });
-    setTitle(''); setDescription(''); setStageId('');
-    setOpen(false);
+  async function handleSubmit() {
+    if (!title.trim() || createApproval.isPending) return;
+    try {
+      await createApproval.mutateAsync({
+        projectId, title: title.trim(),
+        description: description.trim(),
+        stageId: stageId || undefined,
+      });
+      toast({ title: 'Solicitação criada', description: 'Aprovação pendente.' });
+      setTitle(''); setDescription(''); setStageId('');
+      setOpen(false);
+    } catch (e) {
+      console.error('Erro ao solicitar aprovação:', e);
+      toast({
+        title: 'Falha ao solicitar',
+        description: 'Verifique sua conexão e tente novamente.',
+        variant: 'destructive',
+      });
+    }
   }
 
   const pending = approvals?.filter(a => a.status === 'pending') || [];
@@ -98,7 +110,10 @@ export function ApprovalRequestSection({ projectId }: ApprovalRequestSectionProp
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSubmit} disabled={!title.trim()}>Solicitar</Button>
+            <Button onClick={handleSubmit} disabled={!title.trim() || createApproval.isPending}>
+              {createApproval.isPending && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+              Solicitar
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

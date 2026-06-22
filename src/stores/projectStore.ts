@@ -43,6 +43,19 @@ export function hydrateUpdates(data: Update[]) { updates = dedup(data); emit(); 
 export function hydrateCosts(data: Cost[]) { costs = dedup(data); emit(); }
 export function hydratePayments(data: StorePayment[]) { payments = dedup(data); emit(); }
 
+export function clearProjectStore() {
+  projects = [];
+  stages = [];
+  calls = [];
+  comments = [];
+  documents = [];
+  updates = [];
+  costs = [];
+  payments = [];
+  loading = true;
+  emit();
+}
+
 
 // Hook: call to subscribe to changes
 export function useProjectStore() {

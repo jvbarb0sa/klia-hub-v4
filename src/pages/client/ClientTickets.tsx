@@ -117,6 +117,7 @@ const ClientTickets = () => {
   };
 
   const handleSubmit = async () => {
+    if (submitting) return;
     if (!user) return;
     if (!projectId) {
       toast({ title: 'Selecione um projeto', variant: 'destructive' });
@@ -161,8 +162,12 @@ const ClientTickets = () => {
       resetForm();
       loadTickets();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Erro desconhecido';
-      toast({ title: 'Não foi possível registrar', description: msg, variant: 'destructive' });
+      console.error('Erro ao registrar chamado:', e);
+      toast({ 
+        title: 'Não foi possível registrar', 
+        description: 'Ocorreu um erro de conexão ou comunicação com o servidor. Tente novamente em instantes.', 
+        variant: 'destructive' 
+      });
     } finally {
       setSubmitting(false);
     }

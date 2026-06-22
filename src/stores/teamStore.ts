@@ -14,6 +14,11 @@ export function hydrateTeamMembers(data: TeamMember[]) {
   emit();
 }
 
+export function clearTeamStore() {
+  members = [];
+  emit();
+}
+
 export function useTeamStore() {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return { members };

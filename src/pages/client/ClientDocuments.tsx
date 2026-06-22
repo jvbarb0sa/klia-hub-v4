@@ -1,6 +1,6 @@
 import { useAuth } from '@/components/AuthProvider';
 import { motion } from 'framer-motion';
-
+import { useNDA } from '@/hooks/useNDA';
 import { useProjectStore } from '@/stores/projectStore';
 import { DocumentList } from '@/components/DocumentList';
 import { LoadingState } from '@/components/loading/LoadingState';
@@ -27,15 +27,12 @@ const ClientDocuments = () => {
   const clientProjectIds = clientProjects.map(p => p.id);
   const clientDocuments = documents.filter(d => clientProjectIds.includes(d.projectId));
   const [ready, setReady] = useState(false);
-  const [hasNDA, setHasNDA] = useState(false);
+  const { isSigned, isLoading } = useNDA();
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 120);
-    if (localStorage.getItem(`nda_signed_${user?.id}`)) {
-      setHasNDA(true);
-    }
     return () => clearTimeout(t);
-  }, [user?.id]);
+  }, []);
 
 
   const [filter, setFilter] = useState<string>('all');
@@ -64,9 +61,9 @@ const ClientDocuments = () => {
     return docs;
   }, [clientDocuments, filter, search]);
 
-  if (!ready) return <LoadingState variant="table" audience="client" />;
+  if (!ready || isLoading) return <LoadingState variant="table" audience="client" />;
 
-  if (!hasNDA) {
+  if (!isSigned) {
     return (
       <div className="min-h-full w-full flex flex-col bg-secondary/20">
         <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">

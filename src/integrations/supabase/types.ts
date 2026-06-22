@@ -918,6 +918,7 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          nda_signed: boolean | null
           onboarding_completed: boolean
           phone: string
           social_hub_access: boolean
@@ -929,6 +930,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id: string
+          nda_signed?: boolean | null
           onboarding_completed?: boolean
           phone?: string
           social_hub_access?: boolean
@@ -940,6 +942,7 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          nda_signed?: boolean | null
           onboarding_completed?: boolean
           phone?: string
           social_hub_access?: boolean

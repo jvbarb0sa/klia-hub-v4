@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/components/AuthProvider';
 import { LoadingState } from '@/components/loading/LoadingState';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { useNDA } from '@/hooks/useNDA';
 
 
 const fadeUp = {
@@ -15,27 +17,21 @@ const fadeUp = {
 export default function ClientNDA() {
   const { user, profile, loading, activePortal } = useAuth();
   const [ready, setReady] = useState(false);
-  const [signing, setSigning] = useState(false);
-  const [signed, setSigned] = useState(false);
+  const { isSigned, isSigning, sign } = useNDA();
   const navigate = useNavigate();
-
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 200);
-    // Verifica se já assinou no localStorage (mock persistência simples)
-    if (localStorage.getItem(`nda_signed_${user?.id}`)) {
-      setSigned(true);
-    }
     return () => clearTimeout(t);
-  }, [user?.id]);
+  }, []);
 
-  const handleSign = () => {
-    setSigning(true);
-    setTimeout(() => {
-      setSigning(false);
-      setSigned(true);
-      localStorage.setItem(`nda_signed_${user?.id}`, 'true');
-    }, 1500);
+  const handleSign = async () => {
+    try {
+      await sign();
+      toast.success('Termo assinado com sucesso!');
+    } catch (error) {
+      toast.error('Não foi possível assinar o termo. Tente novamente.');
+    }
   };
 
 
@@ -117,7 +113,7 @@ export default function ClientNDA() {
                   </p>
                 </div>
 
-                {signed ? (
+                {isSigned ? (
                   <div className="flex items-center gap-2 text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20 px-4 py-3 rounded-[6px] border border-emerald-200 dark:border-emerald-900/50">
                     <CheckCircle2 className="h-4 w-4" />
                     <span className="text-sm font-semibold">Termo Assinado</span>
@@ -125,10 +121,10 @@ export default function ClientNDA() {
                 ) : (
                   <Button 
                     onClick={handleSign} 
-                    disabled={signing}
+                    disabled={isSigning}
                     className="gap-2 min-w-[160px]"
                   >
-                    {signing ? (
+                    {isSigning ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
                         Assinando...

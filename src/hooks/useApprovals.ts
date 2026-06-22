@@ -71,9 +71,7 @@ export function useCreateApproval() {
     },
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ['approvals', vars.projectId] });
-      toast.success('Solicitação de aprovação criada');
     },
-    onError: () => toast.error('Erro ao criar solicitação'),
   });
 }
 
@@ -96,8 +94,6 @@ export function useRespondApproval() {
     },
     onSuccess: (_d, vars) => {
       qc.invalidateQueries({ queryKey: ['approvals', vars.projectId] });
-      toast.success(vars.status === 'approved' ? 'Aprovado!' : 'Rejeitado');
     },
-    onError: () => toast.error('Erro ao responder aprovação'),
   });
 }

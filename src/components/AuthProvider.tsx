@@ -2,6 +2,12 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import { supabase } from '@/integrations/supabase/client';
 import { clear } from 'idb-keyval';
 import type { User } from '@supabase/supabase-js';
+import { queryClient } from '@/lib/queryClient';
+import { clearProjectStore } from '@/stores/projectStore';
+import { clearClientStore } from '@/stores/clientStore';
+import { clearNotificationStore } from '@/stores/notificationStore';
+import { clearChecklistStore } from '@/stores/checklistStore';
+import { clearTeamStore } from '@/stores/teamStore';
 
 type PortalRole = 'client' | 'internal';
 
@@ -63,6 +69,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loading = !sessionReady || (!rolesLoaded && !!user);
 
   const setActivePortal = (role: PortalRole) => {
+    if (activePortal !== role) {
+      clearProjectStore();
+      clearNotificationStore();
+      clearTeamStore();
+      queryClient.clear();
+    }
     setActivePortalState(role);
     sessionStorage.setItem('active-portal', role);
     // Ao voltar para portal interno, limpa o cliente simulado.
@@ -73,6 +85,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const setActiveClientId = (clientId: string | null) => {
+    if (activeClientId !== clientId) {
+      clearProjectStore();
+      clearNotificationStore();
+      clearTeamStore();
+      queryClient.clear();
+    }
     setActiveClientIdState(clientId);
     if (clientId) {
       sessionStorage.setItem('active-client-id', clientId);
@@ -226,6 +244,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (err) {
       console.error('Erro ao limpar base offline:', err);
     }
+    
+    // Limpeza em memória para sessão atual não vazar
+    clearProjectStore();
+    clearClientStore();
+    clearNotificationStore();
+    clearChecklistStore();
+    clearTeamStore();
+    queryClient.clear();
+
     await supabase.auth.signOut();
   };
 

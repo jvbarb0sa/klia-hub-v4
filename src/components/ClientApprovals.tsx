@@ -40,30 +40,40 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
     const id = respondingTo.id;
     const action = responseAction;
 
-    const runMutation = () => {
-      respondMutation.mutate({
-        approvalId: id,
-        projectId,
-        status: action,
-        responseNote: responseNote.trim() || undefined,
-      });
+    const runMutation = async () => {
+      if (respondMutation.isPending) return;
+      try {
+        await respondMutation.mutateAsync({
+          approvalId: id,
+          projectId,
+          status: action,
+          responseNote: responseNote.trim() || undefined,
+        });
 
-      // Visual feedback
-      setJustResolved(id);
-      toast({
-        title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
-        description: respondingTo.title,
-      });
-      setTimeout(() => setJustResolved(null), 2000);
+        // Visual feedback
+        setJustResolved(id);
+        toast({
+          title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
+          description: respondingTo.title,
+        });
+        setTimeout(() => setJustResolved(null), 2000);
 
-      setRespondingTo(null);
-      setResponseNote('');
+        setRespondingTo(null);
+        setResponseNote('');
+      } catch (error) {
+        console.error('Erro ao responder aprovação:', error);
+        toast({
+          title: 'Não foi possível registrar a resposta',
+          description: 'Ocorreu um erro de conexão. Tente novamente em instantes.',
+          variant: 'destructive'
+        });
+      }
     };
 
     if (action === 'approved') {
-      setTimeout(runMutation, 400); // Wait for the swipe checkmark animation to be visible
+      setTimeout(() => { void runMutation(); }, 400); // Wait for the swipe checkmark animation to be visible
     } else {
-      runMutation();
+      void runMutation();
     }
   }
 

@@ -49,3 +49,8 @@ export function markAllAsRead() {
 }
 
 export function getNotifications() { return notifications; }
+
+export function clearNotificationStore() {
+  notifications = [];
+  emit();
+}

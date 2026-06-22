@@ -91,3 +91,8 @@ export function getProjectProgressWithChecklist(projectId: string): number {
     projectStages.reduce((sum, s) => sum + getStageProgressWithChecklist(s), 0) / projectStages.length
   );
 }
+
+export function clearChecklistStore() {
+  checklistOverrides = {};
+  emitChange();
+}

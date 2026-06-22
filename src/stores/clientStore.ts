@@ -14,6 +14,11 @@ export function hydrateClients(data: Client[]) {
   emit();
 }
 
+export function clearClientStore() {
+  clients = [];
+  emit();
+}
+
 export function useClientStore() {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return { clients };

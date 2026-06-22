@@ -134,36 +134,46 @@ export default function ClientApprovalsPage() {
     const id = responding.id;
     const action = responseAction;
 
-    const runMutation = () => {
-      respondMutation.mutate(
-        {
-          approvalId: id,
-          projectId: responding.projectId,
-          status: action,
-          responseNote: responseNote.trim() || undefined,
-        },
-        {
-          onSuccess: () => qc.invalidateQueries({ queryKey }),
-        },
-      );
-      setJustResolved(id);
-      if (action === 'approved') {
-        haptics.trigger('success');
-      } else {
-        haptics.trigger('warning');
+    const runMutation = async () => {
+      if (respondMutation.isPending) return;
+      try {
+        await respondMutation.mutateAsync(
+          {
+            approvalId: id,
+            projectId: responding.projectId,
+            status: action,
+            responseNote: responseNote.trim() || undefined,
+          },
+          {
+            onSuccess: () => qc.invalidateQueries({ queryKey }),
+          },
+        );
+        setJustResolved(id);
+        if (action === 'approved') {
+          haptics.trigger('success');
+        } else {
+          haptics.trigger('warning');
+        }
+        toast({
+          title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
+          description: responding.title,
+        });
+        setTimeout(() => setJustResolved(null), 1800);
+        setResponding(null);
+      } catch (e) {
+        console.error('Erro ao responder aprovação:', e);
+        toast({
+          title: 'Não foi possível registrar a resposta',
+          description: 'Ocorreu um erro de conexão. Tente novamente em instantes.',
+          variant: 'destructive',
+        });
       }
-      toast({
-        title: action === 'approved' ? '✓ Aprovação confirmada' : '✗ Aprovação rejeitada',
-        description: responding.title,
-      });
-      setTimeout(() => setJustResolved(null), 1800);
-      setResponding(null);
     };
 
     if (action === 'approved') {
-      setTimeout(runMutation, 400); // Wait for the swipe checkmark animation to be visible
+      setTimeout(() => { void runMutation(); }, 400); // Wait for the swipe checkmark animation to be visible
     } else {
-      runMutation();
+      void runMutation();
     }
   }
 
