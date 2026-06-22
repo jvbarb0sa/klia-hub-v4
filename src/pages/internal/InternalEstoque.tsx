@@ -1,9 +1,11 @@
 import { useState, useMemo, useCallback } from "react";
 import {
   Truck, Package, Boxes, CheckCheck, ArrowRight,
-  ChevronRight, Search, Download, RotateCcw, AlertCircle,
+  ChevronRight, Search, Download, Zap, Box
 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
@@ -39,19 +41,9 @@ interface LedgerEntry {
 }
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
-function clone<T>(x: T): T { return JSON.parse(JSON.stringify(x)); }
-
 function matCalc(m: Material) {
   const aComprar = Math.max(0, m.necessaria - m.reservado - m.comprado - m.estoque);
   return { aComprar };
-}
-
-function recalcStatus(m: Material): Material["status"] {
-  if (m.baixa) return "reservado";
-  if (m.reservado >= m.necessaria) return "reservado";
-  if (m.comprado > 0) return "a-caminho";
-  if (m.estoque > 0) return "em-estoque";
-  return "faltando";
 }
 
 function buildLedger(quadros: Quadro[]): LedgerEntry[] {
@@ -96,35 +88,20 @@ function ledgerStatus(c: LedgerEntry) {
   return                                   { label: "—",           variant: "neutral" };
 }
 
-const VARIANT_STYLES: Record<string, string> = {
-  risk:    "text-status-risk",
-  info:    "text-status-info",
-  success: "text-status-success",
-  cooling: "text-status-cooling",
-  neutral: "text-muted-foreground",
-};
-
-function StatusPill({ variant, label }: { variant: string; label: string }) {
+function StatusBadge({ variant, children }: { variant: string; children: React.ReactNode }) {
+  const styles: Record<string, string> = {
+    risk: "bg-status-risk/10 text-status-risk border-status-risk/20",
+    info: "bg-status-info/10 text-status-info border-status-info/20",
+    success: "bg-status-success/10 text-status-success border-status-success/20",
+    cooling: "bg-status-cooling/10 text-status-cooling border-status-cooling/20",
+    neutral: "bg-muted/30 text-muted-foreground border-border/40",
+  };
   return (
-    <span className={cn("text-[11.5px] font-medium whitespace-nowrap", VARIANT_STYLES[variant] ?? VARIANT_STYLES.neutral)}>
-      {label}
+    <span className={cn("inline-flex items-center justify-center px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded border", styles[variant] || styles.neutral)}>
+      {children}
     </span>
   );
 }
-
-const LIFECYCLE_NODE_STYLES = {
-  info: 'border-status-info/20 bg-status-info/5 hover:bg-status-info/10 hover:border-status-info/40 hover:shadow-sm hover:shadow-status-info/10',
-  cooling: 'border-status-cooling/20 bg-status-cooling/5 hover:bg-status-cooling/10 hover:border-status-cooling/40 hover:shadow-sm hover:shadow-status-cooling/10',
-  success: 'border-status-success/20 bg-status-success/5 hover:bg-status-success/10 hover:border-status-success/40 hover:shadow-sm hover:shadow-status-success/10',
-  muted: 'border-muted/20 bg-muted/5 hover:bg-muted/10 hover:border-muted/40 hover:shadow-sm hover:shadow-muted/10',
-};
-
-const LIFECYCLE_NODE_GLOW = {
-  info: 'bg-status-info',
-  cooling: 'bg-status-cooling',
-  success: 'bg-status-success',
-  muted: 'bg-muted',
-};
 
 // ─── Lifecycle diagram ───────────────────────────────────────────────────────
 function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empenhado: number; consumido: number } }) {
@@ -135,40 +112,59 @@ function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empe
     { icon: CheckCheck, label: "Consumido",  sub: "baixado na produção",  val: tot.consumido,   accent: "text-muted-foreground", theme: "muted" as const },
   ];
   const verbs = ["Receber", "Empenhar", "Consumir"];
+  
+  const STYLES = {
+    info: "border-status-info/20 bg-status-info/5",
+    cooling: "border-status-cooling/20 bg-status-cooling/5",
+    success: "border-status-success/20 bg-status-success/5",
+    muted: "border-muted/20 bg-muted/5",
+  };
+
+  const GLOWS = {
+    info: "bg-status-info/20",
+    cooling: "bg-status-cooling/20",
+    success: "bg-status-success/20",
+    muted: "bg-muted/20",
+  };
+
   return (
     <div className="mb-6 flex overflow-x-auto pb-4 pt-2 -mx-5 px-5 md:-mx-7 md:px-7 hide-scrollbar">
       <div className="flex items-center min-w-max gap-3">
         {nodes.map((n, i) => (
           <div key={n.label} className="flex items-center gap-3">
-            <div className={cn(
-              "group relative flex flex-col justify-center px-5 py-4 rounded-[14px] border transition-all duration-300 cursor-default overflow-hidden w-[210px] h-[100px]", 
-              LIFECYCLE_NODE_STYLES[n.theme]
-            )}>
-              {/* Glow decorativo suave */}
+            <motion.div 
+              whileHover={{ y: -2, scale: 1.02 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
+              className={cn(
+                "group relative flex flex-col justify-center px-5 py-4 rounded-xl border transition-all duration-300 cursor-default overflow-hidden w-[220px] h-[100px]", 
+                STYLES[n.theme]
+              )}
+            >
               <div className={cn(
-                "absolute -right-6 -top-6 w-24 h-24 rounded-full blur-2xl opacity-10 pointer-events-none transition-opacity duration-300 group-hover:opacity-30",
-                LIFECYCLE_NODE_GLOW[n.theme]
+                "absolute -right-6 -top-6 w-24 h-24 rounded-full blur-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100",
+                GLOWS[n.theme]
               )} />
               
-              <div className="relative z-base flex flex-col gap-0.5">
-                <div className="flex items-center gap-2 mb-1.5">
-                  <div className="p-1 rounded-md bg-background/60 backdrop-blur-sm border border-border/60">
-                    <n.icon className={cn("h-3.5 w-3.5", n.accent)} />
+              <div className="relative z-10 flex flex-col gap-0.5">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className={cn("p-1.5 rounded-md bg-background border border-border shadow-sm", n.accent)}>
+                    <n.icon className="h-3.5 w-3.5" />
                   </div>
                   <span className="text-[11px] font-bold tracking-wider text-foreground uppercase">{n.label}</span>
                 </div>
-                <div className="flex items-end gap-2">
-                  <p className={cn("font-mono text-[28px] leading-none font-semibold tabular-nums tracking-tight", n.accent)}>{n.val}</p>
+                <div className="flex items-baseline gap-1.5">
+                  <p className={cn("font-mono text-3xl leading-none font-semibold tabular-nums tracking-tight", n.accent)}>{n.val}</p>
+                  <span className="text-xs font-medium text-muted-foreground/60">un</span>
                 </div>
-                <p className="text-[10px] font-medium text-muted-foreground/80 mt-1">{n.sub}</p>
+                <p className="text-[10.5px] font-medium text-muted-foreground mt-1 truncate">{n.sub}</p>
               </div>
-            </div>
+            </motion.div>
 
             {i < verbs.length && (
-              <div className="flex flex-col items-center justify-center w-14 gap-1.5 text-muted-foreground/60">
+              <div className="flex flex-col items-center justify-center w-14 gap-1.5 text-muted-foreground/50">
                 <span className="text-[9px] font-bold uppercase tracking-[0.15em] opacity-80">{verbs[i]}</span>
-                <div className="flex items-center justify-center p-1.5 rounded-full bg-muted/20 border border-border/40">
-                  <ArrowRight className="h-4 w-4 text-muted-foreground/70" />
+                <div className="flex items-center justify-center p-1.5 rounded-full bg-muted/30 border border-border/40">
+                  <ArrowRight className="h-4 w-4" />
                 </div>
               </div>
             )}
@@ -179,12 +175,9 @@ function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empe
   );
 }
 
-// ─── Receive dialog ──────────────────────────────────────────────────────────
-// (Removido pois o recebimento foi movido para a aba de Compras)
-
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function InternalEstoque() {
-  const { data: quadros = [], isLoading } = useBoards();
+  const { data: quadros = [] } = useBoards();
   const reserveMaterial = useReserveMaterial();
   const baixaMaterial = useBaixaMaterial();
 
@@ -202,6 +195,15 @@ export default function InternalEstoque() {
     return ledger.filter(c => (c.codigo + c.descricao + c.fabricante + c.tipo).toLowerCase().includes(t));
   }, [ledger, query]);
 
+  const grupos = useMemo(() => {
+    const g: Record<string, LedgerEntry[]> = {};
+    rows.forEach(c => {
+      if (!g[c.tipo]) g[c.tipo] = [];
+      g[c.tipo].push(c);
+    });
+    return Object.entries(g).sort(([a], [b]) => a.localeCompare(b));
+  }, [rows]);
+
   const tot = useMemo(() => ledger.reduce((a, c) => ({
     aCaminho:    a.aCaminho + c.aCaminho,
     saldoFisico: a.saldoFisico + c.saldoFisico,
@@ -214,28 +216,20 @@ export default function InternalEstoque() {
 
   const toggle = (cod: string) => setOpenRows(s => { const n = new Set(s); if (n.has(cod)) n.delete(cod); else n.add(cod); return n; });
 
-  // ── Receber ────────────────────────────────────────────────────────────────
   const onReceber = useCallback((codigo: string) => {
     toast({
       title: "Utilize a tela de Compras",
-      description: "Para dar entrada no material (NF), acesse a aba Compras e confirme o recebimento da SC.",
+      description: `Para dar entrada no material ${codigo} (NF), acesse a aba Compras e confirme o recebimento.`,
       variant: "default",
     });
   }, [toast]);
 
-  // ── Empenhar ───────────────────────────────────────────────────────────────
   const onEmpenhar = useCallback(async (codigo: string) => {
-    // Collect all materials that need this code and can be reserved
-    const remainingToReserve = 0;
-    
-    // Calculate total pool available
     let pool = 0;
     quadros.forEach(q => {
       if (!q.detalhado) return;
       q.materiais.forEach(m => {
-        if (m.codigo === codigo) {
-          pool += m.estoque;
-        }
+        if (m.codigo === codigo) pool += m.estoque;
       });
     });
 
@@ -245,7 +239,6 @@ export default function InternalEstoque() {
     }
 
     let allocated = 0;
-    
     for (const q of quadros) {
       if (!q.detalhado) continue;
       for (const m of q.materiais) {
@@ -254,12 +247,7 @@ export default function InternalEstoque() {
           const take = Math.min(need, pool - allocated);
           if (take > 0) {
             try {
-              // Note: Normally we'd want to batch this, but for now we loop.
-              // In a real production scenario, useReserveMaterial should support batch updates or we do it one by one
-              await reserveMaterial.mutateAsync({
-                materialId: m.id,
-                amount: take
-              });
+              await reserveMaterial.mutateAsync({ materialId: m.id, amount: take });
               allocated += take;
             } catch (err) {
               console.error(err);
@@ -274,7 +262,6 @@ export default function InternalEstoque() {
     }
   }, [quadros, toast, reserveMaterial]);
 
-  // ── Consumir ───────────────────────────────────────────────────────────────
   const onConsumir = useCallback(async (quadroId: string, codigo: string) => {
     const q = quadros.find(q => q.id === quadroId);
     if (!q || !q.detalhado) return;
@@ -289,222 +276,267 @@ export default function InternalEstoque() {
     }
   }, [quadros, toast, baixaMaterial]);
 
-  const GRID_COLS = "28px 1fr 120px 72px 78px 82px 82px 68px 78px 130px";
+  const GRID_COLS = "28px 1fr 120px 75px 80px 85px 85px 70px 80px 140px";
 
   return (
-    <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
+    <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-6 pb-5 border-b border-border bg-card">
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div>
-            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
-              Ledger Físico · {OBRA_META.codigo} · {OBRA_META.cliente}
-            </p>
-            <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">
+            <div className="flex items-center gap-2 text-muted-foreground mb-1.5">
+              <Package className="h-3.5 w-3.5" />
+              <p className="font-mono text-[10px] tracking-wider uppercase font-semibold">
+                Ledger Físico · {OBRA_META.codigo}
+              </p>
+            </div>
+            <h1 className="font-display text-2xl font-bold text-foreground tracking-tight">
               Estoque &amp; Ciclo de Material
             </h1>
-            <p className="text-xs text-muted-foreground mt-1">
-              Um saldo por código, no escopo da obra. O material percorre A caminho → Em estoque → Empenhado → Consumido.
+            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
+              Livro-razão centralizado por código no escopo da obra. O material segue o fluxo: <b>A caminho → Em estoque → Empenhado → Consumido</b>.
             </p>
           </div>
-          <div className="flex items-stretch gap-0 flex-shrink-0">
+          <div className="flex items-stretch gap-0 flex-shrink-0 bg-muted/20 border border-border rounded-xl overflow-hidden p-1 shadow-sm">
             {[
-              { label: "Em estoque", value: tot.saldoFisico + " un" },
-              { label: "Livre",      value: tot.livre + " un" },
-              { label: "A receber",  value: tot.aCaminho + " un", risk: tot.aCaminho > 0 },
+              { label: "Em estoque", value: tot.saldoFisico, suffix: "un", accent: "text-foreground" },
+              { label: "Livre",      value: tot.livre,       suffix: "un", accent: "text-foreground" },
+              { label: "A receber",  value: tot.aCaminho,    suffix: "un", accent: tot.aCaminho > 0 ? "text-status-info" : "text-muted-foreground" },
             ].map((k, i) => (
-              <div key={i} className="px-5 border-l border-border first:pl-0 first:border-l-0">
-                <p className="text-[10.5px] font-medium uppercase tracking-wide text-muted-foreground whitespace-nowrap">{k.label}</p>
-                <p className={cn("font-mono text-[20px] font-medium tabular-nums mt-0.5", k.risk ? "text-status-cooling" : "text-foreground")}>{k.value}</p>
+              <div key={i} className="px-5 border-l border-border/50 first:border-l-0 py-2 flex flex-col justify-center">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">{k.label}</p>
+                <p className={cn("font-mono text-xl font-semibold tabular-nums leading-none", k.accent)}>
+                  {k.value}<span className="text-xs font-medium text-muted-foreground/60 ml-1">{k.suffix}</span>
+                </p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="flex items-center gap-3 mt-4">
-          <div className="relative w-72">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
-            <input type="search" placeholder="Buscar código, componente, fabricante…"
+        <div className="flex items-center gap-3 mt-5">
+          <div className="relative w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <input type="search" placeholder="Buscar código, descrição ou fabricante..."
               value={query} onChange={e => setQuery(e.target.value)}
-              className="w-full h-10 sm:h-8 pl-8 pr-3 text-[12.5px] border border-input rounded bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
+              className="w-full h-10 pl-9 pr-4 text-sm font-medium border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm" />
           </div>
           {aReceber > 0 && (
-            <span className="flex items-center gap-1.5 text-[11.5px] text-status-cooling font-medium">
-              <Truck className="h-3.5 w-3.5" />
-              {aReceber} {aReceber === 1 ? "código" : "códigos"} aguardando recebimento
-            </span>
+            <div className="flex items-center gap-2 px-3 h-10 rounded-lg bg-status-info/10 text-status-info border border-status-info/20 shadow-sm">
+              <Truck className="h-4 w-4" />
+              <span className="text-[12.5px] font-semibold">{aReceber} {aReceber === 1 ? "código" : "códigos"} a receber</span>
+            </div>
           )}
         </div>
       </div>
 
       {/* ── Body ──────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col p-5 md:p-7 space-y-6 min-h-0">
-        {/* Lifecycle chart */}
+      <div className="flex-1 flex flex-col p-5 md:p-7 space-y-6 min-h-0 bg-muted/10">
         <Lifecycle tot={tot} />
 
-        {/* Ledger table */}
-        <div className="flex-1 flex flex-col border border-border rounded-[6px] bg-card overflow-hidden min-h-0">
-          <div className="flex-1 overflow-y-auto overflow-x-auto min-h-0">
-            <div className="min-w-[860px] flex flex-col min-h-full">
+        <div className="flex-1 flex flex-col border border-border/80 rounded-xl bg-card shadow-sm overflow-hidden min-h-0">
+          <div className="flex-1 overflow-y-auto overflow-x-auto min-h-0 relative">
+            <div className="min-w-[960px] flex flex-col min-h-full">
               {/* Head */}
-              <div className="flex-shrink-0 grid items-center gap-2 px-4 h-9 border-b border-border/50 bg-muted/20 text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground sticky top-0 z-sticky"
-            style={{ gridTemplateColumns: GRID_COLS }}>
-            <div />
-            <div>Código · componente</div>
-            <div>Fabricante</div>
-            <div className="text-right">Nec.</div>
-            <div className="text-right">A caminho</div>
-            <div className="text-right">Em estoque</div>
-            <div className="text-right">Empenhado</div>
-            <div className="text-right">Livre</div>
-            <div className="text-right">Consumido</div>
-            <div />
-          </div>
-
-          {rows.length === 0 && (
-            <div className="flex flex-col items-center gap-2 py-14 text-muted-foreground">
-              <AlertCircle className="h-5 w-5 text-border" />
-              <p className="text-[12.5px]">Nenhum resultado para a busca.</p>
-            </div>
-          )}
-
-          {rows.map(c => {
-            const st = ledgerStatus(c);
-            const isOpen = openRows.has(c.codigo);
-            const podeEmpenhar = Math.min(c.livre, Math.max(0, c.necessaria - c.empenhado));
-            const cob = c.necessaria ? Math.min(1, c.empenhado / c.necessaria) : 1;
-            return (
-              <div key={c.codigo} className="border-t border-border/20 first:border-t-0">
-                {/* Main row */}
-                <div className={cn("grid items-center gap-2 px-4 py-3 min-w-[860px] transition-colors", isOpen ? "bg-muted/20" : "hover:bg-accent/10")}
-                  style={{ gridTemplateColumns: GRID_COLS }}>
-                  <button onClick={() => toggle(c.codigo)}
-                    className="h-5 w-5 rounded flex items-center justify-center text-muted-foreground/50 hover:text-muted-foreground hover:bg-accent/30 transition-colors">
-                    <ChevronRight className={cn("h-4 w-4 transition-transform", isOpen && "rotate-90")} />
-                  </button>
-
-                  <div className="cursor-pointer min-w-0" onClick={() => toggle(c.codigo)}>
-                    <p className="font-mono text-[10.5px] text-muted-foreground">{c.codigo}</p>
-                    <p className="text-[12.5px] font-medium text-foreground leading-tight mt-px">{c.descricao}</p>
-                    {/* Coverage bar */}
-                    <div className="flex items-center gap-1.5 mt-1">
-                      <div className="flex-1 h-[3px] bg-border/40 rounded-full max-w-[120px] overflow-hidden">
-                        <div className="h-full bg-status-success rounded-full transition-all"
-                          style={{ width: `${Math.round(cob * 100)}%` }} />
-                      </div>
-                      <span className="text-[9.5px] text-muted-foreground/60 font-mono">{c.empenhado}/{c.necessaria} emp.</span>
-                    </div>
-                  </div>
-
-                  <p className="text-[11.5px] text-muted-foreground truncate">{c.fabricante}</p>
-                  <p className="font-mono text-[12.5px] tabular-nums text-right text-muted-foreground">{c.necessaria}</p>
-
-                  <div className="text-right">
-                    {c.aCaminho > 0
-                      ? <span className="font-mono text-[12.5px] font-semibold text-status-info">{c.aCaminho}</span>
-                      : <span className="text-[12px] text-muted-foreground/30">—</span>}
-                  </div>
-                  <div className="text-right">
-                    {c.saldoFisico > 0
-                      ? <span className="font-mono text-[12.5px] font-semibold text-foreground">{c.saldoFisico}</span>
-                      : <span className="text-[12px] text-muted-foreground/30">—</span>}
-                  </div>
-                  <div className="text-right">
-                    {c.empenhado > 0
-                      ? <span className="font-mono text-[12.5px] tabular-nums text-foreground">{c.empenhado}</span>
-                      : <span className="text-[12px] text-muted-foreground/30">—</span>}
-                  </div>
-                  <div className="text-right">
-                    {c.livre > 0
-                      ? <span className="font-mono text-[12.5px] font-semibold text-status-cooling">{c.livre}</span>
-                      : <span className="text-[12px] text-muted-foreground/30">0</span>}
-                  </div>
-                  <div className="text-right">
-                    {c.consumido > 0
-                      ? <span className="font-mono text-[12.5px] tabular-nums text-muted-foreground">{c.consumido}</span>
-                      : <span className="text-[12px] text-muted-foreground/30">—</span>}
-                  </div>
-
-                  <div className="flex justify-end gap-1 items-center">
-                    {c.aCaminho > 0 ? (
-                      <Button size="sm" className="h-10 sm:h-7 gap-1 text-[11.5px] bg-primary hover:bg-primary/90"
-                        onClick={() => onReceber(c.codigo)}>
-                        <Download className="h-3 w-3" />Receber {c.aCaminho}
-                      </Button>
-                    ) : podeEmpenhar > 0 ? (
-                      <Button size="sm" variant="outline" className="h-10 sm:h-7 gap-1 text-[11.5px] text-primary border-primary/30 hover:bg-primary/5"
-                        onClick={() => onEmpenhar(c.codigo)}>
-                        <Boxes className="h-3 w-3" />Empenhar {podeEmpenhar}
-                      </Button>
-                    ) : (
-                      <StatusPill variant={st.variant} label={st.label} />
-                    )}
-                    
-                    {/* Botão de gerar etiqueta QR */}
-                    <PrintTagDialog 
-                      codigo={c.codigo} 
-                      descricao={c.descricao} 
-                      fabricante={c.fabricante} 
-                    />
-                  </div>
-                </div>
-
-                {/* Breakdown by quadro */}
-                {isOpen && (
-                  <div className="border-t border-border/15 bg-muted/5">
-                    <div className="grid items-center gap-2 px-4 pl-12 h-10 sm:h-8 border-b border-border/10 text-[10px] font-semibold uppercase tracking-[0.04em] text-muted-foreground"
-                      style={{ gridTemplateColumns: "1fr 80px 80px 80px 80px 100px" }}>
-                      <span>Quadro</span><span className="text-right">Necessária</span><span className="text-right">Empenhado</span>
-                      <span className="text-right">Livre</span><span className="text-right">A receber</span><span>Situação</span>
-                    </div>
-                    {c.linhas.map((l, i) => {
-                      const falta = Math.max(0, l.necessaria - l.empenhado);
-                      const podeConsumir = !l.baixa && l.empenhado >= l.necessaria;
-                      return (
-                        <div key={l.quadroId + i}
-                          className="grid items-center gap-2 px-4 pl-12 py-2 border-b border-border/5 last:border-b-0 hover:bg-accent/5"
-                          style={{ gridTemplateColumns: "1fr 80px 80px 80px 80px 100px" }}>
-                          <div>
-                            <span className="font-mono text-[10.5px] text-muted-foreground mr-1.5">{l.quadroId}</span>
-                            <span className="text-[11.5px]">{l.quadroCod}</span>
-                          </div>
-                          <p className="font-mono text-[12px] text-right text-muted-foreground">{l.necessaria}</p>
-                          <p className={cn("font-mono text-[12px] text-right", l.empenhado === 0 ? "text-muted-foreground/30" : "text-foreground")}>{l.empenhado || "—"}</p>
-                          <p className={cn("font-mono text-[12px] text-right", l.livre === 0 ? "text-muted-foreground/30" : "text-status-cooling")}>{l.livre || "—"}</p>
-                          <div className="text-right">
-                            {l.aCaminho > 0
-                              ? <span className="font-mono text-[12px] text-status-info">{l.aCaminho}{l.prazo ? ` · ${l.prazo}` : ""}</span>
-                              : <span className="text-muted-foreground/30">—</span>}
-                          </div>
-                          <div>
-                            {l.baixa
-                              ? <StatusPill variant="neutral" label="Consumido" />
-                              : podeConsumir
-                                ? <Button size="sm" variant="outline" className="h-6 gap-1 text-[11px] text-status-success border-status-success/30"
-                                    onClick={() => onConsumir(l.quadroId, c.codigo)}>
-                                    <CheckCheck className="h-3 w-3" />Consumir
-                                  </Button>
-                                : falta > l.livre && l.aCaminho === 0
-                                  ? <StatusPill variant="risk" label={`Faltando ${falta - l.livre}`} />
-                                  : <StatusPill variant="cooling" label="Parcial" />}
-                          </div>
-                        </div>
-                      );
-                    })}
-                    {/* Children history (removed, component missing) */}
-                  </div>
-                )}
+              <div className="flex-shrink-0 grid items-center gap-3 px-4 h-10 border-b border-border bg-muted/30 text-[10px] font-bold uppercase tracking-wider text-muted-foreground sticky top-0 z-30 backdrop-blur-sm"
+                style={{ gridTemplateColumns: GRID_COLS }}>
+                <div />
+                <div>Código · Componente</div>
+                <div>Fabricante</div>
+                <div className="text-right">Necessária</div>
+                <div className="text-right">A caminho</div>
+                <div className="text-right">Em estoque</div>
+                <div className="text-right">Empenhado</div>
+                <div className="text-right">Livre</div>
+                <div className="text-right">Consumido</div>
+                <div className="text-right pr-2">Ações</div>
               </div>
-            );
-          })}
+
+              {rows.length === 0 && (
+                <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+                  <Package className="h-10 w-10 text-border mb-3" />
+                  <p className="text-sm font-medium">Nenhum material encontrado no ledger.</p>
+                </div>
+              )}
+
+              <div className="pb-4">
+                {grupos.map(([tipo, list]) => (
+                  <div key={tipo} className="mb-2">
+                    {/* Header do Grupo */}
+                    <div className="sticky top-10 z-20 flex items-center gap-2 px-5 py-2.5 bg-card/90 backdrop-blur-md border-y border-border/40 mt-4 first:mt-0 shadow-sm">
+                      <Box className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-xs font-bold uppercase tracking-wider text-foreground">{tipo}</span>
+                      <Badge variant="secondary" className="ml-2 text-[10px] h-5 px-1.5 font-mono">{list.length}</Badge>
+                    </div>
+
+                    <div className="flex flex-col">
+                      {list.map(c => {
+                        const st = ledgerStatus(c);
+                        const isOpen = openRows.has(c.codigo);
+                        const podeEmpenhar = Math.min(c.livre, Math.max(0, c.necessaria - c.empenhado));
+                        const cob = c.necessaria ? Math.min(1, c.empenhado / c.necessaria) : 1;
+                        return (
+                          <div key={c.codigo} className="border-b border-border/30 last:border-b-0 group/row">
+                            {/* Main row */}
+                            <div className={cn(
+                                "grid items-center gap-3 px-4 py-3.5 min-w-[960px] transition-colors hover:bg-muted/30 cursor-pointer relative",
+                                isOpen && "bg-muted/20"
+                              )}
+                              style={{ gridTemplateColumns: GRID_COLS }}
+                              onClick={() => toggle(c.codigo)}
+                            >
+                              <div className="flex justify-center">
+                                <motion.div animate={{ rotate: isOpen ? 90 : 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
+                                  <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover/row:text-foreground transition-colors" />
+                                </motion.div>
+                              </div>
+
+                              <div className="min-w-0 pr-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-xs font-semibold text-primary/80">{c.codigo}</span>
+                                </div>
+                                <p className="text-[13px] font-medium text-foreground leading-tight mt-0.5 truncate" title={c.descricao}>{c.descricao}</p>
+                                
+                                <div className="flex items-center gap-2 mt-1.5" onClick={e => e.stopPropagation()}>
+                                  <div className="flex-1 h-1.5 bg-border/40 rounded-full max-w-[140px] overflow-hidden">
+                                    <motion.div 
+                                      initial={{ width: 0 }}
+                                      animate={{ width: `${Math.round(cob * 100)}%` }}
+                                      className="h-full bg-status-success rounded-full"
+                                    />
+                                  </div>
+                                  <span className="text-[10px] text-muted-foreground font-mono">{c.empenhado}/{c.necessaria}</span>
+                                </div>
+                              </div>
+
+                              <p className="text-[12px] font-medium text-muted-foreground truncate" title={c.fabricante}>{c.fabricante || "—"}</p>
+                              
+                              <p className="font-mono text-[13px] font-medium tabular-nums text-right text-muted-foreground">{c.necessaria}</p>
+
+                              <div className="text-right">
+                                {c.aCaminho > 0
+                                  ? <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-status-info/10 text-status-info font-mono text-[12px] font-bold min-w-[28px]">{c.aCaminho}</span>
+                                  : <span className="text-[12px] text-muted-foreground/30">—</span>}
+                              </div>
+                              
+                              <div className="text-right">
+                                {c.saldoFisico > 0
+                                  ? <span className="font-mono text-[13px] font-bold text-foreground">{c.saldoFisico}</span>
+                                  : <span className="text-[12px] text-muted-foreground/30">—</span>}
+                              </div>
+                              
+                              <div className="text-right">
+                                {c.empenhado > 0
+                                  ? <span className="font-mono text-[13px] font-medium tabular-nums text-foreground">{c.empenhado}</span>
+                                  : <span className="text-[12px] text-muted-foreground/30">—</span>}
+                              </div>
+                              
+                              <div className="text-right">
+                                {c.livre > 0
+                                  ? <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-status-cooling/10 text-status-cooling font-mono text-[12px] font-bold min-w-[28px]">{c.livre}</span>
+                                  : <span className="text-[12px] text-muted-foreground/30">0</span>}
+                              </div>
+                              
+                              <div className="text-right">
+                                {c.consumido > 0
+                                  ? <span className="font-mono text-[13px] font-medium tabular-nums text-muted-foreground">{c.consumido}</span>
+                                  : <span className="text-[12px] text-muted-foreground/30">—</span>}
+                              </div>
+
+                              <div className="flex justify-end gap-1.5 items-center" onClick={e => e.stopPropagation()}>
+                                {c.aCaminho > 0 ? (
+                                  <Button size="sm" className="h-7 px-2.5 gap-1.5 text-[11px] font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+                                    onClick={() => onReceber(c.codigo)}>
+                                    <Download className="h-3 w-3" /> Receber
+                                  </Button>
+                                ) : podeEmpenhar > 0 ? (
+                                  <Button size="sm" variant="outline" className="h-7 px-2.5 gap-1.5 text-[11px] font-bold text-primary border-primary/30 hover:bg-primary/10 shadow-sm"
+                                    onClick={() => onEmpenhar(c.codigo)}>
+                                    <Boxes className="h-3 w-3" /> Empenhar
+                                  </Button>
+                                ) : (
+                                  <StatusBadge variant={st.variant}>{st.label}</StatusBadge>
+                                )}
+                                <PrintTagDialog codigo={c.codigo} descricao={c.descricao} fabricante={c.fabricante} />
+                              </div>
+                            </div>
+
+                            {/* Breakdown by quadro */}
+                            <AnimatePresence>
+                              {isOpen && (
+                                <motion.div
+                                  initial={{ height: 0, opacity: 0 }}
+                                  animate={{ height: "auto", opacity: 1 }}
+                                  exit={{ height: 0, opacity: 0 }}
+                                  className="overflow-hidden bg-accent/20 border-t border-border/40"
+                                >
+                                  <div className="grid items-center gap-3 px-4 pl-14 h-9 border-b border-border/40 text-[9px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/20"
+                                    style={{ gridTemplateColumns: "1fr 90px 90px 90px 90px 120px" }}>
+                                    <span>Quadro de Destino</span>
+                                    <span className="text-right">Necessária</span>
+                                    <span className="text-right">Empenhado</span>
+                                    <span className="text-right">Livre (Obra)</span>
+                                    <span className="text-right">A receber</span>
+                                    <span>Status</span>
+                                  </div>
+                                  <div className="py-1 pb-2">
+                                    {c.linhas.map((l, i) => {
+                                      const falta = Math.max(0, l.necessaria - l.empenhado);
+                                      const podeConsumir = !l.baixa && l.empenhado >= l.necessaria;
+                                      return (
+                                        <div key={l.quadroId + i}
+                                          className="grid items-center gap-3 px-4 pl-14 py-2 hover:bg-muted/40 transition-colors"
+                                          style={{ gridTemplateColumns: "1fr 90px 90px 90px 90px 120px" }}>
+                                          <div className="flex items-center gap-2 min-w-0">
+                                            <span className="font-mono text-[10px] font-bold text-muted-foreground bg-muted/50 px-1.5 py-0.5 rounded border border-border/50">{l.quadroId}</span>
+                                            <span className="text-xs font-medium truncate" title={l.quadroCod}>{l.quadroCod}</span>
+                                          </div>
+                                          <p className="font-mono text-xs font-medium text-right text-muted-foreground">{l.necessaria}</p>
+                                          <p className={cn("font-mono text-xs font-medium text-right", l.empenhado === 0 ? "text-muted-foreground/30" : "text-foreground")}>{l.empenhado || "—"}</p>
+                                          <p className={cn("font-mono text-xs font-medium text-right", l.livre === 0 ? "text-muted-foreground/30" : "text-status-cooling")}>{l.livre || "—"}</p>
+                                          <div className="text-right">
+                                            {l.aCaminho > 0
+                                              ? <div className="flex flex-col items-end">
+                                                  <span className="font-mono text-[11px] font-bold text-status-info">{l.aCaminho}</span>
+                                                  {l.prazo && <span className="text-[9px] text-muted-foreground/60">{l.prazo}</span>}
+                                                </div>
+                                              : <span className="text-muted-foreground/30">—</span>}
+                                          </div>
+                                          <div>
+                                            {l.baixa
+                                              ? <StatusBadge variant="neutral">Consumido</StatusBadge>
+                                              : podeConsumir
+                                                ? <Button size="sm" variant="outline" className="h-6 px-2 gap-1 text-[10px] font-bold text-status-success border-status-success/30 hover:bg-status-success/10 shadow-sm"
+                                                    onClick={() => onConsumir(l.quadroId, c.codigo)}>
+                                                    <CheckCheck className="h-3 w-3" />Consumir
+                                                  </Button>
+                                                : falta > l.livre && l.aCaminho === 0
+                                                  ? <StatusBadge variant="risk">Falta {falta - l.livre}</StatusBadge>
+                                                  : <StatusBadge variant="cooling">Parcial</StatusBadge>}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
 
-        <p className="flex items-center gap-1.5 mt-3 text-[11px] text-muted-foreground/60">
-          <AlertCircle className="h-3.5 w-3.5 flex-shrink-0" />
-          <b>Receber</b> move <i>A caminho → Em estoque</i>; <b>Empenhar</b> reserva o saldo livre ao quadro. <b>Consumir</b> registra a baixa de produção. Saldo físico = estoque livre + empenhado.
-        </p>
+        <div className="flex items-center justify-center gap-2 mt-2 text-[11px] font-medium text-muted-foreground/70 bg-muted/20 py-2.5 px-4 rounded-lg border border-border/50">
+          <Zap className="h-3.5 w-3.5 text-primary/70" />
+          <p>
+            <b>Receber</b> move <i className="text-foreground">A caminho → Em estoque</i>. <b>Empenhar</b> reserva o saldo livre ao quadro. <b>Consumir</b> registra a baixa na obra. Saldo físico = livre + empenhado.
+          </p>
+        </div>
       </div>
     </div>
   );
