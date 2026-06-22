@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { BoardWithMaterials, BoardMaterial, PurchaseOrder, PurchaseItem, InventoryLog } from '@/types/inventory';
 import { QUADROS_NEXUS710 } from '@/data/nexus710';
+import { QUADROS_LOTUS } from '@/data/lotusTower';
 
 // --- QUERIES ---
 
@@ -28,8 +29,9 @@ export function useBoards(projectId?: string) {
           console.warn('Tables missing. Run the migration SQL in your Supabase dashboard.');
         }
         // FALLBACK TO MOCK DATA if migration not applied yet
-        if (projectId === 'mock-nexus-710' || !projectId) {
-          return QUADROS_NEXUS710.map(q => ({
+        if (projectId === 'mock-nexus-710' || projectId === 'mock-lotus-tower' || !projectId) {
+          const mockSource = projectId === 'mock-lotus-tower' ? QUADROS_LOTUS : QUADROS_NEXUS710;
+          return mockSource.map(q => ({
             ...q,
             project_id: null,
             created_at: new Date().toISOString(),

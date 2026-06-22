@@ -12,6 +12,7 @@ import {
   DialogFooter, DialogDescription,
 } from "@/components/ui/dialog";
 import { OBRA_META } from "@/data/nexus710";
+import { OBRA_META_LOTUS } from "@/data/lotusTower";
 import { useBoards, useReserveMaterial, useBaixaMaterial, useCreatePurchaseOrder } from "@/hooks/useInventory";
 import { useProjectsQuery } from "@/hooks/useSupabaseData";
 import type { BoardWithMaterials, BoardMaterial } from "@/types/inventory";
@@ -229,12 +230,16 @@ export default function InternalMaterials() {
     { key: "aguardando", label: "Aguardando" },
   ];
 
-  const pageTitle = id === "mock-nexus-710" 
-    ? `Proposta ${OBRA_META.proposta} · ${OBRA_META.codigo} · ${OBRA_META.cliente}`
+  const isMockNexus = id === "mock-nexus-710";
+  const isMockLotus = id === "mock-lotus-tower";
+  const activeMeta = isMockNexus ? OBRA_META : isMockLotus ? OBRA_META_LOTUS : null;
+
+  const pageTitle = activeMeta 
+    ? `Proposta ${activeMeta.proposta} · ${activeMeta.codigo} · ${activeMeta.cliente}`
     : project ? `Projeto ${project.name}` : `Detalhes do Projeto`;
     
-  const pageSubtitle = id === "mock-nexus-710"
-    ? `${OBRA_META.contato} · Prazo ${OBRA_META.prazo} · ${OBRA_META.responsavel}`
+  const pageSubtitle = activeMeta
+    ? `${activeMeta.contato} · Prazo ${activeMeta.prazo} · ${activeMeta.responsavel}`
     : project ? `${project.status} · ${project.city || ''}` : `Gestão de suprimentos e quadros`;
 
   return (

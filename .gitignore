@@ -46,3 +46,4 @@ rtk/
 adapters/
 agent/
 mem/
+!scripts/sync-suprimentos.ts

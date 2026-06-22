@@ -120,6 +120,56 @@ export default function InternalSupplyProjects() {
               </div>
             )}
 
+            {/* LOTUS TOWER Mock Project */}
+            {(!search || "lotus tower".includes(search.toLowerCase()) || "brasal".includes(search.toLowerCase())) && (
+              <div
+                onClick={() => navigate(`/internal/materials/mock-lotus-tower`)}
+                className="group flex flex-col p-5 rounded-2xl border border-border/60 bg-card hover:border-border/80 hover:bg-accent transition-colors duration-200 cursor-pointer relative overflow-hidden"
+              >
+                {/* Header Card */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex gap-3 min-w-0">
+                    <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                      <Briefcase className="h-4 w-4 text-primary" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-semibold text-foreground tracking-tight truncate">ED. LOTUS TOWER</h3>
+                      <p className="text-[12px] text-muted-foreground flex items-center gap-1.5 mt-0.5 truncate">
+                        <Building2 className="h-3 w-3 shrink-0" /> <span className="truncate">BRASAL Incorporação</span>
+                      </p>
+                    </div>
+                  </div>
+                  <span className="shrink-0 px-2.5 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-bold tracking-wider uppercase">Proposta 380</span>
+                </div>
+
+                {/* Status / Progress Bar */}
+                <div className="flex-1 mt-6">
+                  <div className="flex items-center justify-between text-[11px] font-medium mb-2">
+                    <span className="text-muted-foreground uppercase tracking-wider">Progresso</span>
+                    <span className="text-foreground font-semibold">0%</span>
+                  </div>
+                  <div className="h-1.5 w-full bg-muted/60 rounded-full overflow-hidden">
+                    <div className="h-full bg-primary rounded-full transition-all duration-500 ease-out" style={{ width: '0%' }} />
+                  </div>
+                </div>
+
+                {/* Footer Card */}
+                <div className="pt-4 border-t border-border/40 flex items-center justify-between mt-5">
+                  <div className="flex items-center gap-4">
+                    <span className="text-[12px] font-medium text-foreground flex items-center gap-1.5">
+                      <PackageSearch className="h-3.5 w-3.5 text-muted-foreground" /> 779 itens
+                    </span>
+                    <span className="text-[12px] text-muted-foreground flex items-center gap-1.5">
+                      <Clock className="h-3 w-3" /> 80 dias
+                    </span>
+                  </div>
+                  <div className="h-7 w-7 rounded-full flex items-center justify-center bg-background border border-transparent group-hover:border-border/60 transition-colors shrink-0">
+                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Outros Projetos */}
             {projects.map(project => {
               const client = clientsData?.find(c => c?.id === project?.clientId);
