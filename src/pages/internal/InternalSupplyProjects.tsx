@@ -74,7 +74,7 @@ export default function InternalSupplyProjects() {
             {(!search || "nexus 710".includes(search.toLowerCase()) || "brasal".includes(search.toLowerCase())) && (
               <div
                 onClick={() => navigate(`/internal/materials/mock-nexus-710`)}
-                className="group flex flex-col p-5 rounded-[14px] border border-border/60 bg-card hover:border-border hover:bg-accent/30 transition-colors duration-200 cursor-pointer relative"
+                className="group flex flex-col p-5 rounded-[14px] border border-border/60 bg-card hover:border-foreground/20 transition-colors duration-200 cursor-pointer relative"
               >
                 {/* Header Card */}
                 <div className="flex items-start justify-between gap-3">
@@ -124,7 +124,7 @@ export default function InternalSupplyProjects() {
             {(!search || "lotus tower".includes(search.toLowerCase()) || "brasal".includes(search.toLowerCase())) && (
               <div
                 onClick={() => navigate(`/internal/materials/mock-lotus-tower`)}
-                className="group flex flex-col p-5 rounded-[14px] border border-border/60 bg-card hover:border-border hover:bg-accent/30 transition-colors duration-200 cursor-pointer relative"
+                className="group flex flex-col p-5 rounded-[14px] border border-border/60 bg-card hover:border-foreground/20 transition-colors duration-200 cursor-pointer relative"
               >
                 {/* Header Card */}
                 <div className="flex items-start justify-between gap-3">
@@ -177,7 +177,7 @@ export default function InternalSupplyProjects() {
                 <div
                   key={project?.id || Math.random()}
                   onClick={() => navigate(`/internal/materials/${project?.id}`)}
-                  className="group flex flex-col p-5 rounded-[14px] border border-border/60 bg-card hover:border-border hover:bg-accent/30 transition-colors duration-200 cursor-pointer relative"
+                  className="group flex flex-col p-5 rounded-[14px] border border-border/60 bg-card hover:border-foreground/20 transition-colors duration-200 cursor-pointer relative"
                 >
                   {/* Header Card */}
                   <div className="flex items-start justify-between gap-3">
