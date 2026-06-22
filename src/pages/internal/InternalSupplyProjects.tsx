@@ -74,7 +74,7 @@ export default function InternalSupplyProjects() {
             {(!search || "nexus 710".includes(search.toLowerCase()) || "brasal".includes(search.toLowerCase())) && (
               <div
                 onClick={() => navigate(`/internal/materials/mock-nexus-710`)}
-                className="group flex flex-col p-5 rounded-2xl border border-border/60 bg-card hover:border-border/80 hover:bg-accent transition-colors duration-200 cursor-pointer relative overflow-hidden"
+                className="group flex flex-col p-5 rounded-2xl border border-border/60 bg-card hover:border-primary/40 hover:bg-accent/40 transition-all duration-300 ease-out hover:-translate-y-0.5 cursor-pointer relative overflow-hidden"
               >
                 {/* Header Card */}
                 <div className="flex items-start justify-between gap-3">
@@ -113,8 +113,8 @@ export default function InternalSupplyProjects() {
                       <Clock className="h-3 w-3" /> 60 dias
                     </span>
                   </div>
-                  <div className="h-7 w-7 rounded-full flex items-center justify-center bg-background border border-transparent group-hover:border-border/60 transition-colors shrink-0">
-                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  <div className="h-7 w-7 rounded-full flex items-center justify-center bg-background border border-transparent group-hover:border-primary/30 group-hover:bg-primary/5 transition-all duration-300 shrink-0">
+                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
                   </div>
                 </div>
               </div>
@@ -124,7 +124,7 @@ export default function InternalSupplyProjects() {
             {(!search || "lotus tower".includes(search.toLowerCase()) || "brasal".includes(search.toLowerCase())) && (
               <div
                 onClick={() => navigate(`/internal/materials/mock-lotus-tower`)}
-                className="group flex flex-col p-5 rounded-2xl border border-border/60 bg-card hover:border-border/80 hover:bg-accent transition-colors duration-200 cursor-pointer relative overflow-hidden"
+                className="group flex flex-col p-5 rounded-2xl border border-border/60 bg-card hover:border-primary/40 hover:bg-accent/40 transition-all duration-300 ease-out hover:-translate-y-0.5 cursor-pointer relative overflow-hidden"
               >
                 {/* Header Card */}
                 <div className="flex items-start justify-between gap-3">
@@ -163,8 +163,8 @@ export default function InternalSupplyProjects() {
                       <Clock className="h-3 w-3" /> 80 dias
                     </span>
                   </div>
-                  <div className="h-7 w-7 rounded-full flex items-center justify-center bg-background border border-transparent group-hover:border-border/60 transition-colors shrink-0">
-                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                  <div className="h-7 w-7 rounded-full flex items-center justify-center bg-background border border-transparent group-hover:border-primary/30 group-hover:bg-primary/5 transition-all duration-300 shrink-0">
+                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
                   </div>
                 </div>
               </div>
@@ -177,7 +177,7 @@ export default function InternalSupplyProjects() {
                 <div
                   key={project?.id || Math.random()}
                   onClick={() => navigate(`/internal/materials/${project?.id}`)}
-                  className="group flex flex-col p-5 rounded-2xl border border-border/60 bg-card hover:border-border/80 hover:bg-accent transition-colors duration-200 cursor-pointer relative overflow-hidden"
+                  className="group flex flex-col p-5 rounded-2xl border border-border/60 bg-card hover:border-primary/40 hover:bg-accent/40 transition-all duration-300 ease-out hover:-translate-y-0.5 cursor-pointer relative overflow-hidden"
                 >
                   {/* Header Card */}
                   <div className="flex items-start justify-between gap-3">
@@ -212,8 +212,8 @@ export default function InternalSupplyProjects() {
                         <PackageSearch className="h-3.5 w-3.5 text-muted-foreground opacity-50" /> <span className="opacity-60">-- itens</span>
                       </span>
                     </div>
-                    <div className="h-7 w-7 rounded-full flex items-center justify-center bg-background border border-transparent group-hover:border-border/60 transition-colors shrink-0">
-                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                    <div className="h-7 w-7 rounded-full flex items-center justify-center bg-background border border-transparent group-hover:border-primary/30 group-hover:bg-primary/5 transition-all duration-300 shrink-0">
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
                     </div>
                   </div>
                 </div>
