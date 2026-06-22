@@ -156,7 +156,7 @@ export default function InternalPurchases() {
         <div className="max-w-[1200px] mx-auto space-y-3">
           
           {/* Header da Tabela */}
-          <div className="grid items-center px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+          <div className="grid items-center gap-3 px-4 h-10 border border-border/80 rounded-lg bg-card text-[10px] font-bold uppercase tracking-wider text-muted-foreground shadow-sm"
             style={{ gridTemplateColumns: "32px 140px 1fr 140px 100px 100px 110px" }}>
             <div />
             <div>Documento</div>
@@ -204,7 +204,7 @@ export default function InternalPurchases() {
                   )}
                 >
                   <div 
-                    className="w-full grid items-center px-4 py-3.5 text-left cursor-pointer bg-card hover:bg-muted/20 transition-colors"
+                    className="w-full grid gap-3 items-center px-4 py-3.5 text-left cursor-pointer bg-card hover:bg-muted/20 transition-colors"
                     style={{ gridTemplateColumns: "32px 140px 1fr 140px 100px 100px 110px" }}
                     onClick={() => toggle(order.id)}
                   >
