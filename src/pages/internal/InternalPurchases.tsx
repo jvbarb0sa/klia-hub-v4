@@ -82,71 +82,70 @@ export default function InternalPurchases() {
   return (
     <div className="flex-1 flex flex-col w-full h-full overflow-hidden bg-background">
       {/* ── Header Premium ──────────────────────────────────────────────────────── */}
-      <div className="flex-shrink-0 px-6 pt-6 pb-5 border-b border-border bg-card/40 backdrop-blur-sm relative z-10">
-        <div className="flex items-start justify-between gap-6 flex-wrap">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-5">
+        <div className="flex items-end justify-between gap-6 flex-wrap">
           <div>
-            <div className="flex items-center gap-2 mb-1.5">
-              <Package className="w-4 h-4 text-muted-foreground/70" />
-              <p className="font-mono text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
-                Logística e Suprimentos
-              </p>
-            </div>
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">
+            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
+              Logística e Suprimentos
+            </p>
+            <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">
               Pedidos de Compra (SC)
             </h1>
-            <p className="text-[13px] text-muted-foreground mt-1 max-w-[500px] leading-relaxed">
-              Gerencie solicitações enviadas aos fornecedores. Audite os itens a caminho e dê entrada nas mercadorias assim que entregues.
+            <p className="text-[12px] text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
+              <span className="font-mono-data text-foreground font-medium">{kpis.total}</span>
+              <span>emitidos</span>
+              <span className="text-border" aria-hidden>·</span>
+              <span className={cn("font-mono-data font-medium", kpis.pendentes > 0 ? "text-amber-600 dark:text-amber-500" : "text-foreground")}>{kpis.pendentes}</span>
+              <span>pendentes</span>
+              <span className="text-border" aria-hidden>·</span>
+              <span className="font-mono-data text-emerald-600 dark:text-emerald-500 font-medium">{kpis.entregues}</span>
+              <span>entregues</span>
             </p>
-          </div>
-          
-          <div className="flex items-stretch gap-6 flex-shrink-0 bg-background/50 p-3 rounded-lg border border-border/50">
-            <div className="flex flex-col justify-center">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Total Emitidos</p>
-              <p className="font-mono text-xl font-medium tabular-nums mt-0.5 text-foreground">{kpis.total}</p>
-            </div>
-            <div className="w-px bg-border/60" />
-            <div className="flex flex-col justify-center">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Pendentes (SC)</p>
-              <p className={cn("font-mono text-xl font-medium tabular-nums mt-0.5", kpis.pendentes > 0 ? "text-amber-600 dark:text-amber-500" : "text-foreground")}>
-                {kpis.pendentes}
-              </p>
-            </div>
-            <div className="w-px bg-border/60" />
-            <div className="flex flex-col justify-center">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Entregues</p>
-              <p className="font-mono text-xl font-medium tabular-nums mt-0.5 text-emerald-600 dark:text-emerald-500">{kpis.entregues}</p>
-            </div>
           </div>
         </div>
 
-        {/* Toolbar */}
-        <div className="flex items-center justify-between gap-4 mt-6">
-          <div className="relative w-80 flex-shrink-0 group">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground/40 h-4 w-4 transition-colors group-focus-within:text-primary" />
+        {/* Toolbar Densa */}
+        <div className="flex items-stretch h-9 rounded-[6px] border border-border bg-card overflow-hidden shrink-0">
+          {/* Search */}
+          <div className="relative flex items-center flex-1 min-w-[220px] max-w-[420px] pl-2.5 bg-card">
+            <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0 pointer-events-none" />
             <input
-              type="search" placeholder="Buscar SC, fornecedor ou material..."
-              value={search} onChange={e => setSearch(e.target.value)}
-              className="w-full h-9 pl-9 pr-4 text-[13px] border border-input rounded-md bg-background/50 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary transition-all shadow-sm"
+              type="search" 
+              placeholder="Buscar SC, fornecedor ou material..."
+              value={search} 
+              onChange={e => setSearch(e.target.value)}
+              className="h-full w-full border-0 bg-transparent text-xs px-2 placeholder:text-muted-foreground/75 focus:outline-none focus:ring-0 focus:ring-offset-0 shadow-none"
             />
           </div>
 
-          <div className="flex items-center p-1 bg-muted/40 border border-border/60 rounded-md backdrop-blur-sm">
+          <div className="w-px bg-border/60" />
+
+          {/* Status Filter */}
+          <div className="flex items-center px-1 gap-0.5 bg-card">
             {[
               { key: "todos", label: "Todos", count: kpis.total }, 
               { key: "pendente", label: "Pendentes", count: kpis.pendentes }, 
               { key: "entregue", label: "Entregues", count: kpis.entregues }
-            ].map(f => (
-              <button key={f.key} onClick={() => setFilter(f.key as any)}
-                className={cn("h-7 px-3.5 rounded-sm text-[12px] font-medium transition-all flex items-center gap-2",
-                  filter === f.key 
-                    ? "bg-background text-foreground shadow-sm ring-1 ring-border/50" 
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>
-                {f.label}
-                <span className={cn("font-mono text-[10px] px-1.5 py-0.5 rounded-full bg-muted", filter === f.key ? "text-foreground" : "text-muted-foreground/70")}>
-                  {f.count}
-                </span>
-              </button>
-            ))}
+            ].map(f => {
+              const active = filter === f.key;
+              return (
+                <button 
+                  key={f.key} 
+                  onClick={() => setFilter(f.key as any)}
+                  className={cn(
+                    "h-7 px-2.5 text-[11px] rounded-[4px] transition-colors flex items-center gap-1.5",
+                    active
+                      ? "bg-foreground text-background font-medium"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                  )}
+                >
+                  {f.label}
+                  <span className={cn("font-mono text-[9px] opacity-70", active ? "text-background" : "text-muted-foreground")}>
+                    {f.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>
