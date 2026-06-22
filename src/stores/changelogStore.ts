@@ -1,15 +1,40 @@
-import { create } from 'zustand';
+import { useSyncExternalStore } from 'react';
 
-interface ChangelogState {
-  isOpen: boolean;
-  open: () => void;
-  close: () => void;
-  setIsOpen: (isOpen: boolean) => void;
+let isOpen = false;
+const listeners: Set<() => void> = new Set();
+
+function emit() {
+  listeners.forEach((l) => l());
 }
 
-export const useChangelogStore = create<ChangelogState>((set) => ({
-  isOpen: false,
-  open: () => set({ isOpen: true }),
-  close: () => set({ isOpen: false }),
-  setIsOpen: (isOpen) => set({ isOpen }),
-}));
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+function getSnapshot() {
+  return isOpen;
+}
+
+export const changelogStoreActions = {
+  open: () => {
+    isOpen = true;
+    emit();
+  },
+  close: () => {
+    isOpen = false;
+    emit();
+  },
+  setIsOpen: (value: boolean) => {
+    isOpen = value;
+    emit();
+  }
+};
+
+export function useChangelogStore() {
+  const currentIsOpen = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return {
+    isOpen: currentIsOpen,
+    ...changelogStoreActions
+  };
+}
