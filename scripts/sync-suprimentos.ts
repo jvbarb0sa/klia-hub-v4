@@ -11,8 +11,8 @@ const __dirname = path.dirname(__filename);
 // Constants
 const CACHE_DIR = path.join(process.cwd(), '.cache', 'suprimentos');
 const DATA_DIR = path.join(process.cwd(), 'src', 'data');
-const TARGET_FILE = path.join(CACHE_DIR, 'project', 'controlador', 'obras-importadas.js');
-const REPO_URL = 'https://github.com/lucaskleng/SUPRIMENTOS.git';
+const TARGET_FILE = path.join(CACHE_DIR, 'project', 'project', 'controlador', 'obras-importadas.js');
+const REPO_URL = 'git@github.com:lucaskleng/SUPRIMENTOS.git';
 
 // Schemas (Zod) for Validation (Fail-Fast Approach)
 const MaterialSchema = z.object({
@@ -75,7 +75,8 @@ async function main() {
 
   console.log(`📥 Clonando repositório: ${REPO_URL}`);
   try {
-    execSync(`git clone --depth 1 ${REPO_URL} "${CACHE_DIR}"`, { stdio: 'pipe' });
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    execSync(`git clone --depth 1 ${REPO_URL} project`, { cwd: CACHE_DIR, stdio: 'ignore' });
   } catch (error) {
     console.error('❌ Erro ao clonar o repositório:', error);
     process.exit(1);
