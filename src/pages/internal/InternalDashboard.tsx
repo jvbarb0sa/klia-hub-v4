@@ -16,7 +16,7 @@ import { CriticalMissions } from '@/components/dashboard/CriticalMissions';
 import { ActiveBottlenecks } from '@/components/dashboard/ActiveBottlenecks';
 import { PendingDecisions } from '@/components/dashboard/PendingDecisions';
 import { formatCurrency } from '@/lib/utils';
-import { LayoutGrid, Activity, AlertTriangle, ClipboardCheck, Clock, Zap } from 'lucide-react';
+import { LayoutGrid, Activity, AlertTriangle, ClipboardCheck, Clock, Zap, ShieldCheck } from 'lucide-react';
 
 const InternalDashboard = () => {
   useChecklistStore();
@@ -51,7 +51,7 @@ const InternalDashboard = () => {
           : `De ${totalActiveProjects} ativa${totalActiveProjects !== 1 ? 's' : ''} — requer atenção imediata`,
         badge: riskProjects.length > 0 ? 'Ação necessária' : 'Tudo sob controle',
         tone: riskProjects.length > 0 ? 'critical' : 'positive',
-        icon: AlertTriangle,
+        icon: riskProjects.length > 0 ? AlertTriangle : ShieldCheck,
         href: '/internal/projects',
       },
       {

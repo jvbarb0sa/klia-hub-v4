@@ -104,7 +104,7 @@ function KpiCard({ item }: { item: CommandKpi }) {
         )}
         
         {item.href && (
-          <ArrowRight className="w-4 h-4 text-muted-foreground/30 group-hover:text-foreground transition-colors flex-shrink-0" />
+          <ArrowRight className="w-4 h-4 text-muted-foreground/50 group-hover:text-foreground transition-all duration-300 group-hover:translate-x-1 flex-shrink-0" />
         )}
       </div>
     </div>
