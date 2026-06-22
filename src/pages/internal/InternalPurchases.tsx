@@ -85,13 +85,16 @@ export default function InternalPurchases() {
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card space-y-5">
         <div className="flex items-end justify-between gap-6 flex-wrap">
           <div>
-            <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
-              Logística e Suprimentos
-            </p>
-            <h1 className="font-display text-xl font-semibold text-foreground tracking-tight">
-              Pedidos de Compra (SC)
-            </h1>
-            <p className="text-[12px] text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-foreground/5 flex items-center justify-center border border-border">
+                <ShoppingCart className="h-5 w-5 text-foreground" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-foreground">Pedidos de Compra (SC)</h1>
+                <p className="text-[13px] text-muted-foreground mt-0.5">Gestão de suprimentos e recebimentos</p>
+              </div>
+            </div>
+            <p className="text-[12px] text-muted-foreground mt-4 flex items-center gap-2 flex-wrap">
               <span className="font-mono-data text-foreground font-medium">{kpis.total}</span>
               <span>emitidos</span>
               <span className="text-border" aria-hidden>·</span>
@@ -198,12 +201,12 @@ export default function InternalPurchases() {
                   exit={{ opacity: 0, scale: 0.98 }}
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                   className={cn(
-                    "bg-card border rounded-xl overflow-hidden transition-colors duration-200",
-                    isExpanded ? "border-primary/40 ring-1 ring-primary/40" : "border-border hover:border-primary/20 hover:bg-accent/5"
+                    "bg-card border rounded-lg overflow-hidden transition-all duration-200",
+                    isExpanded ? "border-foreground/30 shadow-sm ring-1 ring-foreground/10" : "border-border hover:border-foreground/20 hover:shadow-sm"
                   )}
                 >
                   <div 
-                    className="w-full grid gap-3 items-center px-4 py-3.5 text-left cursor-pointer bg-transparent transition-colors"
+                    className="w-full grid gap-3 items-center px-4 py-3.5 text-left cursor-pointer bg-card hover:bg-muted/30 transition-colors"
                     style={{ gridTemplateColumns: "32px 140px 1fr 140px 100px 100px 110px" }}
                     onClick={() => toggle(order.id)}
                   >

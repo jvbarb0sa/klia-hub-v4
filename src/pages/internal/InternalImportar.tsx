@@ -64,7 +64,7 @@ function PStep({ step, idx, current }: { step: PipelineStep; idx: number; curren
     >
       <div className={cn("flex-shrink-0 h-5 w-5 rounded-sm border flex items-center justify-center mt-0.5 transition-colors duration-300",
         state === "done" ? "bg-foreground border-foreground text-background" :
-        state === "active" ? "border-foreground bg-accent/10 text-foreground" : "border-border bg-muted/50 text-transparent")}>
+        state === "active" ? "border-foreground bg-accent/10 text-foreground" : "border-border bg-muted/50 text-muted-foreground")}>
         {state === "done" && <Check className="h-3.5 w-3.5" />}
         {state === "active" && <div className="h-1.5 w-1.5 rounded-sm bg-foreground animate-pulse" />}
       </div>
