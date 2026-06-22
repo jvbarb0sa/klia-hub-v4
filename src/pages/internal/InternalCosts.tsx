@@ -237,16 +237,18 @@ const InternalCosts = () => {
       <div className="flex-1 flex flex-col min-h-0 px-5 md:px-7 py-5 space-y-6 overflow-y-auto">
       {/* Hero Panel */}
       {costs.length > 0 && (
-        <CostHeroPanel
-          costs={costs}
-          projectCount={projectCountWithCosts}
-          onVendorDrillDown={handleVendorDrillDown}
-        />
+        <div className="shrink-0">
+          <CostHeroPanel
+            costs={costs}
+            projectCount={projectCountWithCosts}
+            onVendorDrillDown={handleVendorDrillDown}
+          />
+        </div>
       )}
 
       {/* Filters — toolbar única, densa, sem chips coloridos */}
       {costs.length > 0 && (
-        <div className="flex items-stretch h-9 rounded-[6px] border border-border bg-card overflow-hidden">
+        <div className="shrink-0 flex items-stretch h-9 rounded-[6px] border border-border bg-card overflow-hidden">
           {/* Search */}
           <div className="relative flex items-center flex-1 min-w-[220px] max-w-[420px] pl-2.5 bg-card">
             <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0 pointer-events-none" />
