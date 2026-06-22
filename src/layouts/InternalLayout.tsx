@@ -28,7 +28,8 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon, Check, Gift } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon, Check, Gift, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 import { AnimatePresence } from 'framer-motion';
@@ -432,9 +433,9 @@ function InternalMobileHeader() {
       <div className="flex items-center justify-between px-4 py-3">
         <img src={logoWhite} alt="KLIA Hub" className="h-5 w-auto" />
         <div className="flex items-center gap-2">
-          <button onClick={open} className="w-8 h-8 rounded-full flex items-center justify-center text-white/70 hover:bg-white/10 hover:text-white transition-colors" aria-label="Novidades">
-            <Gift className="w-4 h-4" />
-          </button>
+          <Button onClick={open} variant="ghost" size="icon" className="w-8 h-8 rounded-full text-white/70 hover:bg-white/10 hover:text-white transition-colors" aria-label="Novidades">
+            <Sparkles className="w-4 h-4" />
+          </Button>
           <CommandPalette basePath="/internal" />
           <NotificationDropdown basePath="/internal" />
         </div>
@@ -454,11 +455,9 @@ function InternalDesktopHeader() {
       <BuildIndicator />
       <div className="flex-1" />
       <div className="flex items-center gap-3">
-        <button onClick={open} className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground/70 hover:bg-accent hover:text-foreground transition-colors relative" aria-label="Novidades" title="Novidades">
-          <Gift className="w-4 h-4" />
-          {/* Subtle notification dot on the gift icon */}
-          <span className="absolute top-[7px] right-[7px] w-1.5 h-1.5 bg-primary rounded-full ring-2 ring-card" />
-        </button>
+        <Button onClick={open} variant="ghost" size="icon" className="w-9 h-9 rounded-full text-muted-foreground/70 hover:bg-accent hover:text-foreground transition-colors" aria-label="Novidades" title="Novidades">
+          <Sparkles className="w-4 h-4" />
+        </Button>
         <CommandPalette basePath="/internal" />
         <NotificationDropdown basePath="/internal" />
         <Link to="/internal/profile">
