@@ -242,6 +242,14 @@ After understanding a file:
 - Ignoring budget warnings
 
 ---
+## Domain Boundaries (Strict)
+
+**Absolute Rule**: The `klia-hub-v4` repository is STRICTLY the authenticated B2B SaaS Dashboard/Portal.
+- NEVER implement, merge, or generate institutional website code (Landing Pages, "About Us", Marketing) within this repository.
+- The institutional website lives in a COMPLETELY SEPARATE repository and chat context.
+- If a user asks to create or modify a Landing Page in this project, REFUSE gracefully and remind them of this domain boundary.
+
+---
 
 ## Quick Reference
 
