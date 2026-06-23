@@ -158,30 +158,30 @@ const ClientDashboard = () => {
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-6">
           <div className="min-w-0">
-            <h1 className="text-[22px] font-semibold tracking-[-0.01em] leading-tight text-foreground md:text-[28px] md:tracking-[-0.02em] md:leading-none">
+            <h1 className="text-[22px] font-semibold tracking-tight text-foreground md:text-[28px] md:leading-none">
               Olá, {firstName}
             </h1>
             <p className="mt-2 text-[12px] leading-snug text-muted-foreground md:mt-3 md:text-[13px] md:leading-relaxed">
               <span className="md:hidden">
-                {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
+                {format(now, "EEE, dd MMM", { locale: ptBR })} · <span className="font-mono-data">{activeProjects.length}</span> {activeProjects.length === 1 ? 'obra' : 'obras'}
               </span>
               <span className="hidden md:inline">
-                {format(now, "EEE, dd MMM", { locale: ptBR })} · {activeProjects.length} {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
-                {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
+                {format(now, "EEE, dd MMM", { locale: ptBR })} · <span className="font-mono-data">{activeProjects.length}</span> {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
+                {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))] font-medium"><span className="font-mono-data">{totalPendingApprovals}</span> aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
                 {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && (
-                  <> · próx. prazo {nearestDeadline.daysLeft}d</>
+                  <> · próx. prazo <span className="font-mono-data">{nearestDeadline.daysLeft}</span>d</>
                 )}
                 {nearestDeadline && nearestDeadline.daysLeft < 0 && (
-                  <> · <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))]"><AlertTriangle className="h-3 w-3" />{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span></>
+                  <> · <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))] font-medium"><AlertTriangle className="h-3.5 w-3.5" /><span className="font-mono-data">{Math.abs(nearestDeadline.daysLeft)}</span>d acima do prazo</span></>
                 )}
               </span>
               {(totalPendingApprovals > 0 || (nearestDeadline && (nearestDeadline.daysLeft < 0 || nearestDeadline.daysLeft <= 14))) && (
                 <span className="mt-1 block md:hidden">
-                  {totalPendingApprovals > 0 && <span className="text-[hsl(var(--status-warning))]">{totalPendingApprovals} aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span>}
+                  {totalPendingApprovals > 0 && <span className="text-[hsl(var(--status-warning))] font-medium"><span className="font-mono-data">{totalPendingApprovals}</span> pendente{totalPendingApprovals > 1 ? 's' : ''}</span>}
                   {totalPendingApprovals > 0 && nearestDeadline && (nearestDeadline.daysLeft < 0 || nearestDeadline.daysLeft <= 14) && ' · '}
-                  {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && <>próx. prazo {nearestDeadline.daysLeft}d</>}
+                  {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && <>prazo <span className="font-mono-data">{nearestDeadline.daysLeft}</span>d</>}
                   {nearestDeadline && nearestDeadline.daysLeft < 0 && (
-                    <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))]"><AlertTriangle className="h-3 w-3" />{Math.abs(nearestDeadline.daysLeft)}d acima do prazo</span>
+                    <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))] font-medium"><AlertTriangle className="h-3 w-3" /><span className="font-mono-data">{Math.abs(nearestDeadline.daysLeft)}</span>d atraso</span>
                   )}
                 </span>
               )}
@@ -205,49 +205,43 @@ const ClientDashboard = () => {
             />
           </motion.div>
         ) : (
-          <motion.section {...pageMotion} className="w-full space-y-2">
-            <div className="flex w-full items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-foreground">
-                Sua operação
-              </h2>
-            </div>
+          <motion.section {...pageMotion} className="w-full">
             <div className="overflow-hidden rounded-[6px] border border-border bg-card">
-              <div className="flex items-start justify-between gap-6 border-b border-border/60 px-5 py-4">
-                <div className="min-w-0">
-                  <h3 className="text-[14px] font-semibold tracking-tight text-foreground md:text-[15px]">
-                    Nenhuma obra ativa no momento
-                  </h3>
-                  <p className="mt-1 hidden max-w-[620px] text-[12px] leading-6 text-muted-foreground md:block">
-                    O portal continua centralizando documentos, aprovações e histórico de relacionamento. Assim que uma nova obra for vinculada, ela aparece aqui com o mesmo HUD refinado.
+              <div className="flex flex-col md:flex-row gap-6 md:gap-8 p-6 md:p-8">
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-[16px] font-semibold tracking-tight text-foreground">Sua operação centralizada</h3>
+                  <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground max-w-[480px]">
+                    No momento, você não possui obras ativas. Assim que um projeto for vinculado à sua conta, os painéis interativos de acompanhamento de prazos, financeiro e aprovações aparecerão aqui.
                   </p>
-                  <p className="mt-1 text-[12px] leading-snug text-muted-foreground md:hidden">
-                    Assim que uma obra for vinculada, ela aparece aqui.
-                  </p>
+                  <div className="mt-5 flex items-center gap-5 text-[11px] font-mono-data text-muted-foreground font-medium">
+                    <span className="flex items-center gap-1.5">
+                      <FolderOpen className="h-3.5 w-3.5" /> {documents.length} docs
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <CalendarDays className="h-3.5 w-3.5" /> {allCalls.length} chamadas
+                    </span>
+                  </div>
                 </div>
-                <div className="shrink-0 text-[11px] text-muted-foreground">
-                  {documents.length} docs · {allCalls.length} chamadas
+                <div className="flex-1 grid gap-1.5 md:gap-2">
+                  {emptyPanelLinks.map(({ title, subtitle, href, icon: Icon }) => (
+                    <Link
+                      key={title}
+                      to={href}
+                      className="group flex items-start gap-3.5 rounded-[6px] p-3 md:p-3.5 transition-colors hover:bg-accent/50"
+                    >
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-muted text-muted-foreground group-hover:text-foreground group-hover:bg-background border border-transparent group-hover:border-border transition-colors">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-[13px] font-semibold text-foreground">{title}</h4>
+                          <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </div>
+                        <p className="mt-0.5 text-[12px] leading-snug text-muted-foreground">{subtitle}</p>
+                      </div>
+                    </Link>
+                  ))}
                 </div>
-              </div>
-              <div className="divide-y divide-border md:grid md:grid-cols-3 md:gap-px md:divide-y-0 md:bg-border">
-                {emptyPanelLinks.map(({ title, subtitle, href, icon: Icon }) => (
-                  <Link
-                    key={title}
-                    to={href}
-                    className="group flex items-center justify-between gap-3 bg-card px-5 py-3 transition-colors hover:bg-accent/40 md:block md:py-4"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-[13px] font-semibold text-foreground">{title}</span>
-                    </div>
-                    <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 md:hidden" />
-                    <div className="hidden items-center justify-between gap-3 md:flex">
-                      <p className="mt-2 max-w-[32ch] text-[11px] leading-5 text-muted-foreground">
-                        {subtitle}
-                      </p>
-                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                    </div>
-                  </Link>
-                ))}
               </div>
             </div>
           </motion.section>

@@ -52,24 +52,24 @@ function SpotlightNextAction({ approvals, project }: { approvals: Approval[]; pr
     return (
       <Link
         to={`/client/projects/${oldestApproval.project_id}?tab=approvals`}
-        className={`group flex items-center gap-4 mt-5 p-4 rounded-[6px] border ${
+        className={`group flex items-center gap-3.5 mt-5 p-3 md:p-4 rounded-[6px] border ${
           isUrgent ? 'border-amber-500/30 bg-amber-500/5' : 'border-border/60 bg-secondary/30'
-        } transition-all duration-300 hover:scale-[1.01] hover:bg-accent/40`}
+        } transition-all duration-300 hover:bg-accent/40`}
       >
-        <div className={`p-2 rounded-full ${isUrgent ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-primary/10 text-primary'}`}>
+        <div className={`p-2 rounded-[6px] ${isUrgent ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-primary/10 text-primary'}`}>
           <ShieldCheck className="h-4 w-4" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-0.5">
+          <p className="text-[10px] font-mono-data uppercase tracking-[0.04em] text-muted-foreground mb-0.5">
             Ação necessária
           </p>
-          <p className="text-[14px] font-semibold text-foreground truncate">Aprovar “{oldestApproval.title}”</p>
+          <p className="text-[13px] font-medium text-foreground truncate">Aprovar “{oldestApproval.title}”</p>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <span className="text-[11px] text-muted-foreground">
+          <span className="text-[10px] font-mono-data text-muted-foreground">
             {days <= 0 ? 'aberta hoje' : `há ${days}d`}
           </span>
-          <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary transition-transform group-hover:translate-x-1">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-primary transition-transform group-hover:translate-x-1">
             Revisar <ArrowRight className="h-3 w-3" />
           </span>
         </div>
@@ -83,18 +83,18 @@ function SpotlightNextAction({ approvals, project }: { approvals: Approval[]; pr
     return (
       <Link
         to={`/client/projects/${project.id}`}
-        className="group flex items-center gap-4 mt-5 p-4 rounded-[6px] border border-border/60 bg-secondary/30 transition-all duration-300 hover:scale-[1.01] hover:bg-accent/40"
+        className="group flex items-center gap-3.5 mt-5 p-3 md:p-4 rounded-[6px] border border-border/60 bg-secondary/30 transition-all duration-300 hover:bg-accent/40"
       >
-        <div className="p-2 rounded-full bg-primary/10 text-primary">
+        <div className="p-2 rounded-[6px] bg-primary/10 text-primary">
           <Flag className="h-4 w-4" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-0.5">
+          <p className="text-[10px] font-mono-data uppercase tracking-[0.04em] text-muted-foreground mb-0.5">
             Reta Final
           </p>
-          <p className="text-[14px] font-semibold text-foreground truncate">A obra está quase pronta ({progress}%)</p>
+          <p className="text-[13px] font-medium text-foreground truncate">A obra está quase pronta ({progress}%)</p>
         </div>
-        <div className="flex items-center gap-1 text-[12px] font-semibold text-primary transition-transform group-hover:translate-x-1">
+        <div className="flex items-center gap-1 text-[11px] font-medium text-primary transition-transform group-hover:translate-x-1">
           Acompanhar <ArrowRight className="h-3 w-3" />
         </div>
       </Link>
@@ -160,10 +160,10 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
           </div>
 
           {/* Progress Bar */}
-          <div className="max-w-md pt-2">
-            <div className="flex items-center justify-between text-[13px] mb-2.5">
-              <span className="font-semibold text-foreground">Progresso da Obra</span>
-              <span className="font-bold text-primary tabular-nums">{progress}%</span>
+          <div className="max-w-md pt-3">
+            <div className="flex items-center justify-between text-[11px] mb-2 font-mono-data uppercase tracking-[0.04em]">
+              <span className="text-muted-foreground">Progresso da Obra</span>
+              <span className="font-medium text-primary">{progress}%</span>
             </div>
             <div className="h-2 w-full bg-secondary overflow-hidden rounded-full">
               <motion.div 
@@ -191,20 +191,20 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
         </div>
 
         {/* Right: Metrics */}
-        <div className="flex flex-row md:flex-col items-center md:items-end gap-4 shrink-0">
-          <div className={`flex items-center gap-4 px-5 py-4 rounded-[6px] border ${
+        <div className="flex flex-row md:flex-col items-center md:items-end gap-4 shrink-0 mt-2 md:mt-0">
+          <div className={`flex items-center gap-3.5 px-4 py-3 rounded-[6px] border ${
             daysLeft < 0 ? 'bg-destructive/5 border-destructive/20 text-destructive' : 
             daysLeft < 30 ? 'bg-amber-500/5 border-amber-500/20 text-amber-600 dark:text-amber-500' : 
-            'bg-secondary/50 border-border/60 text-foreground'
+            'bg-background border-border/60 text-foreground'
           }`}>
-            <div className={`p-2.5 rounded-full ${daysLeft < 0 ? 'bg-destructive/10' : daysLeft < 30 ? 'bg-amber-500/10' : 'bg-background shadow-sm'}`}>
-              <Clock className="h-5 w-5" />
+            <div className={`p-2.5 rounded-[6px] ${daysLeft < 0 ? 'bg-destructive/10' : daysLeft < 30 ? 'bg-amber-500/10' : 'bg-secondary'}`}>
+              <Clock className="h-4 w-4" />
             </div>
             <div>
-              <div className="text-[24px] font-bold leading-none tracking-tight tabular-nums">
+              <div className="text-[20px] font-mono-data font-medium leading-none tracking-tight">
                 {daysLeft < 0 ? Math.abs(daysLeft) : daysLeft}
               </div>
-              <div className="text-[11px] font-bold uppercase tracking-wider opacity-80 mt-1">
+              <div className="text-[10px] font-mono-data uppercase tracking-[0.04em] text-muted-foreground mt-1">
                 {daysLeft < 0 ? 'Dias Atrasado' : 'Dias Restantes'}
               </div>
             </div>
@@ -248,7 +248,7 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
               {currentStage ? currentStage.name : 'Aguardando'}
             </span>
           </div>
-          <div className={`tabular-nums font-semibold ml-3 shrink-0 ${
+          <div className={`text-[12px] font-mono-data font-medium ml-3 shrink-0 ${
             daysLeft < 0
               ? 'text-destructive'
               : daysLeft < 30

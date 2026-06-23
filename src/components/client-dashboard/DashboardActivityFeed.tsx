@@ -58,7 +58,8 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
             <p className="text-[11px] text-muted-foreground/70 mt-1">Tudo conforme o planejado</p>
           </div>
         ) : (
-          <ul className="flex flex-col gap-1 p-2">
+          <ul className="flex flex-col relative p-2 md:p-3">
+            <div className="absolute left-[31px] md:left-[35px] top-8 bottom-8 w-[1px] bg-border/40 hidden sm:block" />
             {items.map((item, i) => {
               const cfg = typeConfig[item.type] || { Icon: Activity, iconClass: 'text-muted-foreground', label: '' };
               return (
@@ -68,17 +69,19 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
                   initial="hidden"
                   animate="visible"
                   variants={itemVariants}
-                  className="group/item flex items-start gap-3 px-3 py-2.5 rounded-[6px] hover:bg-accent/50 transition-colors duration-200 cursor-pointer"
+                  className="group/item relative flex items-start gap-3.5 px-3 md:px-4 py-3 rounded-[6px] hover:bg-accent/40 transition-colors duration-200 cursor-pointer"
                 >
-                  <cfg.Icon className={`h-4 w-4 shrink-0 mt-[2px] ${cfg.iconClass}`} strokeWidth={1.8} />
+                  <div className="relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-background border border-border/80 shadow-sm transition-colors group-hover/item:border-border mt-0.5">
+                    <cfg.Icon className={`h-3 w-3 ${cfg.iconClass}`} strokeWidth={2.5} />
+                  </div>
                   <div className="flex-1 min-w-0">
-                    <span className="text-[11px] font-medium text-muted-foreground/70">
+                    <span className="text-[10px] font-mono-data uppercase tracking-[0.04em] text-muted-foreground">
                       {cfg.label}
                     </span>
                     <p className="truncate text-[13px] font-medium text-foreground mt-0.5">{item.title}</p>
-                    <p className="text-[11px] text-muted-foreground/70 mt-0.5">{item.subtitle}</p>
+                    <p className="text-[12px] text-muted-foreground mt-0.5">{item.subtitle}</p>
                   </div>
-                  <span className="shrink-0 text-[10px] text-muted-foreground/60 mt-1 whitespace-nowrap">
+                  <span className="shrink-0 text-[10px] font-mono-data text-muted-foreground mt-1 whitespace-nowrap">
                     {relativeTime(item.date)}
                   </span>
                 </motion.li>
