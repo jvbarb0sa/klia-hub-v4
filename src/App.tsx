@@ -12,6 +12,7 @@ import { NetworkIndicator } from "@/components/NetworkIndicator";
 import { OfflineSyncManager } from "@/components/OfflineSyncManager";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { LgpdConsentBanner } from "@/components/LgpdConsentBanner";
+import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 
 // Public / auth pages — lazy
 const Login = lazy(() => import("./pages/Login"));
@@ -25,12 +26,10 @@ const MobileUpload = lazy(() => import("./pages/MobileUpload"));
 const EstoqueCheckin = lazy(() => import("./pages/EstoqueCheckin"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
-const LandingPage = lazy(() => import("./pages/institutional/LandingPage"));
 
 // Layouts — lazy
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
 const ClientLayout = lazy(() => import("./layouts/ClientLayout"));
-const InstitutionalLayout = lazy(() => import("./layouts/InstitutionalLayout"));
 
 // Eager: rota index pós-login (sem flicker no boot do portal)
 import InternalDashboard from "./pages/internal/InternalDashboard";
@@ -80,102 +79,102 @@ const SuspenseFallback = () => (
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem storageKey="kl-theme">
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <div className="flex flex-col h-[100dvh] w-full overflow-hidden">
-          <PWAUpdater />
-          <NetworkIndicator />
-          <OfflineSyncManager />
-          <LgpdConsentBanner />
-          <div className="flex-1 min-h-0 w-full relative">
-            <BrowserRouter>
-              <AuthProvider>
-                <Suspense fallback={<SuspenseFallback />}>
-              <Routes>
-                <Route path="/" element={<InstitutionalLayout />}>
-                  <Route index element={<LandingPage />} />
-                </Route>
-                <Route path="/login" element={<Login />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/activate" element={<Activate />} />
-                <Route path="/design-system" element={<DesignSystem />} />
-                <Route path="/politica-de-privacidade" element={<PrivacyPolicy />} />
-                <Route path="/termos-de-uso" element={<TermsOfUse />} />
-                <Route path="/install" element={<Install />} />
+    <GlobalErrorBoundary>
+      <ThemeProvider attribute="class" defaultTheme="light" enableSystem storageKey="kl-theme">
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <div className="flex flex-col h-[100dvh] w-full overflow-hidden">
+            <PWAUpdater />
+            <NetworkIndicator />
+            <OfflineSyncManager />
+            <div className="flex-1 min-h-0 w-full relative">
+              <BrowserRouter>
+                <LgpdConsentBanner />
+                <AuthProvider>
+                  <Suspense fallback={<SuspenseFallback />}>
+                <Routes>
+                  <Route path="/" element={<Navigate to="/login" replace />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/activate" element={<Activate />} />
+                  <Route path="/design-system" element={<DesignSystem />} />
+                  <Route path="/politica-de-privacidade" element={<PrivacyPolicy />} />
+                  <Route path="/termos-de-uso" element={<TermsOfUse />} />
+                  <Route path="/install" element={<Install />} />
 
-                <Route path="/internal" element={
-                  <ProtectedRoute expectedPortal="internal">
-                    <DataProvider>
-                      <InternalLayout />
-                    </DataProvider>
-                  </ProtectedRoute>
-                }>
-                  <Route index element={<Navigate to="/internal/dashboard" replace />} />
-                  <Route path="dashboard" element={<InternalDashboard />} />
-                  <Route path="projects" element={<InternalProjects />} />
-                  <Route path="projects/:id" element={<InternalProjectDetail />} />
-                  <Route path="projects/:id/financial" element={<InternalProjectFinancial />} />
-                  <Route path="costs" element={<InternalCosts />} />
-                  <Route path="team" element={<InternalTeam />} />
-                  <Route path="timeline" element={<InternalTimeline />} />
-                  <Route path="users" element={<InternalUsers />} />
-                  <Route path="clients" element={<InternalClients />} />
-                  <Route path="settings" element={<InternalSettings />} />
-                  <Route path="profile" element={<InternalProfile />} />
-                  <Route path="chat" element={<InternalChat />} />
-                  <Route path="chat/:conversationId" element={<InternalChat />} />
-                  <Route path="analytics" element={<InternalAnalytics />} />
-                  <Route path="agenda" element={<InternalAgenda />} />
-                  <Route path="social-hub" element={<InternalComingSoon />} />
-                  <Route path="ds-audit" element={<InternalDsAudit />} />
-                  <Route path="signals" element={<InternalSignals />} />
-                  <Route path="proposals" element={<InternalComingSoon />} />
-                  <Route path="project-reader" element={<InternalComingSoon />} />
-                  <Route path="materials" element={<InternalSupplyProjects />} />
-                  <Route path="materials/:id" element={<InternalMaterials />} />
-                  <Route path="purchases" element={<InternalPurchases />} />
-                  <Route path="estoque" element={<InternalEstoque />} />
-                  <Route path="importar" element={<InternalImportar />} />
-                  <Route path="inventory" element={<InternalComingSoon />} />
-                  <Route path="proposals/import" element={<InternalComingSoon />} />
-                </Route>
+                  <Route path="/internal" element={
+                    <ProtectedRoute expectedPortal="internal">
+                      <DataProvider>
+                        <InternalLayout />
+                      </DataProvider>
+                    </ProtectedRoute>
+                  }>
+                    <Route index element={<Navigate to="/internal/dashboard" replace />} />
+                    <Route path="dashboard" element={<InternalDashboard />} />
+                    <Route path="projects" element={<InternalProjects />} />
+                    <Route path="projects/:id" element={<InternalProjectDetail />} />
+                    <Route path="projects/:id/financial" element={<InternalProjectFinancial />} />
+                    <Route path="costs" element={<InternalCosts />} />
+                    <Route path="team" element={<InternalTeam />} />
+                    <Route path="timeline" element={<InternalTimeline />} />
+                    <Route path="users" element={<InternalUsers />} />
+                    <Route path="clients" element={<InternalClients />} />
+                    <Route path="settings" element={<InternalSettings />} />
+                    <Route path="profile" element={<InternalProfile />} />
+                    <Route path="chat" element={<InternalChat />} />
+                    <Route path="chat/:conversationId" element={<InternalChat />} />
+                    <Route path="analytics" element={<InternalAnalytics />} />
+                    <Route path="agenda" element={<InternalAgenda />} />
+                    <Route path="social-hub" element={<InternalComingSoon />} />
+                    <Route path="ds-audit" element={<InternalDsAudit />} />
+                    <Route path="signals" element={<InternalSignals />} />
+                    <Route path="proposals" element={<InternalComingSoon />} />
+                    <Route path="project-reader" element={<InternalComingSoon />} />
+                    <Route path="materials" element={<InternalSupplyProjects />} />
+                    <Route path="materials/:id" element={<InternalMaterials />} />
+                    <Route path="purchases" element={<InternalPurchases />} />
+                    <Route path="estoque" element={<InternalEstoque />} />
+                    <Route path="importar" element={<InternalImportar />} />
+                    <Route path="inventory" element={<InternalComingSoon />} />
+                    <Route path="proposals/import" element={<InternalComingSoon />} />
+                  </Route>
 
-                <Route path="/client" element={
-                  <ProtectedRoute expectedPortal="client">
-                    <DataProvider>
-                      <ClientLayout />
-                    </DataProvider>
-                  </ProtectedRoute>
-                }>
-                  <Route index element={<Navigate to="/client/dashboard" replace />} />
-                  <Route path="dashboard" element={<ClientDashboard />} />
-                  <Route path="projects" element={<ClientProjects />} />
-                  <Route path="projects/:id" element={<ClientProjectDetail />} />
-                  <Route path="documents" element={<ClientDocuments />} />
-                  <Route path="team" element={<ClientTeam />} />
-                  <Route path="tickets" element={<ClientTickets />} />
-                  <Route path="timeline" element={<ClientTimeline />} />
-                  <Route path="weekly-summary" element={<ClientWeeklySummary />} />
-                  <Route path="approvals" element={<ClientApprovalsPage />} />
-                  <Route path="settings" element={<ClientSettings />} />
-                  <Route path="profile" element={<ClientProfile />} />
-                  <Route path="nda" element={<ClientNDA />} />
+                  <Route path="/client" element={
+                    <ProtectedRoute expectedPortal="client">
+                      <DataProvider>
+                        <ClientLayout />
+                      </DataProvider>
+                    </ProtectedRoute>
+                  }>
+                    <Route index element={<Navigate to="/client/dashboard" replace />} />
+                    <Route path="dashboard" element={<ClientDashboard />} />
+                    <Route path="projects" element={<ClientProjects />} />
+                    <Route path="projects/:id" element={<ClientProjectDetail />} />
+                    <Route path="documents" element={<ClientDocuments />} />
+                    <Route path="team" element={<ClientTeam />} />
+                    <Route path="tickets" element={<ClientTickets />} />
+                    <Route path="timeline" element={<ClientTimeline />} />
+                    <Route path="weekly-summary" element={<ClientWeeklySummary />} />
+                    <Route path="approvals" element={<ClientApprovalsPage />} />
+                    <Route path="settings" element={<ClientSettings />} />
+                    <Route path="profile" element={<ClientProfile />} />
+                    <Route path="nda" element={<ClientNDA />} />
 
-                </Route>
+                  </Route>
 
-                <Route path="/upload-mobile/:token" element={<MobileUpload />} />
-                <Route path="/estoque/checkin/:codigo" element={<EstoqueCheckin />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </AuthProvider>
-        </BrowserRouter>
+                  <Route path="/upload-mobile/:token" element={<MobileUpload />} />
+                  <Route path="/estoque/checkin/:codigo" element={<EstoqueCheckin />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </AuthProvider>
+          </BrowserRouter>
+            </div>
           </div>
-        </div>
-      </TooltipProvider>
-    </ThemeProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+    </GlobalErrorBoundary>
   </QueryClientProvider>
 );
 
