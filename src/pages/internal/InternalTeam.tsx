@@ -20,6 +20,7 @@ import { Plus, Search, Users, X, List, LayoutGrid } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const OVERLOAD_THRESHOLD = 4;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const InternalTeam = () => {
   const { members: teamMembers } = useTeamStore();
@@ -37,6 +38,9 @@ const InternalTeam = () => {
   const [editName, setEditName] = useState('');
   const [editRole, setEditRole] = useState('');
   const [editEmail, setEditEmail] = useState('');
+
+  const isEmailValid = useMemo(() => !email.trim() || EMAIL_RE.test(email.trim()), [email]);
+  const isEditEmailValid = useMemo(() => !editEmail.trim() || EMAIL_RE.test(editEmail.trim()), [editEmail]);
 
   const [deleteMember, setDeleteMember] = useState<TeamMember | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
@@ -167,66 +171,72 @@ const InternalTeam = () => {
           {/* Workload Distribution Chart */}
           <TeamWorkloadChart members={teamMembers} stages={stages} overloadThreshold={OVERLOAD_THRESHOLD} />
 
-          {/* Toolbar — wrap em mobile */}
-          <div className="flex flex-col md:flex-row md:items-stretch md:h-9 rounded-[6px] border border-border bg-card overflow-hidden divide-y md:divide-y-0 md:divide-x divide-border">
-            <div className="relative flex items-center h-11 md:h-auto flex-1 md:min-w-[220px] md:max-w-[420px] pl-2.5">
+          {/* Toolbar */}
+          <div className="flex flex-col md:flex-row md:items-center gap-3">
+            {/* Campo de busca */}
+            <div className="relative flex items-center flex-1 h-10 pl-3 bg-card border border-border rounded-[4px] focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20 transition-all">
               <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <Input
                 placeholder="Buscar por nome, cargo ou e-mail"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="h-full border-0 bg-transparent text-[16px] md:text-xs px-2 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+                className="h-full border-0 bg-transparent text-[13px] px-2 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none text-foreground placeholder:text-muted-foreground/50 w-full"
               />
             </div>
 
-            {uniqueRoles.length > 1 && (
-              <Select value={roleFilter ?? '__all__'} onValueChange={(v) => setRoleFilter(v === '__all__' ? null : v)}>
-                  <SelectTrigger className="w-full md:w-[180px] h-11 md:h-full text-[13px] md:text-xs bg-transparent border-0 rounded-none px-3 focus:ring-0 focus:ring-offset-0 shadow-none hover:bg-muted/40">
+            {/* Filtros e Controles */}
+            <div className="flex flex-wrap items-center gap-3">
+              {uniqueRoles.length > 1 && (
+                <Select value={roleFilter ?? '__all__'} onValueChange={(v) => setRoleFilter(v === '__all__' ? null : v)}>
+                  <SelectTrigger className="w-full md:w-[190px] h-10 text-[13px] md:text-xs bg-card border border-border rounded-[4px] px-3 focus:ring-1 focus:ring-primary/20 focus:border-primary/50 hover:bg-muted/10 transition-all shadow-none">
                     <SelectValue placeholder="Todos os cargos" />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="__all__">
+                  <SelectContent className="border border-border rounded-[4px] shadow-none bg-card">
+                    <SelectItem value="__all__" className="text-xs focus:bg-muted/50 focus:text-foreground">
                       <span className="flex items-center justify-between gap-6 w-full">
                         <span>Todos os cargos</span>
-                        <span className="text-[10px] tabular-nums text-muted-foreground/70">({teamMembers.length})</span>
+                        <span className="text-[10px] tabular-nums text-muted-foreground/60 bg-muted/65 px-1.5 py-0.5 rounded-[3px] border border-border/20">({teamMembers.length})</span>
                       </span>
                     </SelectItem>
                     {uniqueRoles.map((r) => {
                       const count = teamMembers.filter(m => m.role === r).length;
                       return (
-                        <SelectItem key={r} value={r}>
+                        <SelectItem key={r} value={r} className="text-xs focus:bg-muted/50 focus:text-foreground">
                           <span className="flex items-center justify-between gap-6 w-full">
                             <span className="truncate">{r}</span>
-                            <span className="text-[10px] tabular-nums text-muted-foreground/70">({count})</span>
+                            <span className="text-[10px] tabular-nums text-muted-foreground/60 bg-muted/65 px-1.5 py-0.5 rounded-[3px] border border-border/20">({count})</span>
                           </span>
                         </SelectItem>
                       );
                     })}
                   </SelectContent>
                 </Select>
-            )}
+              )}
 
-            <div className="md:ml-auto flex items-center h-11 md:h-auto">
               {hasFilters && (
-                <>
-                  <span className="h-full flex items-center px-3 text-[11px] text-muted-foreground font-mono-data tabular-nums border-r border-border md:border-l">
-                    {filteredMembers.length}<span className="text-muted-foreground/40 mx-1">/</span>{teamMembers.length}
+                <div className="flex items-center gap-2 h-10">
+                  <span className="h-full flex items-center px-2.5 text-[11px] font-mono-data text-muted-foreground bg-muted/20 border border-border/50 rounded-[4px] tabular-nums">
+                    {filteredMembers.length} de {teamMembers.length}
                   </span>
                   <button
                     onClick={clearFilters}
-                    className="h-full px-3 text-[11px] text-muted-foreground hover:text-foreground hover:bg-muted/40 flex items-center gap-1 border-r border-border"
+                    className="h-full px-3 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/30 border border-border/50 hover:border-border/80 rounded-[4px] flex items-center gap-1 transition-all"
                   >
-                    <X className="h-3 w-3" /> Limpar
+                    <X className="h-3.5 w-3.5" /> Limpar
                   </button>
-                </>
+                </div>
               )}
-              <div className="flex items-center px-1 ml-auto md:ml-0">
+
+              {/* Toggle de visualização (controle segmentado premium) */}
+              <div className="flex items-center gap-0.5 bg-muted/30 border border-border/40 rounded-[5px] p-0.5 h-10 shrink-0 ml-auto md:ml-0">
                 <button
                   onClick={() => setViewMode('list')}
                   aria-label="Visualização em lista"
                   className={cn(
-                    "h-9 w-9 md:h-7 md:w-7 rounded-[4px] flex items-center justify-center transition-colors",
-                    viewMode === 'list' ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                    "h-full px-2.5 rounded-[3px] flex items-center justify-center transition-all duration-150",
+                    viewMode === 'list' 
+                      ? "bg-card border border-border/60 text-foreground font-medium" 
+                      : "text-muted-foreground hover:text-foreground bg-transparent"
                   )}
                 >
                   <List className="h-3.5 w-3.5" />
@@ -235,8 +245,10 @@ const InternalTeam = () => {
                   onClick={() => setViewMode('grid')}
                   aria-label="Visualização em grade"
                   className={cn(
-                    "h-9 w-9 md:h-7 md:w-7 rounded-[4px] flex items-center justify-center transition-colors",
-                    viewMode === 'grid' ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                    "h-full px-2.5 rounded-[3px] flex items-center justify-center transition-all duration-150",
+                    viewMode === 'grid' 
+                      ? "bg-card border border-border/60 text-foreground font-medium" 
+                      : "text-muted-foreground hover:text-foreground bg-transparent"
                   )}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" />
@@ -266,7 +278,7 @@ const InternalTeam = () => {
           ) : (
             <motion.div layout key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="hidden md:flex flex-col flex-1 rounded-[6px] border border-border bg-card overflow-hidden min-h-0">
               {/* Header de colunas — desktop only */}
-              <div className="flex-shrink-0 grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-10 sm:h-8 border-b border-border bg-muted/30 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="flex-shrink-0 grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-10 border-b border-border bg-muted/40 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/90">
                 <span className="w-7" aria-hidden />
                 <span>Membro</span>
                 <span>Contato</span>
@@ -322,38 +334,128 @@ const InternalTeam = () => {
 
       {/* Add Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Novo Membro da Equipe</DialogTitle>
-            <DialogDescription>Preencha os dados do novo integrante.</DialogDescription>
+        <DialogContent className="sm:max-w-md p-6 rounded-[6px] border border-border bg-card shadow-none">
+          <DialogHeader className="space-y-1.5">
+            <DialogTitle className="text-base font-semibold leading-none tracking-tight text-foreground">Novo Membro da Equipe</DialogTitle>
+            <DialogDescription className="text-[11px] text-muted-foreground">Preencha os dados do novo integrante.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2"><Label>Nome</Label><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome completo" /></div>
-            <div className="space-y-2"><Label>Cargo</Label><Input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Ex: Engenheiro Civil" /></div>
-            <div className="space-y-2"><Label>E-mail</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@empresa.com" /></div>
+          <div className="space-y-4 py-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Nome</Label>
+              <Input 
+                value={name} 
+                onChange={(e) => setName(e.target.value)} 
+                placeholder="Nome completo" 
+                className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Cargo</Label>
+              <Input 
+                value={role} 
+                onChange={(e) => setRole(e.target.value)} 
+                placeholder="Ex: Engenheiro Civil" 
+                className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">E-mail</Label>
+              <Input 
+                type="email" 
+                value={email} 
+                onChange={(e) => setEmail(e.target.value)} 
+                placeholder="email@empresa.com" 
+                className={cn(
+                  "h-10 text-[13px] rounded-[4px] border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
+                  isEmailValid 
+                    ? "border-border focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50" 
+                    : "border-destructive/50 focus-visible:ring-1 focus-visible:ring-destructive/25 focus-visible:border-destructive/60"
+                )}
+              />
+              {!isEmailValid && (
+                <p className="text-[10px] font-medium text-destructive mt-1">Por favor, insira um e-mail válido.</p>
+              )}
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSubmit} disabled={!name.trim() || !role.trim() || !email.trim()}>Adicionar</Button>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button 
+              variant="outline" 
+              onClick={() => setOpen(false)}
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] border-border hover:bg-muted/40 transition-all"
+            >
+              Cancelar
+            </Button>
+            <Button 
+              onClick={handleSubmit} 
+              disabled={!name.trim() || !role.trim() || !email.trim() || !isEmailValid}
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground/75 disabled:border-border/50 disabled:cursor-not-allowed"
+            >
+              Adicionar
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Edit Dialog */}
       <Dialog open={!!editMember} onOpenChange={(v) => !v && setEditMember(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Editar Membro</DialogTitle>
-            <DialogDescription>Atualize os dados do integrante.</DialogDescription>
+        <DialogContent className="sm:max-w-md p-6 rounded-[6px] border border-border bg-card shadow-none">
+          <DialogHeader className="space-y-1.5">
+            <DialogTitle className="text-base font-semibold leading-none tracking-tight text-foreground">Editar Membro</DialogTitle>
+            <DialogDescription className="text-[11px] text-muted-foreground">Atualize os dados do integrante.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2"><Label>Nome</Label><Input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Nome completo" /></div>
-            <div className="space-y-2"><Label>Cargo</Label><Input value={editRole} onChange={(e) => setEditRole(e.target.value)} placeholder="Ex: Engenheiro Civil" /></div>
-            <div className="space-y-2"><Label>E-mail</Label><Input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} placeholder="email@empresa.com" /></div>
+          <div className="space-y-4 py-4">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Nome</Label>
+              <Input 
+                value={editName} 
+                onChange={(e) => setEditName(e.target.value)} 
+                placeholder="Nome completo" 
+                className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Cargo</Label>
+              <Input 
+                value={editRole} 
+                onChange={(e) => setEditRole(e.target.value)} 
+                placeholder="Ex: Engenheiro Civil" 
+                className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">E-mail</Label>
+              <Input 
+                type="email" 
+                value={editEmail} 
+                onChange={(e) => setEditEmail(e.target.value)} 
+                placeholder="email@empresa.com" 
+                className={cn(
+                  "h-10 text-[13px] rounded-[4px] border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
+                  isEditEmailValid 
+                    ? "border-border focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50" 
+                    : "border-destructive/50 focus-visible:ring-1 focus-visible:ring-destructive/25 focus-visible:border-destructive/60"
+                )}
+              />
+              {!isEditEmailValid && (
+                <p className="text-[10px] font-medium text-destructive mt-1">Por favor, insira um e-mail válido.</p>
+              )}
+            </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setEditMember(null)}>Cancelar</Button>
-            <Button onClick={handleEdit} disabled={!editName.trim() || !editRole.trim() || !editEmail.trim()}>Salvar</Button>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button 
+              variant="outline" 
+              onClick={() => setEditMember(null)}
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] border-border hover:bg-muted/40 transition-all"
+            >
+              Cancelar
+            </Button>
+            <Button 
+              onClick={handleEdit} 
+              disabled={!editName.trim() || !editRole.trim() || !editEmail.trim() || !isEditEmailValid}
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground/75 disabled:border-border/50 disabled:cursor-not-allowed"
+            >
+              Salvar
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -369,12 +471,12 @@ const InternalTeam = () => {
           }
         }}
       >
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
+        <DialogContent className="sm:max-w-md p-6 rounded-[6px] border border-border bg-card shadow-none">
+          <DialogHeader className="space-y-1.5">
+            <DialogTitle className="text-base font-semibold leading-none tracking-tight text-foreground">
               {(deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0) ? 'Offboarding de Membro' : 'Remover membro'}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-[11px] text-muted-foreground">
               {deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0 ? (
                 <>
                   <span className="text-foreground font-medium block mt-1 mb-2">
@@ -388,39 +490,43 @@ const InternalTeam = () => {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-2 py-2">
+          <div className="space-y-2 py-4">
             {deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0 ? (
-              <Select value={successorId} onValueChange={setSuccessorId}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Selecione o sucessor" />
-                </SelectTrigger>
-                <SelectContent>
-                  {teamMembers.filter(m => m.id !== deleteMember.id).map(m => (
-                    <SelectItem key={m.id} value={m.id}>
-                      <span className="flex items-center justify-between w-full pr-4">
-                        <span>{m.name}</span>
-                        <span className="text-muted-foreground text-[10px] ml-4">{m.role}</span>
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Sucessor</Label>
+                <Select value={successorId} onValueChange={setSuccessorId}>
+                  <SelectTrigger className="w-full h-10 text-[13px] bg-card border border-border rounded-[4px] px-3 focus:ring-1 focus:ring-primary/25 focus:border-primary/50 transition-all shadow-none">
+                    <SelectValue placeholder="Selecione o sucessor" />
+                  </SelectTrigger>
+                  <SelectContent className="border border-border rounded-[4px] shadow-none bg-card">
+                    {teamMembers.filter(m => m.id !== deleteMember.id).map(m => (
+                      <SelectItem key={m.id} value={m.id} className="text-xs focus:bg-muted/50 focus:text-foreground">
+                        <span className="flex items-center justify-between w-full pr-4">
+                          <span>{m.name}</span>
+                          <span className="text-muted-foreground text-[10px] ml-4">{m.role}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             ) : (
-              <>
-                <Label className="text-[12px] text-muted-foreground">
-                  Digite <span className="font-mono-data text-foreground">{deleteMember?.name}</span> para confirmar
+              <div className="space-y-1.5">
+                <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+                  Digite <span className="font-mono-data text-foreground font-bold">{deleteMember?.name}</span> para confirmar
                 </Label>
                 <Input
                   value={deleteConfirmText}
                   onChange={(e) => setDeleteConfirmText(e.target.value)}
                   placeholder={deleteMember?.name}
                   autoComplete="off"
+                  className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
                 />
-              </>
+              </div>
             )}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2 sm:gap-0">
             <Button
               variant="outline"
               onClick={() => {
@@ -428,6 +534,7 @@ const InternalTeam = () => {
                 setDeleteConfirmText('');
                 setSuccessorId('');
               }}
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] border-border hover:bg-muted/40 transition-all"
             >
               Cancelar
             </Button>
@@ -439,7 +546,7 @@ const InternalTeam = () => {
                   ? !successorId
                   : deleteConfirmText.trim().toLowerCase() !== deleteMember.name.trim().toLowerCase())
               }
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0 ? 'Transferir e Remover' : 'Remover'}
             </Button>

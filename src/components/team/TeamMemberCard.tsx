@@ -54,32 +54,32 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
       transition={{ duration: 0.28, delay: index * 0.06, ease: 'easeOut' }}
       onClick={() => onSpotlight(member)}
       className={cn(
-        "group flex flex-col bg-card border border-border rounded-[6px] p-4 cursor-pointer transition-colors",
-        "hover:border-border/80 hover:bg-muted/40"
+        "group flex flex-col bg-card border border-border rounded-[6px] p-4 cursor-pointer transition-all duration-150 min-h-[220px]",
+        "hover:border-border/80 hover:bg-muted/15"
       )}
     >
-      {/* Header */}
-      <div className="flex items-start gap-3 mb-3">
+      {/* Header (Membro -> Cargo) */}
+      <div className="flex items-start gap-3 mb-4">
         <div className="relative shrink-0">
           <div className={cn(
-            "flex items-center justify-center w-10 h-10 rounded-[6px]",
-            isOnline ? "bg-emerald-500/8" : "bg-muted"
+            "flex items-center justify-center w-10 h-10 rounded-[4px] border transition-colors",
+            isOnline ? "bg-emerald-500/10 border-emerald-500/30" : "bg-muted/80 border-border/80"
           )}>
             {member.avatar ? (
-              <img src={member.avatar} alt={member.name} className="w-10 h-10 rounded-[6px] object-cover" />
+              <img src={member.avatar} alt={member.name} className="w-10 h-10 rounded-[4px] object-cover" />
             ) : (
-              <span className={cn("text-[12px] font-bold font-mono-data", isOnline ? "text-emerald-600" : "text-foreground")}>
+              <span className={cn("text-[11px] font-bold font-mono-data tracking-tight", isOnline ? "text-emerald-700 dark:text-emerald-400" : "text-foreground/75")}>
                 {initials}
               </span>
             )}
           </div>
           {isOnline && (
-            <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-card" />
+            <div className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-background" />
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="truncate text-[13px] font-semibold text-foreground" title={member.name}>{member.name}</p>
-          <p className="truncate text-[12px] text-muted-foreground" title={member.role}>{member.role}</p>
+          <p className="truncate text-[13px] font-semibold text-foreground tracking-tight leading-tight" title={member.name}>{member.name}</p>
+          <p className="truncate text-[11px] text-muted-foreground/80 mt-0.5" title={member.role}>{member.role}</p>
         </div>
         <div onClick={(e) => e.stopPropagation()} className={cn(
           "shrink-0 transition-opacity",
@@ -88,17 +88,17 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
           <DropdownMenu onOpenChange={setMenuOpen}>
             <DropdownMenuTrigger asChild>
               <button
-                className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md flex items-center justify-center hover:bg-muted transition-colors"
+                className="h-7 w-7 rounded-[4px] flex items-center justify-center hover:bg-muted transition-colors focus-visible:ring-1 focus-visible:ring-primary/25"
                 aria-label="Mais ações"
               >
-                <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
+                <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground/80" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem onSelect={() => onSpotlight(member)}>Ver perfil</DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => onEdit(member)}>Editar</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => onDelete(member)} className="text-destructive focus:text-destructive">
+            <DropdownMenuContent align="end" className="w-44 border border-border shadow-none rounded-[4px] bg-card">
+              <DropdownMenuItem onSelect={() => onSpotlight(member)} className="text-xs focus:bg-muted/50">Ver perfil</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => onEdit(member)} className="text-xs focus:bg-muted/50">Editar</DropdownMenuItem>
+              <DropdownMenuSeparator className="bg-border/60" />
+              <DropdownMenuItem onSelect={() => onDelete(member)} className="text-xs text-destructive focus:text-destructive focus:bg-destructive/10">
                 Remover
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -106,53 +106,63 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
         </div>
       </div>
 
-      {/* Resumo — sempre presente, padroniza o card */}
-      <div className="mb-3">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1">Resumo</p>
+      {/* Resumo */}
+      <div className="mb-4">
+        <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Resumo das atividades</p>
         {hasAnyActivity ? (
-          <p className="text-[12px] font-mono-data tabular-nums">
-            <span className={cn(isOverloaded ? "text-status-warning font-semibold" : active > 0 ? "text-foreground" : "text-muted-foreground/50")}>
+          <p className="text-[11.5px] font-mono-data tabular-nums text-foreground/85">
+            <span className={cn("font-bold", isOverloaded ? "text-status-warning" : active > 0 ? "text-primary" : "text-muted-foreground/50")}>
               {active}
             </span>
-            <span className="text-muted-foreground"> ativa{active !== 1 ? 's' : ''} · </span>
-            <span className={cn(completed > 0 ? "text-foreground" : "text-muted-foreground/50")}>{completed}</span>
-            <span className="text-muted-foreground"> feita{completed !== 1 ? 's' : ''} · </span>
-            <span className={cn(projectCount > 0 ? "text-foreground" : "text-muted-foreground/50")}>{projectCount}</span>
-            <span className="text-muted-foreground"> projeto{projectCount !== 1 ? 's' : ''}</span>
+            <span className="text-muted-foreground/75"> ativas · </span>
+            <span className={cn("font-medium", completed > 0 ? "text-foreground" : "text-muted-foreground/50")}>{completed}</span>
+            <span className="text-muted-foreground/75"> feitas · </span>
+            <span className={cn("font-medium", projectCount > 0 ? "text-foreground" : "text-muted-foreground/50")}>{projectCount}</span>
+            <span className="text-muted-foreground/75"> {projectCount === 1 ? 'projeto' : 'projetos'}</span>
           </p>
         ) : (
-          <p className="text-[12px] text-muted-foreground/70">Sem etapas atribuídas</p>
+          <p className="text-[11px] text-muted-foreground/50 italic">Sem etapas atribuídas no momento</p>
         )}
       </div>
 
-      {/* Carga de trabalho — só aparece quando há etapas ativas */}
-      <div className="mb-3">
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Carga de trabalho</span>
+      {/* Carga de trabalho (sempre alinhada e com altura consistente para grid estável) */}
+      <div className="mb-4 min-h-[52px] flex flex-col justify-end">
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">Carga de trabalho</span>
           {active > 0 && (
-            <span className="text-[11px] font-mono-data tabular-nums text-foreground">{avgProgress}%</span>
+            <span className="text-[11px] font-mono-data font-semibold text-foreground/90">{avgProgress}%</span>
           )}
         </div>
-        {active > 0 ? (
-          <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
-            <div
-              className={cn("h-full rounded-full", isOverloaded ? "bg-status-warning" : "bg-foreground/70")}
-              style={{ width: `${Math.min(avgProgress, 100)}%` }}
-            />
-          </div>
-        ) : (
-          <p className="text-[11px] text-muted-foreground/70">Sem etapa ativa</p>
-        )}
-        {isOverloaded && (
-          <p className="mt-1.5 text-[10px] text-status-warning">
-            Sobrecarga · {active} etapas simultâneas
-          </p>
-        )}
+        
+        <div className="w-full flex-1 flex flex-col justify-center">
+          {active > 0 ? (
+            <div className="space-y-1.5">
+              <div className="h-2 w-full bg-muted/40 rounded-[3px] border border-border/30 overflow-hidden">
+                <div
+                  className={cn("h-full rounded-[1px] transition-all duration-300", isOverloaded ? "bg-status-warning" : "bg-primary")}
+                  style={{ width: `${Math.min(avgProgress, 100)}%` }}
+                />
+              </div>
+              {isOverloaded && (
+                <p className="text-[9px] font-semibold text-status-warning uppercase tracking-wider flex items-center gap-1">
+                  <span className="w-1 h-1 rounded-full bg-status-warning animate-pulse" />
+                  <span>Sobrecarregado · {active} etapas simultâneas</span>
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="flex select-none">
+              <span className="text-[10px] font-mono-data font-semibold text-muted-foreground/40 bg-muted/20 border border-border/20 px-1.5 py-0.5 rounded-[4px] tracking-wide uppercase">
+                Ocioso
+              </span>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Contato */}
-      <div className="mt-auto pt-3 border-t border-border">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 mb-1">Contato</p>
+      {/* Contato (Membro -> Cargo -> Resumo -> Carga -> Contato) */}
+      <div className="mt-auto pt-3 border-t border-border/50">
+        <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Contato</p>
         {member.email && emailValid ? (
           <a
             href={`mailto:${member.email}`}
@@ -160,13 +170,13 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
             className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors"
             style={{ textDecoration: 'none' }}
           >
-            <Mail className="h-3 w-3 shrink-0" />
+            <Mail className="h-3 w-3 text-muted-foreground/50 shrink-0" />
             <span className="truncate text-[11px]" title={member.email}>{member.email}</span>
           </a>
         ) : (
-          <span className="flex items-center gap-1.5 text-status-warning/90" title={member.email || 'Sem e-mail'}>
-            <AlertCircle className="h-3 w-3 shrink-0" />
-            <span className="truncate text-[11px]">{member.email ? 'E-mail inválido' : 'Sem e-mail cadastrado'}</span>
+          <span className="flex items-center gap-1.5 text-status-warning/90 font-medium" title={member.email || 'Sem e-mail'}>
+            <AlertCircle className="h-3 w-3 shrink-0 text-status-warning/70" />
+            <span className="truncate text-[11px]">{member.email ? 'E-mail inválido' : 'Sem e-mail'}</span>
           </span>
         )}
       </div>
