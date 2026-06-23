@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { usePurchases, useReceivePurchase } from "@/hooks/useInventory";
-import { Package, Clock, CheckCircle2, ChevronRight, Truck, AlertCircle, Search, FileText, Calendar, Building2 } from "lucide-react";
+import { Package, Clock, CheckCircle2, ChevronRight, Truck, AlertCircle, Search, FileText, Calendar, Building2, ShoppingCart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
