@@ -72,13 +72,13 @@ export function SelectClientDialog({
 
         <div className="px-5 pt-4">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               autoFocus
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Buscar cliente…"
-              className="h-9 rounded-[6px] pl-9 text-[12px]"
+              className="h-10 rounded-md pl-9 text-[13px] bg-background border-border focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary transition-all duration-200"
             />
           </div>
         </div>
@@ -98,17 +98,25 @@ export function SelectClientDialog({
                       type="button"
                       onClick={() => setSelectedId(client.id)}
                       className={cn(
-                        'flex w-full items-center gap-3 rounded-[6px] px-3 py-2 text-left transition-colors',
+                        'flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-all duration-200 border',
                         isSelected
-                          ? 'bg-accent text-accent-foreground'
-                          : 'hover:bg-muted/60',
+                          ? 'bg-primary/10 border-primary/20 shadow-sm'
+                          : 'border-transparent hover:bg-muted/80 hover:border-border/50',
                       )}
                     >
-                      <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <div className={cn(
+                        "flex items-center justify-center w-8 h-8 rounded-md shrink-0 transition-colors",
+                        isSelected ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
+                      )}>
+                        <Building2 className="h-4 w-4" />
+                      </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[12px] font-medium">{client.name}</p>
+                        <p className={cn(
+                          "truncate text-[13px] transition-colors",
+                          isSelected ? "font-semibold text-primary" : "font-medium text-foreground"
+                        )}>{client.name}</p>
                         {client.company && (
-                          <p className="truncate font-mono-data text-[10px] text-muted-foreground">
+                          <p className="truncate font-mono-data text-[11px] text-muted-foreground mt-0.5">
                             {client.company}
                           </p>
                         )}

@@ -11,16 +11,16 @@ import { motion, AnimatePresence } from "framer-motion";
 function StatusBadge({ status }: { status: string }) {
   if (status === "entregue") {
     return (
-      <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+      <div className="flex items-center gap-1.5 px-2 py-1 rounded-md border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
         <CheckCircle2 className="w-3.5 h-3.5" />
-        <span className="text-[11px] font-medium uppercase tracking-wider">Entregue</span>
+        <span className="text-[11px] font-bold uppercase tracking-wider">Entregue</span>
       </div>
     );
   }
   return (
-    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-sky-500/20 bg-sky-500/10 text-sky-600 dark:text-sky-400">
+    <div className="flex items-center gap-1.5 px-2 py-1 rounded-md border border-sky-500/30 bg-sky-500/15 text-sky-700 dark:text-sky-400">
       <Clock className="w-3.5 h-3.5" />
-      <span className="text-[11px] font-medium uppercase tracking-wider">Pendente</span>
+      <span className="text-[11px] font-bold uppercase tracking-wider">Pendente</span>
     </div>
   );
 }
@@ -154,11 +154,11 @@ export default function InternalPurchases() {
       </div>
 
       {/* ── Content Area ──────────────────────────────────────────────────────── */}
-      <div className="flex-1 overflow-y-auto px-6 py-6 min-h-0 bg-muted/10 relative">
+      <div className="flex-1 overflow-y-auto px-6 py-6 min-h-0 bg-muted/20 relative">
         <div className="max-w-[1200px] mx-auto space-y-3">
           
           {/* Header da Tabela */}
-          <div className="grid items-center gap-3 px-4 h-10 border border-border rounded-xl bg-muted/30 text-[10px] font-bold uppercase tracking-wider text-muted-foreground"
+          <div className="grid items-center gap-3 px-4 h-11 border border-border rounded-xl bg-muted/60 text-[11px] font-bold uppercase tracking-wider text-muted-foreground"
             style={{ gridTemplateColumns: "32px 140px 1fr 140px 100px 100px 110px" }}>
             <div />
             <div>Documento</div>
@@ -206,12 +206,12 @@ export default function InternalPurchases() {
                   )}
                 >
                   <div 
-                    className="w-full grid gap-3 items-center px-4 py-3.5 text-left cursor-pointer bg-card hover:bg-muted/30 transition-colors"
+                    className="w-full grid gap-3 items-center px-4 py-3.5 text-left cursor-pointer bg-card hover:bg-muted/50 transition-colors"
                     style={{ gridTemplateColumns: "32px 140px 1fr 140px 100px 100px 110px" }}
                     onClick={() => toggle(order.id)}
                   >
                     <div className="flex justify-center">
-                      <ChevronRight className={cn("h-4 w-4 text-muted-foreground/40 transition-transform duration-200", isExpanded && "rotate-90 text-primary/70")} />
+                      <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-90 text-primary")} />
                     </div>
                     
                     <div className="flex flex-col">
@@ -220,25 +220,25 @@ export default function InternalPurchases() {
                     </div>
 
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded bg-muted/50 border border-border/50 flex items-center justify-center flex-shrink-0">
-                        <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
+                      <div className="w-8 h-8 rounded bg-muted border border-border flex items-center justify-center flex-shrink-0">
+                        <Building2 className="w-3.5 h-3.5 text-foreground" />
                       </div>
-                      <p className="text-[13px] font-medium text-foreground truncate max-w-[250px]" title={order.fornecedor}>
+                      <p className="text-[13px] font-semibold text-foreground truncate max-w-[250px]" title={order.fornecedor}>
                         {order.fornecedor}
                       </p>
                     </div>
 
                     <div className="flex flex-col items-end pr-4">
-                      <p className="font-mono text-[13px] text-foreground">{order.total_unidades} un.</p>
+                      <p className="font-mono text-[13px] font-medium text-foreground">{order.total_unidades} un.</p>
                       <p className="text-[11px] text-muted-foreground">{order.purchase_items?.length || 0} códigos</p>
                     </div>
 
                     <div className="flex flex-col items-center">
-                      <p className="font-mono text-[12px] text-foreground">{format(parseISO(order.created_at), "dd/MM/yy")}</p>
+                      <p className="font-mono text-[12px] font-medium text-foreground">{format(parseISO(order.created_at), "dd/MM/yy")}</p>
                     </div>
 
                     <div className="flex flex-col items-center">
-                      <p className="font-mono text-[12px] text-foreground">{order.prazo || "—"}</p>
+                      <p className="font-mono text-[12px] font-medium text-foreground">{order.prazo || "—"}</p>
                     </div>
 
                     <div className="flex justify-end pr-1">
@@ -278,7 +278,7 @@ export default function InternalPurchases() {
 
                           {/* Grid de Itens */}
                           <div className="rounded-xl border border-border bg-card overflow-hidden">
-                            <div className="grid items-center px-4 py-2.5 bg-muted/40 border-b border-border text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground"
+                            <div className="grid items-center px-4 py-3 bg-muted/80 border-b border-border text-[11px] font-bold uppercase tracking-wider text-muted-foreground"
                                style={{ gridTemplateColumns: "1fr 140px 80px 160px" }}>
                               <div>Item / Descrição</div>
                               <div>Código</div>
@@ -286,21 +286,21 @@ export default function InternalPurchases() {
                               <div className="pl-6">Quadros Destino</div>
                             </div>
                             
-                            <div className="divide-y divide-border/30">
+                            <div className="divide-y divide-border">
                               {order.purchase_items.map((item: any) => (
-                                <div key={item.id} className="grid items-center px-4 py-3 hover:bg-accent/10 transition-colors"
+                                <div key={item.id} className="grid items-center px-4 py-3.5 hover:bg-muted/40 transition-colors"
                                   style={{ gridTemplateColumns: "1fr 140px 80px 160px" }}>
                                   <div className="pr-4">
-                                    <p className="text-[13px] font-medium text-foreground leading-snug">{item.descricao}</p>
+                                    <p className="text-[13px] font-semibold text-foreground leading-snug">{item.descricao}</p>
                                     <p className="text-[11.5px] text-muted-foreground mt-0.5">{item.fabricante}</p>
                                   </div>
                                   <div className="flex items-center">
-                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-mono bg-muted text-muted-foreground border border-border">
+                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-medium bg-muted text-foreground border border-border">
                                       {item.material_code}
                                     </span>
                                   </div>
-                                  <p className="font-mono text-[14px] font-medium text-foreground text-right">{item.quantidade}</p>
-                                  <p className="text-[11.5px] text-muted-foreground truncate pl-6 font-mono" title={item.quadros_relacionados}>
+                                  <p className="font-mono text-[14px] font-bold text-foreground text-right">{item.quantidade}</p>
+                                  <p className="text-[11.5px] text-muted-foreground truncate pl-6 font-mono font-medium" title={item.quadros_relacionados}>
                                     {item.quadros_relacionados}
                                   </p>
                                 </div>

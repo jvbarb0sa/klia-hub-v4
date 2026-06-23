@@ -1,6 +1,12 @@
 {
   "version": 1,
   "skills": {
+    "LGPD Check": {
+      "source": "lgpd-app/skills",
+      "sourceType": "github",
+      "skillPath": "skills/lgpd-check/SKILL.md",
+      "computedHash": "bac4c169d9b5681b4c40e5f1aa867f0b6bc23704fa12e76951ce707aaad121a3"
+    },
     "backprop": {
       "source": "JuliusBrussee/cavekit",
       "sourceType": "github",
@@ -138,6 +144,12 @@
       "sourceType": "github",
       "skillPath": "skills/brutalist-skill/SKILL.md",
       "computedHash": "8fc355c4aadb7d29c53ca28bc41be3cd6eea765d121e3737c4dc2d0f90a8effa"
+    },
+    "lgpd-md": {
+      "source": "lgpd-app/skills",
+      "sourceType": "github",
+      "skillPath": "skills/lgpd-md/SKILL.md",
+      "computedHash": "e28565c8d3ed8342150e17b491a7ab5954e0983690e3755b19c2ec52d003b4c1"
     },
     "minimalist-ui": {
       "source": "Leonxlnx/taste-skill",

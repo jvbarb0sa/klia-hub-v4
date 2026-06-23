@@ -11,6 +11,7 @@ import { PWAUpdater } from "@/components/PWAUpdater";
 import { NetworkIndicator } from "@/components/NetworkIndicator";
 import { OfflineSyncManager } from "@/components/OfflineSyncManager";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { LgpdConsentBanner } from "@/components/LgpdConsentBanner";
 
 // Public / auth pages — lazy
 const Login = lazy(() => import("./pages/Login"));
@@ -22,6 +23,8 @@ const Install = lazy(() => import("./pages/Install"));
 const ClientNDA = lazy(() => import("./pages/client/ClientNDA"));
 const MobileUpload = lazy(() => import("./pages/MobileUpload"));
 const EstoqueCheckin = lazy(() => import("./pages/EstoqueCheckin"));
+const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
 
 // Layouts — lazy
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
@@ -83,6 +86,7 @@ const App = () => (
           <PWAUpdater />
           <NetworkIndicator />
           <OfflineSyncManager />
+          <LgpdConsentBanner />
           <div className="flex-1 min-h-0 w-full relative">
             <BrowserRouter>
               <AuthProvider>
@@ -93,6 +97,8 @@ const App = () => (
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/activate" element={<Activate />} />
                 <Route path="/design-system" element={<DesignSystem />} />
+                <Route path="/politica-de-privacidade" element={<PrivacyPolicy />} />
+                <Route path="/termos-de-uso" element={<TermsOfUse />} />
                 <Route path="/install" element={<Install />} />
 
                 <Route path="/internal" element={

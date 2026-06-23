@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -472,10 +472,21 @@ const Login = () => {
           </div>
         </div>
 
-        <p className="absolute bottom-4 sm:bottom-5 left-0 right-0 text-center lg:text-right lg:left-auto lg:right-6 text-[10px] select-none z-base pointer-events-none">
-          <span className="text-muted-foreground/75 font-normal">Desenvolvido por </span>
-          <span className="text-muted-foreground font-semibold">FCS-STUDIO</span>
-        </p>
+        <div className="absolute bottom-4 sm:bottom-5 left-0 right-0 flex flex-col items-center gap-1 lg:items-end lg:right-6 lg:left-auto">
+          <div className="flex items-center gap-3 text-[10px] text-muted-foreground/60 pointer-events-auto">
+            <Link to="/politica-de-privacidade" className="hover:text-foreground transition-colors underline underline-offset-2">
+              Política de Privacidade
+            </Link>
+            <span aria-hidden>·</span>
+            <Link to="/termos-de-uso" className="hover:text-foreground transition-colors underline underline-offset-2">
+              Termos de Uso
+            </Link>
+          </div>
+          <p className="text-[10px] select-none pointer-events-none">
+            <span className="text-muted-foreground/75 font-normal">Desenvolvido por </span>
+            <span className="text-muted-foreground font-semibold">FCS-STUDIO</span>
+          </p>
+        </div>
       </div>
     </div>
   );
