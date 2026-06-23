@@ -25,10 +25,12 @@ const MobileUpload = lazy(() => import("./pages/MobileUpload"));
 const EstoqueCheckin = lazy(() => import("./pages/EstoqueCheckin"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
+const LandingPage = lazy(() => import("./pages/institutional/LandingPage"));
 
 // Layouts — lazy
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
 const ClientLayout = lazy(() => import("./layouts/ClientLayout"));
+const InstitutionalLayout = lazy(() => import("./layouts/InstitutionalLayout"));
 
 // Eager: rota index pós-login (sem flicker no boot do portal)
 import InternalDashboard from "./pages/internal/InternalDashboard";
@@ -92,7 +94,9 @@ const App = () => (
               <AuthProvider>
                 <Suspense fallback={<SuspenseFallback />}>
               <Routes>
-                <Route path="/" element={<Navigate to="/login" replace />} />
+                <Route path="/" element={<InstitutionalLayout />}>
+                  <Route index element={<LandingPage />} />
+                </Route>
                 <Route path="/login" element={<Login />} />
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/activate" element={<Activate />} />
