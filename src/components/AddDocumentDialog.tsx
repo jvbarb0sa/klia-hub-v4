@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useAddDocument } from '@/hooks/useSupabaseMutations';
+import { useAddDocument } from '@/hooks/mutations';
 import { useToast } from '@/hooks/use-toast';
 import type { DocumentType } from '@/types';
 import { MoreVertical, FileText, Pencil, Upload, X } from 'lucide-react';

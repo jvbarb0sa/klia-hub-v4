@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { useProjectStore, getProjectCosts } from '@/stores/projectStore';
 import { getClient } from '@/stores/clientStore';
 import { useInstallments, usePayments, useAddInstallment, useDeleteInstallment, useAddPayment, useUpdateInstallment } from '@/hooks/useProjectFinancial';
-import { useAddCost } from '@/hooks/useSupabaseMutations';
+import { useAddCost } from '@/hooks/mutations';
 import { getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { FinancialHero } from '@/components/financial/FinancialHero';
 import { InstallmentsTable } from '@/components/financial/InstallmentsTable';

@@ -10,7 +10,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Download, Eye, FileImage, FileText, FileType2, Map, Ruler, Trash2, Loader2 } from 'lucide-react';
-import { useDeleteDocument } from '@/hooks/useSupabaseMutations';
+import { useDeleteDocument } from '@/hooks/mutations';
 import { supabase } from '@/integrations/supabase/client';
 
 interface DocumentListProps {

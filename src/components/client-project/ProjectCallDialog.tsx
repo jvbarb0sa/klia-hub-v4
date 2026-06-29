@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useAddCall } from '@/hooks/useSupabaseMutations';
+import { useAddCall } from '@/hooks/mutations';
 import { AttendeeSelector } from '@/components/AttendeeSelector';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

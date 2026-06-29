@@ -9,7 +9,7 @@ import { getProjectStages, getProjectCalls, getProjectTimeline, getProjectSpent 
 import { useTeamStore, getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getClient, getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
-import { useAddDocument, useAddStage, useAddCall, useUpdateStage } from '@/hooks/useSupabaseMutations';
+import { useAddDocument, useAddStage, useAddCall, useUpdateStage } from '@/hooks/mutations';
 import { AddDocumentDialog } from '@/components/AddDocumentDialog';
 import { useAddChecklistItem, useDeleteChecklistItem } from '@/hooks/useChecklistMutations';
 import { useChecklistStore, getProjectProgressWithChecklist, getStageProgressWithChecklist, toggleChecklistItem, getChecklistItemState } from '@/stores/checklistStore';

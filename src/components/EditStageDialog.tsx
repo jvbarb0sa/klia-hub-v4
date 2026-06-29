@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from '@/components/ui/alert-dialog';
 import { getTeamMembers } from '@/stores/teamStore';
-import { useUpdateStage, useDeleteStage } from '@/hooks/useSupabaseMutations';
+import { useUpdateStage, useDeleteStage } from '@/hooks/mutations';
 import type { Stage } from '@/types';
 import { Trash2 } from 'lucide-react';
 

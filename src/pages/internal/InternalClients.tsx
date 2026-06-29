@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useClientStore } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
-import { useUpdateClient, useDeleteClient } from '@/hooks/useSupabaseMutations';
+import { useUpdateClient, useDeleteClient } from '@/hooks/mutations';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { InviteUserWizard, type InviteFormData } from '@/components/InviteUserWizard';
 import { useIsMobile } from '@/hooks/use-mobile';

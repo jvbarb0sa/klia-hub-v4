@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { useUpdateCostStatus } from '@/hooks/useSupabaseMutations';
+import { useUpdateCostStatus } from '@/hooks/mutations';
 import type { CostStatus } from '@/types';
 
 const statusLabels: Record<CostStatus, string> = {

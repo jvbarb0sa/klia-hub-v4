@@ -9,7 +9,7 @@ import { formatCurrency } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { useUpdateCost, useDeleteCost } from '@/hooks/useSupabaseMutations';
+import { useUpdateCost, useDeleteCost } from '@/hooks/mutations';
 import type { Cost, CostCategory, CostStatus } from '@/types';
 import { Trash2 } from 'lucide-react';
 

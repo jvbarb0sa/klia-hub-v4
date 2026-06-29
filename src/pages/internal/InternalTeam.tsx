@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { getStoreStages, useProjectStore } from '@/stores/projectStore';
 import { useTeamStore } from '@/stores/teamStore';
-import { useAddTeamMember, useUpdateTeamMember, useDeleteTeamMember } from '@/hooks/useSupabaseMutations';
+import { useAddTeamMember, useUpdateTeamMember, useDeleteTeamMember } from '@/hooks/mutations';
 import { usePresence } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { EmptyState } from '@/components/EmptyState';

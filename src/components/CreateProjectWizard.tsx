@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { useAddProject, useAddClient } from '@/hooks/useSupabaseMutations';
+import { useAddProject, useAddClient } from '@/hooks/mutations';
 import { useToast } from '@/hooks/use-toast';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
 import { formatCurrency } from '@/lib/utils';

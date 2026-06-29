@@ -3,7 +3,7 @@ import { getProjectDocuments, getProjectCalls, getProjectTimeline, getProjectUpd
 import { getTeamMember, getTeamMembers } from '@/stores/teamStore';
 import { getStoreClients } from '@/stores/clientStore';
 import { useProjectStore } from '@/stores/projectStore';
-import { useAddComment } from '@/hooks/useSupabaseMutations';
+import { useAddComment } from '@/hooks/mutations';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { useApprovals } from '@/hooks/useApprovals';
 import { useProjectPhotos } from '@/hooks/useProjectPhotos';

@@ -6,7 +6,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { useAddClient } from '@/hooks/useSupabaseMutations';
+import { useAddClient } from '@/hooks/mutations';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, ArrowRight, Building2, Check, Mail, Phone, Loader2, User } from 'lucide-react';
 

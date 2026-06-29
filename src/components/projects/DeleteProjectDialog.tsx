@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
-import { useDeleteProject } from '@/hooks/useSupabaseMutations';
+import { useDeleteProject } from '@/hooks/mutations';
 import { useToast } from '@/hooks/use-toast';
 import {
   AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle,
