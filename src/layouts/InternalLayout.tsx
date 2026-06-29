@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon, Check, Gift, Sparkles } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon, Check, Gift, Sparkles, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
@@ -67,7 +67,7 @@ const ferramentasItems = [
 
 const inteligenciaItems = [
   { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
-  { title: 'Diário de Produção', url: '/internal/dev-log', icon: Sparkles },
+  { title: 'Diário de Produção', url: '/internal/dev-log', icon: Terminal },
 ];
 
 const administracaoItems = [
