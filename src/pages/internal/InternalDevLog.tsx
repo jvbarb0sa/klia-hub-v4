@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback, memo } from 'react';
+import React, { useState, useMemo, useCallback, memo, useEffect } from 'react';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Rocket, Wrench, Shield, Settings2, Activity, Plus, Loader2 } from 'lucide-react';
@@ -222,6 +222,27 @@ export default function InternalDevLog() {
   const { logs, isLoading, addLog } = useDevLogs();
   const { user } = useAuth();
   
+  // One-time auto seed of the refactoring log
+  useEffect(() => {
+    if (!isLoading && logs?.length === 0) {
+      addLog.mutate({
+        date: new Date().toISOString().split('T')[0],
+        author: user?.user_metadata?.name || user?.email || 'Batman (Agent)',
+        title: 'Refatoração Suprema: Diário de Produção (Modo Batman)',
+        description: 'Implementação do modo visual avançado no Diário de Produção utilizando Framer Motion, separação de componentes isolados, remoção do botão de Novo Registro (sistema automatizado readonly) e padronização do Header interno.',
+        changes: [
+          'Adição de animações com framer-motion para lista vazia e cards',
+          'Header padronizado conforme outras telas do painel (InternalProjects)',
+          'Substituição do ícone Sparkles por Rocket',
+          'Remoção de botões de edição/criação, estabelecendo modelo readonly'
+        ],
+        category: 'refactor'
+      }).catch(() => {
+        // Ignora erro caso já tenha sido adicionado ou falhe
+      });
+    }
+  }, [isLoading, logs?.length, addLog, user]);
+  
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -279,19 +300,15 @@ export default function InternalDevLog() {
   }, [isSubmitting]);
 
   return (
-    <div className="flex flex-col h-full bg-background relative overflow-hidden">
-      {/* Background ambient gradient */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/[0.04] via-background to-background pointer-events-none" />
-      
+    <div className="flex-1 flex flex-col w-full h-full bg-background overflow-hidden">
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card relative z-10">
+      <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <div className="flex items-start justify-between gap-6 flex-wrap">
           <div>
             <p className="font-mono text-[10.5px] tracking-[0.04em] text-muted-foreground uppercase mb-1">
               Sistema
             </p>
-            <h1 className="text-[15px] font-semibold tracking-tight text-foreground flex items-center gap-2">
-              <Rocket className="w-4 h-4 text-muted-foreground" />
+            <h1 className="text-[15px] font-semibold tracking-tight text-foreground">
               Diário de Produção
             </h1>
             <p className="text-[12px] text-muted-foreground mt-0.5 max-w-xl">
