@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/components/AuthProvider';
-import { useProjectStore, getStoreProjects, getProjectStages, getProjectUpdates, getStoreCalls, getStoreStages, getStoreDocuments } from '@/stores/projectStore';
+import { useRecentUpdatesQuery } from '@/hooks/useSupabaseData';
+import { useProjectStore, getStoreProjects, getProjectStages, getStoreCalls, getStoreStages, getStoreDocuments } from '@/stores/projectStore';
 import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { usePresence } from '@/hooks/usePresence';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
@@ -13,7 +14,7 @@ import { DigitalPassDialog } from '@/components/client-dashboard/DigitalPassDial
 import { LoadingState } from '@/components/loading/LoadingState';
 import { MiniGantt } from '@/components/dashboard/MiniGantt';
 import { Separator } from '@/components/ui/separator';
-import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck, AlertTriangle, CalendarDays } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays, isAfter, addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -52,7 +53,7 @@ const emptyPanelLinks = [
 const ClientDashboard = () => {
   useProjectStore();
   useChecklistStore();
-  const { profile, user } = useAuth();
+  const { profile, user, activeClientId } = useAuth();
   const onlineUsers = usePresence(user?.id);
   const [ready, setReady] = useState(false);
 
@@ -66,13 +67,7 @@ const ClientDashboard = () => {
     return () => clearTimeout(t);
   }, []);
 
-  const allUpdates = projects.flatMap(p => {
-    const updates = getProjectUpdates(p.id).filter(u => u.isClientVisible);
-    return updates.map(u => ({ ...u, projectName: p.name }));
-  });
-  const recentUpdates = allUpdates
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 5);
+  const { data: recentUpdates = [] } = useRecentUpdatesQuery(5, activeClientId);
 
   const now = new Date();
   const twoWeeksLater = addDays(now, 14);

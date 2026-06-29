@@ -47,6 +47,7 @@ const InternalSettings = lazy(() => import("./pages/internal/InternalSettings"))
 const InternalClients = lazy(() => import("./pages/internal/InternalClients"));
 const InternalChat = lazy(() => import("./pages/internal/InternalChat"));
 const InternalAnalytics = lazy(() => import("./pages/internal/InternalAnalytics"));
+const InternalDevLog = lazy(() => import("./pages/internal/InternalDevLog"));
 const InternalProjectFinancial = lazy(() => import("./pages/internal/InternalProjectFinancial"));
 const InternalAgenda = lazy(() => import("./pages/internal/InternalAgenda"));
 const InternalDsAudit = lazy(() => import("./pages/internal/InternalDsAudit"));
@@ -125,6 +126,7 @@ const App = () => (
                     <Route path="chat" element={<InternalChat />} />
                     <Route path="chat/:conversationId" element={<InternalChat />} />
                     <Route path="analytics" element={<InternalAnalytics />} />
+                    <Route path="dev-log" element={<InternalDevLog />} />
                     <Route path="agenda" element={<InternalAgenda />} />
                     <Route path="social-hub" element={<InternalComingSoon />} />
                     <Route path="ds-audit" element={<InternalDsAudit />} />

@@ -15,9 +15,5 @@ export const queryClient = new QueryClient({
       refetchOnWindowFocus: true,
       refetchOnReconnect: "always",
     },
-    mutations: {
-      networkMode: "offlineFirst", // Pausa mutações se estiver offline e retoma ao reconectar
-      retry: 3, // Em caso de instabilidade de sinal
-    },
   },
 });

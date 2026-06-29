@@ -67,6 +67,7 @@ const ferramentasItems = [
 
 const inteligenciaItems = [
   { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
+  { title: 'Diário de Produção', url: '/internal/dev-log', icon: Sparkles },
 ];
 
 const administracaoItems = [
