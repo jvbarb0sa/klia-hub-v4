@@ -4,7 +4,7 @@ export default function LgpdRights() {
   const mailToUrl = "mailto:privacidade@kliahub.com?subject=LGPD%20-%20Solicitação%20do%20Titular&body=Olá,%20gostaria%20de%20exercer%20meus%20direitos%20como%20titular%20de%20dados.%0A%0AMeu%20nome:%0AMeu%20e-mail%20cadastrado:%0A%0ADesejo:%20[Descreva%20sua%20solicitação%20aqui:%20Exportar%20dados,%20Excluir%20conta,%20Corrigir%20informações,%20etc]";
 
   return (
-    <div className="min-h-screen bg-background pt-24">
+    <div className="h-full w-full overflow-y-auto bg-background pt-24 pb-24">
       <div className="max-w-4xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
         <div className="space-y-4 text-center mb-16">
           <div className="inline-flex items-center justify-center p-3 bg-primary/10 rounded-2xl mb-4">
