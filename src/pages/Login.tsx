@@ -12,6 +12,7 @@ import { useTheme } from 'next-themes';
 import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat } from 'lucide-react';
 import { useGsapContext } from '@/hooks/useGsap';
 import { gsap } from '@/lib/gsapSetup';
+import { motion, AnimatePresence } from 'framer-motion';
 import PixelBlast from '@/components/visuals/PixelBlast';
 import { LgpdConsentBanner } from '@/components/LgpdConsentBanner';
 
@@ -432,28 +433,41 @@ const Login = () => {
               )}
             </div>
 
-            {portalMismatch && (
-              <p className="text-[13px] text-destructive font-medium animate-fade-in">
-                Este acesso pertence ao portal {selectedPortal === 'internal' ? 'Cliente' : 'Equipe Interna'}.
-              </p>
-            )}
-            {errorInfo && !portalMismatch && (
-              <div className="animate-fade-in">
-                <p className="text-[13px] text-destructive font-medium">{errorInfo.title}</p>
-                <p className="text-[11px] text-destructive/70 mt-0.5">{errorInfo.sub}</p>
-                {errorInfo.type === 'not_confirmed' && (
-                  <button
-                    type="button"
-                    onClick={handleResendConfirmation}
-                    disabled={resending}
-                    className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-50"
-                  >
-                    <RefreshCw className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
-                    {resending ? 'Reenviando…' : 'Reenviar convite'}
-                  </button>
-                )}
-              </div>
-            )}
+            <AnimatePresence mode="popLayout">
+              {portalMismatch && (
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0, x: [-5, 5, -5, 5, 0] }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.4, type: 'spring' }}
+                  className="text-[13px] text-destructive font-medium"
+                >
+                  Este acesso pertence ao portal {selectedPortal === 'internal' ? 'Cliente' : 'Equipe Interna'}.
+                </motion.p>
+              )}
+              {errorInfo && !portalMismatch && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0, x: [-5, 5, -5, 5, 0] }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.4, type: 'spring' }}
+                >
+                  <p className="text-[13px] text-destructive font-medium">{errorInfo.title}</p>
+                  <p className="text-[11px] text-destructive/70 mt-0.5">{errorInfo.sub}</p>
+                  {errorInfo.type === 'not_confirmed' && (
+                    <button
+                      type="button"
+                      onClick={handleResendConfirmation}
+                      disabled={resending}
+                      className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-50"
+                    >
+                      <RefreshCw className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
+                      {resending ? 'Reenviando…' : 'Reenviar convite'}
+                    </button>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div data-gsap="login-cta" className="pt-1 lg:pt-2">
               <Button

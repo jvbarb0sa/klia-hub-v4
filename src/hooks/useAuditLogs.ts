@@ -29,7 +29,7 @@ export function useAuditLogs({ actionFilter, tableFilter, period }: UseAuditLogs
     queryFn: async () => {
       let query = supabase
         .from('audit_logs')
-        .select('*')
+        .select('id, user_id, action, table_name, record_id, old_value, new_value, created_at')
         .order('created_at', { ascending: false })
         .limit(500);
 

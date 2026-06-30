@@ -20,7 +20,8 @@ export function useOperationalSignals(): OperationalSignal[] {
       const { data, error } = await supabase
         .from('approvals')
         .select('id, title, project_id, created_at')
-        .eq('status', 'pending');
+        .eq('status', 'pending')
+        .limit(100);
       if (error) throw error;
       return (data ?? []) as ApprovalLite[];
     },

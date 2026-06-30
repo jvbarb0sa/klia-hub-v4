@@ -28,7 +28,7 @@ export function useNotifications(userId: string | null) {
       if (!userId) return [];
       const { data, error } = await supabase
         .from('notifications')
-        .select('*')
+        .select('id, user_id, type, priority, title, body, deep_link, project_id, read, created_at, metadata')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(50);

@@ -35,7 +35,7 @@ export function useInstallments(projectId: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('installments')
-        .select('*')
+        .select('id, project_id, description, amount, due_date, status, order, blocks_production, blocks_delivery, notes, created_at, updated_at')
         .eq('project_id', projectId)
         .order('order', { ascending: true });
       if (error) throw error;
@@ -51,7 +51,7 @@ export function usePayments(projectId: string) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('payments')
-        .select('*')
+        .select('id, installment_id, project_id, amount, date, method, notes, receipt_url, created_at, updated_at')
         .eq('project_id', projectId)
         .order('date', { ascending: false });
       if (error) throw error;

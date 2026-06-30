@@ -450,11 +450,12 @@ function InternalDesktopHeader() {
   const { open } = useChangelogStore();
 
   return (
-    <header className="hidden md:flex h-[52px] border-b border-border bg-card shrink-0 items-center justify-between px-7 gap-4"
-      style={{ boxShadow: '0 1px 3px rgba(0,0,0,0.06)' }}
-    >
-      <BuildIndicator />
-      <div className="flex-1" />
+    <header className="hidden md:flex h-[52px] border-b border-border bg-card shrink-0 items-center justify-between px-7 gap-4">
+      <div className="flex items-center gap-4 flex-1">
+        <BuildIndicator />
+        <div className="h-4 w-px bg-border/60" />
+        <Breadcrumbs />
+      </div>
       <div className="flex items-center gap-3">
         <Button onClick={open} variant="ghost" size="icon" className="w-9 h-9 rounded-full text-muted-foreground/70 hover:bg-accent hover:text-foreground transition-colors" aria-label="Novidades" title="Novidades">
           <Sparkles className="w-4 h-4" />

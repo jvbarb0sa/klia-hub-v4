@@ -136,7 +136,7 @@ export function useChatData() {
       // Fetch conversations
       const { data: convRows } = await supabase
         .from('conversations')
-        .select('*')
+        .select('id, type, name, icon, description, created_at')
         .in('id', convIds)
         .order('created_at', { ascending: false });
 
@@ -336,7 +336,7 @@ export function useChatMessages(conversationId: string | undefined) {
 
     const { data, error } = await supabase
       .from('messages')
-      .select('*')
+      .select('id, conversation_id, sender_id, type, content, file_url, file_name, file_size, reply_to_id, is_pinned, updated_at, created_at')
       .eq('conversation_id', conversationId)
       .is('deleted_at', null)
       .order('created_at', { ascending: true });

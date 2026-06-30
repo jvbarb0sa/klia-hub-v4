@@ -22,7 +22,7 @@ export function useThreadReplies(parentMessageId: string | null) {
 
     const { data, error } = await supabase
       .from('messages')
-      .select('*')
+      .select('id, conversation_id, sender_id, type, content, file_url, file_name, file_size, reply_to_id, is_pinned, updated_at, created_at')
       .eq('reply_to_id', parentMessageId)
       .is('deleted_at', null)
       .order('created_at', { ascending: true });

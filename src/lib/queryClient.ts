@@ -15,5 +15,12 @@ export const queryClient = new QueryClient({
       refetchOnWindowFocus: true,
       refetchOnReconnect: "always",
     },
+    mutations: {
+      // 🦇 DBRE Rule: NUNCA usar retry automático para operações de escrita (POST/PATCH/DELETE)
+      // Evita race conditions, duplicação e cobrança indevida em falhas de rede.
+      retry: false,
+      // 🦇 DBRE Rule: NUNCA usar fila offline invisível global para mutations
+      networkMode: "online",
+    },
   },
 });
