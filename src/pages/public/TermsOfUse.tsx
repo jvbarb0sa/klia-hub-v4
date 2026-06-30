@@ -1,141 +1,266 @@
-import { Scale, FileText, CheckCircle, AlertCircle, ArrowRight } from "lucide-react";
+import { Scale, FileText, CheckCircle, AlertCircle, ArrowLeft, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
+const SECTIONS = [
+  { id: "aceitacao", title: "Aceitação dos Termos", icon: CheckCircle },
+  { id: "regras", title: "Regras de Utilização", icon: FileText },
+  { id: "propriedade", title: "Propriedade Intelectual", icon: AlertCircle },
+  { id: "responsabilidade", title: "Limitação de Responsabilidade", icon: Scale },
+];
+
+const fade = {
+  hidden: { opacity: 0, y: 12 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: "easeOut", delay: i * 0.06 },
+  }),
+};
+
 export default function TermsOfUse() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.05 }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 10 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
-  };
-
   return (
-    <div className="h-full w-full overflow-y-auto bg-background pt-12 pb-24 selection:bg-primary/20">
-      <div className="max-w-4xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
-          className="space-y-6 text-center mb-16"
-        >
-          <div className="inline-flex items-center justify-center p-4 bg-primary/10 rounded-2xl mb-2">
-            <Scale className="w-10 h-10 text-primary" />
+    <div className="h-full w-full overflow-y-auto bg-background selection:bg-primary/20">
+      {/* Top bar */}
+      <header className="sticky top-0 z-20 bg-background/90 backdrop-blur-sm border-b border-border">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
+          <Link
+            to="/login"
+            className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Voltar ao login
+          </Link>
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/60">
+            KLIA HUB · Legal
+          </span>
+        </div>
+      </header>
+
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 lg:py-20 lg:grid lg:grid-cols-[220px_1fr] lg:gap-16">
+        {/* Sidebar índice */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 space-y-1">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 mb-4 px-2">
+              Seções
+            </p>
+            {SECTIONS.map((s) => (
+              <a
+                key={s.id}
+                href={`#${s.id}`}
+                className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >
+                <s.icon className="w-3.5 h-3.5 shrink-0" />
+                {s.title}
+              </a>
+            ))}
+
+            <div className="mt-8 pt-6 border-t border-border space-y-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 mb-4 px-2">
+                Relacionados
+              </p>
+              <Link
+                to="/politica-de-privacidade"
+                className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                Política de Privacidade
+              </Link>
+              <Link
+                to="/direitos-lgpd"
+                className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                Direitos LGPD
+              </Link>
+            </div>
           </div>
-          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-            Termos de Uso
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Regras claras para uma relação corporativa transparente, ética e de alta performance.
-          </p>
-          <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-muted border border-border text-xs font-semibold text-muted-foreground uppercase tracking-widest mt-4">
-            Atualizado em: {new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
+        </aside>
+
+        {/* Conteúdo */}
+        <main className="min-w-0">
+          {/* Hero */}
+          <motion.div
+            initial="hidden"
+            animate="show"
+            custom={0}
+            variants={fade}
+            className="mb-14"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 bg-primary/10 rounded-lg border border-primary/15">
+                <Scale className="w-5 h-5 text-primary" />
+              </div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-primary">
+                Termos de Uso
+              </span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground leading-tight mb-4">
+              Regras claras para<br className="hidden sm:block" /> uma relação corporativa
+            </h1>
+            <p className="text-[15px] text-muted-foreground leading-relaxed max-w-xl">
+              Ao usar a plataforma KLIA HUB, você concorda com as diretrizes abaixo. Leia com atenção — são curtas, objetivas e feitas para proteger todos os lados.
+            </p>
+            <div className="flex flex-wrap items-center gap-4 mt-6 text-[12px] text-muted-foreground/70">
+              <span>
+                Última atualização:{" "}
+                <strong className="text-muted-foreground font-semibold">
+                  {new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
+                </strong>
+              </span>
+              <span className="w-1 h-1 rounded-full bg-muted-foreground/40" />
+              <span>B2B · Uso Corporativo</span>
+            </div>
+          </motion.div>
+
+          {/* Seção 1 */}
+          <motion.section
+            id="aceitacao"
+            initial="hidden"
+            animate="show"
+            custom={1}
+            variants={fade}
+            className="mb-12 scroll-mt-24"
+          >
+            <div className="flex items-center gap-3 mb-5">
+              <div className="p-1.5 bg-muted rounded-md border border-border">
+                <CheckCircle className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
+                01 — Aceitação dos Termos
+              </h2>
+            </div>
+            <div className="text-[15px] text-muted-foreground leading-relaxed">
+              <p>
+                Ao acessar e utilizar a infraestrutura da plataforma{" "}
+                <span className="text-foreground font-medium">KLIA HUB</span>, você concorda em cumprir e ficar formalmente vinculado a estes Termos de Uso. Caso não concorde com qualquer disposição, recomendamos a suspensão imediata do uso do sistema.
+              </p>
+            </div>
+          </motion.section>
+
+          <div className="border-t border-border my-10" />
+
+          {/* Seção 2 */}
+          <motion.section
+            id="regras"
+            initial="hidden"
+            animate="show"
+            custom={2}
+            variants={fade}
+            className="mb-12 scroll-mt-24"
+          >
+            <div className="flex items-center gap-3 mb-5">
+              <div className="p-1.5 bg-muted rounded-md border border-border">
+                <FileText className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
+                02 — Regras de Utilização
+              </h2>
+            </div>
+            <p className="text-[15px] text-muted-foreground leading-relaxed mb-6">
+              A arquitetura da KLIA HUB foi desenvolvida exclusivamente para{" "}
+              <strong className="text-foreground font-semibold">aplicações corporativas (B2B)</strong>. Ao utilizar, você se compromete com as seguintes diretrizes:
+            </p>
+            <div className="border border-border rounded-lg overflow-hidden">
+              <div className="divide-y divide-border">
+                {[
+                  {
+                    n: "01",
+                    text: "Manter a exatidão das informações cadastrais, essenciais para a validade dos contratos.",
+                  },
+                  {
+                    n: "02",
+                    text: "Zelar pelo sigilo das credenciais de acesso, atuando de forma ativa contra vazamentos.",
+                  },
+                  {
+                    n: "03",
+                    text: "Abster-se de práticas de engenharia reversa, scraping massivo ou sobrecarga deliberada da infraestrutura.",
+                  },
+                ].map((item) => (
+                  <div key={item.n} className="flex items-start gap-5 px-5 py-4">
+                    <span className="text-[11px] font-bold text-muted-foreground/50 font-mono mt-0.5 shrink-0 w-6">
+                      {item.n}
+                    </span>
+                    <span className="text-[13px] text-muted-foreground leading-relaxed">{item.text}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.section>
+
+          <div className="border-t border-border my-10" />
+
+          {/* Seção 3 */}
+          <motion.section
+            id="propriedade"
+            initial="hidden"
+            animate="show"
+            custom={3}
+            variants={fade}
+            className="mb-12 scroll-mt-24"
+          >
+            <div className="flex items-center gap-3 mb-5">
+              <div className="p-1.5 bg-muted rounded-md border border-border">
+                <AlertCircle className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
+                03 — Propriedade Intelectual
+              </h2>
+            </div>
+            <div className="text-[15px] text-muted-foreground leading-relaxed">
+              <p>
+                Toda a matriz tecnológica, interfaces, algoritmos, logotipos e fluxos de dados pertencem exclusivamente à KLIA HUB ou a seus parceiros devidamente licenciados. É expressamente proibida a cópia, bifurcação ou revenda do serviço.
+              </p>
+            </div>
+          </motion.section>
+
+          <div className="border-t border-border my-10" />
+
+          {/* Seção 4 */}
+          <motion.section
+            id="responsabilidade"
+            initial="hidden"
+            animate="show"
+            custom={4}
+            variants={fade}
+            className="scroll-mt-24"
+          >
+            <div className="flex items-center gap-3 mb-5">
+              <div className="p-1.5 bg-muted rounded-md border border-border">
+                <Scale className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
+                04 — Limitação de Responsabilidade
+              </h2>
+            </div>
+            <p className="text-[15px] text-muted-foreground leading-relaxed mb-8">
+              Não nos responsabilizamos por danos indiretos, lucros cessantes ou interrupções decorrentes de força maior, instabilidade global de nuvem ou intervenções governamentais.
+            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-6 bg-card border border-border rounded-lg">
+              <div>
+                <p className="text-[14px] font-semibold text-foreground mb-0.5">Proteção de Dados</p>
+                <p className="text-[13px] text-muted-foreground">Entenda suas garantias e obrigações da LGPD.</p>
+              </div>
+              <Link
+                to="/politica-de-privacidade"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-border bg-background hover:border-primary hover:text-primary text-[13px] font-semibold rounded-md transition-colors whitespace-nowrap"
+              >
+                Ler Política de Privacidade
+              </Link>
+            </div>
+          </motion.section>
+
+          {/* Footer da página */}
+          <div className="mt-20 pt-8 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex flex-wrap gap-4 text-[12px] text-muted-foreground/60">
+              <Link to="/politica-de-privacidade" className="hover:text-foreground transition-colors">Política de Privacidade</Link>
+              <Link to="/direitos-lgpd" className="hover:text-foreground transition-colors">Direitos LGPD</Link>
+            </div>
+            <p className="text-[11px] text-muted-foreground/40">
+              Desenvolvido por <span className="font-medium text-muted-foreground/50">FCS-STUDIO</span>
+            </p>
           </div>
-        </motion.div>
-
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="space-y-6"
-        >
-          <motion.section variants={itemVariants} className="bg-card border border-border hover:border-primary/30 p-8 sm:p-10 rounded-2xl transition-colors duration-200">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-4 mb-6">
-              <div className="p-2.5 bg-primary/10 rounded-xl">
-                <CheckCircle className="w-6 h-6 text-primary" />
-              </div>
-              1. Aceitação dos Termos
-            </h2>
-            <div className="space-y-5 text-muted-foreground leading-relaxed">
-              <p>
-                Ao acessar e utilizar a infraestrutura da plataforma <span className="text-foreground font-medium">KLIA HUB</span>, 
-                você concorda em cumprir e ficar formalmente vinculado a estes Termos de Uso. Caso não concorde com qualquer disposição 
-                estabelecida, recomendamos a suspensão imediata do uso do sistema.
-              </p>
-            </div>
-          </motion.section>
-
-          <motion.section variants={itemVariants} className="bg-card border border-border hover:border-primary/30 p-8 sm:p-10 rounded-2xl transition-colors duration-200">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-4 mb-6">
-              <div className="p-2.5 bg-primary/10 rounded-xl">
-                <FileText className="w-6 h-6 text-primary" />
-              </div>
-              2. Regras de Utilização
-            </h2>
-            <div className="space-y-5 text-muted-foreground leading-relaxed">
-              <p>
-                A arquitetura dos nossos serviços foi desenvolvida para <strong>aplicações corporativas (B2B)</strong>. Ao utilizar, 
-                você atesta e compromete-se com as seguintes diretrizes:
-              </p>
-              <div className="mt-8 bg-muted border border-border rounded-xl p-6">
-                <ul className="space-y-4">
-                  <li className="flex items-start gap-3">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2.5 flex-shrink-0" />
-                    <span>Manter a exatidão das informações cadastrais, essenciais para a validade dos contratos.</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2.5 flex-shrink-0" />
-                    <span>Zelar pelo sigilo das credenciais de acesso, atuando de forma ativa contra vazamentos.</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2.5 flex-shrink-0" />
-                    <span>A abstenção absoluta de práticas de engenharia reversa, scrapings massivos ou sobrecarga da infraestrutura da KLIA.</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </motion.section>
-
-          <motion.section variants={itemVariants} className="bg-card border border-border hover:border-primary/30 p-8 sm:p-10 rounded-2xl transition-colors duration-200">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-4 mb-6">
-              <div className="p-2.5 bg-primary/10 rounded-xl">
-                <AlertCircle className="w-6 h-6 text-primary" />
-              </div>
-              3. Propriedade Intelectual
-            </h2>
-            <div className="space-y-5 text-muted-foreground leading-relaxed">
-              <p>
-                Toda a matriz tecnológica, interfaces, algoritmos, logotipos e fluxos de dados pertencem exclusivamente à KLIA HUB 
-                ou aos seus parceiros devidamente licenciados. É expressamente proibida a cópia, bifurcação ou revenda do serviço.
-              </p>
-            </div>
-          </motion.section>
-
-          <motion.section variants={itemVariants} className="bg-card border border-border hover:border-primary/30 p-8 sm:p-10 rounded-2xl transition-colors duration-200">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-4 mb-6">
-              <div className="p-2.5 bg-primary/10 rounded-xl">
-                <Scale className="w-6 h-6 text-primary" />
-              </div>
-              4. Limitação de Responsabilidade
-            </h2>
-            <div className="space-y-5 text-muted-foreground leading-relaxed">
-              <p>
-                Não nos responsabilizamos por danos indiretos, lucros cessantes ou interrupções acidentais 
-                decorrentes de forças maiores, instabilidade global da nuvem ou intervenções governamentais.
-              </p>
-              
-              <div className="mt-8 bg-muted p-6 rounded-xl border border-border flex flex-col sm:flex-row items-center justify-between gap-6 group">
-                <div className="text-sm">
-                  <strong className="text-foreground block text-base mb-1">Proteção de Dados</strong>
-                  <span className="text-muted-foreground">Entenda nossas obrigações e sua segurança na LGPD.</span>
-                </div>
-                <Link 
-                  to="/politica-de-privacidade" 
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-background border border-border hover:border-primary hover:text-primary transition-colors text-sm font-semibold whitespace-nowrap"
-                >
-                  Ler Política
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </div>
-            </div>
-          </motion.section>
-        </motion.div>
+        </main>
       </div>
     </div>
   );

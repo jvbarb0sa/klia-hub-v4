@@ -1,122 +1,234 @@
-import { UserCog, Trash2, Download, AlertTriangle, ArrowRight, ShieldCheck } from "lucide-react";
+import { ShieldCheck, UserCog, Download, Trash2, AlertTriangle, ArrowLeft, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
+const RIGHTS = [
+  {
+    id: "correcao",
+    icon: UserCog,
+    title: "Correção",
+    subtitle: "Art. 18, IV — LGPD",
+    description:
+      "Notou algo incorreto, incompleto ou desatualizado? Você tem o direito de exigir a retificação imediata dos seus dados no sistema.",
+    action: "Solicitar correção",
+    subject: "LGPD - Solicitação de Correção de Dados",
+  },
+  {
+    id: "portabilidade",
+    icon: Download,
+    title: "Portabilidade",
+    subtitle: "Art. 18, V — LGPD",
+    description:
+      "Requisite um arquivo estruturado com todos os seus dados gerados na plataforma para levar a outro fornecedor de sua escolha.",
+    action: "Exportar dados",
+    subject: "LGPD - Solicitação de Portabilidade",
+  },
+];
+
+const fade = {
+  hidden: { opacity: 0, y: 12 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: "easeOut", delay: i * 0.06 },
+  }),
+};
+
+const BASE_MAIL = "privacidade@kliahub.com";
+
+function buildMailTo(subject: string) {
+  return `mailto:${BASE_MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(
+    "Olá,\n\nGostaria de exercer meu direito como titular de dados.\n\nNome:\nE-mail cadastrado:\n\nSolicitação:\n"
+  )}`;
+}
+
 export default function LgpdRights() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: { staggerChildren: 0.05 }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 10 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } }
-  };
-
-  const mailToUrl = "mailto:privacidade@kliahub.com?subject=LGPD%20-%20Solicitação%20do%20Titular&body=Olá,%20gostaria%20de%20exercer%20meus%20direitos%20como%20titular%20de%20dados.%0A%0AMeu%20nome:%0AMeu%20e-mail%20cadastrado:%0A%0ADesejo:%20[Descreva%20sua%20solicitação%20aqui:%20Exportar%20dados,%20Excluir%20conta,%20Corrigir%20informações,%20etc]";
-
   return (
-    <div className="h-full w-full overflow-y-auto bg-background pt-12 pb-24 selection:bg-primary/20">
-      <div className="max-w-4xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
-        <motion.div 
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
-          className="space-y-6 text-center mb-16"
-        >
-          <div className="inline-flex items-center justify-center p-4 bg-primary/10 rounded-2xl mb-2">
-            <ShieldCheck className="w-10 h-10 text-primary" />
-          </div>
-          <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-            Direitos do Titular
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Você no controle absoluto das suas informações corporativas e pessoais.
-          </p>
-        </motion.div>
+    <div className="h-full w-full overflow-y-auto bg-background selection:bg-primary/20">
+      {/* Top bar */}
+      <header className="sticky top-0 z-20 bg-background/90 backdrop-blur-sm border-b border-border">
+        <div className="max-w-6xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
+          <Link
+            to="/login"
+            className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Voltar ao login
+          </Link>
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/60">
+            KLIA HUB · Legal
+          </span>
+        </div>
+      </header>
 
-        <motion.div 
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="space-y-6"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <motion.div variants={itemVariants} className="bg-card border border-border hover:border-primary/30 p-8 rounded-2xl transition-colors duration-200">
-              <div className="p-3 bg-primary/10 w-fit rounded-xl mb-6">
-                <UserCog className="w-6 h-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-3">Correção de Dados</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-                Notou algo incorreto, incompleto ou desatualizado? Você tem o direito de exigir a retificação imediata no sistema.
-              </p>
-              <a 
-                href={mailToUrl} 
-                className="inline-flex items-center text-sm font-semibold text-primary hover:text-primary/80 transition-colors group"
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 lg:py-20 lg:grid lg:grid-cols-[220px_1fr] lg:gap-16">
+        {/* Sidebar */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 space-y-1">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 mb-4 px-2">
+              Seus Direitos
+            </p>
+            {[...RIGHTS, { id: "esquecimento", title: "Direito ao Esquecimento", icon: Trash2 }].map((r) => (
+              <a
+                key={r.id}
+                href={`#${r.id}`}
+                className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               >
-                Solicitar correção
-                <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
+                <r.icon className="w-3.5 h-3.5 shrink-0" />
+                {r.title}
               </a>
-            </motion.div>
+            ))}
 
-            <motion.div variants={itemVariants} className="bg-card border border-border hover:border-primary/30 p-8 rounded-2xl transition-colors duration-200">
-              <div className="p-3 bg-primary/10 w-fit rounded-xl mb-6">
-                <Download className="w-6 h-6 text-primary" />
-              </div>
-              <h3 className="text-xl font-bold text-foreground mb-3">Portabilidade</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-6">
-                Requisite um arquivo estruturado com todos os seus dados gerados na plataforma para levar a outro fornecedor (Art. 18, V).
+            <div className="mt-8 pt-6 border-t border-border space-y-1">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 mb-4 px-2">
+                Relacionados
               </p>
-              <a 
-                href={mailToUrl} 
-                className="inline-flex items-center text-sm font-semibold text-primary hover:text-primary/80 transition-colors group"
+              <Link
+                to="/politica-de-privacidade"
+                className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
               >
-                Exportar dados
-                <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-              </a>
-            </motion.div>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                Política de Privacidade
+              </Link>
+              <Link
+                to="/termos-de-uso"
+                className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+              >
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                Termos de Uso
+              </Link>
+            </div>
           </div>
+        </aside>
 
-          <motion.div variants={itemVariants} className="bg-card border border-destructive/30 hover:border-destructive/60 p-8 sm:p-10 rounded-2xl transition-colors duration-200">
-            <div className="flex flex-col md:flex-row md:items-start gap-8">
-              <div className="p-4 bg-destructive/10 w-fit rounded-xl shrink-0">
-                <Trash2 className="w-8 h-8 text-destructive" />
+        {/* Conteúdo */}
+        <main className="min-w-0">
+          {/* Hero */}
+          <motion.div
+            initial="hidden"
+            animate="show"
+            custom={0}
+            variants={fade}
+            className="mb-14"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="p-2 bg-primary/10 rounded-lg border border-primary/15">
+                <ShieldCheck className="w-5 h-5 text-primary" />
               </div>
-              <div className="flex-1">
-                <h3 className="text-2xl font-bold text-foreground mb-4">Direito ao Esquecimento</h3>
-                <div className="space-y-4 text-muted-foreground leading-relaxed text-sm sm:text-base mb-8">
-                  <p>
-                    Você pode solicitar a eliminação irreversível da sua conta e de todos os dados pessoais associados aos nossos servidores (Art. 18, VI).
-                  </p>
-                  <div className="flex items-start gap-3 p-4 bg-destructive/5 border border-destructive/20 rounded-xl">
-                    <AlertTriangle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
-                    <p className="text-sm font-medium text-foreground">
-                      Importante: Algumas informações podem ser retidas estritamente para o cumprimento de obrigações legais ou fiscais da KLIA HUB (Art. 16, I).
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <a 
-                    href={mailToUrl}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-destructive text-destructive-foreground font-medium rounded-lg hover:bg-destructive/90 transition-colors w-full sm:w-auto"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    Solicitar Exclusão
-                  </a>
-                  <Link 
-                    to="/politica-de-privacidade"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-background border border-border hover:bg-muted text-foreground font-medium rounded-lg transition-colors w-full sm:w-auto"
-                  >
-                    Ler a Política
-                  </Link>
-                </div>
-              </div>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-primary">
+                Direitos do Titular
+              </span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground leading-tight mb-4">
+              Você no controle<br className="hidden sm:block" /> dos seus dados
+            </h1>
+            <p className="text-[15px] text-muted-foreground leading-relaxed max-w-xl">
+              A LGPD garante direitos fundamentais sobre suas informações. Aqui você encontra como exercer cada um deles de forma direta e objetiva.
+            </p>
+            <div className="flex flex-wrap items-center gap-4 mt-6 text-[12px] text-muted-foreground/70">
+              <span>Lei nº <strong className="text-muted-foreground font-semibold">13.709/2018</strong> — LGPD</span>
+              <span className="w-1 h-1 rounded-full bg-muted-foreground/40" />
+              <span>Art. 18 — Direitos do Titular</span>
             </div>
           </motion.div>
-        </motion.div>
+
+          {/* Cards de direitos */}
+          <motion.div
+            initial="hidden"
+            animate="show"
+            custom={1}
+            variants={fade}
+            className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-12"
+          >
+            {RIGHTS.map((right, i) => (
+              <div
+                key={right.id}
+                id={right.id}
+                className="flex flex-col justify-between p-6 bg-card border border-border rounded-lg hover:border-primary/30 transition-colors scroll-mt-24"
+              >
+                <div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="p-1.5 bg-muted rounded-md border border-border">
+                      <right.icon className="w-4 h-4 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <p className="text-[14px] font-semibold text-foreground">{right.title}</p>
+                      <p className="text-[11px] text-muted-foreground/60 font-mono">{right.subtitle}</p>
+                    </div>
+                  </div>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed mb-6">
+                    {right.description}
+                  </p>
+                </div>
+                <a
+                  href={buildMailTo(right.subject)}
+                  className="inline-flex items-center text-[13px] font-semibold text-primary hover:text-primary/80 transition-colors"
+                >
+                  {right.action} →
+                </a>
+              </div>
+            ))}
+          </motion.div>
+
+          <div className="border-t border-border my-10" />
+
+          {/* Direito ao Esquecimento — destaque */}
+          <motion.section
+            id="esquecimento"
+            initial="hidden"
+            animate="show"
+            custom={2}
+            variants={fade}
+            className="scroll-mt-24"
+          >
+            <div className="flex items-center gap-3 mb-5">
+              <div className="p-1.5 bg-destructive/10 rounded-md border border-destructive/20">
+                <Trash2 className="w-4 h-4 text-destructive" />
+              </div>
+              <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
+                Direito ao Esquecimento · Art. 18, VI
+              </h2>
+            </div>
+
+            <p className="text-[15px] text-muted-foreground leading-relaxed mb-6">
+              Você pode solicitar a eliminação irreversível da sua conta e de todos os dados pessoais associados aos nossos servidores.
+            </p>
+
+            <div className="flex items-start gap-3 p-4 bg-card border border-destructive/25 rounded-lg mb-8">
+              <AlertTriangle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
+              <p className="text-[13px] text-muted-foreground leading-relaxed">
+                <strong className="text-foreground font-semibold">Atenção:</strong> Algumas informações podem ser retidas para cumprimento de obrigações legais ou fiscais da KLIA HUB (Art. 16, I). O prazo mínimo de resposta é de 15 dias úteis.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a
+                href={buildMailTo("LGPD - Solicitação de Exclusão de Conta")}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-destructive text-destructive-foreground text-[13px] font-semibold rounded-md hover:bg-destructive/90 transition-colors"
+              >
+                <Trash2 className="w-4 h-4" />
+                Solicitar Exclusão
+              </a>
+              <Link
+                to="/politica-de-privacidade"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 border border-border bg-background hover:bg-muted text-[13px] font-semibold rounded-md transition-colors"
+              >
+                Ler a Política de Privacidade
+              </Link>
+            </div>
+          </motion.section>
+
+          {/* Footer */}
+          <div className="mt-20 pt-8 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex flex-wrap gap-4 text-[12px] text-muted-foreground/60">
+              <Link to="/politica-de-privacidade" className="hover:text-foreground transition-colors">Política de Privacidade</Link>
+              <Link to="/termos-de-uso" className="hover:text-foreground transition-colors">Termos de Uso</Link>
+            </div>
+            <p className="text-[11px] text-muted-foreground/40">
+              Desenvolvido por <span className="font-medium text-muted-foreground/50">FCS-STUDIO</span>
+            </p>
+          </div>
+        </main>
       </div>
     </div>
   );
