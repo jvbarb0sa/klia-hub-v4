@@ -24,8 +24,9 @@ const Install = lazy(() => import("./pages/Install"));
 const ClientNDA = lazy(() => import("./pages/client/ClientNDA"));
 const MobileUpload = lazy(() => import("./pages/MobileUpload"));
 const EstoqueCheckin = lazy(() => import("./pages/EstoqueCheckin"));
-const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
-const TermsOfUse = lazy(() => import("./pages/TermsOfUse"));
+const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
+const TermsOfUse = lazy(() => import("./pages/public/TermsOfUse"));
+const LgpdRights = lazy(() => import("./pages/public/LgpdRights"));
 
 // Layouts — lazy
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
@@ -102,6 +103,7 @@ const App = () => (
                   <Route path="/design-system" element={<DesignSystem />} />
                   <Route path="/politica-de-privacidade" element={<PrivacyPolicy />} />
                   <Route path="/termos-de-uso" element={<TermsOfUse />} />
+                  <Route path="/direitos-lgpd" element={<LgpdRights />} />
                   <Route path="/install" element={<Install />} />
 
                   <Route path="/internal" element={

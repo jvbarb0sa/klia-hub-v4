@@ -481,6 +481,10 @@ const Login = () => {
             <Link to="/termos-de-uso" className="hover:text-foreground transition-colors underline underline-offset-2">
               Termos de Uso
             </Link>
+            <span aria-hidden>·</span>
+            <Link to="/direitos-lgpd" className="hover:text-foreground transition-colors underline underline-offset-2">
+              Seus Direitos LGPD
+            </Link>
           </div>
           <p className="text-[10px] select-none pointer-events-none">
             <span className="text-muted-foreground/75 font-normal">Desenvolvido por </span>

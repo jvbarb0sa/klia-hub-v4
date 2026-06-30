@@ -103,20 +103,31 @@ export function LgpdConsentBanner() {
     setShowPreferences(false);
   }
 
-  if (!visible) return null;
-
   return (
     <>
-      <div
-        role="dialog"
-        aria-label="Aviso de privacidade e cookies"
-        aria-live="polite"
-        className={cn(
-          "fixed bottom-0 left-0 right-0 z-[9990] p-4 pointer-events-none transition-opacity duration-500 ease-out",
-          "sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-[420px]",
-          showPreferences ? "opacity-0 select-none" : "opacity-100"
-        )}
-      >
+      {!visible && !showPreferences && (
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setShowPreferences(true)}
+          className="fixed bottom-4 left-4 z-[9980] rounded-full shadow-md bg-background/80 backdrop-blur-sm border-border hover:bg-muted transition-all duration-300"
+          aria-label="Preferências de Privacidade e Cookies"
+        >
+          <Shield className="w-4 h-4 text-foreground/70" />
+        </Button>
+      )}
+
+      {visible && (
+        <div
+          role="dialog"
+          aria-label="Aviso de privacidade e cookies"
+          aria-live="polite"
+          className={cn(
+            "fixed bottom-0 left-0 right-0 z-[9990] p-4 pointer-events-none transition-opacity duration-500 ease-out",
+            "sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-[420px]",
+            showPreferences ? "opacity-0 select-none" : "opacity-100"
+          )}
+        >
         <div
           className={cn(
             "pointer-events-auto",
@@ -150,8 +161,7 @@ export function LgpdConsentBanner() {
             </Button>
             <Button
               onClick={rejectAll}
-              variant="outline"
-              className="w-full sm:flex-1 h-10 font-medium bg-transparent border-border hover:bg-muted"
+              className="w-full sm:flex-1 h-10 font-medium"
             >
               Recusar
             </Button>
@@ -166,6 +176,7 @@ export function LgpdConsentBanner() {
           </div>
         </div>
       </div>
+      )}
 
       <ResponsiveModal open={showPreferences} onOpenChange={setShowPreferences}>
         <ResponsiveModalContent className="sm:max-w-[500px] p-0 overflow-hidden">
