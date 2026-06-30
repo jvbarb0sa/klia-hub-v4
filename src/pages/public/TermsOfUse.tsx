@@ -1,6 +1,6 @@
-import { Scale, FileText, CheckCircle, AlertCircle, ArrowLeft, ExternalLink } from "lucide-react";
+import { Scale, FileText, CheckCircle, AlertCircle, ArrowLeft, ExternalLink, Shield, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, useScroll, useSpring } from "framer-motion";
 
 const SECTIONS = [
   { id: "aceitacao", title: "Aceitação dos Termos", icon: CheckCircle },
@@ -19,10 +19,21 @@ const fade = {
 };
 
 export default function TermsOfUse() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
+
   return (
-    <div className="h-full w-full overflow-y-auto bg-background selection:bg-primary/20">
+    <div className="h-full w-full overflow-y-auto bg-background selection:bg-primary/20 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/[0.03] via-background to-background">
       {/* Top bar */}
       <header className="sticky top-0 z-20 bg-background/90 backdrop-blur-sm border-b border-border">
+        <motion.div
+          className="absolute bottom-0 left-0 right-0 h-[1px] bg-primary origin-left z-30"
+          style={{ scaleX }}
+        />
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
           <Link
             to="/login"
@@ -40,39 +51,49 @@ export default function TermsOfUse() {
       <div className="max-w-6xl mx-auto px-4 sm:px-8 py-16 lg:py-20 lg:grid lg:grid-cols-[220px_1fr] lg:gap-16">
         {/* Sidebar índice */}
         <aside className="hidden lg:block">
-          <div className="sticky top-24 space-y-1">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 mb-4 px-2">
-              Seções
-            </p>
-            {SECTIONS.map((s) => (
-              <a
-                key={s.id}
-                href={`#${s.id}`}
-                className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                <s.icon className="w-3.5 h-3.5 shrink-0" />
-                {s.title}
-              </a>
-            ))}
-
-            <div className="mt-8 pt-6 border-t border-border space-y-1">
+          <div className="sticky top-24 space-y-6">
+            <div className="space-y-1">
               <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50 mb-4 px-2">
-                Relacionados
+                Menu Legal
               </p>
-              <Link
-                to="/politica-de-privacidade"
-                className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                Política de Privacidade
-              </Link>
-              <Link
-                to="/direitos-lgpd"
-                className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                Direitos LGPD
-              </Link>
+              
+              <div className="space-y-0.5">
+                <Link
+                  to="/politica-de-privacidade"
+                  className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                >
+                  <Shield className="w-3.5 h-3.5 shrink-0" />
+                  Política de Privacidade
+                </Link>
+
+                <Link
+                  to="/termos-de-uso"
+                  className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] font-medium text-foreground bg-muted"
+                >
+                  <FileText className="w-3.5 h-3.5 shrink-0" />
+                  Termos de Uso
+                </Link>
+                
+                <div className="ml-5 pl-2 border-l border-border/50 py-2 space-y-1">
+                  {SECTIONS.map((s) => (
+                    <a
+                      key={s.id}
+                      href={`#${s.id}`}
+                      className="block px-2 py-1 text-[13px] text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {s.title}
+                    </a>
+                  ))}
+                </div>
+
+                <Link
+                  to="/direitos-lgpd"
+                  className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-[13px] text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  Seus Direitos LGPD
+                </Link>
+              </div>
             </div>
           </div>
         </aside>
