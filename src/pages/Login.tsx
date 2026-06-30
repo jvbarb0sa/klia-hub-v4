@@ -474,23 +474,22 @@ const Login = () => {
           </div>
         </div>
 
-        <div className="absolute bottom-4 sm:bottom-5 left-0 right-0 flex flex-col items-center gap-1 lg:items-end lg:right-6 lg:left-auto">
-          <div className="flex items-center gap-3 text-[10px] text-muted-foreground/60 pointer-events-auto">
-            <Link to="/politica-de-privacidade" className="hover:text-foreground transition-colors underline underline-offset-2">
+        <div className="absolute bottom-6 left-0 right-0 px-6 flex flex-col items-center gap-3">
+          <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 text-[12px] text-muted-foreground/70 font-medium pointer-events-auto">
+            <Link to="/politica-de-privacidade" className="hover:text-primary transition-colors">
               Política de Privacidade
             </Link>
-            <span aria-hidden>·</span>
-            <Link to="/termos-de-uso" className="hover:text-foreground transition-colors underline underline-offset-2">
+            <span aria-hidden className="w-1 h-1 rounded-full bg-muted-foreground/40 hidden sm:block"></span>
+            <Link to="/termos-de-uso" className="hover:text-primary transition-colors">
               Termos de Uso
             </Link>
-            <span aria-hidden>·</span>
-            <Link to="/direitos-lgpd" className="hover:text-foreground transition-colors underline underline-offset-2">
-              Seus Direitos LGPD
+            <span aria-hidden className="w-1 h-1 rounded-full bg-muted-foreground/40 hidden sm:block"></span>
+            <Link to="/direitos-lgpd" className="hover:text-primary transition-colors">
+              Direitos LGPD
             </Link>
           </div>
-          <p className="text-[10px] select-none pointer-events-none">
-            <span className="text-muted-foreground/75 font-normal">Desenvolvido por </span>
-            <span className="text-muted-foreground font-semibold">FCS-STUDIO</span>
+          <p className="text-[11px] text-muted-foreground/50 select-none pointer-events-none">
+            Desenvolvido por <span className="font-semibold text-muted-foreground/60">FCS-STUDIO</span>
           </p>
         </div>
       </div>
