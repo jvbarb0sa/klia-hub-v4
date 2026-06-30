@@ -7,7 +7,7 @@ const RIGHTS = [
     id: "correcao",
     icon: UserCog,
     title: "Correção",
-    subtitle: "Art. 18, IV — LGPD",
+    subtitle: "Art. 18, IV (LGPD)",
     description:
       "Notou algo incorreto, incompleto ou desatualizado? Você tem o direito de exigir a retificação imediata dos seus dados no sistema.",
     action: "Solicitar correção",
@@ -17,7 +17,7 @@ const RIGHTS = [
     id: "portabilidade",
     icon: Download,
     title: "Portabilidade",
-    subtitle: "Art. 18, V — LGPD",
+    subtitle: "Art. 18, V (LGPD)",
     description:
       "Requisite um arquivo estruturado com todos os seus dados gerados na plataforma para levar a outro fornecedor de sua escolha.",
     action: "Exportar dados",
@@ -126,9 +126,9 @@ export default function LgpdRights() {
               A LGPD garante direitos fundamentais sobre suas informações. Aqui você encontra como exercer cada um deles de forma direta e objetiva.
             </p>
             <div className="flex flex-wrap items-center gap-4 mt-6 text-[12px] text-muted-foreground/70">
-              <span>Lei nº <strong className="text-muted-foreground font-semibold">13.709/2018</strong> — LGPD</span>
+              <span>Lei nº <strong className="text-muted-foreground font-semibold">13.709/2018</strong> (LGPD)</span>
               <span className="w-1 h-1 rounded-full bg-muted-foreground/40" />
-              <span>Art. 18 — Direitos do Titular</span>
+              <span>Art. 18 (Direitos do Titular)</span>
             </div>
           </motion.div>
 

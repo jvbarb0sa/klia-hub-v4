@@ -99,7 +99,7 @@ export default function PrivacyPolicy() {
               Como cuidamos dos<br className="hidden sm:block" /> seus dados
             </h1>
             <p className="text-[15px] text-muted-foreground leading-relaxed max-w-xl">
-              Transparência total sobre o que coletamos, como armazenamos e quais são seus direitos como titular de dados — em conformidade com a LGPD.
+              Transparência total sobre o que coletamos, como armazenamos e quais são seus direitos como titular de dados, em conformidade com a LGPD.
             </p>
             <div className="flex flex-wrap items-center gap-4 mt-6 text-[12px] text-muted-foreground/70">
               <span>
@@ -109,7 +109,7 @@ export default function PrivacyPolicy() {
                 </strong>
               </span>
               <span className="w-1 h-1 rounded-full bg-muted-foreground/40" />
-              <span>Lei nº 13.709/2018 — LGPD</span>
+              <span>Lei nº 13.709/2018 (LGPD)</span>
             </div>
           </motion.div>
 
@@ -127,7 +127,7 @@ export default function PrivacyPolicy() {
                 <FileText className="w-4 h-4 text-muted-foreground" />
               </div>
               <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
-                01 — Coleta e Uso de Dados
+                01. Coleta e Uso de Dados
               </h2>
             </div>
             <div className="space-y-4 text-[15px] text-muted-foreground leading-relaxed">
@@ -136,7 +136,7 @@ export default function PrivacyPolicy() {
                 <span className="text-foreground font-medium">
                   Lei Geral de Proteção de Dados Pessoais (LGPD)
                 </span>
-                , coletamos e processamos seus dados pessoais de forma transparente e apenas quando estritamente necessário para fornecer nossos serviços — ou mediante seu consentimento expresso.
+                , coletamos e processamos seus dados pessoais de forma transparente e apenas quando estritamente necessário para fornecer nossos serviços, ou mediante seu consentimento expresso.
               </p>
             </div>
 
@@ -150,7 +150,7 @@ export default function PrivacyPolicy() {
                 {[
                   {
                     label: "Identificação",
-                    value: "Nome, e-mail e telefone — utilizados para criação de conta e contato B2B.",
+                    value: "Nome, e-mail e telefone, utilizados para criação de conta e contato B2B.",
                   },
                   {
                     label: "Financeiros",
@@ -188,13 +188,13 @@ export default function PrivacyPolicy() {
                 <Server className="w-4 h-4 text-muted-foreground" />
               </div>
               <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
-                02 — Armazenamento Seguro
+                02. Armazenamento Seguro
               </h2>
             </div>
             <div className="space-y-4 text-[15px] text-muted-foreground leading-relaxed">
               <p>
                 A infraestrutura da KLIA HUB é projetada com mentalidade{" "}
-                <strong className="text-foreground font-semibold">Security-by-Design</strong>. Seus dados são processados em servidores de alta disponibilidade (AWS, Vercel, Supabase), com criptografia ponta a ponta — TLS 1.3 em trânsito e AES-256 em repouso.
+                <strong className="text-foreground font-semibold">Security-by-Design</strong>. Seus dados são processados em servidores de alta disponibilidade (AWS, Vercel, Supabase), com criptografia ponta a ponta, com TLS 1.3 em trânsito e AES-256 em repouso.
               </p>
               <p>
                 Transferências internacionais ocorrem exclusivamente com provedores de proteção adequada, amparadas pelas Cláusulas Contratuais Padrão reconhecidas pelas autoridades.
@@ -218,13 +218,13 @@ export default function PrivacyPolicy() {
                 <Lock className="w-4 h-4 text-muted-foreground" />
               </div>
               <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
-                03 — Retenção de Informações
+                03. Retenção de Informações
               </h2>
             </div>
             <div className="space-y-4 text-[15px] text-muted-foreground leading-relaxed">
               <p>
                 Aplicamos o princípio da{" "}
-                <span className="text-foreground font-medium">minimização de dados</span>: ao encerrar seu vínculo conosco, os dados são automaticamente deletados ou irreversivelmente anonimizados — exceto quando a retenção for exigida por obrigações legais (registros financeiros e fiscais: até 5 anos).
+                <span className="text-foreground font-medium">minimização de dados</span>: ao encerrar seu vínculo conosco, os dados são automaticamente deletados ou irreversivelmente anonimizados, exceto quando a retenção for exigida por obrigações legais (registros financeiros e fiscais: até 5 anos).
               </p>
             </div>
           </motion.section>
@@ -245,7 +245,7 @@ export default function PrivacyPolicy() {
                 <Mail className="w-4 h-4 text-muted-foreground" />
               </div>
               <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
-                04 — Contato do Encarregado (DPO)
+                04. Contato do Encarregado (DPO)
               </h2>
             </div>
             <p className="text-[15px] text-muted-foreground leading-relaxed mb-8">

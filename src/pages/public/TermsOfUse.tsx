@@ -99,7 +99,7 @@ export default function TermsOfUse() {
               Regras claras para<br className="hidden sm:block" /> uma relação corporativa
             </h1>
             <p className="text-[15px] text-muted-foreground leading-relaxed max-w-xl">
-              Ao usar a plataforma KLIA HUB, você concorda com as diretrizes abaixo. Leia com atenção — são curtas, objetivas e feitas para proteger todos os lados.
+              Ao usar a plataforma KLIA HUB, você concorda com as diretrizes abaixo. Leia com atenção, pois são curtas, objetivas e feitas para proteger todos os lados.
             </p>
             <div className="flex flex-wrap items-center gap-4 mt-6 text-[12px] text-muted-foreground/70">
               <span>
@@ -109,7 +109,7 @@ export default function TermsOfUse() {
                 </strong>
               </span>
               <span className="w-1 h-1 rounded-full bg-muted-foreground/40" />
-              <span>B2B · Uso Corporativo</span>
+              <span>B2B (Uso Corporativo)</span>
             </div>
           </motion.div>
 
@@ -127,7 +127,7 @@ export default function TermsOfUse() {
                 <CheckCircle className="w-4 h-4 text-muted-foreground" />
               </div>
               <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
-                01 — Aceitação dos Termos
+                01. Aceitação dos Termos
               </h2>
             </div>
             <div className="text-[15px] text-muted-foreground leading-relaxed">
@@ -154,7 +154,7 @@ export default function TermsOfUse() {
                 <FileText className="w-4 h-4 text-muted-foreground" />
               </div>
               <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
-                02 — Regras de Utilização
+                02. Regras de Utilização
               </h2>
             </div>
             <p className="text-[15px] text-muted-foreground leading-relaxed mb-6">
@@ -204,7 +204,7 @@ export default function TermsOfUse() {
                 <AlertCircle className="w-4 h-4 text-muted-foreground" />
               </div>
               <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
-                03 — Propriedade Intelectual
+                03. Propriedade Intelectual
               </h2>
             </div>
             <div className="text-[15px] text-muted-foreground leading-relaxed">
@@ -230,7 +230,7 @@ export default function TermsOfUse() {
                 <Scale className="w-4 h-4 text-muted-foreground" />
               </div>
               <h2 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground">
-                04 — Limitação de Responsabilidade
+                04. Limitação de Responsabilidade
               </h2>
             </div>
             <p className="text-[15px] text-muted-foreground leading-relaxed mb-8">
