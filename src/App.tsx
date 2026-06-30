@@ -11,7 +11,6 @@ import { PWAUpdater } from "@/components/PWAUpdater";
 import { NetworkIndicator } from "@/components/NetworkIndicator";
 import { OfflineSyncManager } from "@/components/OfflineSyncManager";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { LgpdConsentBanner } from "@/components/LgpdConsentBanner";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 
 // Public / auth pages — lazy
@@ -92,7 +91,6 @@ const App = () => (
             <OfflineSyncManager />
             <div className="flex-1 min-h-0 w-full relative">
               <BrowserRouter>
-                <LgpdConsentBanner />
                 <AuthProvider>
                   <Suspense fallback={<SuspenseFallback />}>
                 <Routes>

@@ -13,6 +13,7 @@ import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat } 
 import { useGsapContext } from '@/hooks/useGsap';
 import { gsap } from '@/lib/gsapSetup';
 import PixelBlast from '@/components/visuals/PixelBlast';
+import { LgpdConsentBanner } from '@/components/LgpdConsentBanner';
 
 type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
@@ -270,6 +271,7 @@ const Login = () => {
 
   return (
     <div ref={rootScopeRef} className="min-h-screen bg-background flex">
+      <LgpdConsentBanner />
       {/* Left: branding (desktop) */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#020202] items-center justify-center p-16 relative overflow-hidden">
         <div
