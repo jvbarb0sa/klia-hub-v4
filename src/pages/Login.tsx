@@ -487,7 +487,7 @@ const Login = () => {
             </Link>
           </div>
           <p className="text-[11px] text-muted-foreground/40 select-none pointer-events-none">
-            Desenvolvido por <span className="font-medium text-muted-foreground/50">FCS-STUDIO</span>
+            Desenvolvido por <a href="https://www.instagram.com/fcs_studio/" target="_blank" rel="noopener noreferrer" className="font-medium text-muted-foreground/50 hover:text-foreground transition-colors pointer-events-auto">FCS-STUDIO</a>
           </p>
         </div>
       </div>

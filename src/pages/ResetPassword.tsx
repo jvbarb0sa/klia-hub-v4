@@ -144,7 +144,7 @@ const ResetPassword = () => {
         )}
 
         <p className="text-center text-[10px] text-muted-foreground/40">
-          Desenvolvido por FCS-STUDIO
+          Desenvolvido por <a href="https://www.instagram.com/fcs_studio/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors font-medium">FCS-STUDIO</a>
         </p>
       </div>
     </main>

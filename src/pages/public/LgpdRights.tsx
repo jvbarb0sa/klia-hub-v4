@@ -225,7 +225,7 @@ export default function LgpdRights() {
               <Link to="/termos-de-uso" className="hover:text-foreground transition-colors">Termos de Uso</Link>
             </div>
             <p className="text-[11px] text-muted-foreground/40">
-              Desenvolvido por <span className="font-medium text-muted-foreground/50">FCS-STUDIO</span>
+              Desenvolvido por <a href="https://www.instagram.com/fcs_studio/" target="_blank" rel="noopener noreferrer" className="font-medium text-muted-foreground/50 hover:text-foreground transition-colors">FCS-STUDIO</a>
             </p>
           </div>
         </main>

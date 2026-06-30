@@ -418,7 +418,7 @@ function InternalSidebar() {
         </div>
         {!collapsed && (
           <div className="text-[10px] text-left pt-2 px-1 tracking-wide" style={{ color: 'rgba(255,255,255,0.3)' }}>
-            Desenvolvido por FCS-STUDIO
+            Desenvolvido por <a href="https://www.instagram.com/fcs_studio/" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors font-medium">FCS-STUDIO</a>
           </div>
         )}
       </div>
