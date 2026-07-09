@@ -64,8 +64,17 @@ serve(async (req) => {
     }
 
     // Validate fileUrl is from our Supabase storage (prevent SSRF)
-    if (!fileUrl.startsWith(supabaseUrl)) {
-      return new Response(JSON.stringify({ error: "Invalid file URL" }), {
+    try {
+      const parsedFileUrl = new URL(fileUrl);
+      const parsedSupabaseUrl = new URL(supabaseUrl);
+      
+      if (parsedFileUrl.hostname !== parsedSupabaseUrl.hostname) {
+        return new Response(JSON.stringify({ error: "Invalid file URL host" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    } catch (e) {
+      return new Response(JSON.stringify({ error: "Malformed URL" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
