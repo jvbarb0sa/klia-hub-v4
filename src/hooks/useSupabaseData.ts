@@ -86,7 +86,7 @@ export function useClientsQuery() {
   return useQuery({
     queryKey: ['clients'],
     queryFn: async (): Promise<Client[]> => {
-      const { data, error } = await supabase.from('clients').select('id, name, company, cnpj, email, phone, logo_url');
+      const { data, error } = await supabase.from('clients').select('id, name, company, cnpj, email, phone, logo_url').is('deleted_at', null);
       if (error) throw error;
       return (data || []).map((d: any) => ({
         id: d.id,
@@ -105,7 +105,7 @@ export function useTeamMembersQuery() {
   return useQuery({
     queryKey: ['team_members'],
     queryFn: async (): Promise<TeamMember[]> => {
-      const { data, error } = await supabase.from('team_members').select('id, name, role, email, avatar');
+      const { data, error } = await supabase.from('team_members').select('id, name, role, email, avatar').is('deleted_at', null);
       if (error) throw error;
       return (data || []) as TeamMember[];
     },
@@ -121,7 +121,7 @@ export function useProjectsQuery(clientPortalId?: string | null) {
         if (error) throw error;
         return (data || []).map((p: any) => mapProject(p));
       }
-      const { data, error } = await supabase.from('projects').select('id, name, client_id, status, current_stage_id, start_date, deadline, budget, spent, description, address, cep, city, state, neighborhood, latitude, longitude');
+      const { data, error } = await supabase.from('projects').select('id, name, client_id, status, current_stage_id, start_date, deadline, budget, spent, description, address, cep, city, state, neighborhood, latitude, longitude').is('deleted_at', null);
       if (error) throw error;
       return (data || []).map((p: any) => mapProject(p));
     },
@@ -134,10 +134,10 @@ export function useStagesQuery(clientPortalId?: string | null) {
     queryFn: async (): Promise<Stage[]> => {
       const stagesPromise = clientPortalId
         ? supabase.rpc('get_client_portal_stages', { _active_client_id: clientPortalId })
-        : supabase.from('stages').select('id, project_id, name, order, status, leader_id, member_ids, start_date, end_date, progress').order('order');
+        : supabase.from('stages').select('id, project_id, name, order, status, leader_id, member_ids, start_date, end_date, progress').is('deleted_at', null).order('order');
       const [stagesRes, checklistRes] = await Promise.all([
         stagesPromise,
-        supabase.from('checklist_items').select('id, stage_id, label, completed, completed_at, order').order('order'),
+        supabase.from('checklist_items').select('id, stage_id, label, completed, completed_at, order').is('deleted_at', null).order('order'),
       ]);
       if (stagesRes.error) throw stagesRes.error;
       if (checklistRes.error) throw checklistRes.error;
@@ -183,7 +183,7 @@ export function useUpdatesQuery(clientPortalId?: string | null) {
           isClientVisible: true,
         }));
       }
-      const { data, error } = await supabase.from('updates').select('id, project_id, stage_id, title, content, created_at, author_id, is_client_visible').order('created_at', { ascending: false });
+      const { data, error } = await supabase.from('updates').select('id, project_id, stage_id, title, content, created_at, author_id, is_client_visible').is('deleted_at', null).order('created_at', { ascending: false });
       if (error) throw error;
       return (data || []).map((u: any) => ({
         id: u.id,
@@ -264,7 +264,7 @@ export function useCommentsQuery() {
   return useQuery({
     queryKey: ['comments'],
     queryFn: async (): Promise<Comment[]> => {
-      const { data, error } = await supabase.from('comments').select('id, update_id, content, author_id, author_name, created_at').order('created_at');
+      const { data, error } = await supabase.from('comments').select('id, update_id, content, author_id, author_name, created_at').is('deleted_at', null).order('created_at');
       if (error) throw error;
       return (data || []).map((c: any) => ({
         id: c.id,
@@ -284,7 +284,7 @@ export function useDocumentsQuery(clientPortalId?: string | null) {
     queryFn: async (): Promise<ProjectDocument[]> => {
       const { data, error } = clientPortalId
         ? await supabase.rpc('get_client_portal_documents', { _active_client_id: clientPortalId })
-        : await supabase.from('documents').select('id, project_id, name, type, url, size, uploaded_at, uploaded_by');
+        : await supabase.from('documents').select('id, project_id, name, type, url, size, uploaded_at, uploaded_by').is('deleted_at', null);
       if (error) throw error;
       return (data || []).map((d: any) => ({
         id: d.id,
@@ -306,7 +306,7 @@ export function useCallsQuery(clientPortalId?: string | null) {
     queryFn: async (): Promise<Call[]> => {
       const { data, error } = clientPortalId
         ? await supabase.rpc('get_client_portal_calls', { _active_client_id: clientPortalId })
-        : await supabase.from('calls').select('id, project_id, title, date, duration, notes, status, attendees');
+        : await supabase.from('calls').select('id, project_id, title, date, duration, notes, status, attendees').is('deleted_at', null);
       if (error) throw error;
       return (data || []).map((c: any) => ({
         id: c.id,
@@ -328,7 +328,7 @@ export function useCostsQuery(clientPortalId?: string | null) {
     queryFn: async (): Promise<Cost[]> => {
       // Client portal: no financial data is exposed by design. Return empty.
       if (clientPortalId) return [];
-      const { data, error } = await supabase.from('costs').select('id, project_id, stage_id, description, amount, category, date, status, vendor, invoice');
+      const { data, error } = await supabase.from('costs').select('id, project_id, stage_id, description, amount, category, date, status, vendor, invoice').is('deleted_at', null);
       if (error) throw error;
       return (data || []).map((c: any) => ({
         id: c.id,

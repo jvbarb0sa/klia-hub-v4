@@ -12,9 +12,13 @@ const inviteSchema = z.object({
   fullName: z.string().max(255).optional().default(""),
   title: z.string().max(255).optional().default(""),
   phone: z.string().max(50).optional().default(""),
-  clientId: z.string().min(1).max(100),
+  accountType: z.enum(["client", "internal"]).optional().default("client"),
+  // Obrigatório apenas para accountType "client" — validado abaixo, não aqui,
+  // porque o zod não tem acesso condicional simples entre campos de union.
+  clientId: z.string().max(100).optional().default(""),
   projectIds: z.array(z.string().max(100)).max(50).optional().default([]),
   portalRole: z.enum(["contato_principal", "acompanhante", "aprovador", "observador"]).optional().default("acompanhante"),
+  internalAccessLevel: z.enum(["admin", "engineer", "viewer"]).optional().default("engineer"),
 });
 
 Deno.serve(async (req) => {
@@ -92,33 +96,48 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { email, fullName, title, phone, clientId, projectIds, portalRole } = parseResult.data;
+    const { email, fullName, title, phone, accountType, clientId, projectIds, portalRole, internalAccessLevel } = parseResult.data;
 
-    // Verify the clientId actually exists
-    const { data: clientExists } = await adminClient
-      .from("clients")
-      .select("id")
-      .eq("id", clientId)
-      .maybeSingle();
+    if (accountType === "client") {
+      if (!clientId) {
+        return new Response(JSON.stringify({ error: "Invalid input", details: "clientId is required for client accounts" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      // Verify the clientId actually exists
+      const { data: clientExists } = await adminClient
+        .from("clients")
+        .select("id")
+        .eq("id", clientId)
+        .maybeSingle();
 
-    if (!clientExists) {
-      return new Response(JSON.stringify({ error: "Client not found" }), {
-        status: 404,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      if (!clientExists) {
+        return new Response(JSON.stringify({ error: "Client not found" }), {
+          status: 404,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
     }
 
     // 1) Create or invite the user via admin API
     const { data: inviteData, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
-      data: {
-        full_name: fullName,
-        title: title,
-        phone: phone,
-        account_type: "client",
-        portal_role: portalRole,
-        client_id: clientId,
-        project_ids: projectIds,
-      },
+      data: accountType === "internal"
+        ? {
+            full_name: fullName,
+            title: title,
+            phone: phone,
+            account_type: "internal",
+          }
+        : {
+            full_name: fullName,
+            title: title,
+            phone: phone,
+            account_type: "client",
+            portal_role: portalRole,
+            client_id: clientId,
+            project_ids: projectIds,
+          },
       redirectTo: `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/activate`,
     });
 
@@ -129,20 +148,26 @@ Deno.serve(async (req) => {
         const existingUser = existingUsers?.find((u: any) => u.email === email);
 
         if (existingUser) {
-          await adminClient.from("user_roles").upsert(
-            { user_id: existingUser.id, role: "client" },
-            { onConflict: "user_id,role" }
-          );
-
-          await adminClient.from("client_users").upsert(
-            { user_id: existingUser.id, client_id: clientId },
-            { onConflict: "user_id,client_id" }
-          );
+          if (accountType === "internal") {
+            await adminClient.from("user_roles").upsert(
+              { user_id: existingUser.id, role: "internal", internal_access_level: internalAccessLevel },
+              { onConflict: "user_id,role" }
+            );
+          } else {
+            await adminClient.from("user_roles").upsert(
+              { user_id: existingUser.id, role: "client" },
+              { onConflict: "user_id,role" }
+            );
+            await adminClient.from("client_users").upsert(
+              { user_id: existingUser.id, client_id: clientId },
+              { onConflict: "user_id,client_id" }
+            );
+          }
 
           return new Response(JSON.stringify({
             success: true,
             userId: existingUser.id,
-            message: "User already exists, linked to client",
+            message: accountType === "internal" ? "User already exists, granted internal access" : "User already exists, linked to client",
           }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
@@ -156,6 +181,25 @@ Deno.serve(async (req) => {
     }
 
     const newUserId = inviteData.user.id;
+
+    if (accountType === "internal") {
+      // Equipe interna: sem empresa/obra, só o papel interno com nível de acesso granular.
+      // A trigger handle_new_user() sempre insere role='client' por padrão (proteção
+      // anti-escalação via metadata) — removemos essa linha e gravamos 'internal' explicitamente.
+      await adminClient.from("user_roles").delete().eq("user_id", newUserId).eq("role", "client");
+      await adminClient.from("user_roles").upsert(
+        { user_id: newUserId, role: "internal", internal_access_level: internalAccessLevel },
+        { onConflict: "user_id,role" }
+      );
+
+      return new Response(JSON.stringify({
+        success: true,
+        userId: newUserId,
+        message: "Internal user invited",
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // 2) Insert into client_users
     const { error: linkError } = await adminClient

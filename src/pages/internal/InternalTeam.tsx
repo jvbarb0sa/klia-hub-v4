@@ -33,6 +33,28 @@ const InternalTeam = () => {
   const [name, setName] = useState('');
   const [role, setRole] = useState('');
   const [email, setEmail] = useState('');
+  const [isEmailDirty, setIsEmailDirty] = useState(false);
+
+  // Heurística: Auto-gerar e-mail corporativo a partir do nome
+  useEffect(() => {
+    if (!isEmailDirty) {
+      if (!name.trim()) {
+        setEmail('');
+        return;
+      }
+      const parts = name.trim().toLowerCase().split(/\s+/);
+      const clean = (str: string) => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+      if (parts.length >= 2) {
+        const first = clean(parts[0]);
+        const last = clean(parts[parts.length - 1]);
+        if (first && last) setEmail(`${first}.${last}@klengenharia.com.br`);
+        else if (first) setEmail(`${first}@klengenharia.com.br`);
+      } else if (parts.length === 1 && parts[0]) {
+        const first = clean(parts[0]);
+        if (first) setEmail(`${first}@klengenharia.com.br`);
+      }
+    }
+  }, [name, isEmailDirty]);
 
   const [editMember, setEditMember] = useState<TeamMember | null>(null);
   const [editName, setEditName] = useState('');
@@ -67,7 +89,7 @@ const InternalTeam = () => {
     if (!name.trim() || !role.trim() || !email.trim()) return;
     addMember.mutate(
       { name: name.trim(), role: role.trim(), email: email.trim() },
-      { onSuccess: () => { setName(''); setRole(''); setEmail(''); setOpen(false); } }
+      { onSuccess: () => { setName(''); setRole(''); setEmail(''); setIsEmailDirty(false); setOpen(false); } }
     );
   };
 
@@ -387,7 +409,10 @@ const InternalTeam = () => {
                 <Input 
                   type="email" 
                   value={email} 
-                  onChange={(e) => setEmail(e.target.value)} 
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setIsEmailDirty(true);
+                  }} 
                   placeholder="email@empresa.com.br" 
                   className={cn(
                     "pl-9 h-10 text-[13px] rounded-[4px] border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-offset-0 focus-visible:outline-none transition-all",

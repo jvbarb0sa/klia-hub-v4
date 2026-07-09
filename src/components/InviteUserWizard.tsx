@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useProjectStore } from '@/stores/projectStore';
 import { useClientStore } from '@/stores/clientStore';
 import { CreateClientDialog } from '@/components/CreateClientDialog';
@@ -11,14 +11,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { Building2, ChevronLeft, ChevronRight, ClipboardList, LayoutGrid, User, AlertTriangle } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, ClipboardList, LayoutGrid, User, AlertTriangle, ShieldCheck, Briefcase } from 'lucide-react';
 
-const steps = [
-  { key: 'company', label: 'Empresa', icon: Building2 },
-  { key: 'projects', label: 'Obras', icon: LayoutGrid },
-  { key: 'user', label: 'Dados', icon: User },
-  { key: 'review', label: 'Revisão', icon: ClipboardList },
-] as const;
+export type AccountType = 'internal' | 'client';
+export type InternalAccessLevel = 'admin' | 'engineer' | 'viewer';
+
+type StepKey = 'type' | 'company' | 'projects' | 'user' | 'review';
+interface StepDef { key: StepKey; label: string; icon: typeof Building2 }
 
 const portalRoles: { value: PortalRole; label: string; description: string }[] = [
   { value: 'contato_principal', label: 'Contato Principal', description: 'Responsável principal pelo projeto' },
@@ -27,7 +26,14 @@ const portalRoles: { value: PortalRole; label: string; description: string }[] =
   { value: 'observador', label: 'Observador', description: 'Acesso somente leitura' },
 ];
 
+const internalAccessLevels: { value: InternalAccessLevel; label: string; description: string }[] = [
+  { value: 'admin', label: 'Admin', description: 'Acesso total: exclusão de custos, gestão de outros internos' },
+  { value: 'engineer', label: 'Engenheiro', description: 'Operação completa das obras, sem privilégios administrativos' },
+  { value: 'viewer', label: 'Visualizador', description: 'Acesso somente leitura' },
+];
+
 export interface InviteFormData {
+  accountType: AccountType;
   companyId: string;
   projectIds: string[];
   name: string;
@@ -35,10 +41,12 @@ export interface InviteFormData {
   role: string;
   phone: string;
   portalRole: PortalRole;
+  internalAccessLevel: InternalAccessLevel;
 }
 
 const emptyForm: InviteFormData = {
-  companyId: '', projectIds: [], name: '', email: '', role: '', phone: '', portalRole: 'acompanhante',
+  accountType: 'client', companyId: '', projectIds: [], name: '', email: '', role: '', phone: '',
+  portalRole: 'acompanhante', internalAccessLevel: 'engineer',
 };
 
 interface InviteUserWizardProps {
@@ -48,18 +56,39 @@ interface InviteUserWizardProps {
   /** Pre-fill for editing */
   initialData?: InviteFormData;
   editMode?: boolean;
+  /** Quando definido, o tipo de conta é fixo e a etapa de escolha não aparece (ex: convite a partir da ficha de um cliente). */
+  lockAccountType?: AccountType;
 }
 
-export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, editMode }: InviteUserWizardProps) {
+export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, editMode, lockAccountType }: InviteUserWizardProps) {
   const { clients } = useClientStore();
   const { projects: allProjects } = useProjectStore();
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState<InviteFormData>(initialData ?? { ...emptyForm });
+  const [form, setForm] = useState<InviteFormData>(initialData ?? { ...emptyForm, accountType: lockAccountType ?? 'client' });
   const [createClientOpen, setCreateClientOpen] = useState(false);
   const [createProjectOpen, setCreateProjectOpen] = useState(false);
 
+  const steps: StepDef[] = useMemo(() => {
+    const s: StepDef[] = [];
+    if (!lockAccountType) s.push({ key: 'type', label: 'Tipo', icon: ShieldCheck });
+    if (form.accountType === 'client') {
+      s.push({ key: 'company', label: 'Empresa', icon: Building2 });
+      s.push({ key: 'projects', label: 'Obras', icon: LayoutGrid });
+    }
+    s.push({ key: 'user', label: 'Dados', icon: User });
+    s.push({ key: 'review', label: 'Revisão', icon: ClipboardList });
+    return s;
+  }, [lockAccountType, form.accountType]);
+
+  const currentKey = steps[step]?.key ?? 'user';
+
+  function resetForm() {
+    setForm(initialData ?? { ...emptyForm, accountType: lockAccountType ?? 'client' });
+    setStep(0);
+  }
+
   function handleOpenChange(v: boolean) {
-    if (!v) { setStep(0); setForm(initialData ?? { ...emptyForm }); }
+    if (!v) resetForm();
     onOpenChange(v);
   }
 
@@ -67,8 +96,12 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
   const [prevInitial, setPrevInitial] = useState(initialData);
   if (initialData !== prevInitial) {
     setPrevInitial(initialData);
-    setForm(initialData ?? { ...emptyForm });
-    setStep(editMode ? 0 : 0);
+    setForm(initialData ?? { ...emptyForm, accountType: lockAccountType ?? 'client' });
+    setStep(0);
+  }
+
+  function setAccountType(type: AccountType) {
+    setForm((f) => ({ ...f, accountType: type }));
   }
 
   const companyProjects = form.companyId
@@ -78,10 +111,11 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
   const selectedCompany = clients.find((c) => c.id === form.companyId);
 
   function canNext(): boolean {
-    switch (step) {
-      case 0: return !!form.companyId;
-      case 1: return form.projectIds.length > 0;
-      case 2: return !!form.name.trim() && !!form.email.trim();
+    switch (currentKey) {
+      case 'type': return !!form.accountType;
+      case 'company': return !!form.companyId;
+      case 'projects': return form.projectIds.length > 0;
+      case 'user': return !!form.name.trim() && !!form.email.trim();
       default: return true;
     }
   }
@@ -99,6 +133,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
   }
 
   const portalRoleLabel = portalRoles.find((r) => r.value === form.portalRole)?.label ?? form.portalRole;
+  const accessLevelLabel = internalAccessLevels.find((r) => r.value === form.internalAccessLevel)?.label ?? form.internalAccessLevel;
 
   return (
     <>
@@ -137,14 +172,51 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
         </div>
 
         <div className="min-h-[220px] py-2">
-          {/* Step 0: Company */}
-          {step === 0 && (
+          {/* Step: Tipo de conta */}
+          {currentKey === 'type' && (
+            <div className="space-y-3">
+              <Label>Que tipo de conta é essa?</Label>
+              <div className="grid grid-cols-1 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAccountType('internal')}
+                  className={cn(
+                    'flex items-start gap-3 rounded-md border p-3 text-left transition-colors',
+                    form.accountType === 'internal' ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50',
+                  )}
+                >
+                  <ShieldCheck className="h-5 w-5 mt-0.5 text-primary shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium">Integrante da equipe KL</p>
+                    <p className="text-xs text-muted-foreground">Engenheiro, gestor ou admin. Não fica vinculado a uma empresa/obra específica.</p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountType('client')}
+                  className={cn(
+                    'flex items-start gap-3 rounded-md border p-3 text-left transition-colors',
+                    form.accountType === 'client' ? 'border-primary bg-primary/5' : 'border-border hover:bg-muted/50',
+                  )}
+                >
+                  <Briefcase className="h-5 w-5 mt-0.5 text-primary shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium">Cliente</p>
+                    <p className="text-xs text-muted-foreground">Acompanha as obras contratadas de uma empresa específica no portal do cliente.</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Step: Company (somente cliente) */}
+          {currentKey === 'company' && (
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label>Empresa</Label>
                 {clients.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
-                    <AlertTriangle className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground" />
+                    <AlertTriangle className="h-10 w-10 sm:h-8 sm:w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Você precisa criar uma empresa antes de enviar acessos.</p>
                     <Button variant="outline" size="sm" onClick={() => setCreateClientOpen(true)}>Nova empresa</Button>
                   </div>
@@ -172,14 +244,14 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
             </div>
           )}
 
-          {/* Step 1: Projects */}
-          {step === 1 && (
+          {/* Step: Projects (somente cliente) */}
+          {currentKey === 'projects' && (
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label>Obras vinculadas à {selectedCompany?.company}</Label>
                 {companyProjects.length === 0 ? (
                   <div className="flex flex-col items-center gap-3 py-8 text-center">
-                    <AlertTriangle className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground" />
+                    <AlertTriangle className="h-10 w-10 sm:h-8 sm:w-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">Essa empresa ainda não possui obras cadastradas.</p>
                     <Button variant="outline" size="sm" onClick={() => setCreateProjectOpen(true)}>Nova obra</Button>
                   </div>
@@ -211,61 +283,88 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
             </div>
           )}
 
-          {/* Step 2: User details */}
-          {step === 2 && (
+          {/* Step: User details */}
+          {currentKey === 'user' && (
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Nome</Label>
-                <Input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Nome completo" />
+                <Label htmlFor="invite-name">Nome</Label>
+                <Input id="invite-name" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="Nome completo" />
               </div>
               <div className="space-y-2">
-                <Label>Email</Label>
-                <Input type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="email@empresa.com" />
+                <Label htmlFor="invite-email">Email</Label>
+                <Input id="invite-email" type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} placeholder="email@empresa.com" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Cargo</Label>
-                  <Input value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} placeholder="Ex: Engenheiro" />
+                  <Label htmlFor="invite-role">Cargo</Label>
+                  <Input id="invite-role" value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))} placeholder={form.accountType === 'internal' ? 'Ex: Engenheiro Eletricista' : 'Ex: Engenheiro'} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Telefone</Label>
-                  <Input value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="(11) 99999-9999" />
+                  <Label htmlFor="invite-phone">Telefone</Label>
+                  <Input id="invite-phone" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} placeholder="(11) 99999-9999" />
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label>Papel no portal</Label>
-                <Select value={form.portalRole} onValueChange={(v) => setForm((f) => ({ ...f, portalRole: v as PortalRole }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {portalRoles.map((r) => (
-                      <SelectItem key={r.value} value={r.value}>
-                        <div className="flex flex-col">
-                          <span>{r.label}</span>
-                          <span className="text-xs text-muted-foreground">{r.description}</span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              {form.accountType === 'internal' ? (
+                <div className="space-y-2">
+                  <Label>Nível de acesso</Label>
+                  <Select value={form.internalAccessLevel} onValueChange={(v) => setForm((f) => ({ ...f, internalAccessLevel: v as InternalAccessLevel }))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {internalAccessLevels.map((r) => (
+                        <SelectItem key={r.value} value={r.value}>
+                          <div className="flex flex-col">
+                            <span>{r.label}</span>
+                            <span className="text-xs text-muted-foreground">{r.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  <Label>Papel no portal</Label>
+                  <Select value={form.portalRole} onValueChange={(v) => setForm((f) => ({ ...f, portalRole: v as PortalRole }))}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {portalRoles.map((r) => (
+                        <SelectItem key={r.value} value={r.value}>
+                          <div className="flex flex-col">
+                            <span>{r.label}</span>
+                            <span className="text-xs text-muted-foreground">{r.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
             </div>
           )}
 
-          {/* Step 3: Review */}
-          {step === 3 && (
+          {/* Step: Review */}
+          {currentKey === 'review' && (
             <div className="space-y-3">
               <h3 className="text-sm font-medium text-foreground">Resumo do convite</h3>
               <div className="border border-border rounded-lg divide-y divide-border text-sm">
                 <div className="flex justify-between px-4 py-2.5">
-                  <span className="text-muted-foreground">Empresa</span>
-                  <span className="font-medium">{selectedCompany?.company}</span>
+                  <span className="text-muted-foreground">Tipo de conta</span>
+                  <span className="font-medium">{form.accountType === 'internal' ? 'Equipe KL' : 'Cliente'}</span>
                 </div>
-                <div className="flex justify-between px-4 py-2.5">
-                  <span className="text-muted-foreground">Obras</span>
-                  <span className="font-medium">
-                    {form.projectIds.map((id) => allProjects.find((p) => p.id === id)?.name).join(', ')}
-                  </span>
-                </div>
+                {form.accountType === 'client' && (
+                  <>
+                    <div className="flex justify-between px-4 py-2.5">
+                      <span className="text-muted-foreground">Empresa</span>
+                      <span className="font-medium">{selectedCompany?.company}</span>
+                    </div>
+                    <div className="flex justify-between px-4 py-2.5">
+                      <span className="text-muted-foreground">Obras</span>
+                      <span className="font-medium">
+                        {form.projectIds.map((id) => allProjects.find((p) => p.id === id)?.name).join(', ')}
+                      </span>
+                    </div>
+                  </>
+                )}
                 <div className="flex justify-between px-4 py-2.5">
                   <span className="text-muted-foreground">Nome</span>
                   <span className="font-medium">{form.name}</span>
@@ -279,8 +378,8 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                   <span className="font-medium">{form.role || '-'}</span>
                 </div>
                 <div className="flex justify-between px-4 py-2.5">
-                  <span className="text-muted-foreground">Papel no portal</span>
-                  <span className="font-medium">{portalRoleLabel}</span>
+                  <span className="text-muted-foreground">{form.accountType === 'internal' ? 'Nível de acesso' : 'Papel no portal'}</span>
+                  <span className="font-medium">{form.accountType === 'internal' ? accessLevelLabel : portalRoleLabel}</span>
                 </div>
                 <div className="flex justify-between px-4 py-2.5">
                   <span className="text-muted-foreground">Status</span>
@@ -306,7 +405,7 @@ export function InviteUserWizard({ open, onOpenChange, onSubmit, initialData, ed
                 Próximo <ChevronRight className="h-4 w-4" />
               </Button>
             ) : (
-              <Button onClick={handleSubmit}>
+              <Button onClick={handleSubmit} disabled={!canNext()}>
                 {editMode ? 'Salvar' : 'Enviar Convite'}
               </Button>
             )}

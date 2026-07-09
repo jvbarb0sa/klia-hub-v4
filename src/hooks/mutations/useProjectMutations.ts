@@ -330,8 +330,15 @@ export function useDeleteTeamMember() {
         }
       }
 
-      const { error } = await supabase.from('team_members').update({ deleted_at: new Date().toISOString() }).eq('id', id);
+      const { error, data } = await supabase
+        .from('team_members')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', id)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('Não foi possível remover: membro não encontrado ou sem permissão.');
+      }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['team_members'] });
@@ -343,7 +350,7 @@ export function useDeleteTeamMember() {
       if (err?.message?.includes('foreign key') || err?.code === '23503') {
         toast.error('Não é possível remover. Reatribua as obras usando a seleção de sucessor.');
       } else {
-        toast.error('Erro ao remover membro');
+        toast.error('Erro ao remover membro', { description: err?.message });
       }
     },
   });

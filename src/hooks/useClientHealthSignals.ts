@@ -25,7 +25,7 @@ export function useClientHealthSignals() {
     queryFn: async (): Promise<ClientHealthSignals> => {
       const [{ data: approvals, error: aErr }, { data: installments, error: iErr }, { data: payments, error: pErr }] = await Promise.all([
         supabase.from('approvals').select('id, project_id, status, created_at').eq('status', 'pending'),
-        supabase.from('installments').select('id, project_id, due_date, amount, status'),
+        supabase.from('installments').select('id, project_id, due_date, amount, status').is('deleted_at', null),
         supabase.from('payments').select('id, installment_id, amount'),
       ]);
       if (aErr) throw aErr;

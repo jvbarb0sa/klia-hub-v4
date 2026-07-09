@@ -244,6 +244,7 @@ export default function InternalClients() {
     const c = clients.find((x) => x.id === clientId);
     const clientProjects = projects.filter((p) => p.clientId === clientId).map((p) => p.id);
     setInviteInitialData({
+      accountType: 'client',
       companyId: clientId,
       projectIds: clientProjects,
       name: c?.name || '',
@@ -251,6 +252,7 @@ export default function InternalClients() {
       role: '',
       phone: c?.phone || '',
       portalRole: 'acompanhante',
+      internalAccessLevel: 'engineer',
     });
     setInviteOpen(true);
   }
@@ -263,6 +265,7 @@ export default function InternalClients() {
           fullName: data.name,
           title: data.role,
           phone: data.phone || '',
+          accountType: 'client',
           clientId: data.companyId,
           projectIds: data.projectIds,
           portalRole: data.portalRole,
@@ -664,7 +667,7 @@ export default function InternalClients() {
 
       <CreateClientDialog open={createOpen} onOpenChange={setCreateOpen} />
 
-      <InviteUserWizard open={inviteOpen} onOpenChange={setInviteOpen} onSubmit={handleInviteSubmit} initialData={inviteInitialData} />
+      <InviteUserWizard open={inviteOpen} onOpenChange={setInviteOpen} onSubmit={handleInviteSubmit} initialData={inviteInitialData} lockAccountType="client" />
 
       {/* Edit Dialog */}
       <Dialog open={!!editId} onOpenChange={(open) => { if (!open) setEditId(null); }}>

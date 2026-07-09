@@ -26,7 +26,8 @@ function useInstallmentsLite() {
     queryFn: async (): Promise<InstallmentLite[]> => {
       const { data, error } = await supabase
         .from('installments')
-        .select('id, project_id, description, due_date');
+        .select('id, project_id, description, due_date')
+        .is('deleted_at', null);
       if (error) throw error;
       return (data || []).map((r: any) => ({
         id: r.id,

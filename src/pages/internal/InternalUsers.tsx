@@ -150,9 +150,11 @@ export default function InternalUsers() {
           fullName: data.name,
           title: data.role,
           phone: data.phone || '',
+          accountType: data.accountType,
           clientId: data.companyId,
           projectIds: data.projectIds,
           portalRole: data.portalRole,
+          internalAccessLevel: data.internalAccessLevel,
         },
       });
       if (error) throw error;

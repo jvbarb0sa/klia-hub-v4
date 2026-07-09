@@ -103,21 +103,26 @@ export function useDeleteCost() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('costs').update({ deleted_at: new Date().toISOString() }).eq('id', id);
-      if (error) {
-        // Fallback to hard delete if soft delete column is missing or another error occurs that allows hard delete
-        const { error: hardError } = await supabase.from('costs').delete().eq('id', id);
-        if (hardError) throw error; // throw the original error if hard delete also fails
+      // Custos são soft-delete only: uma trigger de banco ("Batman Mode") bloqueia
+      // qualquer DELETE físico nesta tabela, então não há fallback possível aqui.
+      const { error, data } = await supabase
+        .from('costs')
+        .update({ deleted_at: new Date().toISOString() })
+        .eq('id', id)
+        .select('id');
+      if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('Não foi possível excluir: registro não encontrado ou sem permissão.');
       }
     },
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: ['costs'] });
       return optimistic<Cost>(qc, ['costs'], (old) => old.filter((c) => c.id !== id));
     },
-    onError: (err, _vars, ctx) => {
+    onError: (err: any, _vars, ctx) => {
       console.error('Erro detalhado ao excluir custo:', err);
       rollback(qc, ['costs'], ctx);
-      toast.error('Erro ao excluir custo');
+      toast.error('Erro ao excluir custo', { description: err?.message });
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['costs'] }),
     onSuccess: () => toast.success('Custo excluído'),

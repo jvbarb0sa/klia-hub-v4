@@ -94,8 +94,8 @@ export default function IntegrationsTab() {
       const [projectsRes, stagesRes, costsRes, installmentsRes, clientsRes] = await Promise.all([
         supabase.from('projects').select('*'),
         supabase.from('stages').select('*'),
-        supabase.from('costs').select('*'),
-        supabase.from('installments').select('*'),
+        supabase.from('costs').select('*').is('deleted_at', null),
+        supabase.from('installments').select('*').is('deleted_at', null),
         supabase.from('clients').select('*'),
       ]);
 
