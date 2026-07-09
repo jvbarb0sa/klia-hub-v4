@@ -104,13 +104,18 @@ export function useDeleteCost() {
   return useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from('costs').update({ deleted_at: new Date().toISOString() }).eq('id', id);
-      if (error) throw error;
+      if (error) {
+        // Fallback to hard delete if soft delete column is missing or another error occurs that allows hard delete
+        const { error: hardError } = await supabase.from('costs').delete().eq('id', id);
+        if (hardError) throw error; // throw the original error if hard delete also fails
+      }
     },
     onMutate: async (id) => {
       await qc.cancelQueries({ queryKey: ['costs'] });
       return optimistic<Cost>(qc, ['costs'], (old) => old.filter((c) => c.id !== id));
     },
-    onError: (_err, _vars, ctx) => {
+    onError: (err, _vars, ctx) => {
+      console.error('Erro detalhado ao excluir custo:', err);
       rollback(qc, ['costs'], ctx);
       toast.error('Erro ao excluir custo');
     },

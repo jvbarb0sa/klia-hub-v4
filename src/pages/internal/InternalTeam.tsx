@@ -16,7 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { TeamMember } from '@/types';
-import { Plus, Search, Users, X, List, LayoutGrid } from 'lucide-react';
+import { Plus, Search, Users, X, List, LayoutGrid, User, Briefcase, Mail, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const OVERLOAD_THRESHOLD = 4;
@@ -337,43 +337,70 @@ const InternalTeam = () => {
         <DialogContent className="sm:max-w-md p-6 rounded-[6px] border border-border bg-card shadow-none">
           <DialogHeader className="space-y-1.5">
             <DialogTitle className="text-base font-semibold leading-none tracking-tight text-foreground">Novo Membro da Equipe</DialogTitle>
-            <DialogDescription className="text-[11px] text-muted-foreground">Preencha os dados do novo integrante.</DialogDescription>
+            <DialogDescription className="text-[11px] text-muted-foreground">Preencha os dados do novo integrante para adicioná-lo ao HUB.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Nome</Label>
-              <Input 
-                value={name} 
-                onChange={(e) => setName(e.target.value)} 
-                placeholder="Nome completo" 
-                className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
-              />
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Nome do Integrante</Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+                <Input 
+                  value={name} 
+                  onChange={(e) => setName(e.target.value)} 
+                  placeholder="Ex: João Silva" 
+                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+                />
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Cargo</Label>
-              <Input 
-                value={role} 
-                onChange={(e) => setRole(e.target.value)} 
-                placeholder="Ex: Engenheiro Civil" 
-                className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
-              />
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Cargo / Função</Label>
+              <div className="relative">
+                <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+                <Input 
+                  value={role} 
+                  onChange={(e) => setRole(e.target.value)} 
+                  placeholder="Ex: Arquiteto Senior" 
+                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {['Arquiteto', 'Engenheiro Civil', 'Administrativo', 'Diretor'].map(r => (
+                  <button 
+                    key={r} 
+                    onClick={() => setRole(r)} 
+                    className={cn(
+                      "text-[10px] px-2 py-0.5 rounded-[4px] border transition-all focus:outline-none focus:ring-1 focus:ring-primary/30",
+                      role === r 
+                        ? "bg-primary/10 border-primary/30 text-primary font-medium" 
+                        : "border-border/50 bg-muted/20 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">E-mail</Label>
-              <Input 
-                type="email" 
-                value={email} 
-                onChange={(e) => setEmail(e.target.value)} 
-                placeholder="email@empresa.com" 
-                className={cn(
-                  "h-10 text-[13px] rounded-[4px] border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
-                  isEmailValid 
-                    ? "border-border focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50" 
-                    : "border-destructive/50 focus-visible:ring-1 focus-visible:ring-destructive/25 focus-visible:border-destructive/60"
-                )}
-              />
-              {!isEmailValid && (
-                <p className="text-[10px] font-medium text-destructive mt-1">Por favor, insira um e-mail válido.</p>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">E-mail Corporativo</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+                <Input 
+                  type="email" 
+                  value={email} 
+                  onChange={(e) => setEmail(e.target.value)} 
+                  placeholder="email@empresa.com.br" 
+                  className={cn(
+                    "pl-9 h-10 text-[13px] rounded-[4px] border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
+                    isEmailValid || !email
+                      ? "border-border focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50" 
+                      : "border-destructive/50 focus-visible:ring-1 focus-visible:ring-destructive/25 focus-visible:border-destructive/60 bg-destructive/5 text-destructive"
+                  )}
+                />
+              </div>
+              {!isEmailValid && email.length > 0 && (
+                <p className="text-[10px] font-medium text-destructive mt-1 flex items-center gap-1.5">
+                  <X className="h-3 w-3" /> E-mail em formato inválido.
+                </p>
               )}
             </div>
           </div>
@@ -381,16 +408,17 @@ const InternalTeam = () => {
             <Button 
               variant="outline" 
               onClick={() => setOpen(false)}
+              disabled={addMember.isPending}
               className="h-10 text-xs font-semibold px-4 rounded-[4px] border-border hover:bg-muted/40 transition-all"
             >
               Cancelar
             </Button>
             <Button 
               onClick={handleSubmit} 
-              disabled={!name.trim() || !role.trim() || !email.trim() || !isEmailValid}
-              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground/75 disabled:border-border/50 disabled:cursor-not-allowed"
+              disabled={!name.trim() || !role.trim() || !email.trim() || !isEmailValid || addMember.isPending}
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground/75 disabled:border-border/50 disabled:cursor-not-allowed min-w-[100px]"
             >
-              Adicionar
+              {addMember.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mx-auto" /> : "Adicionar"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -400,44 +428,71 @@ const InternalTeam = () => {
       <Dialog open={!!editMember} onOpenChange={(v) => !v && setEditMember(null)}>
         <DialogContent className="sm:max-w-md p-6 rounded-[6px] border border-border bg-card shadow-none">
           <DialogHeader className="space-y-1.5">
-            <DialogTitle className="text-base font-semibold leading-none tracking-tight text-foreground">Editar Membro</DialogTitle>
-            <DialogDescription className="text-[11px] text-muted-foreground">Atualize os dados do integrante.</DialogDescription>
+            <DialogTitle className="text-base font-semibold leading-none tracking-tight text-foreground">Editar Integrante</DialogTitle>
+            <DialogDescription className="text-[11px] text-muted-foreground">Atualize os dados do profissional.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Nome</Label>
-              <Input 
-                value={editName} 
-                onChange={(e) => setEditName(e.target.value)} 
-                placeholder="Nome completo" 
-                className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
-              />
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Nome do Integrante</Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+                <Input 
+                  value={editName} 
+                  onChange={(e) => setEditName(e.target.value)} 
+                  placeholder="Ex: João Silva" 
+                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+                />
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Cargo</Label>
-              <Input 
-                value={editRole} 
-                onChange={(e) => setEditRole(e.target.value)} 
-                placeholder="Ex: Engenheiro Civil" 
-                className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
-              />
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Cargo / Função</Label>
+              <div className="relative">
+                <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+                <Input 
+                  value={editRole} 
+                  onChange={(e) => setEditRole(e.target.value)} 
+                  placeholder="Ex: Engenheiro Civil" 
+                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+                />
+              </div>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {['Arquiteto', 'Engenheiro Civil', 'Administrativo', 'Diretor'].map(r => (
+                  <button 
+                    key={r} 
+                    onClick={() => setEditRole(r)} 
+                    className={cn(
+                      "text-[10px] px-2 py-0.5 rounded-[4px] border transition-all focus:outline-none focus:ring-1 focus:ring-primary/30",
+                      editRole === r 
+                        ? "bg-primary/10 border-primary/30 text-primary font-medium" 
+                        : "border-border/50 bg-muted/20 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    {r}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">E-mail</Label>
-              <Input 
-                type="email" 
-                value={editEmail} 
-                onChange={(e) => setEditEmail(e.target.value)} 
-                placeholder="email@empresa.com" 
-                className={cn(
-                  "h-10 text-[13px] rounded-[4px] border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
-                  isEditEmailValid 
-                    ? "border-border focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50" 
-                    : "border-destructive/50 focus-visible:ring-1 focus-visible:ring-destructive/25 focus-visible:border-destructive/60"
-                )}
-              />
-              {!isEditEmailValid && (
-                <p className="text-[10px] font-medium text-destructive mt-1">Por favor, insira um e-mail válido.</p>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">E-mail Corporativo</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+                <Input 
+                  type="email" 
+                  value={editEmail} 
+                  onChange={(e) => setEditEmail(e.target.value)} 
+                  placeholder="email@empresa.com.br" 
+                  className={cn(
+                    "pl-9 h-10 text-[13px] rounded-[4px] border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
+                    isEditEmailValid || !editEmail
+                      ? "border-border focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50" 
+                      : "border-destructive/50 focus-visible:ring-1 focus-visible:ring-destructive/25 focus-visible:border-destructive/60 bg-destructive/5 text-destructive"
+                  )}
+                />
+              </div>
+              {!isEditEmailValid && editEmail.length > 0 && (
+                <p className="text-[10px] font-medium text-destructive mt-1 flex items-center gap-1.5">
+                  <X className="h-3 w-3" /> E-mail em formato inválido.
+                </p>
               )}
             </div>
           </div>
@@ -445,16 +500,17 @@ const InternalTeam = () => {
             <Button 
               variant="outline" 
               onClick={() => setEditMember(null)}
+              disabled={updateMember.isPending}
               className="h-10 text-xs font-semibold px-4 rounded-[4px] border-border hover:bg-muted/40 transition-all"
             >
               Cancelar
             </Button>
             <Button 
               onClick={handleEdit} 
-              disabled={!editName.trim() || !editRole.trim() || !editEmail.trim() || !isEditEmailValid}
-              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground/75 disabled:border-border/50 disabled:cursor-not-allowed"
+              disabled={!editName.trim() || !editRole.trim() || !editEmail.trim() || !isEditEmailValid || updateMember.isPending}
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground/75 disabled:border-border/50 disabled:cursor-not-allowed min-w-[100px]"
             >
-              Salvar
+              {updateMember.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mx-auto" /> : "Salvar"}
             </Button>
           </DialogFooter>
         </DialogContent>

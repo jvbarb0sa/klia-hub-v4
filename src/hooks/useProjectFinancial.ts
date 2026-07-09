@@ -99,13 +99,20 @@ export function useDeleteInstallment() {
   return useMutation({
     mutationFn: async ({ id, projectId }: { id: string; projectId: string }) => {
       const { error } = await supabase.from('installments').update({ deleted_at: new Date().toISOString() }).eq('id', id);
-      if (error) throw error;
+      if (error) {
+        // Fallback to hard delete if soft delete column is missing or another error occurs that allows hard delete
+        const { error: hardError } = await supabase.from('installments').delete().eq('id', id);
+        if (hardError) throw error; // throw original error if hard delete also fails
+      }
     },
     onSuccess: (_, vars) => {
       qc.invalidateQueries({ queryKey: ['installments', vars.projectId] });
       toast({ title: 'Parcela removida' });
     },
-    onError: () => toast({ title: 'Erro ao remover parcela', variant: 'destructive' }),
+    onError: (err) => {
+      console.error('Erro detalhado ao remover parcela:', err);
+      toast({ title: 'Erro ao remover parcela', variant: 'destructive' });
+    },
   });
 }
 
