@@ -1,125 +1,97 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { useChangelogStore } from '@/stores/changelogStore';
-import { changelogData } from '@/config/changelog';
-import { ResponsiveModal, ResponsiveModalContent, ResponsiveModalHeader, ResponsiveModalTitle, ResponsiveModalDescription } from '@/components/ui/responsive-modal';
-import { Sparkles, ArrowUp, Wrench, Check } from 'lucide-react';
+import { latestRelease } from '@/config/changelog';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Plus, ArrowUp, Wrench } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 
-const STORAGE_KEY = 'klia_last_viewed_changelog';
+// three + postprocessing só descem quando o modal abre. Ver ChangelogBanner.tsx.
+const ChangelogBanner = lazy(() => import('./ChangelogBanner'));
+
+const SECTIONS: Record<string, { title: string; Icon: typeof Plus; tone: string }> = {
+  novidades: { title: 'Novidades', Icon: Plus, tone: 'text-status-success' },
+  melhorias: { title: 'Melhorias', Icon: ArrowUp, tone: 'text-status-info' },
+  correcoes: { title: 'Correções', Icon: Wrench, tone: 'text-status-warning' },
+};
 
 export function ChangelogModal() {
-  const { isOpen, setIsOpen, close } = useChangelogStore();
-  const [hasMounted, setHasMounted] = useState(false);
+  const { isOpen, hasUnread, open, setIsOpen } = useChangelogStore();
 
-  const latestRelease = changelogData[0];
-
+  // Abre sozinho na primeira visita após uma nova versão ser publicada.
   useEffect(() => {
-    setHasMounted(true);
-    // Check local storage on mount
-    const lastViewed = localStorage.getItem(STORAGE_KEY);
-    if (lastViewed !== latestRelease.version) {
-      setIsOpen(true);
-    }
-  }, [latestRelease.version, setIsOpen]);
-
-  const handleOpenChange = (open: boolean) => {
-    setIsOpen(open);
-    if (!open) {
-      localStorage.setItem(STORAGE_KEY, latestRelease.version);
-    }
-  };
-
-  if (!hasMounted) return null;
+    if (hasUnread) open();
+    // roda só no mount: fechar marca como lido e não deve reabrir
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <ResponsiveModal open={isOpen} onOpenChange={handleOpenChange}>
-      <ResponsiveModalContent className="sm:max-w-[540px] p-0 overflow-hidden bg-background border-border/50 shadow-2xl rounded-2xl">
-        <ResponsiveModalHeader className="relative px-7 py-7 border-b border-border/40 overflow-hidden text-left bg-muted/20">
-          {/* Subtle noise/gradient background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/[0.03] via-transparent to-transparent pointer-events-none" />
-          <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-primary/[0.04] rounded-full blur-3xl pointer-events-none" />
-          
-          <div className="relative flex flex-col gap-4">
-            <div className="flex items-center gap-2.5">
-              <Badge className="font-mono text-[11px] px-2 py-0.5 rounded-md border-primary/20 bg-primary/10 text-primary hover:bg-primary/10 font-semibold tracking-wide">
-                v{latestRelease.version}
-              </Badge>
-              <span className="text-[13px] text-muted-foreground/80 font-medium">
-                {latestRelease.date}
-              </span>
-            </div>
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogContent
+        className={cn(
+          'p-0 gap-0 overflow-hidden sm:max-w-[560px]',
+          // o botão de fechar fica sobre o banner escuro
+          '[&>button]:text-white/60 [&>button:hover]:text-white [&>button]:z-10',
+        )}
+      >
+        <Suspense fallback={<div className="h-40 w-full bg-[#020202]" />}>
+          <ChangelogBanner />
+        </Suspense>
 
-            <div className="space-y-1.5">
-              <ResponsiveModalTitle className="text-2xl font-semibold tracking-tight text-foreground">
-                O que há de novo
-              </ResponsiveModalTitle>
-              {latestRelease.description && (
-                <ResponsiveModalDescription className="text-[15px] text-muted-foreground leading-relaxed max-w-[95%]">
-                  {latestRelease.description}
-                </ResponsiveModalDescription>
-              )}
-            </div>
+        <div className="px-7 pt-5 pb-6 border-b border-border">
+          <div className="flex items-center gap-2.5 mb-3">
+            <span className="font-mono-data text-[11px] font-semibold px-2 py-0.5 rounded-[6px] border border-border bg-secondary text-foreground">
+              v{latestRelease.version}
+            </span>
+            <span className="section-label text-muted-foreground">{latestRelease.date}</span>
           </div>
-        </ResponsiveModalHeader>
 
-        <ScrollArea className="max-h-[60vh] sm:max-h-[55vh]">
-          <div className="p-7 relative">
-            {/* Timeline line */}
-            <div className="absolute left-[41px] top-9 bottom-10 w-px bg-border/40 pointer-events-none hidden sm:block" />
+          <DialogTitle className="t-display font-semibold text-foreground">
+            {latestRelease.title}
+          </DialogTitle>
+          {latestRelease.description && (
+            <DialogDescription className="t-body text-muted-foreground mt-1.5">
+              {latestRelease.description}
+            </DialogDescription>
+          )}
+        </div>
 
-            <div className="flex flex-col gap-9">
-              {latestRelease.changes.map((changeSection, index) => {
-                let Icon = Sparkles;
-                let title = 'Novidades';
-                let iconContainerClass = "bg-emerald-500/10 text-emerald-600 border-emerald-500/20";
+        <ScrollArea className="max-h-[48vh]">
+          <div className="px-7 py-6 flex flex-col gap-7">
+            {latestRelease.changes.map((section) => {
+              const meta = SECTIONS[section.category];
+              if (!meta) return null;
+              const { Icon, title, tone } = meta;
 
-                if (changeSection.category === 'melhorias') {
-                  Icon = ArrowUp;
-                  title = 'Melhorias';
-                  iconContainerClass = "bg-blue-500/10 text-blue-600 border-blue-500/20";
-                } else if (changeSection.category === 'correcoes') {
-                  Icon = Wrench;
-                  title = 'Correções';
-                  iconContainerClass = "bg-orange-500/10 text-orange-600 border-orange-500/20";
-                }
-
-                return (
-                  <div key={index} className="flex gap-5 relative z-10">
-                    <div className={cn(
-                      "mt-0.5 flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center border ring-4 ring-background",
-                      iconContainerClass
-                    )}>
-                      <Icon className="w-3.5 h-3.5" strokeWidth={2.5} />
-                    </div>
-                    <div className="flex flex-col gap-2.5 pt-1">
-                      <h4 className="text-sm font-semibold text-foreground tracking-tight">
-                        {title}
-                      </h4>
-                      <ul className="flex flex-col gap-3">
-                        {changeSection.items.map((item, idx) => (
-                          <li key={idx} className="text-[14.5px] leading-[1.6] text-muted-foreground/90 flex gap-2">
-                            <span className="text-muted-foreground/40 select-none mt-1.5 h-1.5 w-1.5 rounded-full bg-border shrink-0" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+              return (
+                <section key={section.category} className="flex gap-4">
+                  <div className="mt-0.5 shrink-0 h-7 w-7 rounded-[6px] border border-border bg-secondary flex items-center justify-center">
+                    <Icon className={cn('h-3.5 w-3.5', tone)} strokeWidth={2.25} />
                   </div>
-                );
-              })}
-            </div>
+                  <div className="flex flex-col gap-2 pt-0.5 min-w-0">
+                    <h4 className="section-label text-muted-foreground">{title}</h4>
+                    <ul className="flex flex-col gap-2.5">
+                      {section.items.map((item, idx) => (
+                        <li key={idx} className="t-body text-foreground flex gap-2.5">
+                          <span aria-hidden className="mt-[7px] h-1 w-1 rounded-full bg-border shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </ScrollArea>
 
-        <div className="px-6 py-4 border-t border-border/40 bg-muted/10 flex justify-end">
-          <Button onClick={() => handleOpenChange(false)} className="w-full sm:w-auto font-medium rounded-lg px-6">
+        <div className="px-7 py-4 border-t border-border flex justify-end">
+          <Button onClick={() => setIsOpen(false)} className="w-full sm:w-auto">
             Entendi
           </Button>
         </div>
-      </ResponsiveModalContent>
-    </ResponsiveModal>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -26,5 +26,14 @@ jobs:
     - name: Run Linter
       run: npm run lint
 
+    - name: Typecheck
+      run: npx tsc --noEmit
+
+    # Trava de release: impede publicar uma versão sem as notas dela.
+    # TODO: trocar por `npm test` quando design-system.test.ts e client.test.ts
+    # (3 falhas pré-existentes) forem corrigidos.
+    - name: Release notes guard
+      run: npx vitest run src/test/changelog.test.ts
+
     - name: Run Build
       run: npm run build

@@ -173,6 +173,8 @@ export default defineConfig(({ mode }) => ({
         chunkFileNames: `assets/[name]-[hash].js`,
         assetFileNames: `assets/[name]-[hash].[ext]`,
         manualChunks(id) {
+          // WebGL do PixelBlast: só desce sob demanda (Login e painel de Novidades).
+          if (id.includes('node_modules/three') || id.includes('node_modules/postprocessing')) return 'three';
           if (id.includes('node_modules/exceljs')) return 'exceljs';
           if (id.includes('node_modules/jspdf')) return 'jspdf';
           if (id.includes('node_modules/html2canvas')) return 'html2canvas';

@@ -28,7 +28,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useChatUnreadCount } from '@/hooks/useChatUnreadCount';
 import { useProjectStore } from '@/stores/projectStore';
-import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon, Check, Gift, Sparkles, Terminal } from 'lucide-react';
+import { Building2, BarChart3, LineChart, MessageCircle, Settings, LayoutGrid, LogOut, UserCog, Users, Calculator, HardHat, CalendarDays, Megaphone, Lock, FileText, BookOpen, PackageSearch, ShoppingCart, Boxes, FileInput, ChevronDown, Monitor, Sun, Moon, Check, Rocket, Terminal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
@@ -427,15 +427,18 @@ function InternalSidebar() {
 }
 
 function InternalMobileHeader() {
-  const { open } = useChangelogStore();
+  const { open, hasUnread } = useChangelogStore();
 
   return (
     <MobileHeader variant="dark">
       <div className="flex items-center justify-between px-4 py-3">
         <img src={logoWhite} alt="KLIA Hub" className="h-5 w-auto" />
         <div className="flex items-center gap-2">
-          <Button onClick={open} variant="ghost" size="icon" className="w-8 h-8 rounded-full text-white/70 hover:bg-white/10 hover:text-white transition-colors" aria-label="Novidades">
-            <Sparkles className="w-4 h-4" />
+          <Button onClick={open} variant="ghost" size="icon" className="relative w-8 h-8 rounded-full text-white/70 hover:bg-white/10 hover:text-white transition-colors" aria-label={hasUnread ? 'Novidades não lidas' : 'Novidades'}>
+            <Rocket className="w-4 h-4" />
+            {hasUnread && (
+              <span aria-hidden className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-[#020202]" />
+            )}
           </Button>
           <CommandPalette basePath="/internal" />
           <NotificationDropdown basePath="/internal" />
@@ -447,18 +450,21 @@ function InternalMobileHeader() {
 
 function InternalDesktopHeader() {
   const { profile } = useAuth();
-  const { open } = useChangelogStore();
+  const { open, hasUnread } = useChangelogStore();
 
   return (
     <header className="hidden md:flex h-[52px] border-b border-border bg-card shrink-0 items-center justify-between px-7 gap-4">
       <div className="flex items-center gap-4 flex-1">
-        <BuildIndicator />
+        <BuildIndicator interactive />
         <div className="h-4 w-px bg-border/60" />
         <Breadcrumbs />
       </div>
       <div className="flex items-center gap-3">
-        <Button onClick={open} variant="ghost" size="icon" className="w-9 h-9 rounded-full text-muted-foreground/70 hover:bg-accent hover:text-foreground transition-colors" aria-label="Novidades" title="Novidades">
-          <Sparkles className="w-4 h-4" />
+        <Button onClick={open} variant="ghost" size="icon" className="relative w-9 h-9 rounded-full text-muted-foreground/70 hover:bg-accent hover:text-foreground transition-colors" aria-label={hasUnread ? 'Novidades não lidas' : 'Novidades'} title={hasUnread ? 'Novidades não lidas' : 'Novidades'}>
+          <Rocket className="w-4 h-4" />
+          {hasUnread && (
+            <span aria-hidden className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-card" />
+          )}
         </Button>
         <CommandPalette basePath="/internal" />
         <NotificationDropdown basePath="/internal" />

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,8 +13,10 @@ import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat } 
 import { useGsapContext } from '@/hooks/useGsap';
 import { gsap } from '@/lib/gsapSetup';
 import { motion, AnimatePresence } from 'framer-motion';
-import PixelBlast from '@/components/visuals/PixelBlast';
 import { LgpdConsentBanner } from '@/components/LgpdConsentBanner';
+
+// Fundo 3D do painel de marca: `three` (132 kB gzip) desce depois do formulário pintar.
+const PixelBlast = lazy(() => import('@/components/visuals/PixelBlast'));
 
 type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
@@ -284,22 +286,24 @@ const Login = () => {
               'radial-gradient(ellipse 38% 45% at 50% 50%, transparent 0%, transparent 55%, #000 95%)',
           }}
         >
-          <PixelBlast
-            variant="square"
-            pixelSize={2}
-            color="#e8472a"
-            patternScale={2}
-            patternDensity={0.65}
-            pixelSizeJitter={0}
-            enableRipples
-            rippleSpeed={0.4}
-            rippleThickness={0.12}
-            rippleIntensityScale={1.5}
-            liquid={false}
-            speed={0.5}
-            edgeFade={0.25}
-            transparent
-          />
+          <Suspense fallback={null}>
+            <PixelBlast
+              variant="square"
+              pixelSize={2}
+              color="#e8472a"
+              patternScale={2}
+              patternDensity={0.65}
+              pixelSizeJitter={0}
+              enableRipples
+              rippleSpeed={0.4}
+              rippleThickness={0.12}
+              rippleIntensityScale={1.5}
+              liquid={false}
+              speed={0.5}
+              edgeFade={0.25}
+              transparent
+            />
+          </Suspense>
         </div>
         <div data-gsap="login-splash" className="max-w-md relative z-base">
           <div className="flex items-center gap-3 mb-8">
