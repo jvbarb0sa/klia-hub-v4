@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, Suspense, lazy } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -109,6 +109,7 @@ async function resilientSignIn(email: string, password: string): Promise<{ error
 
 const Login = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const { user, portalRoles, loading } = useAuth();
@@ -173,7 +174,11 @@ const Login = () => {
     setPortalMismatch(false);
     setLoginState('success');
     sessionStorage.setItem('active-portal', selectedPortal);
-    const target = selectedPortal === 'internal' ? '/internal/dashboard' : '/client/dashboard';
+    const rawNext = searchParams.get('next');
+    // Only accept same-origin relative paths to prevent open-redirect abuse.
+    const nextIsSafe = rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//');
+    const defaultTarget = selectedPortal === 'internal' ? '/internal/dashboard' : '/client/dashboard';
+    const target = nextIsSafe ? rawNext! : defaultTarget;
     navigate(target, { replace: true });
   }, [user, portalRoles, loading, selectedPortal, navigate]);
 

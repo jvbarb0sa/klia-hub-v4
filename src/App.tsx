@@ -26,6 +26,7 @@ const EstoqueCheckin = lazy(() => import("./pages/EstoqueCheckin"));
 const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
 const TermsOfUse = lazy(() => import("./pages/public/TermsOfUse"));
 const LgpdRights = lazy(() => import("./pages/public/LgpdRights"));
+const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
 
 // Layouts — lazy
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
@@ -103,6 +104,7 @@ const App = () => (
                   <Route path="/termos-de-uso" element={<TermsOfUse />} />
                   <Route path="/direitos-lgpd" element={<LgpdRights />} />
                   <Route path="/install" element={<Install />} />
+                  <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
 
                   <Route path="/internal" element={
                     <ProtectedRoute expectedPortal="internal">
