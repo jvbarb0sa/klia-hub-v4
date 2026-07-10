@@ -109,6 +109,7 @@ async function resilientSignIn(email: string, password: string): Promise<{ error
 
 const Login = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { theme, setTheme } = useTheme();
   const { user, portalRoles, loading } = useAuth();
