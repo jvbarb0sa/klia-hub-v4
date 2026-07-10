@@ -1,4 +1,10 @@
 import { createRoot } from "react-dom/client";
+// Fontes auto-hospedadas — sem hotlink para o Google (performance + LGPD).
+// Inter Variable = interface. IBM Plex Mono = dados tabulares (.font-mono-data).
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
 import "./index.css";
 import "./lib/gsapSetup";
 import { initTelemetry } from "./lib/telemetry";

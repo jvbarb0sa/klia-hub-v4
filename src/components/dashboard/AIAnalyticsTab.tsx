@@ -231,7 +231,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="surface-hero p-6 relative overflow-hidden"
+        className="panel p-6 relative overflow-hidden"
       >
 
         <div className="relative z-base">
@@ -242,7 +242,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2.5 mb-1">
                 <h3 className="text-[16px] font-semibold text-foreground tracking-tight">Diagnóstico com Inteligência Artificial</h3>
-                <span className="glass text-[9px] font-semibold uppercase tracking-wider text-primary px-2 py-0.5 rounded-full border border-primary/20">
+                <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground px-2 py-0.5 rounded-[6px] border border-border bg-secondary">
                   Powered by KLia
                 </span>
               </div>
@@ -325,8 +325,8 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
             className="relative"
           >
             <div className="absolute inset-0 z-base flex flex-col items-center justify-center">
-              <div className="glass rounded-lg px-6 py-4 text-center border border-border/50 shadow-lg">
-                <Brain className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-primary/60 mx-auto mb-2" />
+              <div className="panel px-6 py-4 text-center">
+                <Brain className="h-10 w-10 sm:h-8 sm:w-8 text-primary/60 mx-auto mb-2" />
                 <p className="text-[13px] font-semibold text-foreground">Clique em "Gerar Diagnóstico" para começar</p>
                 <p className="text-[11px] text-muted-foreground mt-1">A KLia vai analisar seus {activeProjects.length} projetos em detalhes</p>
               </div>

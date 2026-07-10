@@ -14,8 +14,10 @@
 
 @layer base {
   :root {
-    --font-display: 'Inter', system-ui, sans-serif;
-    --font-mono: 'Inter', ui-monospace, monospace;
+    /* Interface: Inter Variable. Dados tabulares: IBM Plex Mono.
+     * Ambas auto-hospedadas em src/main.tsx. */
+    --font-display: 'Inter Variable', 'Inter', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
     /* === Base neutrals — Black Haze (refined for flagship light) === */
     --black-haze-50: 210 24% 99%;
@@ -299,7 +301,7 @@
   /* Opt-in transitions — avoid flash on page load */
   button, a, input, textarea, select,
   [role="button"], [role="tab"], [role="menuitem"],
-  .panel, .surface-hero, .surface-primary, .surface-support, .surface-stream {
+  .panel {
     transition: background-color 0.15s ease, color 0.12s ease, border-color 0.15s ease, box-shadow 0.2s ease, opacity 0.15s ease, transform 0.15s ease;
   }
 
@@ -366,33 +368,9 @@
     border-color: hsl(var(--primary));
   }
 
-  /* Surface: Hero — strong identity block at top of page */
-  .surface-hero {
-    @apply bg-card border border-border/80;
-    border-radius: 6px;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.01);
-  }
-
-  /* Surface: Primary — dominant content block */
-  .surface-primary {
-    @apply bg-card border border-border/70;
-    border-radius: 6px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-  }
-
-  /* Surface: Support — secondary/compact info block */
-  .surface-support {
-    @apply bg-card border border-border/50;
-    border-radius: 6px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.02);
-  }
-
-  /* Surface: Stream — list/timeline items */
-  .surface-stream {
-    @apply bg-card border border-border/40;
-    border-radius: 6px;
-    box-shadow: none;
-  }
+  /* Nota: .surface-hero / .surface-primary / .surface-support / .surface-stream
+   * foram removidas — nenhuma tinha uso real e suas sombras eram rgba() hardcoded,
+   * que não adaptavam ao dark mode. Use .panel (sombra tokenizada). */
 
   /* Section label — consistent section headers */
   .section-label {
@@ -424,22 +402,9 @@
   .t-display  { font-size: 22px; line-height: 28px; letter-spacing: -0.015em; }
   .t-hero     { font-size: 28px; line-height: 34px; letter-spacing: -0.02em; }
 
-  /* Glass */
-  .glass {
-    @apply backdrop-blur-[12px] border;
-    background: hsl(var(--card) / 0.80);
-    border-color: hsl(var(--border) / 0.50);
-  }
-  .glass-strong {
-    @apply backdrop-blur-[20px] border;
-    background: hsl(var(--card) / 0.95);
-    border-color: hsl(var(--border) / 0.50);
-  }
-
-  /* Gradient utilities */
-  .gradient-primary {
-    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.7));
-  }
+  /* Nota: .glass / .glass-strong / .gradient-primary foram removidas.
+   * Glassmorphism e gradiente decorativo são veto explícito do PRD (§9).
+   * Para sobrepor conteúdo, use .panel sobre fundo sólido. */
 
   /* Status colors */
   .status-active { color: hsl(var(--status-active)); }
@@ -451,9 +416,11 @@
   .status-lost { color: hsl(var(--status-lost)); }
   .bg-status-lost { background-color: hsl(var(--status-lost)); }
 
-  /* Mono data */
+  /* Mono data — dígitos alinham em coluna (KPIs, moeda, tabelas) */
   .font-mono-data {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
   }
 
   /* Shadow utilities */
@@ -548,12 +515,6 @@
     background-color: hsl(var(--accent) / 0.5);
   }
 
-  :is(.dark) .glass {
-    background: hsl(var(--card) / 0.60);
-  }
-  :is(.dark) .glass-strong {
-    background: hsl(var(--card) / 0.85);
-  }
   :is(.dark) .panel input:not([type="checkbox"]):not([type="radio"]),
   :is(.dark) .panel textarea,
   :is(.dark) .panel [role="combobox"] {
@@ -567,16 +528,6 @@
   }
   :is(.dark) .panel:hover {
     border-color: hsl(var(--border) / 0.8);
-  }
-
-  :is(.dark) .surface-hero {
-    box-shadow: 0 2px 12px hsla(228, 40%, 2%, 0.5), 0 0 0 1px hsla(226, 20%, 24%, 0.2);
-  }
-  :is(.dark) .surface-primary {
-    box-shadow: 0 1px 6px hsla(228, 40%, 2%, 0.4);
-  }
-  :is(.dark) .surface-support {
-    box-shadow: 0 1px 4px hsla(228, 40%, 2%, 0.3);
   }
 
   /* === Dark Mode Premium — utilities === */
@@ -616,14 +567,6 @@
   .dark ::selection {
     background: hsl(var(--primary) / 0.20);
     color: inherit;
-  }
-
-  .dark .glass,
-  .dark [data-glass="true"] {
-    background: hsl(var(--surface-2) / 0.72);
-    border: 1px solid hsl(var(--border-subtle));
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
   }
 
   /* === Radix / shadcn state coverage === */

@@ -47,3 +47,21 @@ adapters/
 agent/
 mem/
 !scripts/sync-suprimentos.ts
+
+# Scripts locais de manutenção de usuários/chaves.
+# NUNCA versionar: contêm service_role key e senhas em texto puro.
+/check_lucas.cjs
+/create_user.cjs
+/fix_pwd.cjs
+/fix_pwd.js
+/list_users.cjs
+/test_keys.cjs
+/test_isolation*.sql
+
+# Artefatos de cópia do macOS ("arquivo 2.ext")
+*[[:space:]]2.sql
+*[[:space:]]2.yml
+*[[:space:]]2.sh
+*[[:space:]]2.exs
+*[[:space:]]2.tsx
+*[[:space:]]2.ts

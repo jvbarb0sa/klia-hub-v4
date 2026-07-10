@@ -602,18 +602,19 @@ const DesignSystem = () => {
                 ))}
               </div>
 
-              {/* 6.5 Glass Surfaces */}
-              <h3 className="text-xs uppercase tracking-wider text-muted-foreground mt-10 mb-4">Glass Surfaces</h3>
-              <div className="rounded-md p-8 bg-gradient-to-br from-primary/20 via-background to-[hsl(var(--navy)/0.2)]">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="glass rounded-md p-5">
-                    <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">.glass</p>
-                    <p className="text-sm text-foreground">backdrop-blur-[12px] · 80% opacity</p>
-                  </div>
-                  <div className="glass-strong rounded-md p-5">
-                    <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">.glass-strong</p>
-                    <p className="text-sm text-foreground">backdrop-blur-[20px] · 95% opacity</p>
-                  </div>
+              {/* 6.5 Superfície canônica */}
+              <h3 className="text-xs uppercase tracking-wider text-muted-foreground mt-10 mb-4">Superfície</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="panel p-5">
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">.panel</p>
+                  <p className="text-sm text-foreground">Única superfície de card. Sombra tokenizada, adapta ao dark.</p>
+                </div>
+                <div className="rounded-[6px] border border-dashed border-border p-5">
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Removidas</p>
+                  <p className="text-sm text-muted-foreground">
+                    <span className="font-mono-data">.glass</span>, <span className="font-mono-data">.glass-strong</span> e{' '}
+                    <span className="font-mono-data">.gradient-primary</span> — veto do PRD §9.
+                  </p>
                 </div>
               </div>
             </section>

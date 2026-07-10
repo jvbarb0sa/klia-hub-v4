@@ -1,11 +1,10 @@
-import { differenceInDays, format, isToday } from 'date-fns';
+import { differenceInDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { motion } from 'framer-motion';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LoadingState } from '@/components/loading/LoadingState';
-import { useProjectStore, getProjectStages, getProjectSpent } from '@/stores/projectStore';
-import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
+import { useProjectStore, getProjectStages } from '@/stores/projectStore';
+import { useChecklistStore } from '@/stores/checklistStore';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
 import { useOperationalSignals } from '@/hooks/useOperationalSignals';
@@ -15,8 +14,8 @@ import { CommandStrip, type CommandKpi } from '@/components/dashboard/CommandStr
 import { CriticalMissions } from '@/components/dashboard/CriticalMissions';
 import { ActiveBottlenecks } from '@/components/dashboard/ActiveBottlenecks';
 import { PendingDecisions } from '@/components/dashboard/PendingDecisions';
-import { formatCurrency } from '@/lib/utils';
-import { LayoutGrid, Activity, AlertTriangle, ClipboardCheck, Clock, Zap, ShieldCheck } from 'lucide-react';
+import { InternalActivityFeed } from '@/components/dashboard/InternalActivityFeed';
+import { LayoutGrid, AlertTriangle, ClipboardCheck, Clock, Zap, ShieldCheck } from 'lucide-react';
 
 const InternalDashboard = () => {
   useChecklistStore();
@@ -29,6 +28,7 @@ const InternalDashboard = () => {
 
   const today = useMemo(() => new Date(), []);
   const firstName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'Gestor';
+  const onlineCount = onlineUsers.size;
 
   const data = useMemo(() => {
     const hasLoadedAllStores = !!projects && !!costs && !!updates && !!calls && !storeLoading;
@@ -142,9 +142,17 @@ const InternalDashboard = () => {
     <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
       <div className="flex-shrink-0 px-5 md:px-8 pt-6 pb-5 border-b border-border bg-card">
         <header className="flex flex-col gap-1.5">
-          <h1 className="text-[28px] font-semibold tracking-[-0.02em] text-foreground leading-none">Olá, {firstName}</h1>
-          <p className="text-[12px] text-muted-foreground uppercase tracking-wider font-medium">
-            {format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })}
+          <h1 className="t-hero font-semibold text-foreground">Olá, {firstName}</h1>
+          <p className="section-label text-muted-foreground flex items-center gap-2">
+            <span>{format(today, "EEEE, dd 'de' MMMM", { locale: ptBR })}</span>
+            {onlineCount > 0 && (
+              <>
+                <span aria-hidden className="text-border">·</span>
+                <span>
+                  <span className="font-mono-data">{onlineCount}</span> online
+                </span>
+              </>
+            )}
           </p>
         </header>
       </div>
@@ -168,19 +176,14 @@ const InternalDashboard = () => {
         <div className="lg:col-span-4 space-y-8">
           {/* 4. Pendências de Decisão */}
           <section className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Aguardando Decisão</h3>
-            <div className="p-4 rounded-[6px] border border-border bg-card">
+            <h3 className="section-label ml-1">Aguardando Decisão</h3>
+            <div className="panel p-4">
               <PendingDecisions items={data.decisionItems} />
             </div>
           </section>
 
-          {/* 5. Health/Finance (Simplified for now) */}
-          <section className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Feed Operacional</h3>
-            <div className="p-4 rounded-[6px] border border-border bg-card">
-              <p className="text-[11px] text-muted-foreground italic">Revisar histórico recente na timeline dos projetos.</p>
-            </div>
-          </section>
+          {/* 5. Atividade recente cross-projeto */}
+          <InternalActivityFeed updates={updates} projects={projects} />
         </div>
       </div>
       </div>
