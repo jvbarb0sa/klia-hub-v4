@@ -24,7 +24,7 @@ export default defineTool({
     const sb = supabaseForUser(ctx);
     const [{ data: project, error: pErr }, { data: stages }, { data: updates }] = await Promise.all([
       sb.from("projects").select("*").eq("id", project_id).maybeSingle(),
-      sb.from("stages").select("id, name, status, order_index, progress").eq("project_id", project_id).order("order_index", { ascending: true }),
+      sb.from("stages").select("id, name, status, order, progress, start_date, end_date").eq("project_id", project_id).order("order", { ascending: true }),
       sb.from("updates").select("id, title, body, created_at, visibility").eq("project_id", project_id).order("created_at", { ascending: false }).limit(10),
     ]);
     if (pErr) {
