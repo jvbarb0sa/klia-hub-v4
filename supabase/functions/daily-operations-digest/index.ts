@@ -370,7 +370,7 @@ Deno.serve(async (req) => {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              from: 'KL Control <relatorios@klcontrol.com.br>',
+              from: Deno.env.get('RESEND_FROM') ?? 'KL Control <relatorios@klcontrol.com.br>',
               to: [email],
               subject,
               html: emailHtml,
