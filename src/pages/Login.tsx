@@ -156,7 +156,13 @@ const Login = () => {
 
   // Redirect when auth context provides user + roles
   useEffect(() => {
-    if (loading || !user || portalRoles.length === 0) return;
+    if (loading || !user) return;
+
+    if (portalRoles.length === 0) {
+      setErrorInfo({ title: 'Acesso negado', sub: 'Você não possui acesso a nenhum portal no momento.' });
+      setLoginState('idle');
+      return;
+    }
 
     if (!portalRoles.includes(selectedPortal)) {
       setPortalMismatch(true);
