@@ -9,11 +9,12 @@ import { useAuth } from '@/components/AuthProvider';
 import logoDark from '@/assets/logo-klia-dark.svg';
 import logoWhite from '@/assets/logo-klia-white.svg';
 import { useTheme } from 'next-themes';
-import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat } from 'lucide-react';
+import { ArrowRight, RefreshCw, Building2, CheckCircle2, Eye, EyeOff, HardHat, Mail, Send } from 'lucide-react';
 import { useGsapContext } from '@/hooks/useGsap';
 import { gsap } from '@/lib/gsapSetup';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LgpdConsentBanner } from '@/components/LgpdConsentBanner';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 // Fundo 3D do painel de marca: `three` (132 kB gzip) desce depois do formulário pintar.
 const PixelBlast = lazy(() => import('@/components/visuals/PixelBlast'));
@@ -126,6 +127,14 @@ const Login = () => {
   const [resending, setResending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  // Recovery dialog (internal portal only)
+  const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState<'choose' | 'alt-email'>('choose');
+  const [recoveryRegisteredEmail, setRecoveryRegisteredEmail] = useState('');
+  const [recoveryAltEmail, setRecoveryAltEmail] = useState('');
+  const [recoverySending, setRecoverySending] = useState(false);
+  const [recoveryDone, setRecoveryDone] = useState(false);
+
   const busy = loginState !== 'idle';
 
   // Entry sequence: splash → brand → heading → subheading → portal switch → hint → fields (stagger) → CTA → footer.
@@ -231,6 +240,16 @@ const Login = () => {
   };
 
   const handleForgotPassword = async () => {
+    if (selectedPortal === 'internal') {
+      // Internal portal: open recovery dialog with two options
+      setRecoveryRegisteredEmail(email.trim());
+      setRecoveryAltEmail('');
+      setRecoveryMode('choose');
+      setRecoveryDone(false);
+      setShowRecoveryDialog(true);
+      return;
+    }
+    // Client portal: keep original behavior
     if (!email.trim()) {
       toast({ title: 'Informe seu e-mail', description: 'Digite seu e-mail antes de recuperar o acesso.', variant: 'destructive' });
       return;
@@ -242,6 +261,56 @@ const Login = () => {
       toast({ title: 'Erro', description: error.message, variant: 'destructive' });
     } else {
       toast({ title: 'Link enviado', description: `Verifique o e-mail ${email}.` });
+    }
+  };
+
+  /** Option A: send reset link to registered email */
+  const handleRecoveryOptionA = async () => {
+    const target = recoveryRegisteredEmail.trim();
+    if (!target) {
+      toast({ title: 'Informe seu e-mail', description: 'Digite o e-mail cadastrado.', variant: 'destructive' });
+      return;
+    }
+    setRecoverySending(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(target, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setRecoverySending(false);
+    if (error) {
+      toast({ title: 'Erro', description: error.message, variant: 'destructive' });
+    } else {
+      setRecoveryDone(true);
+    }
+  };
+
+  /** Option B: send reset link to alternative email */
+  const handleRecoveryOptionB = async () => {
+    const regEmail = recoveryRegisteredEmail.trim();
+    const altEmail = recoveryAltEmail.trim();
+    if (!regEmail || !altEmail) {
+      toast({ title: 'Preencha os dois e-mails', variant: 'destructive' });
+      return;
+    }
+    setRecoverySending(true);
+    try {
+      const res = await supabase.functions.invoke('password-reset-alternative', {
+        body: { registeredEmail: regEmail, alternativeEmail: altEmail },
+      });
+      setRecoverySending(false);
+      if (res.error) {
+        const msg = res.error?.message ?? 'Erro ao enviar. Tente novamente.';
+        // Expose the "emails must be different" error directly
+        if (msg.includes('diferentes')) {
+          toast({ title: 'E-mails iguais', description: 'O e-mail alternativo deve ser diferente do cadastrado.', variant: 'destructive' });
+        } else {
+          toast({ title: 'Erro', description: msg, variant: 'destructive' });
+        }
+      } else {
+        setRecoveryDone(true);
+      }
+    } catch {
+      setRecoverySending(false);
+      toast({ title: 'Erro de conexão', description: 'Tente novamente.', variant: 'destructive' });
     }
   };
 
@@ -275,6 +344,117 @@ const Login = () => {
   return (
     <div ref={rootScopeRef} className="min-h-screen bg-background flex">
       <LgpdConsentBanner />
+
+      {/* Recovery Dialog — internal portal only */}
+      <Dialog open={showRecoveryDialog} onOpenChange={(open) => { setShowRecoveryDialog(open); if (!open) setRecoveryMode('choose'); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-[17px] font-semibold">Recuperar acesso</DialogTitle>
+            <DialogDescription className="text-[13px] text-muted-foreground">
+              Escolha como deseja receber o link para criar uma nova senha.
+            </DialogDescription>
+          </DialogHeader>
+
+          {recoveryDone ? (
+            <div className="py-6 text-center space-y-3">
+              <div className="mx-auto w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <CheckCircle2 className="h-5 w-5 text-primary" />
+              </div>
+              <p className="text-[14px] font-medium text-foreground">Link enviado!</p>
+              <p className="text-[13px] text-muted-foreground">
+                {recoveryMode === 'alt-email'
+                  ? `Verifique a caixa de entrada de ${recoveryAltEmail}. Seu login continua sendo feito com ${recoveryRegisteredEmail}.`
+                  : `Verifique a caixa de entrada de ${recoveryRegisteredEmail}.`
+                }
+              </p>
+              <Button variant="outline" size="sm" className="mt-2" onClick={() => setShowRecoveryDialog(false)}>Fechar</Button>
+            </div>
+          ) : recoveryMode === 'choose' ? (
+            <div className="space-y-3 pt-2">
+              {/* Option A */}
+              <button
+                onClick={() => { setRecoveryMode('choose'); handleRecoveryOptionA(); }}
+                disabled={recoverySending}
+                className="w-full text-left flex items-start gap-3 rounded-[8px] border border-border p-4 hover:bg-accent/50 transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-primary outline-none"
+              >
+                <div className="mt-0.5 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                  <Mail className="h-4 w-4 text-primary" />
+                </div>
+                <div>
+                  <p className="text-[13px] font-semibold text-foreground">Enviar para meu e-mail cadastrado</p>
+                  <p className="text-[12px] text-muted-foreground mt-0.5">
+                    {recoveryRegisteredEmail || 'Você receberá o link na sua caixa de entrada habitual.'}
+                  </p>
+                </div>
+                {recoverySending && <RefreshCw className="ml-auto h-4 w-4 animate-spin text-muted-foreground shrink-0" />}
+              </button>
+
+              {/* Option B */}
+              <button
+                onClick={() => setRecoveryMode('alt-email')}
+                disabled={recoverySending}
+                className="w-full text-left flex items-start gap-3 rounded-[8px] border border-border p-4 hover:bg-accent/50 transition-colors disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-primary outline-none"
+              >
+                <div className="mt-0.5 w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
+                  <Send className="h-4 w-4 text-muted-foreground" />
+                </div>
+                <div>
+                  <p className="text-[13px] font-semibold text-foreground">Receber em outro e-mail</p>
+                  <p className="text-[12px] text-muted-foreground mt-0.5">Perdeu acesso à caixa de entrada? Envie o link para um e-mail alternativo.</p>
+                </div>
+              </button>
+
+              <p className="text-[11px] text-muted-foreground/60 text-center pt-1">
+                O seu login continuará sendo feito com o e-mail cadastrado.
+              </p>
+            </div>
+          ) : (
+            /* Alt email form */
+            <div className="space-y-4 pt-2">
+              <button
+                onClick={() => setRecoveryMode('choose')}
+                className="text-[12px] text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+              >
+                ← Voltar
+              </button>
+              <div className="space-y-1.5">
+                <Label htmlFor="recovery-registered" className="text-xs font-medium">Seu e-mail de login cadastrado</Label>
+                <Input
+                  id="recovery-registered"
+                  type="email"
+                  placeholder="e-mail com o qual você faz login"
+                  value={recoveryRegisteredEmail}
+                  onChange={(e) => setRecoveryRegisteredEmail(e.target.value)}
+                  disabled={recoverySending}
+                  className="h-10 text-[14px]"
+                />
+                <p className="text-[11px] text-muted-foreground">Este é o e-mail com o qual você faz login normalmente.</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="recovery-alt" className="text-xs font-medium">E-mail alternativo para receber o link</Label>
+                <Input
+                  id="recovery-alt"
+                  type="email"
+                  placeholder="outro-email@exemplo.com"
+                  value={recoveryAltEmail}
+                  onChange={(e) => setRecoveryAltEmail(e.target.value)}
+                  disabled={recoverySending}
+                  className="h-10 text-[14px]"
+                />
+                <p className="text-[11px] text-muted-foreground">O link de redefinição será enviado aqui. Seu login não será alterado.</p>
+              </div>
+              <Button
+                onClick={handleRecoveryOptionB}
+                disabled={recoverySending || !recoveryRegisteredEmail.trim() || !recoveryAltEmail.trim()}
+                className="w-full h-10 gap-2"
+              >
+                {recoverySending ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {recoverySending ? 'Enviando…' : 'Enviar link de recuperação'}
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
       {/* Left: branding (desktop) */}
       <div className="hidden lg:flex lg:w-1/2 bg-[#020202] items-center justify-center p-16 relative overflow-hidden">
         <div
