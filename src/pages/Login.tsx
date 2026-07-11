@@ -163,6 +163,10 @@ const Login = () => {
   const [resending, setResending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [failureCount, setFailureCount] = useState(0);
+  // Temporary lock (rate-limit backoff). Timestamp in ms — 0 means unlocked.
+  const [lockUntil, setLockUntil] = useState<number>(0);
+  const [now, setNow] = useState<number>(Date.now());
+  const RATE_LIMIT_LOCK_MS = 60_000; // 60s default backoff
 
   // Recovery dialog (internal portal only)
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
@@ -172,7 +176,16 @@ const Login = () => {
   const [recoverySending, setRecoverySending] = useState(false);
   const [recoveryDone, setRecoveryDone] = useState(false);
 
-  const busy = loginState !== 'idle';
+  const locked = lockUntil > now;
+  const lockSecondsLeft = locked ? Math.ceil((lockUntil - now) / 1000) : 0;
+  const busy = loginState !== 'idle' || locked;
+
+  // Tick every second while locked so the countdown updates.
+  useEffect(() => {
+    if (!locked) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [locked]);
 
   // Entry sequence: splash → brand → heading → subheading → portal switch → hint → fields (stagger) → CTA → footer.
   // Subtle, polished (not performative). Reduced-motion handled inside useGsapContext.
@@ -275,11 +288,19 @@ const Login = () => {
       if (count >= ALERT_THRESHOLD) {
         logAuth('signin_error', { email: email.trim(), portal: selectedPortal, extra: { repeated: count } });
       }
-      setErrorInfo(matchError(error));
+      const info = matchError(error);
+      setErrorInfo(info);
+      // Rate-limit backoff: lock the form for RATE_LIMIT_LOCK_MS to reduce hammering.
+      if (info.type === 'transient' && /muitas tentativas/i.test(info.title)) {
+        const until = Date.now() + RATE_LIMIT_LOCK_MS;
+        setLockUntil(until);
+        setNow(Date.now());
+      }
       setLoginState('idle');
     } else {
       await clearFailures(email);
       setFailureCount(0);
+      setLockUntil(0);
       logAuth('signin_success', { email: email.trim(), portal: selectedPortal });
     }
     // On success, navigation is handled by the useEffect above
