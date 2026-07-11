@@ -3,6 +3,8 @@ import { useAuth } from './AuthProvider';
 import { Button } from '@/components/ui/button';
 import { ShieldAlert } from 'lucide-react';
 import { KliaLoader } from '@/components/loading/KliaLoader';
+import { logAuth } from '@/lib/authDiagnostics';
+import { useEffect } from 'react';
 
 interface ProtectedRouteProps {
   expectedPortal: 'client' | 'internal';
@@ -10,8 +12,26 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ expectedPortal, children }: ProtectedRouteProps) {
-  const { user, portalRoles, setActivePortal, loading } = useAuth();
+  const { user, portalRoles, activePortal, setActivePortal, signOut, loading } = useAuth();
   const navigate = useNavigate();
+
+  const allowed = !!user && portalRoles.includes(expectedPortal);
+  const noRoles = !!user && portalRoles.length === 0;
+
+  useEffect(() => {
+    if (loading || !user) return;
+    if (noRoles) {
+      logAuth('roles_empty', { email: user.email, portal: expectedPortal });
+      return;
+    }
+    if (!allowed) {
+      logAuth('portal_mismatch', {
+        email: user.email,
+        portal: expectedPortal,
+        extra: { active: activePortal ?? 'none', has: portalRoles.join(',') },
+      });
+    }
+  }, [loading, user, allowed, noRoles, expectedPortal, activePortal, portalRoles]);
 
   // Show loading while auth state is being resolved
   if (loading) {
@@ -22,8 +42,35 @@ export default function ProtectedRoute({ expectedPortal, children }: ProtectedRo
     return <Navigate to="/login" replace />;
   }
 
-  if (portalRoles.includes(expectedPortal)) {
+  if (allowed) {
     return <>{children}</>;
+  }
+
+  // User authenticated but has no roles assigned — force sign-out and back to login.
+  if (noRoles) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background p-8">
+        <div className="max-w-sm text-center space-y-6">
+          <div className="mx-auto h-14 w-14 rounded-[6px] bg-amber-100 flex items-center justify-center">
+            <ShieldAlert className="h-8 w-8 text-amber-600" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="font-display text-xl font-semibold text-foreground">Acesso não configurado</h1>
+            <p className="text-sm text-muted-foreground">
+              Sua conta ainda não possui vínculo com nenhum portal. Peça a um administrador
+              da KL Engenharia para liberar seu acesso.
+            </p>
+          </div>
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={async () => { await signOut(); navigate('/login', { replace: true }); }}
+          >
+            Voltar ao login
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   const correctPath = portalRoles.includes('client') ? '/client/projects' : '/internal/dashboard';
