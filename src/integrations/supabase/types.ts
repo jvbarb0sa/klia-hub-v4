@@ -168,6 +168,7 @@ export type Database = {
       }
       calendar_event_attendees: {
         Row: {
+          deleted_at: string | null
           event_id: string
           id: string
           notified_at: string | null
@@ -175,6 +176,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          deleted_at?: string | null
           event_id: string
           id?: string
           notified_at?: string | null
@@ -182,6 +184,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          deleted_at?: string | null
           event_id?: string
           id?: string
           notified_at?: string | null
@@ -203,6 +206,7 @@ export type Database = {
           all_day: boolean
           color_override: string | null
           created_at: string
+          deleted_at: string | null
           description: string | null
           ends_at: string
           event_type: Database["public"]["Enums"]["event_type"]
@@ -227,6 +231,7 @@ export type Database = {
           all_day?: boolean
           color_override?: string | null
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           ends_at: string
           event_type?: Database["public"]["Enums"]["event_type"]
@@ -251,6 +256,7 @@ export type Database = {
           all_day?: boolean
           color_override?: string | null
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           ends_at?: string
           event_type?: Database["public"]["Enums"]["event_type"]
