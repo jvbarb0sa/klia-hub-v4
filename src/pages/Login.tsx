@@ -188,6 +188,15 @@ const Login = () => {
     return () => clearInterval(id);
   }, [locked]);
 
+  // Screen-reader focus target for the error banner so assistive tech
+  // announces the message the moment it appears.
+  const errorBannerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (errorInfo && errorBannerRef.current) {
+      errorBannerRef.current.focus();
+    }
+  }, [errorInfo]);
+
   // Entry sequence: splash → brand → heading → subheading → portal switch → hint → fields (stagger) → CTA → footer.
   // Subtle, polished (not performative). Reduced-motion handled inside useGsapContext.
   useGsapContext(() => {
