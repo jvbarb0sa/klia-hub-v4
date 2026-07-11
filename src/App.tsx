@@ -105,6 +105,7 @@ const App = () => (
                   <Route path="/termos-de-uso" element={<TermsOfUse />} />
                   <Route path="/direitos-lgpd" element={<LgpdRights />} />
                   <Route path="/install" element={<Install />} />
+                  <Route path="/suporte" element={<Support />} />
                   <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
 
                   <Route path="/internal" element={
