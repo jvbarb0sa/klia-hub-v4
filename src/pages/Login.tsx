@@ -26,17 +26,17 @@ type ErrorType = 'credentials' | 'not_found' | 'not_confirmed' | 'suspended' | '
 const ERROR_MESSAGES: Record<string, { title: string; sub: string; type: ErrorType }> = {
   'Invalid login credentials': {
     title: 'E-mail ou senha incorretos',
-    sub: 'Verifique seus dados ou redefina seu acesso',
+    sub: 'Confirme se digitou o e-mail cadastrado (não um alternativo) e se está no ambiente correto. Se esqueceu a senha, use Recuperar acesso abaixo.',
     type: 'credentials',
   },
   'Email not confirmed': {
     title: 'Seu acesso ainda não foi ativado',
-    sub: 'Verifique seu e-mail para concluir o acesso',
+    sub: 'Enviamos um convite por e-mail. Verifique sua caixa de entrada e o spam, ou reenvie o convite abaixo.',
     type: 'not_confirmed',
   },
   'User banned': {
     title: 'Seu acesso está temporariamente suspenso',
-    sub: 'Entre em contato com a equipe responsável',
+    sub: 'Entre em contato com um administrador da KL Engenharia para reativar sua conta.',
     type: 'suspended',
   },
 };
@@ -646,18 +646,29 @@ const Login = () => {
                   animate={{ opacity: 1, y: 0, x: [-5, 5, -5, 5, 0] }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.4, type: 'spring' }}
+                  className="rounded-[6px] border border-destructive/30 bg-destructive/5 px-3 py-2.5"
                 >
                   <p className="text-[13px] text-destructive font-medium">{errorInfo.title}</p>
-                  <p className="text-[11px] text-destructive/70 mt-0.5">{errorInfo.sub}</p>
+                  <p className="text-[12px] text-destructive/80 mt-1 leading-snug">{errorInfo.sub}</p>
                   {errorInfo.type === 'not_confirmed' && (
                     <button
                       type="button"
                       onClick={handleResendConfirmation}
                       disabled={resending}
-                      className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline disabled:opacity-50"
+                      className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline disabled:opacity-50"
                     >
                       <RefreshCw className={`h-3 w-3 ${resending ? 'animate-spin' : ''}`} />
                       {resending ? 'Reenviando…' : 'Reenviar convite'}
+                    </button>
+                  )}
+                  {(errorInfo.type === 'credentials' || errorInfo.type === 'not_found') && (
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
+                    >
+                      <Mail className="h-3 w-3" />
+                      Recuperar acesso
                     </button>
                   )}
                 </motion.div>
