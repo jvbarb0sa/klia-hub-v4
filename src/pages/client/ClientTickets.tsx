@@ -139,7 +139,7 @@ const ClientTickets = () => {
         if (file.size > 10 * 1024 * 1024) {
           throw new Error(`Arquivo "${file.name}" excede 10 MB.`);
         }
-        const path = `${user.id}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`;
+        const path = `${user.id}/${projectId}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`;
         const { error: upErr } = await supabase.storage
           .from('ticket-attachments').upload(path, file);
         if (upErr) throw upErr;
