@@ -689,13 +689,13 @@ const Login = () => {
                     </button>
                   )}
                   {errorInfo.type === 'suspended' && (
-                    <a
-                      href={buildSupportMailto(email)}
+                    <Link
+                      to={`/suporte?reason=suspended${email ? `&email=${encodeURIComponent(email)}` : ''}`}
                       className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
                     >
                       <Mail className="h-3 w-3" />
                       Falar com o suporte
-                    </a>
+                    </Link>
                   )}
                 </motion.div>
               )}
