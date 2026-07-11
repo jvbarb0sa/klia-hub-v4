@@ -163,6 +163,10 @@ const Login = () => {
   const [resending, setResending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [failureCount, setFailureCount] = useState(0);
+  // Temporary lock (rate-limit backoff). Timestamp in ms — 0 means unlocked.
+  const [lockUntil, setLockUntil] = useState<number>(0);
+  const [now, setNow] = useState<number>(Date.now());
+  const RATE_LIMIT_LOCK_MS = 60_000; // 60s default backoff
 
   // Recovery dialog (internal portal only)
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
@@ -172,7 +176,16 @@ const Login = () => {
   const [recoverySending, setRecoverySending] = useState(false);
   const [recoveryDone, setRecoveryDone] = useState(false);
 
-  const busy = loginState !== 'idle';
+  const locked = lockUntil > now;
+  const lockSecondsLeft = locked ? Math.ceil((lockUntil - now) / 1000) : 0;
+  const busy = loginState !== 'idle' || locked;
+
+  // Tick every second while locked so the countdown updates.
+  useEffect(() => {
+    if (!locked) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [locked]);
 
   // Entry sequence: splash → brand → heading → subheading → portal switch → hint → fields (stagger) → CTA → footer.
   // Subtle, polished (not performative). Reduced-motion handled inside useGsapContext.
@@ -275,11 +288,19 @@ const Login = () => {
       if (count >= ALERT_THRESHOLD) {
         logAuth('signin_error', { email: email.trim(), portal: selectedPortal, extra: { repeated: count } });
       }
-      setErrorInfo(matchError(error));
+      const info = matchError(error);
+      setErrorInfo(info);
+      // Rate-limit backoff: lock the form for RATE_LIMIT_LOCK_MS to reduce hammering.
+      if (info.type === 'transient' && /muitas tentativas/i.test(info.title)) {
+        const until = Date.now() + RATE_LIMIT_LOCK_MS;
+        setLockUntil(until);
+        setNow(Date.now());
+      }
       setLoginState('idle');
     } else {
       await clearFailures(email);
       setFailureCount(0);
+      setLockUntil(0);
       logAuth('signin_success', { email: email.trim(), portal: selectedPortal });
     }
     // On success, navigation is handled by the useEffect above
@@ -375,6 +396,14 @@ const Login = () => {
   const portalHint = selectedPortal === 'client' ? 'Acompanhe sua obra em tempo real' : 'Acesso administrativo';
 
   const buttonContent = () => {
+    if (locked) {
+      return (
+        <>
+          <RefreshCw className="h-4 w-4" />
+          Aguarde {lockSecondsLeft}s
+        </>
+      );
+    }
     if (loginState === 'success') {
       return (
         <>
@@ -757,6 +786,11 @@ const Login = () => {
             </AnimatePresence>
 
             <div data-gsap="login-cta" className="pt-1 lg:pt-2">
+              {locked && (
+                <p className="mb-2 text-[12px] text-amber-700 font-medium text-center" role="status" aria-live="polite">
+                  Novas tentativas bloqueadas por {lockSecondsLeft}s para proteger sua conta.
+                </p>
+              )}
               <Button
                 type="submit"
                 className="group w-full gap-2 h-[52px] text-[15px] font-semibold rounded-[6px] bg-primary text-primary-foreground shadow-[0_2px_12px_-2px_hsl(var(--primary)/0.25)] hover:shadow-[0_4px_16px_-2px_hsl(var(--primary)/0.3)] hover:bg-primary active:scale-[0.97] active:bg-primary transition-all duration-200"
