@@ -160,7 +160,7 @@ const Login = () => {
     if (loading || !user) return;
 
     if (portalRoles.length === 0) {
-      setErrorInfo({ title: 'Acesso negado', sub: 'Você não possui acesso a nenhum portal no momento.' });
+      setErrorInfo({ title: 'Acesso negado', sub: 'Você não possui acesso a nenhum portal no momento.', type: 'generic' });
       setLoginState('idle');
       return;
     }
