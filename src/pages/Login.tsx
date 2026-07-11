@@ -43,7 +43,7 @@ const ERROR_RULES: Array<{ match: (msg: string, code: string, status: number) =>
     match: (m, c) => c === 'user_banned' || m.includes('user banned') || m.includes('banned'),
     value: {
       title: 'Seu acesso está temporariamente suspenso',
-      sub: 'Entre em contato com um administrador da KL Engenharia para reativar sua conta.',
+      sub: 'Sua conta foi bloqueada por um administrador. Entre em contato com a equipe da KL Engenharia informando seu e-mail cadastrado para verificar o motivo e solicitar a reativação.',
       type: 'suspended',
     },
   },
