@@ -17,101 +17,13 @@ import { LgpdConsentBanner } from '@/components/LgpdConsentBanner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { logAuth } from '@/lib/authDiagnostics';
 import { recordFailure, clearFailures, emailHash, getWindowMs, ALERT_THRESHOLD } from '@/lib/loginAttempts';
+import { matchError, isTransientError, buildSupportMailto, type ErrorType, type ErrorInfo } from '@/lib/loginErrors';
 
 // Fundo 3D do painel de marca: `three` (132 kB gzip) desce depois do formulário pintar.
 const PixelBlast = lazy(() => import('@/components/visuals/PixelBlast'));
 
 type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
-type ErrorType = 'credentials' | 'not_found' | 'not_confirmed' | 'suspended' | 'transient' | 'generic' | null;
-
-/**
- * Ordered rules — first match wins. Uses lowercase substring match so we
- * catch variants like "Invalid login credentials.", "invalid_credentials",
- * "AuthApiError: Invalid login credentials", etc.
- */
-const ERROR_RULES: Array<{ match: (msg: string, code: string, status: number) => boolean; value: { title: string; sub: string; type: ErrorType } }> = [
-  {
-    match: (m, c) => c === 'email_not_confirmed' || m.includes('email not confirmed') || m.includes('not confirmed'),
-    value: {
-      title: 'Seu acesso ainda não foi ativado',
-      sub: 'Enviamos um convite por e-mail. Verifique sua caixa de entrada e o spam, ou reenvie o convite abaixo.',
-      type: 'not_confirmed',
-    },
-  },
-  {
-    match: (m, c) => c === 'user_banned' || m.includes('user banned') || m.includes('banned'),
-    value: {
-      title: 'Seu acesso está temporariamente suspenso',
-      sub: 'Sua conta foi bloqueada por um administrador. Entre em contato com a equipe da KL Engenharia informando seu e-mail cadastrado para verificar o motivo e solicitar a reativação.',
-      type: 'suspended',
-    },
-  },
-  {
-    match: (m, c) => c === 'user_not_found' || m.includes('user not found') || m.includes('no user found'),
-    value: {
-      title: 'Conta não encontrada',
-      sub: 'Não existe cadastro com este e-mail neste ambiente. Confirme se digitou o e-mail correto ou peça a um administrador para criar seu acesso.',
-      type: 'not_found',
-    },
-  },
-  {
-    match: (m, c, s) => c === 'over_request_rate_limit' || c === 'over_email_send_rate_limit' || s === 429 || m.includes('rate limit') || m.includes('too many'),
-    value: {
-      title: 'Muitas tentativas em pouco tempo',
-      sub: 'Aguarde alguns minutos antes de tentar novamente para proteger sua conta.',
-      type: 'transient',
-    },
-  },
-  {
-    match: (m, c) => c === 'invalid_credentials' || m.includes('invalid login credentials') || m.includes('invalid credentials'),
-    value: {
-      title: 'E-mail ou senha incorretos',
-      sub: 'Confirme se digitou o e-mail cadastrado (não um alternativo) e se está no ambiente correto. Se esqueceu a senha, use Recuperar acesso abaixo.',
-      type: 'credentials',
-    },
-  },
-];
-
-function isTransientError(err: any): boolean {
-  const msg = String(err?.message || err?.error_description || '').toLowerCase();
-  const status = err?.status ?? err?.statusCode ?? 0;
-  if ([500, 502, 503, 504, 522, 524].includes(status)) return true;
-  if (msg.includes('fetch') || msg.includes('network') || msg.includes('timeout') ||
-      msg.includes('failed to fetch') || msg.includes('load failed') ||
-      msg.includes('database error') || msg.includes('context deadline')) return true;
-  return false;
-}
-
-function matchError(err: any): { title: string; sub: string; type: ErrorType } {
-  const rawMsg = String(err?.message || err?.error_description || '');
-  const msg = rawMsg.toLowerCase();
-  const code = String(err?.code || err?.error_code || '').toLowerCase();
-  const status = Number(err?.status ?? err?.statusCode ?? 0);
-
-  for (const rule of ERROR_RULES) {
-    if (rule.match(msg, code, status)) return rule.value;
-  }
-
-  if (isTransientError(err)) {
-    return {
-      title: 'Serviço temporariamente indisponível',
-      sub: 'Tente novamente em instantes. Se o problema persistir, recarregue a página.',
-      type: 'transient',
-    };
-  }
-
-  // Empty or unreadable error object
-  if (!rawMsg || rawMsg === '{}' || rawMsg === 'undefined') {
-    return {
-      title: 'Não foi possível validar seu acesso',
-      sub: 'Tente novamente. Se o problema continuar, recarregue a página.',
-      type: 'transient',
-    };
-  }
-
-  return { title: rawMsg, sub: 'Tente novamente ou entre em contato com a equipe.', type: 'generic' };
-}
 
 /** signIn with a 12s timeout and 1 automatic retry on transient failures */
 async function resilientSignIn(email: string, password: string): Promise<{ error: any | null }> {
@@ -778,7 +690,7 @@ const Login = () => {
                   )}
                   {errorInfo.type === 'suspended' && (
                     <a
-                      href={`mailto:suporte@klengenharia.com.br?subject=${encodeURIComponent('Acesso bloqueado - KL Control')}&body=${encodeURIComponent('Olá, meu acesso ao KL Control aparece como bloqueado.\n\nE-mail cadastrado: ' + (email || '(preencha aqui)') + '\n\nPor favor, verifique o motivo e me ajude a reativar.')}`}
+                      href={buildSupportMailto(email)}
                       className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
                     >
                       <Mail className="h-3 w-3" />
