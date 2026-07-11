@@ -167,6 +167,7 @@ const Login = () => {
   const [lockUntil, setLockUntil] = useState<number>(0);
   const [now, setNow] = useState<number>(Date.now());
   const RATE_LIMIT_LOCK_MS = 60_000; // 60s default backoff
+  const FAILURE_LOCK_MS = 2 * 60_000; // 2min cooldown after ALERT_THRESHOLD failures
 
   // Recovery dialog (internal portal only)
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
@@ -293,6 +294,11 @@ const Login = () => {
       // Rate-limit backoff: lock the form for RATE_LIMIT_LOCK_MS to reduce hammering.
       if (info.type === 'transient' && /muitas tentativas/i.test(info.title)) {
         const until = Date.now() + RATE_LIMIT_LOCK_MS;
+        setLockUntil(until);
+        setNow(Date.now());
+      } else if (count >= ALERT_THRESHOLD) {
+        // Client-side cooldown after N consecutive failures for the same email.
+        const until = Date.now() + FAILURE_LOCK_MS;
         setLockUntil(until);
         setNow(Date.now());
       }
