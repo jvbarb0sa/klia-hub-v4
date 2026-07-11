@@ -100,7 +100,9 @@ const ClientProjects = () => {
   const [showGantt, setShowGantt] = useState(true);
   const [ready, setReady] = useState(false);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const { hapticSelection, hapticLight } = useHaptics();
+  const { trigger } = useHaptics();
+  const hapticLight = () => trigger('light');
+  const hapticSelection = () => trigger('light');
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 120);
