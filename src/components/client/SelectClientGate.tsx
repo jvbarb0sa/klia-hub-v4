@@ -40,6 +40,11 @@ export function SelectClientGate() {
   }, [search, filtered.length]);
 
   const handleSelect = (clientId: string) => {
+    try {
+      localStorage.setItem('kl:lastClientId', clientId);
+    } catch {
+      // storage indisponível (modo privado, cota etc.) — segue sem persistir
+    }
     setActiveClientId(clientId);
   };
 
