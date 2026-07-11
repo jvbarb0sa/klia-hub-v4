@@ -16,6 +16,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LgpdConsentBanner } from '@/components/LgpdConsentBanner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { logAuth } from '@/lib/authDiagnostics';
+import { recordFailure, clearFailures, ALERT_THRESHOLD } from '@/lib/loginAttempts';
 
 // Fundo 3D do painel de marca: `three` (132 kB gzip) desce depois do formulário pintar.
 const PixelBlast = lazy(() => import('@/components/visuals/PixelBlast'));
@@ -161,6 +162,7 @@ const Login = () => {
   const [portalMismatch, setPortalMismatch] = useState(false);
   const [resending, setResending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [failureCount, setFailureCount] = useState(0);
 
   // Recovery dialog (internal portal only)
   const [showRecoveryDialog, setShowRecoveryDialog] = useState(false);
@@ -268,9 +270,16 @@ const Login = () => {
     const { error } = await resilientSignIn(email.trim(), password);
     if (error) {
       logAuth('signin_error', { email: email.trim(), error, portal: selectedPortal });
+      const count = await recordFailure(email);
+      setFailureCount(count);
+      if (count >= ALERT_THRESHOLD) {
+        logAuth('signin_error', { email: email.trim(), portal: selectedPortal, extra: { repeated: count } });
+      }
       setErrorInfo(matchError(error));
       setLoginState('idle');
     } else {
+      await clearFailures(email);
+      setFailureCount(0);
       logAuth('signin_success', { email: email.trim(), portal: selectedPortal });
     }
     // On success, navigation is handled by the useEffect above
@@ -709,6 +718,31 @@ const Login = () => {
                       Recuperar acesso
                     </button>
                   )}
+                </motion.div>
+              )}
+              {failureCount >= ALERT_THRESHOLD && !portalMismatch && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="rounded-[6px] border border-amber-500/40 bg-amber-500/10 px-3 py-2.5"
+                  role="alert"
+                >
+                  <p className="text-[13px] font-semibold text-amber-700">
+                    Detectamos {failureCount} tentativas de acesso sem sucesso
+                  </p>
+                  <p className="text-[12px] text-amber-700/85 mt-1 leading-snug">
+                    Para evitar bloqueio automático da sua conta, recomendamos redefinir sua senha antes de tentar novamente.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-amber-800 hover:underline"
+                  >
+                    <Mail className="h-3 w-3" />
+                    Recuperar acesso agora
+                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
