@@ -624,8 +624,10 @@ export type Database = {
           author: string
           body: string
           category: string | null
+          changes: string[]
           created_at: string
           date: string
+          description: string | null
           id: string
           tags: string[]
           title: string
@@ -634,8 +636,10 @@ export type Database = {
           author?: string
           body?: string
           category?: string | null
+          changes?: string[]
           created_at?: string
           date?: string
+          description?: string | null
           id?: string
           tags?: string[]
           title: string
@@ -644,8 +648,10 @@ export type Database = {
           author?: string
           body?: string
           category?: string | null
+          changes?: string[]
           created_at?: string
           date?: string
+          description?: string | null
           id?: string
           tags?: string[]
           title?: string
