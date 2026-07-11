@@ -1,5 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase as _typedSupabase } from '@/integrations/supabase/client';
+// Inventory tables (project_boards, board_materials, purchase_orders, purchase_items,
+// inventory_logs) are not yet in the generated Supabase types; cast to any so this
+// hook keeps compiling until the schema is fully migrated.
+const supabase: any = _typedSupabase;
 import type { BoardWithMaterials, BoardMaterial, PurchaseOrder, PurchaseItem, InventoryLog } from '@/types/inventory';
 import { QUADROS_NEXUS710 } from '@/data/nexus710';
 import { QUADROS_LOTUS } from '@/data/lotusTower';
