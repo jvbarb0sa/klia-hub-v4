@@ -720,6 +720,31 @@ const Login = () => {
                   )}
                 </motion.div>
               )}
+              {failureCount >= ALERT_THRESHOLD && !portalMismatch && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.25 }}
+                  className="rounded-[6px] border border-amber-500/40 bg-amber-500/10 px-3 py-2.5"
+                  role="alert"
+                >
+                  <p className="text-[13px] font-semibold text-amber-700">
+                    Detectamos {failureCount} tentativas de acesso sem sucesso
+                  </p>
+                  <p className="text-[12px] text-amber-700/85 mt-1 leading-snug">
+                    Para evitar bloqueio automático da sua conta, recomendamos redefinir sua senha antes de tentar novamente.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-amber-800 hover:underline"
+                  >
+                    <Mail className="h-3 w-3" />
+                    Recuperar acesso agora
+                  </button>
+                </motion.div>
+              )}
             </AnimatePresence>
 
             <div data-gsap="login-cta" className="pt-1 lg:pt-2">
