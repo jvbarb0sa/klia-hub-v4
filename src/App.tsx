@@ -27,6 +27,7 @@ const PrivacyPolicy = lazy(() => import("./pages/public/PrivacyPolicy"));
 const TermsOfUse = lazy(() => import("./pages/public/TermsOfUse"));
 const LgpdRights = lazy(() => import("./pages/public/LgpdRights"));
 const OAuthConsent = lazy(() => import("./pages/OAuthConsent"));
+const Support = lazy(() => import("./pages/Support"));
 
 // Layouts — lazy
 const InternalLayout = lazy(() => import("./layouts/InternalLayout"));
