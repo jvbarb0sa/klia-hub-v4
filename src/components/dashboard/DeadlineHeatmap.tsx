@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { Clock, ArrowRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/EmptyState';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export interface DeadlineItem {
@@ -24,7 +25,18 @@ function getUrgency(daysLeft: number): { label: string; color: string; bg: strin
 }
 
 function DeadlineHeatmapImpl({ items }: { items: DeadlineItem[] }) {
-  if (items.length === 0) return null;
+  // Um `return null` aqui deixaria o painel que o envolve como casca vazia só com
+  // título — o "painel fantasma". Empty state é informação; painel vazio não é.
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        icon={Clock}
+        title="Nenhum prazo à vista"
+        description="Nenhuma obra ativa com data de entrega definida."
+      />
+    );
+  }
+
   const today = new Date();
   const sorted = items.map(item => ({
     ...item,

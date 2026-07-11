@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LoadingState } from '@/components/loading/LoadingState';
 import { useProjectStore, getProjectStages } from '@/stores/projectStore';
-import { useChecklistStore } from '@/stores/checklistStore';
+import { useChecklistStore, getProjectProgressWithChecklist } from '@/stores/checklistStore';
 import { useAuth } from '@/components/AuthProvider';
 import { usePresence } from '@/hooks/usePresence';
 import { useOperationalSignals } from '@/hooks/useOperationalSignals';
@@ -16,6 +16,7 @@ import { ActiveBottlenecks } from '@/components/dashboard/ActiveBottlenecks';
 import { PendingDecisions } from '@/components/dashboard/PendingDecisions';
 import { InternalActivityFeed } from '@/components/dashboard/InternalActivityFeed';
 import { FinancialChart } from '@/components/dashboard/FinancialChart';
+import { DeadlineHeatmap, type DeadlineItem } from '@/components/dashboard/DeadlineHeatmap';
 import { LayoutGrid, AlertTriangle, ClipboardCheck, Clock, Zap, ShieldCheck } from 'lucide-react';
 
 const InternalDashboard = () => {
@@ -115,6 +116,16 @@ const InternalDashboard = () => {
     // Orçamento somado das obras ativas — base do gráfico "orçado vs. realizado".
     const totalBudget = activeProjects.reduce((sum, p) => sum + (p.budget ?? 0), 0);
 
+    // Prazos das obras ativas, do mais urgente ao mais folgado.
+    const deadlineItems: DeadlineItem[] = activeProjects
+      .filter(p => p.deadline)
+      .map(p => ({
+        id: p.id,
+        name: p.name,
+        deadline: p.deadline,
+        progress: getProjectProgressWithChecklist(p.id),
+      }));
+
     return {
       hasLoadedAllStores: true,
       activeProjects,
@@ -122,6 +133,7 @@ const InternalDashboard = () => {
       bottlenecks,
       decisionItems,
       totalBudget,
+      deadlineItems,
     };
   }, [projects, costs, updates, calls, storeLoading, signals, pendingApprovalsCount, today]);
 
@@ -198,7 +210,15 @@ const InternalDashboard = () => {
             </div>
           </section>
 
-          {/* 5. Atividade recente cross-projeto */}
+          {/* 5. Prazos das obras ativas, do mais urgente ao mais folgado */}
+          <section className="space-y-3">
+            <h3 className="section-label ml-1">Prazos</h3>
+            <div className="panel p-4">
+              <DeadlineHeatmap items={data.deadlineItems ?? []} />
+            </div>
+          </section>
+
+          {/* 6. Atividade recente cross-projeto */}
           <InternalActivityFeed updates={updates} projects={projects} />
         </div>
       </div>
