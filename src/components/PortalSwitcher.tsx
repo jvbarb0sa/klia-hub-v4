@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { flushSync } from 'react-dom';
 import { useAuth } from '@/components/AuthProvider';
 import { SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { ArrowLeftRight } from 'lucide-react';
+import { ArrowLeftRight, Users } from 'lucide-react';
 import { SelectClientDialog } from '@/components/SelectClientDialog';
+import { useClientsQuery } from '@/hooks/useSupabaseData';
 
 export default function PortalSwitcher({ collapsed = false }: { collapsed?: boolean }) {
   const {
@@ -16,6 +17,7 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
   } = useAuth();
   const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
+  const { data: clients = [] } = useClientsQuery();
 
   if (portalRoles.length <= 1) return null;
 
@@ -23,6 +25,23 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
   const label = targetPortal === 'client' ? 'Portal Cliente' : 'Portal Interno';
 
   const isInternal = portalRoles.includes('internal');
+  const canPickClient =
+    activePortal === 'client' && (isInternal || linkedClientIds.length > 1);
+
+  const readLastClientId = (): string | null => {
+    try {
+      return localStorage.getItem('kl:lastClientId');
+    } catch {
+      return null;
+    }
+  };
+
+  const isValidClientId = (id: string | null): id is string => {
+    if (!id) return false;
+    if (!clients.some((c) => c.id === id)) return false;
+    if (!isInternal && !linkedClientIds.includes(id)) return false;
+    return true;
+  };
 
   const handleSwitch = () => {
     if (targetPortal === 'client') {
@@ -30,6 +49,16 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
       if (!isInternal && linkedClientIds.length === 1) {
         flushSync(() => {
           setActiveClientId(linkedClientIds[0]);
+          setActivePortal('client');
+        });
+        navigate('/client/projects');
+        return;
+      }
+      // Último cliente escolhido ainda é acessível: entra direto.
+      const lastId = readLastClientId();
+      if (isValidClientId(lastId)) {
+        flushSync(() => {
+          setActiveClientId(lastId);
           setActivePortal('client');
         });
         navigate('/client/projects');
@@ -48,11 +77,26 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
   };
 
   const handleConfirmClient = (clientId: string) => {
+    try {
+      localStorage.setItem('kl:lastClientId', clientId);
+    } catch {
+      // ignore
+    }
     flushSync(() => {
       setActiveClientId(clientId);
       setActivePortal('client');
     });
     navigate('/client/projects');
+  };
+
+  const handleSwitchClient = () => {
+    // Força passar pelo gate: limpa activeClientId; o ClientLayout renderiza <SelectClientGate/>.
+    try {
+      localStorage.removeItem('kl:lastClientId');
+    } catch {
+      // ignore
+    }
+    setActiveClientId(null);
   };
 
   return (
@@ -69,6 +113,21 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
           </button>
         </SidebarMenuButton>
       </SidebarMenuItem>
+
+      {canPickClient && (
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild>
+            <button
+              onClick={handleSwitchClient}
+              className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-[12.5px] font-medium transition-colors duration-150 hover:bg-[rgba(255,255,255,0.06)] hover:text-white outline-none"
+              style={{ color: 'rgba(255,255,255,0.6)' }}
+            >
+              <Users className="h-4 w-4 shrink-0" style={{ opacity: 0.8 }} />
+              {!collapsed && <span className="truncate">Trocar cliente</span>}
+            </button>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      )}
 
       <SelectClientDialog
         open={dialogOpen}
