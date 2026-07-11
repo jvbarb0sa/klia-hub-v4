@@ -37,7 +37,7 @@ function safeDomain(email?: string | null): string | undefined {
   return at >= 0 ? email.slice(at + 1).toLowerCase() : undefined;
 }
 
-function normalizeCode(err: any): string | undefined {
+export function normalizeCode(err: any): string | undefined {
   if (!err) return undefined;
   const code = String(err?.code || err?.error_code || '').toLowerCase();
   const raw = String(err?.message || err?.error_description || err?.name || '').toLowerCase();
