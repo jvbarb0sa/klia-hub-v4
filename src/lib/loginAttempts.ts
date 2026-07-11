@@ -48,6 +48,16 @@ export async function recordFailure(email: string): Promise<number> {
   return list.length;
 }
 
+/** Public getter for the (non-reversible) email hash used as the audit key. */
+export function emailHash(email: string): Promise<string> {
+  return hashEmail(email);
+}
+
+/** Exported for the aggregated backend report. */
+export function getWindowMs(): number {
+  return WINDOW_MS;
+}
+
 /** Clear failure history for this email (call on successful login). */
 export async function clearFailures(email: string): Promise<void> {
   const key = await hashEmail(email);
