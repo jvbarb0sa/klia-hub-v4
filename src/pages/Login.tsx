@@ -43,7 +43,7 @@ const ERROR_RULES: Array<{ match: (msg: string, code: string, status: number) =>
     match: (m, c) => c === 'user_banned' || m.includes('user banned') || m.includes('banned'),
     value: {
       title: 'Seu acesso está temporariamente suspenso',
-      sub: 'Entre em contato com um administrador da KL Engenharia para reativar sua conta.',
+      sub: 'Sua conta foi bloqueada por um administrador. Entre em contato com a equipe da KL Engenharia informando seu e-mail cadastrado para verificar o motivo e solicitar a reativação.',
       type: 'suspended',
     },
   },
@@ -717,6 +717,15 @@ const Login = () => {
                       <Mail className="h-3 w-3" />
                       Recuperar acesso
                     </button>
+                  )}
+                  {errorInfo.type === 'suspended' && (
+                    <a
+                      href={`mailto:suporte@klengenharia.com.br?subject=${encodeURIComponent('Acesso bloqueado - KL Control')}&body=${encodeURIComponent('Olá, meu acesso ao KL Control aparece como bloqueado.\n\nE-mail cadastrado: ' + (email || '(preencha aqui)') + '\n\nPor favor, verifique o motivo e me ajude a reativar.')}`}
+                      className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
+                    >
+                      <Mail className="h-3 w-3" />
+                      Falar com o suporte
+                    </a>
                   )}
                 </motion.div>
               )}
