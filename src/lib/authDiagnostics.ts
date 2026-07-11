@@ -39,14 +39,19 @@ function safeDomain(email?: string | null): string | undefined {
 
 function normalizeCode(err: any): string | undefined {
   if (!err) return undefined;
+  const code = String(err?.code || err?.error_code || '').toLowerCase();
   const raw = String(err?.message || err?.error_description || err?.name || '').toLowerCase();
-  if (!raw) return 'unknown';
-  if (raw.includes('invalid login credentials')) return 'invalid_credentials';
-  if (raw.includes('email not confirmed')) return 'email_not_confirmed';
-  if (raw.includes('user banned')) return 'user_banned';
+  const status = Number(err?.status ?? err?.statusCode ?? 0);
+  if (!raw && !code) return 'unknown';
+  if (code) return code;
+  if (raw.includes('email not confirmed') || raw.includes('not confirmed')) return 'email_not_confirmed';
+  if (raw.includes('user banned') || raw.includes('banned')) return 'user_banned';
+  if (raw.includes('user not found') || raw.includes('no user found')) return 'user_not_found';
+  if (raw.includes('invalid login credentials') || raw.includes('invalid credentials')) return 'invalid_credentials';
+  if (status === 429 || raw.includes('rate limit') || raw.includes('too many')) return 'rate_limited';
   if (raw.includes('timeout') || raw.includes('deadline')) return 'timeout';
   if (raw.includes('fetch') || raw.includes('network')) return 'network';
-  if (raw.includes('rate')) return 'rate_limited';
+  if (status >= 500) return 'server_error';
   return raw.slice(0, 40).replace(/\s+/g, '_');
 }
 
