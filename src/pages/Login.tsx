@@ -718,6 +718,15 @@ const Login = () => {
                       Recuperar acesso
                     </button>
                   )}
+                  {errorInfo.type === 'suspended' && (
+                    <a
+                      href={`mailto:suporte@klengenharia.com.br?subject=${encodeURIComponent('Acesso bloqueado - KL Control')}&body=${encodeURIComponent('Olá, meu acesso ao KL Control aparece como bloqueado.\n\nE-mail cadastrado: ' + (email || '(preencha aqui)') + '\n\nPor favor, verifique o motivo e me ajude a reativar.')}`}
+                      className="mt-2 inline-flex items-center gap-1 text-[12px] font-semibold text-primary hover:underline"
+                    >
+                      <Mail className="h-3 w-3" />
+                      Falar com o suporte
+                    </a>
+                  )}
                 </motion.div>
               )}
               {failureCount >= ALERT_THRESHOLD && !portalMismatch && (
