@@ -110,8 +110,65 @@ export type Database = {
         }
         Relationships: []
       }
+      board_materials: {
+        Row: {
+          baixa: boolean
+          board_id: string | null
+          codigo: string
+          comprado: number
+          created_at: string
+          descricao: string
+          estoque: number
+          fabricante: string
+          id: string
+          necessaria: number
+          prazo: string | null
+          reservado: number
+          tipo: string
+        }
+        Insert: {
+          baixa?: boolean
+          board_id?: string | null
+          codigo: string
+          comprado?: number
+          created_at?: string
+          descricao?: string
+          estoque?: number
+          fabricante?: string
+          id?: string
+          necessaria?: number
+          prazo?: string | null
+          reservado?: number
+          tipo?: string
+        }
+        Update: {
+          baixa?: boolean
+          board_id?: string | null
+          codigo?: string
+          comprado?: number
+          created_at?: string
+          descricao?: string
+          estoque?: number
+          fabricante?: string
+          id?: string
+          necessaria?: number
+          prazo?: string | null
+          reservado?: number
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_materials_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "project_boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       calendar_event_attendees: {
         Row: {
+          deleted_at: string | null
           event_id: string
           id: string
           notified_at: string | null
@@ -119,6 +176,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          deleted_at?: string | null
           event_id: string
           id?: string
           notified_at?: string | null
@@ -126,6 +184,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          deleted_at?: string | null
           event_id?: string
           id?: string
           notified_at?: string | null
@@ -147,6 +206,7 @@ export type Database = {
           all_day: boolean
           color_override: string | null
           created_at: string
+          deleted_at: string | null
           description: string | null
           ends_at: string
           event_type: Database["public"]["Enums"]["event_type"]
@@ -171,6 +231,7 @@ export type Database = {
           all_day?: boolean
           color_override?: string | null
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           ends_at: string
           event_type?: Database["public"]["Enums"]["event_type"]
@@ -195,6 +256,7 @@ export type Database = {
           all_day?: boolean
           color_override?: string | null
           created_at?: string
+          deleted_at?: string | null
           description?: string | null
           ends_at?: string
           event_type?: Database["public"]["Enums"]["event_type"]
@@ -758,6 +820,57 @@ export type Database = {
           },
         ]
       }
+      inventory_logs: {
+        Row: {
+          board_id: string | null
+          created_at: string
+          descricao: string | null
+          id: string
+          material_code: string
+          order_id: string | null
+          quantidade: number
+          tipo: string
+          user_id: string | null
+        }
+        Insert: {
+          board_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          material_code: string
+          order_id?: string | null
+          quantidade?: number
+          tipo: string
+          user_id?: string | null
+        }
+        Update: {
+          board_id?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          material_code?: string
+          order_id?: string | null
+          quantidade?: number
+          tipo?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inventory_logs_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "project_boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inventory_logs_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       message_reactions: {
         Row: {
           created_at: string
@@ -935,10 +1048,13 @@ export type Database = {
           deleted_at: string | null
           id: string
           installment_id: string
+          method: string | null
           notes: string | null
           project_id: string
           proof_url: string | null
+          receipt_url: string | null
           registered_by: string | null
+          updated_at: string
         }
         Insert: {
           amount?: number
@@ -947,10 +1063,13 @@ export type Database = {
           deleted_at?: string | null
           id?: string
           installment_id: string
+          method?: string | null
           notes?: string | null
           project_id: string
           proof_url?: string | null
+          receipt_url?: string | null
           registered_by?: string | null
+          updated_at?: string
         }
         Update: {
           amount?: number
@@ -959,10 +1078,13 @@ export type Database = {
           deleted_at?: string | null
           id?: string
           installment_id?: string
+          method?: string | null
           notes?: string | null
           project_id?: string
           proof_url?: string | null
+          receipt_url?: string | null
           registered_by?: string | null
+          updated_at?: string
         }
         Relationships: [
           {
@@ -987,6 +1109,8 @@ export type Database = {
           created_at: string
           full_name: string
           id: string
+          nda_signed: boolean
+          nda_signed_at: string | null
           onboarding_completed: boolean
           phone: string
           social_hub_access: boolean
@@ -998,6 +1122,8 @@ export type Database = {
           created_at?: string
           full_name?: string
           id: string
+          nda_signed?: boolean
+          nda_signed_at?: string | null
           onboarding_completed?: boolean
           phone?: string
           social_hub_access?: boolean
@@ -1009,6 +1135,8 @@ export type Database = {
           created_at?: string
           full_name?: string
           id?: string
+          nda_signed?: boolean
+          nda_signed_at?: string | null
           onboarding_completed?: boolean
           phone?: string
           social_hub_access?: boolean
@@ -1016,6 +1144,47 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      project_boards: {
+        Row: {
+          codigo: string
+          created_at: string
+          detalhado: boolean
+          id: string
+          norma: string | null
+          project_id: string | null
+          qtd: number
+          tipo: string
+        }
+        Insert: {
+          codigo: string
+          created_at?: string
+          detalhado?: boolean
+          id?: string
+          norma?: string | null
+          project_id?: string | null
+          qtd?: number
+          tipo?: string
+        }
+        Update: {
+          codigo?: string
+          created_at?: string
+          detalhado?: boolean
+          id?: string
+          norma?: string | null
+          project_id?: string | null
+          qtd?: number
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_boards_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       project_photos: {
         Row: {
@@ -1129,6 +1298,85 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_items: {
+        Row: {
+          created_at: string
+          descricao: string
+          fabricante: string
+          id: string
+          material_code: string
+          order_id: string | null
+          quadros_relacionados: string | null
+          quantidade: number
+        }
+        Insert: {
+          created_at?: string
+          descricao?: string
+          fabricante?: string
+          id?: string
+          material_code: string
+          order_id?: string | null
+          quadros_relacionados?: string | null
+          quantidade?: number
+        }
+        Update: {
+          created_at?: string
+          descricao?: string
+          fabricante?: string
+          id?: string
+          material_code?: string
+          order_id?: string | null
+          quadros_relacionados?: string | null
+          quantidade?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      purchase_orders: {
+        Row: {
+          created_at: string
+          fornecedor: string
+          id: string
+          prazo: string | null
+          project_id: string | null
+          status: string
+          total_unidades: number
+        }
+        Insert: {
+          created_at?: string
+          fornecedor?: string
+          id?: string
+          prazo?: string | null
+          project_id?: string | null
+          status?: string
+          total_unidades?: number
+        }
+        Update: {
+          created_at?: string
+          fornecedor?: string
+          id?: string
+          prazo?: string | null
+          project_id?: string | null
+          status?: string
+          total_unidades?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchase_orders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1687,10 +1935,13 @@ export type Database = {
           deleted_at: string | null
           id: string
           installment_id: string
+          method: string | null
           notes: string | null
           project_id: string
           proof_url: string | null
+          receipt_url: string | null
           registered_by: string | null
+          updated_at: string
         }[]
         SetofOptions: {
           from: "*"

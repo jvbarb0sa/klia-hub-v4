@@ -186,7 +186,7 @@ export default function InternalEstoque() {
   const { toast } = useToast();
 
   const ledger = useMemo(() =>
-    buildLedger(quadros).sort((a, b) => a.tipo.localeCompare(b.tipo) || a.codigo.localeCompare(b.codigo)),
+    buildLedger(quadros as any).sort((a, b) => a.tipo.localeCompare(b.tipo) || a.codigo.localeCompare(b.codigo)),
     [quadros]);
 
   const rows = useMemo(() => {
@@ -247,7 +247,7 @@ export default function InternalEstoque() {
           const take = Math.min(need, pool - allocated);
           if (take > 0) {
             try {
-              await reserveMaterial.mutateAsync({ materialId: m.id, amount: take });
+              await reserveMaterial.mutateAsync({ materialId: m.id, quantidade: take, boardId: q.id, codigo: m.codigo, descricao: m.descricao });
               allocated += take;
             } catch (err) {
               console.error(err);
@@ -269,7 +269,7 @@ export default function InternalEstoque() {
     if (!m) return;
 
     try {
-      await baixaMaterial.mutateAsync({ materialId: m.id });
+      await baixaMaterial.mutateAsync({ materialId: m.id, codigo: m.codigo, descricao: m.descricao });
       toast({ description: `Consumo registrado · ${codigo} · ${quadroId}` });
     } catch (err) {
       toast({ description: "Erro ao consumir material", variant: "destructive" });

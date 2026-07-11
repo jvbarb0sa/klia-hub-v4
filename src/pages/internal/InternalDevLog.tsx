@@ -13,16 +13,16 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/components/AuthProvider';
 import { toast } from 'sonner';
-import { useDevLogs, LogCategory } from '@/hooks/useDevLogs';
+import { useDevLogs, DevLogCategory as LogCategory } from '@/hooks/useDevLogs';
 
 // --- CONFIGURATION ---
-const categoryConfig: Record<LogCategory, { icon: React.ElementType, color: string, bg: string, label: string }> = {
+const categoryConfig: Record<Exclude<LogCategory, 'other'> | 'infrastructure', { icon: React.ElementType, color: string, bg: string, label: string }> = {
   feature: { icon: Rocket, color: 'text-emerald-500', bg: 'bg-emerald-500/10 border-emerald-500/20', label: 'Nova Funcionalidade' },
   bugfix: { icon: Wrench, color: 'text-rose-500', bg: 'bg-rose-500/10 border-rose-500/20', label: 'Correção de Bug' },
   security: { icon: Shield, color: 'text-purple-500', bg: 'bg-purple-500/10 border-purple-500/20', label: 'Segurança' },
   refactor: { icon: Settings2, color: 'text-blue-500', bg: 'bg-blue-500/10 border-blue-500/20', label: 'Refatoração' },
   infrastructure: { icon: Activity, color: 'text-amber-500', bg: 'bg-amber-500/10 border-amber-500/20', label: 'Infraestrutura' }
-};
+} as any;
 
 // --- SUBCOMPONENTS ---
 
@@ -225,7 +225,7 @@ export default function InternalDevLog() {
   // One-time auto seed of the refactoring log
   useEffect(() => {
     if (!isLoading && logs?.length === 0) {
-      addLog.mutate({
+      addLog.mutateAsync({
         date: new Date().toISOString().split('T')[0],
         author: user?.user_metadata?.name || user?.email || 'Batman (Agent)',
         title: 'Refatoração Suprema: Diário de Produção (Modo Batman)',
