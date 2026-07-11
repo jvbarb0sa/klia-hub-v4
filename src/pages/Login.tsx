@@ -24,23 +24,53 @@ type PortalTab = 'client' | 'internal';
 type LoginState = 'idle' | 'loading' | 'success';
 type ErrorType = 'credentials' | 'not_found' | 'not_confirmed' | 'suspended' | 'transient' | 'generic' | null;
 
-const ERROR_MESSAGES: Record<string, { title: string; sub: string; type: ErrorType }> = {
-  'Invalid login credentials': {
-    title: 'E-mail ou senha incorretos',
-    sub: 'Confirme se digitou o e-mail cadastrado (não um alternativo) e se está no ambiente correto. Se esqueceu a senha, use Recuperar acesso abaixo.',
-    type: 'credentials',
+/**
+ * Ordered rules — first match wins. Uses lowercase substring match so we
+ * catch variants like "Invalid login credentials.", "invalid_credentials",
+ * "AuthApiError: Invalid login credentials", etc.
+ */
+const ERROR_RULES: Array<{ match: (msg: string, code: string, status: number) => boolean; value: { title: string; sub: string; type: ErrorType } }> = [
+  {
+    match: (m, c) => c === 'email_not_confirmed' || m.includes('email not confirmed') || m.includes('not confirmed'),
+    value: {
+      title: 'Seu acesso ainda não foi ativado',
+      sub: 'Enviamos um convite por e-mail. Verifique sua caixa de entrada e o spam, ou reenvie o convite abaixo.',
+      type: 'not_confirmed',
+    },
   },
-  'Email not confirmed': {
-    title: 'Seu acesso ainda não foi ativado',
-    sub: 'Enviamos um convite por e-mail. Verifique sua caixa de entrada e o spam, ou reenvie o convite abaixo.',
-    type: 'not_confirmed',
+  {
+    match: (m, c) => c === 'user_banned' || m.includes('user banned') || m.includes('banned'),
+    value: {
+      title: 'Seu acesso está temporariamente suspenso',
+      sub: 'Entre em contato com um administrador da KL Engenharia para reativar sua conta.',
+      type: 'suspended',
+    },
   },
-  'User banned': {
-    title: 'Seu acesso está temporariamente suspenso',
-    sub: 'Entre em contato com um administrador da KL Engenharia para reativar sua conta.',
-    type: 'suspended',
+  {
+    match: (m, c) => c === 'user_not_found' || m.includes('user not found') || m.includes('no user found'),
+    value: {
+      title: 'Conta não encontrada',
+      sub: 'Não existe cadastro com este e-mail neste ambiente. Confirme se digitou o e-mail correto ou peça a um administrador para criar seu acesso.',
+      type: 'not_found',
+    },
   },
-};
+  {
+    match: (m, c, s) => c === 'over_request_rate_limit' || c === 'over_email_send_rate_limit' || s === 429 || m.includes('rate limit') || m.includes('too many'),
+    value: {
+      title: 'Muitas tentativas em pouco tempo',
+      sub: 'Aguarde alguns minutos antes de tentar novamente para proteger sua conta.',
+      type: 'transient',
+    },
+  },
+  {
+    match: (m, c) => c === 'invalid_credentials' || m.includes('invalid login credentials') || m.includes('invalid credentials'),
+    value: {
+      title: 'E-mail ou senha incorretos',
+      sub: 'Confirme se digitou o e-mail cadastrado (não um alternativo) e se está no ambiente correto. Se esqueceu a senha, use Recuperar acesso abaixo.',
+      type: 'credentials',
+    },
+  },
+];
 
 function isTransientError(err: any): boolean {
   const msg = String(err?.message || err?.error_description || '').toLowerCase();
@@ -53,10 +83,13 @@ function isTransientError(err: any): boolean {
 }
 
 function matchError(err: any): { title: string; sub: string; type: ErrorType } {
-  const msg = String(err?.message || err?.error_description || '');
+  const rawMsg = String(err?.message || err?.error_description || '');
+  const msg = rawMsg.toLowerCase();
+  const code = String(err?.code || err?.error_code || '').toLowerCase();
+  const status = Number(err?.status ?? err?.statusCode ?? 0);
 
-  for (const [key, val] of Object.entries(ERROR_MESSAGES)) {
-    if (msg.includes(key)) return val;
+  for (const rule of ERROR_RULES) {
+    if (rule.match(msg, code, status)) return rule.value;
   }
 
   if (isTransientError(err)) {
@@ -68,7 +101,7 @@ function matchError(err: any): { title: string; sub: string; type: ErrorType } {
   }
 
   // Empty or unreadable error object
-  if (!msg || msg === '{}' || msg === 'undefined') {
+  if (!rawMsg || rawMsg === '{}' || rawMsg === 'undefined') {
     return {
       title: 'Não foi possível validar seu acesso',
       sub: 'Tente novamente. Se o problema continuar, recarregue a página.',
@@ -76,7 +109,7 @@ function matchError(err: any): { title: string; sub: string; type: ErrorType } {
     };
   }
 
-  return { title: msg, sub: 'Tente novamente ou entre em contato com a equipe.', type: 'generic' };
+  return { title: rawMsg, sub: 'Tente novamente ou entre em contato com a equipe.', type: 'generic' };
 }
 
 /** signIn with a 12s timeout and 1 automatic retry on transient failures */
