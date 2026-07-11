@@ -12,8 +12,8 @@ import { DashboardResponsibleCard } from '@/components/client-dashboard/Dashboar
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { DigitalPassDialog } from '@/components/client-dashboard/DigitalPassDialog';
 import { LoadingState } from '@/components/loading/LoadingState';
-// Variante do portal do cliente: linka para /client/projects (o MiniGantt interno
-// mandava o cliente para /internal/projects, uma rota que ele não pode acessar).
+// Linka para /client/projects. (A página usava o gantt do portal interno, que
+// mandava o cliente para /internal/projects — rota que ele não pode acessar.)
 import { ClientMiniGantt } from '@/components/clients/ClientMiniGantt';
 import { Separator } from '@/components/ui/separator';
 import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck, AlertTriangle, CalendarDays } from 'lucide-react';
