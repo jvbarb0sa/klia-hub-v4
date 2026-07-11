@@ -871,6 +871,39 @@ export type Database = {
           },
         ]
       }
+      login_failure_log: {
+        Row: {
+          created_at: string
+          email_hash: string
+          failure_count: number
+          id: string
+          ip: unknown
+          user_agent: string | null
+          window_end: string
+          window_start: string
+        }
+        Insert: {
+          created_at?: string
+          email_hash: string
+          failure_count: number
+          id?: string
+          ip?: unknown
+          user_agent?: string | null
+          window_end?: string
+          window_start: string
+        }
+        Update: {
+          created_at?: string
+          email_hash?: string
+          failure_count?: number
+          id?: string
+          ip?: unknown
+          user_agent?: string | null
+          window_end?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       message_reactions: {
         Row: {
           created_at: string

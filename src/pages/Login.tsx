@@ -16,7 +16,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LgpdConsentBanner } from '@/components/LgpdConsentBanner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { logAuth } from '@/lib/authDiagnostics';
-import { recordFailure, clearFailures, ALERT_THRESHOLD } from '@/lib/loginAttempts';
+import { recordFailure, clearFailures, emailHash, getWindowMs, ALERT_THRESHOLD } from '@/lib/loginAttempts';
 
 // Fundo 3D do painel de marca: `three` (132 kB gzip) desce depois do formulário pintar.
 const PixelBlast = lazy(() => import('@/components/visuals/PixelBlast'));
@@ -288,6 +288,15 @@ const Login = () => {
       setFailureCount(count);
       if (count >= ALERT_THRESHOLD) {
         logAuth('signin_error', { email: email.trim(), portal: selectedPortal, extra: { repeated: count } });
+        // Send aggregated audit record to the backend (hash only, no PII).
+        // Fire-and-forget — failure to report must never block the UI.
+        try {
+          const hash = await emailHash(email);
+          const windowStart = new Date(Date.now() - getWindowMs()).toISOString();
+          supabase.functions.invoke('log-login-failure', {
+            body: { emailHash: hash, failureCount: count, windowStart },
+          }).catch(() => { /* ignore */ });
+        } catch { /* ignore */ }
       }
       const info = matchError(error);
       setErrorInfo(info);
