@@ -188,6 +188,15 @@ const Login = () => {
     return () => clearInterval(id);
   }, [locked]);
 
+  // Screen-reader focus target for the error banner so assistive tech
+  // announces the message the moment it appears.
+  const errorBannerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (errorInfo && errorBannerRef.current) {
+      errorBannerRef.current.focus();
+    }
+  }, [errorInfo]);
+
   // Entry sequence: splash → brand → heading → subheading → portal switch → hint → fields (stagger) → CTA → footer.
   // Subtle, polished (not performative). Reduced-motion handled inside useGsapContext.
   useGsapContext(() => {
@@ -733,11 +742,16 @@ const Login = () => {
               )}
               {errorInfo && !portalMismatch && (
                 <motion.div
+                  ref={errorBannerRef}
+                  role="alert"
+                  aria-live="assertive"
+                  aria-atomic="true"
+                  tabIndex={-1}
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0, x: [-5, 5, -5, 5, 0] }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ duration: 0.4, type: 'spring' }}
-                  className="rounded-[6px] border border-destructive/30 bg-destructive/5 px-3 py-2.5"
+                  className="rounded-[6px] border border-destructive/30 bg-destructive/5 px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-destructive/50"
                 >
                   <p className="text-[13px] text-destructive font-medium">{errorInfo.title}</p>
                   <p className="text-[12px] text-destructive/80 mt-1 leading-snug">{errorInfo.sub}</p>
