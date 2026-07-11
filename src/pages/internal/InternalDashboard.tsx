@@ -15,6 +15,7 @@ import { CriticalMissions } from '@/components/dashboard/CriticalMissions';
 import { ActiveBottlenecks } from '@/components/dashboard/ActiveBottlenecks';
 import { PendingDecisions } from '@/components/dashboard/PendingDecisions';
 import { InternalActivityFeed } from '@/components/dashboard/InternalActivityFeed';
+import { FinancialChart } from '@/components/dashboard/FinancialChart';
 import { LayoutGrid, AlertTriangle, ClipboardCheck, Clock, Zap, ShieldCheck } from 'lucide-react';
 
 const InternalDashboard = () => {
@@ -111,12 +112,16 @@ const InternalDashboard = () => {
         href: s.href
       }));
 
+    // Orçamento somado das obras ativas — base do gráfico "orçado vs. realizado".
+    const totalBudget = activeProjects.reduce((sum, p) => sum + (p.budget ?? 0), 0);
+
     return {
       hasLoadedAllStores: true,
       activeProjects,
       kpis,
       bottlenecks,
-      decisionItems
+      decisionItems,
+      totalBudget,
     };
   }, [projects, costs, updates, calls, storeLoading, signals, pendingApprovalsCount, today]);
 
@@ -170,6 +175,14 @@ const InternalDashboard = () => {
 
           {/* 3. Gargalos Ativos */}
           <ActiveBottlenecks bottlenecks={data.bottlenecks} />
+
+          {/* 4. Evolução financeira — orçado vs. realizado.
+              `costs` já vinha do store e era descartado; agora é exibido. */}
+          <FinancialChart
+            costs={costs}
+            totalBudget={data.totalBudget ?? 0}
+            projects={data.activeProjects ?? []}
+          />
         </div>
 
         {/* Right Column: Context & History */}

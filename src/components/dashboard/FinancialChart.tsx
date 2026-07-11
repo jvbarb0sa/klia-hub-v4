@@ -4,12 +4,14 @@ import { ptBR } from 'date-fns/locale';
 import { formatCurrency } from '@/lib/utils';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { ChartExportButton } from './ChartExportButton';
+import { EmptyState } from '@/components/EmptyState';
 import { TrendingUp } from 'lucide-react';
+import type { Cost, Project } from '@/types';
 
 interface FinancialChartProps {
-  costs: any[];
+  costs: Cost[];
   totalBudget: number;
-  projects: any[];
+  projects: Project[];
 }
 
 export function FinancialChart({ costs, totalBudget, projects }: FinancialChartProps) {
@@ -62,7 +64,23 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
     return { chartData: data, totalSpent: spent, budgetPct: pct, todayLabel: currentLabel };
   }, [costs, totalBudget, projects]);
 
-  if (chartData.length < 2) return null;
+  // Antes retornava null aqui — o que deixaria o painel que o envolve como uma
+  // casca vazia só com título (o "painel fantasma"). Um empty state é informação.
+  if (chartData.length < 2) {
+    return (
+      <div className="panel overflow-hidden mb-7">
+        <div className="flex items-center gap-2.5 border-b border-border px-5 py-4 md:py-3.5">
+          <TrendingUp className="h-4 w-4 shrink-0 text-foreground/40 md:h-3.5 md:w-3.5" />
+          <h2 className="text-[15px] font-semibold text-foreground md:text-[14px]">Evolução Financeira</h2>
+        </div>
+        <EmptyState
+          icon={TrendingUp}
+          title="Ainda sem histórico financeiro"
+          description="A curva aparece a partir de dois meses de custos lançados."
+        />
+      </div>
+    );
+  }
 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (!active || !payload?.length) return null;
@@ -70,15 +88,15 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
     const planejado = payload.find((p: any) => p.dataKey === 'planejado')?.value ?? 0;
     const pct = totalBudget > 0 ? Math.round((realizado / totalBudget) * 100) : 0;
     return (
-      <div className="bg-card border border-border rounded-lg shadow-lg px-4 py-3 min-w-[180px]">
+      <div className="panel px-4 py-3 min-w-[180px]">
         <p className="text-[11px] font-semibold text-foreground mb-2 capitalize">{label}</p>
         <div className="space-y-1.5">
           <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-[hsl(var(--navy))]" />
+            <span className="inline-block w-2 h-2 rounded-full bg-navy" />
             Realizado: <span className="font-semibold text-foreground">{formatCurrency(realizado)}</span>
           </p>
           <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-            <span className="inline-block w-2 h-2 rounded-full bg-amber-400" />
+            <span className="inline-block w-2 h-2 rounded-full bg-status-warning" />
             Planejado: <span className="font-semibold text-foreground">{formatCurrency(planejado)}</span>
           </p>
           <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
@@ -108,19 +126,19 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
             <span className="text-[11px] text-muted-foreground">
               Realizado: <span className="font-semibold text-foreground">{formatCurrency(totalSpent)}</span>
             </span>
-            <span className={`text-[11px] font-semibold ${budgetPct > 90 ? 'text-destructive' : budgetPct > 70 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+            <span className={`text-[11px] font-semibold ${budgetPct > 90 ? 'text-destructive' : budgetPct > 70 ? 'text-status-warning' : 'text-status-success'}`}>
               {budgetPct}%
             </span>
           </div>
           {/* Legend (desktop) */}
           <div className="hidden md:flex items-center gap-4">
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full" style={{ background: 'hsl(var(--navy))' }} />
-              <span className="text-[10px] font-semibold" style={{ color: 'hsl(var(--navy))' }}>Realizado</span>
+              <div className="w-2.5 h-2.5 rounded-full bg-navy" />
+              <span className="text-[10px] font-semibold text-navy">Realizado</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-              <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Planejado</span>
+              <div className="w-2.5 h-2.5 rounded-full bg-status-warning" />
+              <span className="text-[10px] font-semibold text-status-warning">Planejado</span>
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-2.5 h-[1.5px] bg-muted-foreground/30" />
@@ -138,7 +156,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
         </div>
         <div className="flex flex-col gap-1 items-end text-right">
           <span className="text-[10.5px] uppercase tracking-wider text-muted-foreground font-semibold">% Orçamento</span>
-          <span className={`text-[15px] font-semibold tabular-nums leading-tight ${budgetPct > 90 ? 'text-destructive' : budgetPct > 70 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'}`}>
+          <span className={`text-[15px] font-semibold tabular-nums leading-tight ${budgetPct > 90 ? 'text-destructive' : budgetPct > 70 ? 'text-status-warning' : 'text-status-success'}`}>
             {budgetPct}%
           </span>
         </div>
