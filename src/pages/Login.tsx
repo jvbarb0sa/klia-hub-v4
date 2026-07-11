@@ -396,6 +396,14 @@ const Login = () => {
   const portalHint = selectedPortal === 'client' ? 'Acompanhe sua obra em tempo real' : 'Acesso administrativo';
 
   const buttonContent = () => {
+    if (locked) {
+      return (
+        <>
+          <RefreshCw className="h-4 w-4" />
+          Aguarde {lockSecondsLeft}s
+        </>
+      );
+    }
     if (loginState === 'success') {
       return (
         <>
