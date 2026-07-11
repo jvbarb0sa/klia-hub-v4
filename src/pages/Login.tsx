@@ -794,7 +794,9 @@ const Login = () => {
             <div data-gsap="login-cta" className="pt-1 lg:pt-2">
               {locked && (
                 <p className="mb-2 text-[12px] text-amber-700 font-medium text-center" role="status" aria-live="polite">
-                  Novas tentativas bloqueadas por {lockSecondsLeft}s para proteger sua conta.
+                  {failureCount >= ALERT_THRESHOLD
+                    ? `Muitas tentativas sem sucesso. Aguarde ${lockSecondsLeft}s antes de tentar de novo — recomendamos redefinir sua senha nesse tempo.`
+                    : `Novas tentativas bloqueadas por ${lockSecondsLeft}s para proteger sua conta.`}
                 </p>
               )}
               <Button
