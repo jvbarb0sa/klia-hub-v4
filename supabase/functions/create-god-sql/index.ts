@@ -1,33 +1,42 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import postgres from "https://deno.land/x/postgresjs@v3.4.4/mod.js";
+import { createClient } from "jsr:@supabase/supabase-js@2";
 
 Deno.serve(async (_req) => {
   try {
-    const dbUrl = Deno.env.get("SUPABASE_DB_URL")!;
-    const sql = postgres(dbUrl, { ssl: "prefer" });
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    
+    // Create client
+    const supabase = createClient(supabaseUrl, supabaseKey);
 
-    await sql.unsafe(`
-      -- Create a dummy client if none exists
-      INSERT INTO public.clients (id, name, company, email)
-      VALUES ('c0000000-0000-0000-0000-000000000000', 'Cliente Teste (Modo Deus)', 'Modo Deus Corp', 'batman@kliahub.com.br')
-      ON CONFLICT (id) DO NOTHING;
+    // Login as Batman
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email: 'batman@kliahub.com.br',
+      password: 'DeusMode2026!'
+    });
 
-      -- Get Batman user
-      DO $$
-      DECLARE
-        batman_id UUID;
-      BEGIN
-        SELECT id INTO batman_id FROM auth.users WHERE email = 'batman@kliahub.com.br' LIMIT 1;
-        IF batman_id IS NOT NULL THEN
-          -- Link Batman to the dummy client
-          INSERT INTO public.client_users (client_id, user_id, portal_role)
-          VALUES ('c0000000-0000-0000-0000-000000000000', batman_id, 'contato_principal')
-          ON CONFLICT (client_id, user_id) DO NOTHING;
-        END IF;
-      END $$;
-    `);
+    if (authError) throw authError;
 
-    return new Response(JSON.stringify({ success: true, message: "Batman linked to client successfully" }), { headers: { "Content-Type": "application/json" } });
+    const user = authData.user;
+    if (!user) throw new Error("No user returned");
+
+    // Fetch as if we are the frontend
+    const [
+      { data: roleData, error: roleErr },
+      { data: profileData, error: profErr },
+      { data: clientLinks, error: clientErr },
+    ] = await Promise.all([
+      supabase.from('user_roles').select('role').eq('user_id', user.id),
+      supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+      supabase.from('client_users').select('client_id').eq('user_id', user.id),
+    ]);
+
+    return new Response(JSON.stringify({ 
+      roleData, roleErr, 
+      profileData, profErr, 
+      clientLinks, clientErr 
+    }), { headers: { "Content-Type": "application/json" } });
+
   } catch (err: any) {
     return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }
