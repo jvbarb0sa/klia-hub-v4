@@ -13,8 +13,6 @@ interface DashboardProjectSpotlightProps {
   project: Project;
   otherProjects: Project[];
   now: Date;
-  pendingApprovals?: number;
-  approvalsHref?: string;
 }
 
 /* ── Progress Component removido em favor de barra horizontal no SpotlightCard ── */
@@ -23,8 +21,8 @@ function InsightLine({ stages, progress, project }: { stages: Stage[]; progress:
   const insight = getOperationalInsight(stages, progress, project);
 
   const iconMap: Record<string, React.ReactNode> = {
-    positive: <CheckCircle2 className="h-3.5 w-3.5 text-[hsl(var(--status-success))]" />,
-    warning: <AlertTriangle className="h-3.5 w-3.5 text-[hsl(var(--status-warning))]" />,
+    positive: <CheckCircle2 className="h-3.5 w-3.5 text-status-success" />,
+    warning: <AlertTriangle className="h-3.5 w-3.5 text-status-warning" />,
     neutral: null,
   };
 
@@ -53,10 +51,10 @@ function SpotlightNextAction({ approvals, project }: { approvals: Approval[]; pr
       <Link
         to={`/client/projects/${oldestApproval.project_id}?tab=approvals`}
         className={`group flex items-center gap-3.5 mt-5 p-3 md:p-4 rounded-[6px] border ${
-          isUrgent ? 'border-amber-500/30 bg-amber-500/5' : 'border-border/60 bg-secondary/30'
+          isUrgent ? 'border-status-warning/30 bg-status-warning/5' : 'border-border/60 bg-secondary/30'
         } transition-all duration-300 hover:bg-accent/40`}
       >
-        <div className={`p-2 rounded-[6px] ${isUrgent ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-primary/10 text-primary'}`}>
+        <div className={`p-2 rounded-[6px] ${isUrgent ? 'bg-status-warning/10 text-status-warning' : 'bg-primary/10 text-primary'}`}>
           <ShieldCheck className="h-4 w-4" />
         </div>
         <div className="flex-1 min-w-0">
@@ -126,11 +124,8 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
   });
 
   return (
-    <div className="group relative bg-card border border-border/60 rounded-[6px] p-6 md:p-8 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300">
-      {/* Subtle Glow */}
-      <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-primary/5 blur-3xl transition-transform duration-500 group-hover:scale-110 pointer-events-none" />
-
-      <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-8">
+    <div className="panel group p-6 md:p-8 overflow-hidden">
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-8">
         
         {/* Left: Info */}
         <div className="flex-1 space-y-6">
@@ -144,11 +139,8 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
             
             {currentStage && (
               <div className="mt-4 flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
-                </span>
-                <span className="text-[14px] md:text-[15px] font-medium text-muted-foreground">
+                <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-primary" />
+                <span className="t-body-lg font-medium text-muted-foreground">
                   Etapa atual: <span className="text-foreground">{currentStage.name}</span>
                 </span>
               </div>
@@ -165,39 +157,28 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
               <span className="text-muted-foreground">Progresso da Obra</span>
               <span className="font-medium text-primary">{progress}%</span>
             </div>
-            <div className="h-2 w-full bg-secondary overflow-hidden rounded-full">
-              <motion.div 
+            <div className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+              {/* A animação de preenchimento tem função: revela o progresso.
+                  O shimmer que existia aqui era decoração — e injetava um
+                  <style> com @keyframes no DOM a cada render. */}
+              <motion.div
                 initial={{ width: 0 }}
                 animate={{ width: `${progress}%` }}
-                transition={{ duration: 1, ease: "easeOut" }}
-                className="h-full bg-primary rounded-full relative overflow-hidden"
-              >
-                <div 
-                  className="absolute inset-0 w-[200%] h-full opacity-30" 
-                  style={{ 
-                    backgroundImage: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
-                    animation: 'shimmer 2s infinite linear' 
-                  }} 
-                />
-              </motion.div>
+                transition={{ duration: 1, ease: 'easeOut' }}
+                className="h-full rounded-full bg-primary"
+              />
             </div>
-            <style>{`
-              @keyframes shimmer {
-                0% { transform: translateX(-100%); }
-                100% { transform: translateX(50%); }
-              }
-            `}</style>
           </div>
         </div>
 
         {/* Right: Metrics */}
         <div className="flex flex-row md:flex-col items-center md:items-end gap-4 shrink-0 mt-2 md:mt-0">
           <div className={`flex items-center gap-3.5 px-4 py-3 rounded-[6px] border ${
-            daysLeft < 0 ? 'bg-destructive/5 border-destructive/20 text-destructive' : 
-            daysLeft < 30 ? 'bg-amber-500/5 border-amber-500/20 text-amber-600 dark:text-amber-500' : 
+            daysLeft < 0 ? 'bg-destructive/5 border-destructive/20 text-destructive' :
+            daysLeft < 30 ? 'bg-status-warning/5 border-status-warning/20 text-status-warning' :
             'bg-background border-border/60 text-foreground'
           }`}>
-            <div className={`p-2.5 rounded-[6px] ${daysLeft < 0 ? 'bg-destructive/10' : daysLeft < 30 ? 'bg-amber-500/10' : 'bg-secondary'}`}>
+            <div className={`p-2.5 rounded-[6px] ${daysLeft < 0 ? 'bg-destructive/10' : daysLeft < 30 ? 'bg-status-warning/10' : 'bg-secondary'}`}>
               <Clock className="h-4 w-4" />
             </div>
             <div>
@@ -233,11 +214,11 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
     >
       <Link
         to={`/client/projects/${project.id}`}
-        className="group block bg-card/50 backdrop-blur-sm border border-border/60 rounded-xl p-4 transition-all duration-300 hover:shadow-md hover:bg-card hover:-translate-y-0.5"
+        className="panel group block p-4 transition-colors hover:bg-accent/40"
       >
         <div className="flex items-center justify-between mb-2">
-          <h4 className="truncate text-[15px] font-bold text-foreground">{project.name}</h4>
-          <span className="text-primary tabular-nums text-[13px] font-bold bg-primary/10 px-2 py-0.5 rounded-full">
+          <h4 className="truncate text-[15px] font-semibold text-foreground">{project.name}</h4>
+          <span className="font-mono-data text-[13px] font-semibold text-primary">
             {progress}%
           </span>
         </div>
@@ -252,7 +233,7 @@ function CompactProjectCard({ project, now, index }: { project: Project; now: Da
             daysLeft < 0
               ? 'text-destructive'
               : daysLeft < 30
-                ? 'text-[hsl(var(--status-warning))]'
+                ? 'text-status-warning'
                 : 'text-muted-foreground'
           }`}>
             {daysLeft < 0 ? `${Math.abs(daysLeft)}d atr.` : `${daysLeft}d rest.`}

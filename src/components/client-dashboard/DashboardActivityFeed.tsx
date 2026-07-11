@@ -22,8 +22,8 @@ const typeConfig: Record<string, {
   label: string;
 }> = {
   update: { Icon: Layers, iconClass: 'text-muted-foreground', label: 'Atualização' },
-  stage:  { Icon: CheckCircle2, iconClass: 'text-[hsl(var(--status-success))]', label: 'Etapa concluída' },
-  call:   { Icon: Phone, iconClass: 'text-[hsl(var(--status-info))]', label: 'Chamada' },
+  stage:  { Icon: CheckCircle2, iconClass: 'text-status-success', label: 'Etapa concluída' },
+  call:   { Icon: Phone, iconClass: 'text-status-info', label: 'Chamada' },
 };
 
 const itemVariants = {
@@ -36,13 +36,10 @@ const itemVariants = {
 
 export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
   return (
-    <section className="flex flex-col gap-2 min-h-0">
-      <h2 className="text-[15px] font-semibold text-foreground pl-0.5">
-        Atividade recente
-      </h2>
-      <div className="bg-card border border-border/60 overflow-hidden w-full rounded-[6px]">
+    <section className="flex flex-col min-h-0">
+      <div className="panel overflow-hidden w-full">
         <div className="flex items-center justify-between px-5 pt-4 pb-2">
-          <p className="text-[14px] font-semibold text-foreground md:text-[15px]">Feed</p>
+          <h2 className="text-[15px] font-semibold text-foreground">Atividade recente</h2>
           <Link
             to="/client/timeline"
             className="group flex items-center gap-1 text-[12px] font-medium text-muted-foreground hover:text-foreground transition-colors"

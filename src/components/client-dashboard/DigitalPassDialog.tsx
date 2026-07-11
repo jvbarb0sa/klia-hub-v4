@@ -55,7 +55,7 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
           </Button>
         )}
       </ResponsiveModalTrigger>
-      <ResponsiveModalContent className="sm:max-w-[380px] p-0 overflow-hidden border-border/60 bg-background/95 backdrop-blur-xl">
+      <ResponsiveModalContent className="sm:max-w-[380px] p-0 overflow-hidden border-border bg-background">
         <ResponsiveModalHeader className="pt-6 px-6 pb-2">
           <ResponsiveModalTitle className="flex items-center gap-2 text-foreground">
             <Smartphone className="w-4 h-4 text-primary" />
@@ -95,7 +95,7 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
               <div className="bg-[#1C1C1E] text-white p-6 relative">
                 <div className="flex justify-between items-center mb-5">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center">
+                    <div className="h-8 w-8 bg-white/10 rounded-full flex items-center justify-center">
                       <Smartphone className="w-4 h-4 text-white" />
                     </div>
                     <span className="font-semibold tracking-tight text-[15px]">KLIA HUB</span>

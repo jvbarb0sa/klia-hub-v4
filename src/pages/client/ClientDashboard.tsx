@@ -12,7 +12,9 @@ import { DashboardResponsibleCard } from '@/components/client-dashboard/Dashboar
 import { DashboardSkeleton } from '@/components/client-dashboard/DashboardSkeleton';
 import { DigitalPassDialog } from '@/components/client-dashboard/DigitalPassDialog';
 import { LoadingState } from '@/components/loading/LoadingState';
-import { MiniGantt } from '@/components/dashboard/MiniGantt';
+// Variante do portal do cliente: linka para /client/projects (o MiniGantt interno
+// mandava o cliente para /internal/projects, uma rota que ele não pode acessar).
+import { ClientMiniGantt } from '@/components/clients/ClientMiniGantt';
 import { Separator } from '@/components/ui/separator';
 import { GanttChart, ArrowRight, LayoutGrid, FolderOpen, ShieldCheck, AlertTriangle, CalendarDays } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -136,10 +138,6 @@ const ClientDashboard = () => {
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
     .slice(0, 5);
 
-  const approvalsHref = activeProjects.length === 1
-    ? `/client/projects/${activeProjects[0]?.id}?tab=approvals`
-    : '/client/approvals';
-
   if (!ready) {
     return (
       <div className="min-h-full w-full bg-background">
@@ -153,7 +151,7 @@ const ClientDashboard = () => {
       <div className="flex-shrink-0 px-5 md:px-7 pt-5 pb-4 border-b border-border bg-card">
         <motion.header {...heroMotion} className="flex flex-wrap items-baseline justify-between gap-6">
           <div className="min-w-0">
-            <h1 className="text-[22px] font-semibold tracking-tight text-foreground md:text-[28px] md:leading-none">
+            <h1 className="t-display md:t-hero font-semibold text-foreground">
               Olá, {firstName}
             </h1>
             <p className="mt-2 text-[12px] leading-snug text-muted-foreground md:mt-3 md:text-[13px] md:leading-relaxed">
@@ -162,21 +160,24 @@ const ClientDashboard = () => {
               </span>
               <span className="hidden md:inline">
                 {format(now, "EEE, dd MMM", { locale: ptBR })} · <span className="font-mono-data">{activeProjects.length}</span> {activeProjects.length === 1 ? 'obra ativa' : 'obras ativas'}
-                {totalPendingApprovals > 0 && <> · <span className="text-[hsl(var(--status-warning))] font-medium"><span className="font-mono-data">{totalPendingApprovals}</span> aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
+                {activeProjects.length > 0 && (
+                  <> · <span className="font-mono-data">{avgProgress}%</span> concluído</>
+                )}
+                {totalPendingApprovals > 0 && <> · <span className="text-status-warning font-medium"><span className="font-mono-data">{totalPendingApprovals}</span> aprovação{totalPendingApprovals > 1 ? 'ões' : ''} pendente{totalPendingApprovals > 1 ? 's' : ''}</span></>}
                 {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && (
                   <> · próx. prazo <span className="font-mono-data">{nearestDeadline.daysLeft}</span>d</>
                 )}
                 {nearestDeadline && nearestDeadline.daysLeft < 0 && (
-                  <> · <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))] font-medium"><AlertTriangle className="h-3.5 w-3.5" /><span className="font-mono-data">{Math.abs(nearestDeadline.daysLeft)}</span>d acima do prazo</span></>
+                  <> · <span className="inline-flex items-center gap-1 text-status-risk font-medium"><AlertTriangle className="h-3.5 w-3.5" /><span className="font-mono-data">{Math.abs(nearestDeadline.daysLeft)}</span>d acima do prazo</span></>
                 )}
               </span>
               {(totalPendingApprovals > 0 || (nearestDeadline && (nearestDeadline.daysLeft < 0 || nearestDeadline.daysLeft <= 14))) && (
                 <span className="mt-1 block md:hidden">
-                  {totalPendingApprovals > 0 && <span className="text-[hsl(var(--status-warning))] font-medium"><span className="font-mono-data">{totalPendingApprovals}</span> pendente{totalPendingApprovals > 1 ? 's' : ''}</span>}
+                  {totalPendingApprovals > 0 && <span className="text-status-warning font-medium"><span className="font-mono-data">{totalPendingApprovals}</span> pendente{totalPendingApprovals > 1 ? 's' : ''}</span>}
                   {totalPendingApprovals > 0 && nearestDeadline && (nearestDeadline.daysLeft < 0 || nearestDeadline.daysLeft <= 14) && ' · '}
                   {nearestDeadline && nearestDeadline.daysLeft >= 0 && nearestDeadline.daysLeft <= 14 && <>prazo <span className="font-mono-data">{nearestDeadline.daysLeft}</span>d</>}
                   {nearestDeadline && nearestDeadline.daysLeft < 0 && (
-                    <span className="inline-flex items-center gap-1 text-[hsl(var(--status-risk))] font-medium"><AlertTriangle className="h-3 w-3" /><span className="font-mono-data">{Math.abs(nearestDeadline.daysLeft)}</span>d atraso</span>
+                    <span className="inline-flex items-center gap-1 text-status-risk font-medium"><AlertTriangle className="h-3 w-3" /><span className="font-mono-data">{Math.abs(nearestDeadline.daysLeft)}</span>d atraso</span>
                   )}
                 </span>
               )}
@@ -195,8 +196,6 @@ const ClientDashboard = () => {
               project={spotlightProject}
               otherProjects={otherProjects}
               now={now}
-              pendingApprovals={totalPendingApprovals}
-              approvalsHref={approvalsHref}
             />
           </motion.div>
         ) : (
@@ -263,7 +262,7 @@ const ClientDashboard = () => {
             <Separator />
             <div className="px-5 py-4 md:py-5">
               {activeProjects.length > 0 ? (
-                <MiniGantt
+                <ClientMiniGantt
                   items={activeProjects.map(p => ({
                     id: p.id,
                     name: p.name,
