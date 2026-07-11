@@ -221,6 +221,21 @@ const Login = () => {
       }
       const info = matchError(error);
       setErrorInfo(info);
+      // Log dedicado para contas bloqueadas/suspensas — inclui code normalizado
+      // e hash do e-mail (sem PII) para correlação com auth_logs em produção.
+      if (info.type === 'suspended') {
+        try {
+          const hash = await emailHash(email);
+          logAuth('account_suspended', {
+            email: email.trim(),
+            error,
+            portal: selectedPortal,
+            emailHash: hash.slice(0, 16),
+          });
+        } catch {
+          logAuth('account_suspended', { email: email.trim(), error, portal: selectedPortal });
+        }
+      }
       // Rate-limit backoff: lock the form for RATE_LIMIT_LOCK_MS to reduce hammering.
       if (info.type === 'transient' && /muitas tentativas/i.test(info.title)) {
         const until = Date.now() + RATE_LIMIT_LOCK_MS;

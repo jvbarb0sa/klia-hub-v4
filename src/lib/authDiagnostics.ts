@@ -14,6 +14,7 @@ export type AuthEvent =
   | 'signin_success'
   | 'signin_error'
   | 'signin_timeout'
+  | 'account_suspended'
   | 'portal_mismatch'
   | 'roles_loaded'
   | 'roles_empty'
@@ -24,6 +25,7 @@ interface DiagEntry {
   event: AuthEvent;
   code?: string;
   emailDomain?: string;
+  emailHash?: string;
   portal?: string;
   extra?: Record<string, string | number | boolean>;
 }
@@ -65,13 +67,20 @@ function read(): DiagEntry[] {
 
 export function logAuth(
   event: AuthEvent,
-  opts: { email?: string | null; error?: any; portal?: string; extra?: DiagEntry['extra'] } = {},
+  opts: {
+    email?: string | null;
+    error?: any;
+    portal?: string;
+    emailHash?: string;
+    extra?: DiagEntry['extra'];
+  } = {},
 ) {
   const entry: DiagEntry = {
     ts: new Date().toISOString(),
     event,
     code: normalizeCode(opts.error),
     emailDomain: safeDomain(opts.email),
+    emailHash: opts.emailHash,
     portal: opts.portal,
     extra: opts.extra,
   };
@@ -80,6 +89,7 @@ export function logAuth(
   console.info('[auth]', event, {
     code: entry.code,
     domain: entry.emailDomain,
+    hash: entry.emailHash,
     portal: entry.portal,
     ...entry.extra,
   });
