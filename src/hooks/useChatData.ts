@@ -254,7 +254,7 @@ export function useChatData() {
           type: conv.type,
           name: displayName,
           icon: conv.icon,
-          isPinned: conv.is_pinned,
+          isPinned: (conv as any).is_pinned,
           created_at: conv.created_at,
           members: memberProfiles,
           lastMessage,

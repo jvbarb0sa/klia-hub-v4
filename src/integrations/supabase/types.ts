@@ -17,6 +17,7 @@ export type Database = {
       approvals: {
         Row: {
           created_at: string
+          deleted_at: string | null
           description: string
           id: string
           photo_urls: string[]
@@ -31,6 +32,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           description?: string
           id?: string
           photo_urls?: string[]
@@ -45,6 +47,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           description?: string
           id?: string
           photo_urls?: string[]
@@ -226,6 +229,7 @@ export type Database = {
         Row: {
           attendees: string[]
           date: string
+          deleted_at: string | null
           duration: number | null
           id: string
           notes: string | null
@@ -236,6 +240,7 @@ export type Database = {
         Insert: {
           attendees?: string[]
           date: string
+          deleted_at?: string | null
           duration?: number | null
           id: string
           notes?: string | null
@@ -246,6 +251,7 @@ export type Database = {
         Update: {
           attendees?: string[]
           date?: string
+          deleted_at?: string | null
           duration?: number | null
           id?: string
           notes?: string | null
@@ -267,6 +273,7 @@ export type Database = {
         Row: {
           completed: boolean
           completed_at: string | null
+          deleted_at: string | null
           id: string
           label: string
           order: number
@@ -275,6 +282,7 @@ export type Database = {
         Insert: {
           completed?: boolean
           completed_at?: string | null
+          deleted_at?: string | null
           id: string
           label: string
           order?: number
@@ -283,6 +291,7 @@ export type Database = {
         Update: {
           completed?: boolean
           completed_at?: string | null
+          deleted_at?: string | null
           id?: string
           label?: string
           order?: number
@@ -331,6 +340,7 @@ export type Database = {
         Row: {
           cnpj: string | null
           company: string
+          deleted_at: string | null
           email: string
           id: string
           logo_url: string | null
@@ -340,6 +350,7 @@ export type Database = {
         Insert: {
           cnpj?: string | null
           company: string
+          deleted_at?: string | null
           email: string
           id: string
           logo_url?: string | null
@@ -349,6 +360,7 @@ export type Database = {
         Update: {
           cnpj?: string | null
           company?: string
+          deleted_at?: string | null
           email?: string
           id?: string
           logo_url?: string | null
@@ -363,6 +375,7 @@ export type Database = {
           author_name: string
           content: string
           created_at: string
+          deleted_at: string | null
           id: string
           update_id: string
         }
@@ -371,6 +384,7 @@ export type Database = {
           author_name: string
           content: string
           created_at?: string
+          deleted_at?: string | null
           id: string
           update_id: string
         }
@@ -379,6 +393,7 @@ export type Database = {
           author_name?: string
           content?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           update_id?: string
         }
@@ -434,6 +449,7 @@ export type Database = {
         Row: {
           created_at: string
           created_by: string | null
+          description: string | null
           icon: string | null
           id: string
           is_pinned: boolean
@@ -443,6 +459,7 @@ export type Database = {
         Insert: {
           created_at?: string
           created_by?: string | null
+          description?: string | null
           icon?: string | null
           id?: string
           is_pinned?: boolean
@@ -452,6 +469,7 @@ export type Database = {
         Update: {
           created_at?: string
           created_by?: string | null
+          description?: string | null
           icon?: string | null
           id?: string
           is_pinned?: boolean
@@ -465,6 +483,7 @@ export type Database = {
           amount: number
           category: Database["public"]["Enums"]["cost_category"]
           date: string
+          deleted_at: string | null
           description: string
           id: string
           invoice: string | null
@@ -477,6 +496,7 @@ export type Database = {
           amount?: number
           category?: Database["public"]["Enums"]["cost_category"]
           date?: string
+          deleted_at?: string | null
           description: string
           id: string
           invoice?: string | null
@@ -489,6 +509,7 @@ export type Database = {
           amount?: number
           category?: Database["public"]["Enums"]["cost_category"]
           date?: string
+          deleted_at?: string | null
           description?: string
           id?: string
           invoice?: string | null
@@ -598,8 +619,48 @@ export type Database = {
         }
         Relationships: []
       }
+      dev_logs: {
+        Row: {
+          author: string
+          body: string
+          category: string | null
+          changes: string[]
+          created_at: string
+          date: string
+          description: string | null
+          id: string
+          tags: string[]
+          title: string
+        }
+        Insert: {
+          author?: string
+          body?: string
+          category?: string | null
+          changes?: string[]
+          created_at?: string
+          date?: string
+          description?: string | null
+          id?: string
+          tags?: string[]
+          title: string
+        }
+        Update: {
+          author?: string
+          body?: string
+          category?: string | null
+          changes?: string[]
+          created_at?: string
+          date?: string
+          description?: string | null
+          id?: string
+          tags?: string[]
+          title?: string
+        }
+        Relationships: []
+      }
       documents: {
         Row: {
+          deleted_at: string | null
           id: string
           name: string
           project_id: string
@@ -610,6 +671,7 @@ export type Database = {
           url: string
         }
         Insert: {
+          deleted_at?: string | null
           id: string
           name: string
           project_id: string
@@ -620,6 +682,7 @@ export type Database = {
           url: string
         }
         Update: {
+          deleted_at?: string | null
           id?: string
           name?: string
           project_id?: string
@@ -645,6 +708,7 @@ export type Database = {
           blocks_delivery: boolean
           blocks_production: boolean
           created_at: string
+          deleted_at: string | null
           description: string
           due_date: string
           id: string
@@ -659,6 +723,7 @@ export type Database = {
           blocks_delivery?: boolean
           blocks_production?: boolean
           created_at?: string
+          deleted_at?: string | null
           description: string
           due_date: string
           id?: string
@@ -673,6 +738,7 @@ export type Database = {
           blocks_delivery?: boolean
           blocks_production?: boolean
           created_at?: string
+          deleted_at?: string | null
           description?: string
           due_date?: string
           id?: string
@@ -866,6 +932,7 @@ export type Database = {
           amount: number
           created_at: string
           date: string
+          deleted_at: string | null
           id: string
           installment_id: string
           notes: string | null
@@ -877,6 +944,7 @@ export type Database = {
           amount?: number
           created_at?: string
           date?: string
+          deleted_at?: string | null
           id?: string
           installment_id: string
           notes?: string | null
@@ -888,6 +956,7 @@ export type Database = {
           amount?: number
           created_at?: string
           date?: string
+          deleted_at?: string | null
           id?: string
           installment_id?: string
           notes?: string | null
@@ -1002,6 +1071,7 @@ export type Database = {
           client_id: string
           current_stage_id: string | null
           deadline: string
+          deleted_at: string | null
           description: string
           id: string
           latitude: number | null
@@ -1021,6 +1091,7 @@ export type Database = {
           client_id: string
           current_stage_id?: string | null
           deadline: string
+          deleted_at?: string | null
           description?: string
           id: string
           latitude?: number | null
@@ -1040,6 +1111,7 @@ export type Database = {
           client_id?: string
           current_stage_id?: string | null
           deadline?: string
+          deleted_at?: string | null
           description?: string
           id?: string
           latitude?: number | null
@@ -1305,6 +1377,7 @@ export type Database = {
       }
       stages: {
         Row: {
+          deleted_at: string | null
           end_date: string
           id: string
           leader_id: string
@@ -1317,6 +1390,7 @@ export type Database = {
           status: Database["public"]["Enums"]["stage_status"]
         }
         Insert: {
+          deleted_at?: string | null
           end_date: string
           id: string
           leader_id: string
@@ -1329,6 +1403,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["stage_status"]
         }
         Update: {
+          deleted_at?: string | null
           end_date?: string
           id?: string
           leader_id?: string
@@ -1360,6 +1435,7 @@ export type Database = {
       team_members: {
         Row: {
           avatar: string | null
+          deleted_at: string | null
           email: string
           id: string
           name: string
@@ -1367,6 +1443,7 @@ export type Database = {
         }
         Insert: {
           avatar?: string | null
+          deleted_at?: string | null
           email: string
           id: string
           name: string
@@ -1374,6 +1451,7 @@ export type Database = {
         }
         Update: {
           avatar?: string | null
+          deleted_at?: string | null
           email?: string
           id?: string
           name?: string
@@ -1385,6 +1463,7 @@ export type Database = {
         Row: {
           attachments: string[]
           created_at: string
+          deleted_at: string | null
           description: string
           id: string
           internal_note: string | null
@@ -1399,6 +1478,7 @@ export type Database = {
         Insert: {
           attachments?: string[]
           created_at?: string
+          deleted_at?: string | null
           description: string
           id?: string
           internal_note?: string | null
@@ -1413,6 +1493,7 @@ export type Database = {
         Update: {
           attachments?: string[]
           created_at?: string
+          deleted_at?: string | null
           description?: string
           id?: string
           internal_note?: string | null
@@ -1431,6 +1512,7 @@ export type Database = {
           author_id: string
           content: string
           created_at: string
+          deleted_at: string | null
           id: string
           is_client_visible: boolean
           project_id: string
@@ -1441,6 +1523,7 @@ export type Database = {
           author_id: string
           content?: string
           created_at?: string
+          deleted_at?: string | null
           id: string
           is_client_visible?: boolean
           project_id: string
@@ -1451,6 +1534,7 @@ export type Database = {
           author_id?: string
           content?: string
           created_at?: string
+          deleted_at?: string | null
           id?: string
           is_client_visible?: boolean
           project_id?: string
@@ -1510,6 +1594,7 @@ export type Database = {
         Args: { _active_client_id: string }
         Returns: {
           created_at: string
+          deleted_at: string | null
           description: string
           id: string
           photo_urls: string[]
@@ -1534,6 +1619,7 @@ export type Database = {
         Returns: {
           attendees: string[]
           date: string
+          deleted_at: string | null
           duration: number | null
           id: string
           notes: string | null
@@ -1551,6 +1637,7 @@ export type Database = {
       get_client_portal_documents: {
         Args: { _active_client_id: string }
         Returns: {
+          deleted_at: string | null
           id: string
           name: string
           project_id: string
@@ -1574,6 +1661,7 @@ export type Database = {
           blocks_delivery: boolean
           blocks_production: boolean
           created_at: string
+          deleted_at: string | null
           description: string
           due_date: string
           id: string
@@ -1596,6 +1684,7 @@ export type Database = {
           amount: number
           created_at: string
           date: string
+          deleted_at: string | null
           id: string
           installment_id: string
           notes: string | null
@@ -1620,6 +1709,7 @@ export type Database = {
           client_id: string
           current_stage_id: string | null
           deadline: string
+          deleted_at: string | null
           description: string
           id: string
           latitude: number | null
@@ -1641,6 +1731,7 @@ export type Database = {
       get_client_portal_stages: {
         Args: { _active_client_id: string }
         Returns: {
+          deleted_at: string | null
           end_date: string
           id: string
           leader_id: string

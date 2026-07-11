@@ -27,6 +27,7 @@ export interface Quadro {
   norma: string | null;
   detalhado: boolean;
   materiais: Material[];
+  caixa?: string | null;
 }
 
 export interface Obra {
@@ -43,6 +44,7 @@ export interface Obra {
   totalItens: number;
   local: string;
   responsavel: string;
+  data?: string;
 }
 
 export const OBRA_META: Obra = {
