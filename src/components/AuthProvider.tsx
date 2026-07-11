@@ -8,6 +8,7 @@ import { clearClientStore } from '@/stores/clientStore';
 import { clearNotificationStore } from '@/stores/notificationStore';
 import { clearChecklistStore } from '@/stores/checklistStore';
 import { clearTeamStore } from '@/stores/teamStore';
+import { logAuth } from '@/lib/authDiagnostics';
 
 type PortalRole = 'client' | 'internal';
 
@@ -183,6 +184,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         setPortalRoles(roles);
         setProfile(profileData as Profile | null);
+        logAuth(roles.length === 0 ? 'roles_empty' : 'roles_loaded', {
+          email: user?.email,
+          extra: { roles: roles.join(',') || 'none', attempt },
+        });
 
         const linkedIds = (clientLinks ?? []).map((c: any) => c.client_id as string);
         setLinkedClientIds(linkedIds);
@@ -238,6 +243,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user?.id]);
 
   const signOut = async () => {
+    logAuth('signout', { email: user?.email });
     try {
       // Evita o envenenamento de cache IndexedDB (Data Leak) entre logins no mesmo tablet
       await clear();

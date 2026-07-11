@@ -15,6 +15,7 @@ import { gsap } from '@/lib/gsapSetup';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LgpdConsentBanner } from '@/components/LgpdConsentBanner';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { logAuth } from '@/lib/authDiagnostics';
 
 // Fundo 3D do painel de marca: `three` (132 kB gzip) desce depois do formulário pintar.
 const PixelBlast = lazy(() => import('@/components/visuals/PixelBlast'));
@@ -230,10 +231,14 @@ const Login = () => {
     setLoginState('loading');
     setErrorInfo(null);
 
+    logAuth('signin_attempt', { email: email.trim(), portal: selectedPortal });
     const { error } = await resilientSignIn(email.trim(), password);
     if (error) {
+      logAuth('signin_error', { email: email.trim(), error, portal: selectedPortal });
       setErrorInfo(matchError(error));
       setLoginState('idle');
+    } else {
+      logAuth('signin_success', { email: email.trim(), portal: selectedPortal });
     }
     // On success, navigation is handled by the useEffect above
   };
