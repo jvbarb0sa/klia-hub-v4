@@ -23,10 +23,13 @@ export interface Payment {
   project_id: string;
   amount: number;
   date: string;
-  proof_url: string | null;
+  proof_url?: string | null;
+  receipt_url?: string | null;
+  method?: string | null;
   notes: string | null;
-  registered_by: string | null;
+  registered_by?: string | null;
   created_at: string;
+  updated_at?: string;
 }
 
 export function useInstallments(projectId: string) {
