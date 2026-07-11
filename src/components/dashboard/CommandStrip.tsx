@@ -26,16 +26,16 @@ function toneStyles(tone: CommandKpi['tone']) {
     case 'attention':
       return {
         value: 'text-foreground',
-        badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20',
-        dot: 'bg-amber-500',
-        icon: 'text-amber-600 dark:text-amber-500/80',
+        badge: 'bg-status-warning/10 text-status-warning border-status-warning/20',
+        dot: 'bg-status-warning',
+        icon: 'text-status-warning/80',
       };
     case 'positive':
       return {
         value: 'text-foreground',
-        badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
-        dot: 'bg-emerald-500',
-        icon: 'text-emerald-600 dark:text-emerald-500/80',
+        badge: 'bg-status-success/10 text-status-success border-status-success/20',
+        dot: 'bg-status-success',
+        icon: 'text-status-success/80',
       };
     default:
       return {
@@ -54,8 +54,8 @@ function KpiCard({ item }: { item: CommandKpi }) {
   return (
     <div
       className={cn(
-        'group relative flex flex-col h-full bg-card rounded-[8px] p-5 border border-border/75 transition-all duration-200 min-h-[140px]',
-        item.href && 'hover:border-border hover:bg-accent/10 active:scale-[0.98] cursor-pointer'
+        'panel group relative flex flex-col h-full p-5 transition-all duration-200 min-h-[140px]',
+        item.href && 'hover:bg-accent/10 active:scale-[0.98] cursor-pointer'
       )}
     >
       {/* Top row: Label & Icon */}
@@ -64,7 +64,7 @@ function KpiCard({ item }: { item: CommandKpi }) {
           {item.tone && item.tone !== 'default' && (
             <span className={cn('w-1.5 h-1.5 rounded-full flex-shrink-0', styles.dot)} />
           )}
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+          <span className="section-label text-muted-foreground">
             {item.label}
           </span>
         </div>
@@ -77,7 +77,7 @@ function KpiCard({ item }: { item: CommandKpi }) {
       <div className="flex flex-col gap-1 mb-4 flex-grow">
         <span
           className={cn(
-            'text-4xl font-semibold tabular-nums tracking-tight leading-none',
+            'text-4xl font-semibold font-mono-data tracking-tight leading-none',
             styles.value
           )}
         >
@@ -119,7 +119,7 @@ export function CommandStrip({ items }: { items: CommandKpi[] }) {
           <Link
             key={i}
             to={item.href}
-            className="block outline-none rounded-lg focus-visible:ring-2 focus-visible:ring-ring"
+            className="block outline-none rounded-[6px] focus-visible:ring-2 focus-visible:ring-ring"
           >
             <KpiCard item={item} />
           </Link>

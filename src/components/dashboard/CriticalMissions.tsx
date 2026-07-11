@@ -23,12 +23,18 @@ export function CriticalMissions({ missions }: { missions: OperationalSignal[] }
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center gap-2 px-1">
-        <div className="flex h-2 w-2 relative">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive"></span>
+      <div className="flex items-center justify-between px-1">
+        <div className="flex items-center gap-2">
+          <div className="flex h-2 w-2 relative">
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-destructive"></span>
+          </div>
+          <h3 className="text-sm font-bold text-foreground">Missões Críticas</h3>
         </div>
-        <h3 className="text-sm font-bold text-foreground">Missões Críticas</h3>
+        {missions.length > 3 && (
+          <Link to="/internal/signals" className="text-[11px] font-semibold text-primary hover:underline">
+            Ver todas
+          </Link>
+        )}
       </div>
       
       <div className="grid gap-3">
@@ -37,15 +43,10 @@ export function CriticalMissions({ missions }: { missions: OperationalSignal[] }
             key={mission.id} 
             to={mission.href}
             className={cn(
-              "group relative flex flex-col p-4 rounded-[12px] border transition-all duration-200 cursor-pointer overflow-hidden", 
+              "group relative flex flex-col p-4 rounded-md border transition-all duration-200 cursor-pointer overflow-hidden", 
               SEVERITY_STYLE[mission.severity]
             )}
           >
-            {/* Glow decorativo suave */}
-            <div className={cn(
-              "absolute -right-10 -top-10 w-32 h-32 rounded-full blur-2xl opacity-10 pointer-events-none transition-opacity duration-300 group-hover:opacity-30",
-              mission.severity === 'critical' ? 'bg-destructive' : 'bg-status-warning'
-            )} />
 
             <div className="relative z-base">
               <div className="flex justify-between items-start mb-3">

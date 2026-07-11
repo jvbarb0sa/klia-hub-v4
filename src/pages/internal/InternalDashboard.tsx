@@ -176,7 +176,10 @@ const InternalDashboard = () => {
         <div className="lg:col-span-4 space-y-8">
           {/* 4. Pendências de Decisão */}
           <section className="space-y-3">
-            <h3 className="section-label ml-1">Aguardando Decisão</h3>
+            <div className="flex flex-col gap-0.5 ml-1">
+              <h3 className="section-label">Aprovações Paradas</h3>
+              <span className="text-[10px] text-muted-foreground font-medium">há 3 dias ou mais</span>
+            </div>
             <div className="panel p-4">
               <PendingDecisions items={data.decisionItems} />
             </div>

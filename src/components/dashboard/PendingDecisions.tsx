@@ -1,12 +1,12 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { FileCheck, DollarSign, ShieldAlert, ChevronRight } from 'lucide-react';
+import { FileCheck, ChevronRight, ClipboardCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { formatCurrency } from '@/lib/utils';
+import { EmptyState } from '@/components/EmptyState';
 
 interface DecisionItem {
-  type: 'approval' | 'cost' | 'blocked';
+  type: 'approval';
   label: string;
   context: string;
   href: string;
@@ -19,22 +19,18 @@ const typeConfig = {
     dot: 'bg-primary',
     tag: 'Aprovação',
   },
-  cost: {
-    icon: DollarSign,
-    badge: 'bg-status-warning/10 text-status-warning border-status-warning/20',
-    dot: 'bg-status-warning',
-    tag: 'Custo',
-  },
-  blocked: {
-    icon: ShieldAlert,
-    badge: 'bg-destructive/10 text-destructive border-destructive/20',
-    dot: 'bg-destructive',
-    tag: 'Bloqueio',
-  },
 };
 
 function PendingDecisionsImpl({ items }: { items: DecisionItem[] }) {
-  if (items.length === 0) return null;
+  if (items.length === 0) {
+    return (
+      <EmptyState
+        icon={ClipboardCheck}
+        title="Nenhuma decisão pendente"
+        description="Todos os fluxos estão em andamento."
+      />
+    );
+  }
 
   return (
     <div>
