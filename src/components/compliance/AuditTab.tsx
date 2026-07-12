@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { useAuditLogs, type AuditAction, type AuditPeriod, type AuditLogEntry } from '@/hooks/useAuditLogs';
+import { useAuditLogs, fetchAllAuditLogs, type AuditAction, type AuditPeriod, type AuditLogEntry } from '@/hooks/useAuditLogs';
+import { toast } from 'sonner';
 import { useCountUp } from '@/hooks/useCountUp';
 import { cn } from '@/lib/utils';
 
@@ -309,6 +310,7 @@ export default function AuditTab() {
   type SortKey = 'date_desc' | 'date_asc' | 'user_asc' | 'user_desc';
   const [sortBy, setSortBy] = useState<SortKey>('date_desc');
   const [detailEntry, setDetailEntry] = useState<AuditLogEntry | null>(null);
+  const [exportingAll, setExportingAll] = useState<false | 'csv' | 'xlsx'>(false);
 
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
 
@@ -386,8 +388,37 @@ export default function AuditTab() {
     sortBy === 'date_asc' ? a.localeCompare(b) : b.localeCompare(a)
   );
 
+  // Aplica os filtros client-side (email + busca livre) e ordenação atual
+  // a um conjunto de entradas — usado tanto na exportação da visão atual
+  // (`sorted`) quanto na exportação completa (buscada do backend).
+  const applyClientFilters = (arr: AuditLogEntry[]) => {
+    const email = emailFilter.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    const filteredArr = (!email && !q) ? arr : arr.filter(e => {
+      if (email && !(e.user_email || '').toLowerCase().includes(email)) return false;
+      if (!q) return true;
+      return (
+        e.table_name.toLowerCase().includes(q) ||
+        e.record_id.toLowerCase().includes(q) ||
+        e.user_name.toLowerCase().includes(q) ||
+        (e.user_email || '').toLowerCase().includes(q) ||
+        (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
+        ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
+      );
+    });
+    const nameOf = (e: AuditLogEntry) => (e.user_name || e.user_email || '').toLowerCase();
+    const out = filteredArr.slice();
+    switch (sortBy) {
+      case 'date_asc': out.sort((a, b) => a.created_at.localeCompare(b.created_at)); break;
+      case 'user_asc': out.sort((a, b) => nameOf(a).localeCompare(nameOf(b)) || b.created_at.localeCompare(a.created_at)); break;
+      case 'user_desc': out.sort((a, b) => nameOf(b).localeCompare(nameOf(a)) || b.created_at.localeCompare(a.created_at)); break;
+      default: out.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    }
+    return out;
+  };
+
   // Constrói as linhas exportáveis (mesmas colunas usadas em CSV e XLSX).
-  const buildExportRows = () => {
+  const buildExportRows = (source: AuditLogEntry[] = sorted) => {
     const pick = (obj: Record<string, unknown> | null, key: string) =>
       obj && typeof obj === 'object' && key in obj ? (obj as any)[key] ?? '' : '';
     const header = [
@@ -395,9 +426,7 @@ export default function AuditTab() {
       'Role anterior', 'Role atual',
       'Nível anterior', 'Nível atual',
     ];
-    // Usa `sorted` para respeitar TODOS os filtros ativos (ação, tabela,
-    // período, e-mail, busca) e também a ordenação escolhida na UI.
-    const rows = sorted.map(e => [
+    const rows = source.map(e => [
       format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss'),
       e.action,
       e.table_name,
@@ -413,8 +442,9 @@ export default function AuditTab() {
   };
 
   // Sufixo de arquivo descrevendo os filtros ativos, ex: "audit_logs_2026-07-12_UPDATE_30d_user@x.csv".
-  const buildExportFilename = (ext: 'csv' | 'xlsx') => {
+  const buildExportFilename = (ext: 'csv' | 'xlsx', scope: 'view' | 'all' = 'view') => {
     const parts = [`audit_logs_${format(new Date(), 'yyyy-MM-dd')}`];
+    if (scope === 'all') parts.push('full');
     if (actionFilter !== 'ALL') parts.push(actionFilter.toLowerCase());
     if (tableFilter !== 'all') parts.push(tableFilter);
     parts.push(period === 'all' ? 'all' : `${period}d`);
@@ -425,61 +455,81 @@ export default function AuditTab() {
     return parts.join('_') + '.' + ext;
   };
 
-  // CSV export
-  const handleExport = () => {
-    // Escapa valores para CSV (aspas duplas, vírgulas e quebras de linha).
+  const writeCsv = (source: AuditLogEntry[], scope: 'view' | 'all') => {
     const csv = (v: unknown) => {
       const s = v === null || v === undefined ? '' : String(v);
       return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const { header, rows } = buildExportRows();
+    const { header, rows } = buildExportRows(source);
     const headerLine = header.map(csv).join(',') + '\n';
     const body = rows.map(r => r.map(csv).join(',')).join('\n');
-
-    // BOM para Excel abrir com acentuação correta.
     const blob = new Blob(['\uFEFF' + headerLine + body], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = buildExportFilename('csv');
+    a.download = buildExportFilename('csv', scope);
     a.click();
     URL.revokeObjectURL(url);
   };
 
-  // XLSX export — mesmas colunas e ordenação do CSV.
-  const handleExportXlsx = async () => {
+  const writeXlsx = async (source: AuditLogEntry[], scope: 'view' | 'all') => {
     const ExcelJS = (await import('exceljs')).default;
-    const { header, rows } = buildExportRows();
-
+    const { header, rows } = buildExportRows(source);
     const wb = new ExcelJS.Workbook();
     wb.creator = 'KL Control';
     wb.created = new Date();
     const ws = wb.addWorksheet('Auditoria');
-
     ws.addRow(header);
     rows.forEach(r => ws.addRow(r.map(v => (v === null || v === undefined ? '' : String(v)))));
-
-    // Cabeçalho em negrito + freeze na primeira linha.
     ws.getRow(1).font = { bold: true };
     ws.views = [{ state: 'frozen', ySplit: 1 }];
-    // Larguras aproximadas por coluna (mesma ordem do header).
     const widths = [20, 12, 22, 32, 24, 28, 16, 16, 18, 18];
     widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
-    ws.autoFilter = {
-      from: { row: 1, column: 1 },
-      to: { row: 1, column: header.length },
-    };
-
+    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: header.length } };
     const buf = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buf], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    });
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = buildExportFilename('xlsx');
+    a.download = buildExportFilename('xlsx', scope);
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  // Exporta TODOS os registros filtrados (além da paginação atual) —
+  // pagina no backend em lotes de 1000 e aplica busca/email/ordenação local.
+  const handleExportAll = async (kind: 'csv' | 'xlsx') => {
+    if (exportingAll) return;
+    setExportingAll(kind);
+    const tId = toast.loading('Buscando todos os registros…');
+    try {
+      const all = await fetchAllAuditLogs({
+        actionFilter, tableFilter, period,
+        onProgress: (n) => toast.loading(`Buscando registros… ${n.toLocaleString('pt-BR')}`, { id: tId }),
+      });
+      const finalRows = applyClientFilters(all);
+      if (finalRows.length === 0) {
+        toast.error('Nenhum registro para exportar', { id: tId });
+        return;
+      }
+      if (kind === 'csv') writeCsv(finalRows, 'all');
+      else await writeXlsx(finalRows, 'all');
+      toast.success(`Exportados ${finalRows.length.toLocaleString('pt-BR')} registros`, { id: tId });
+    } catch (err: any) {
+      toast.error('Falha ao exportar', { id: tId, description: err?.message });
+    } finally {
+      setExportingAll(false);
+    }
+  };
+
+  // CSV export
+  const handleExport = () => {
+    writeCsv(sorted, 'view');
+  };
+
+  // XLSX export — mesmas colunas e ordenação do CSV.
+  const handleExportXlsx = async () => {
+    await writeXlsx(sorted, 'view');
   };
 
   const actionTabs: { key: AuditAction | 'ALL'; label: string }[] = [
@@ -520,6 +570,14 @@ export default function AuditTab() {
             </Button>
             <Button variant="outline" size="sm" onClick={handleExportXlsx} disabled={sorted.length === 0}>
               <Download className="h-3.5 w-3.5 mr-1.5" />Exportar XLSX
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => handleExportAll('csv')} disabled={!!exportingAll}>
+              <Download className="h-3.5 w-3.5 mr-1.5" />
+              {exportingAll === 'csv' ? 'Exportando…' : 'Tudo (CSV)'}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => handleExportAll('xlsx')} disabled={!!exportingAll}>
+              <Download className="h-3.5 w-3.5 mr-1.5" />
+              {exportingAll === 'xlsx' ? 'Exportando…' : 'Tudo (XLSX)'}
             </Button>
             <span className="text-[11px] text-muted-foreground font-mono-data">
               {filtered.length} registro{filtered.length !== 1 ? 's' : ''} encontrado{filtered.length !== 1 ? 's' : ''}
