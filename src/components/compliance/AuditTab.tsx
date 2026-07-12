@@ -141,7 +141,12 @@ function EntryRow({ entry }: { entry: AuditLogEntry }) {
         <span className="flex-1" />
 
         {/* User */}
-        <span className="text-[11px] text-muted-foreground truncate max-w-[140px]">{entry.user_name}</span>
+        <span className="flex flex-col items-end min-w-0 max-w-[200px]">
+          <span className="text-[11px] text-muted-foreground truncate w-full text-right">{entry.user_name}</span>
+          {entry.user_email && (
+            <span className="text-[10px] font-mono-data text-muted-foreground/50 truncate w-full text-right">{entry.user_email}</span>
+          )}
+        </span>
 
         {/* Time */}
         <span className="text-[11px] font-mono-data text-muted-foreground/50 shrink-0">{time}</span>
