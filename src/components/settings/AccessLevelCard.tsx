@@ -1,0 +1,141 @@
+import { useEffect, useState } from 'react';
+import { RefreshCw, Shield, Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/components/AuthProvider';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+
+interface RoleRow {
+  role: string;
+  internal_access_level: string | null;
+}
+
+const LEVEL_LABEL: Record<string, string> = {
+  admin: 'Modo DEUS (admin)',
+  engineer: 'Engenharia',
+  viewer: 'Somente leitura',
+};
+
+export default function AccessLevelCard() {
+  const { user } = useAuth();
+  const [rows, setRows] = useState<RoleRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [lastSync, setLastSync] = useState<Date | null>(null);
+  const [pulse, setPulse] = useState(false);
+
+  const fetchRoles = async () => {
+    if (!user?.id) return;
+    setLoading(true);
+    try {
+      let res = await supabase
+        .from('user_roles')
+        .select('role, internal_access_level')
+        .eq('user_id', user.id);
+
+      // Fallback caso a coluna ainda não exista no ambiente.
+      if (res.error && (res.error as any).code === '42703') {
+        res = await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', user.id) as any;
+      }
+      if (res.error) throw res.error;
+
+      setRows((res.data as RoleRow[]) ?? []);
+      setLastSync(new Date());
+      setPulse(true);
+      setTimeout(() => setPulse(false), 800);
+    } catch (err: any) {
+      toast.error('Falha ao sincronizar acesso', { description: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { fetchRoles(); /* eslint-disable-next-line */ }, [user?.id]);
+
+  const internal = rows.find(r => r.role === 'internal');
+  const level = internal?.internal_access_level ?? (internal ? 'admin' : null);
+  const isGod = level === 'admin';
+
+  return (
+    <div className="bg-card border border-border rounded-[8px] p-5 md:p-6 shadow-sm">
+      <div className="flex items-start justify-between gap-4 mb-4">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className={cn(
+            'h-9 w-9 rounded-[6px] flex items-center justify-center shrink-0 border transition-colors',
+            isGod ? 'bg-amber-500/10 border-amber-500/30 text-amber-600'
+                  : 'bg-muted border-border text-muted-foreground'
+          )}>
+            <Shield className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-base font-semibold text-foreground">Meu acesso</p>
+            <p className="text-muted-foreground text-[13px] mt-0.5">
+              Papéis e nível carregados diretamente do backend.
+            </p>
+          </div>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={fetchRoles}
+          disabled={loading}
+          className="shrink-0"
+        >
+          <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', loading && 'animate-spin')} />
+          Sincronizar
+        </Button>
+      </div>
+
+      <div className={cn(
+        'grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-[6px] bg-muted/30 border border-border/50 transition-colors',
+        pulse && 'bg-emerald-500/5 border-emerald-500/30'
+      )}>
+        <div className="space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Papéis</span>
+          <div className="flex flex-wrap gap-1.5">
+            {rows.length === 0 ? (
+              <span className="text-sm text-muted-foreground">—</span>
+            ) : rows.map(r => (
+              <Badge key={r.role} variant="secondary" className="font-mono-data text-[11px]">
+                {r.role}
+              </Badge>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Nível interno</span>
+          <p className={cn(
+            'text-sm font-medium font-mono-data',
+            isGod ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'
+          )}>
+            {level ? (LEVEL_LABEL[level] ?? level) : '—'}
+          </p>
+        </div>
+
+        <div className="space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Última sincronização</span>
+          <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
+            {lastSync ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                {lastSync.toLocaleTimeString('pt-BR')}
+              </>
+            ) : '—'}
+          </p>
+        </div>
+      </div>
+
+      {internal && !internal.internal_access_level && (
+        <p className="text-[11px] text-muted-foreground mt-3">
+          Nível não definido — usando fallback <span className="font-mono-data">admin</span>.
+          Para aplicar mudanças de nível, faça logout e login novamente.
+        </p>
+      )}
+    </div>
+  );
+}
