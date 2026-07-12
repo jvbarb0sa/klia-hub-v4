@@ -124,19 +124,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshAccess = useCallback(async () => {
     const uid = userIdRef.current;
     if (!uid) return;
-    let res: { data: any[] | null; error: any } = await supabase
-      .from('user_roles')
-      .select('role, internal_access_level')
-      .eq('user_id', uid);
+    type RoleRow = { role: PortalRole; internal_access_level?: string | null };
+    let res: { data: RoleRow[] | null; error: { code?: string } | null } =
+      (await supabase
+        .from('user_roles')
+        .select('role, internal_access_level')
+        .eq('user_id', uid)) as unknown as {
+        data: RoleRow[] | null;
+        error: { code?: string } | null;
+      };
     if (res.error && res.error.code === '42703') {
-      res = await supabase.from('user_roles').select('role').eq('user_id', uid);
+      res = (await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', uid)) as unknown as {
+        data: RoleRow[] | null;
+        error: { code?: string } | null;
+      };
     }
     if (res.error) return;
 
     const roleData = res.data ?? [];
-    const nextRoles = roleData.map((r) => r.role as PortalRole);
+    const nextRoles = roleData.map((r) => r.role);
     const internalRow = roleData.find((r) => r.role === 'internal');
-    const rawLevel = (internalRow as any)?.internal_access_level;
+    const rawLevel = internalRow?.internal_access_level;
     const normalized = typeof rawLevel === 'string' && rawLevel.trim().length > 0 ? rawLevel.trim() : null;
     setInternalAccessLevel(internalRow ? (normalized ?? 'admin') : null);
     setPortalRoles(nextRoles);
