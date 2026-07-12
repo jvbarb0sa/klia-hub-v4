@@ -245,9 +245,9 @@ export default function AuditTab() {
 
   // CSV export
   const handleExport = () => {
-    const header = 'Data,Ação,Tabela,Record ID,Usuário\n';
+    const header = 'Data,Ação,Tabela,Record ID,Usuário,E-mail\n';
     const rows = filtered.map(e =>
-      `${format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss')},${e.action},${e.table_name},${e.record_id},${e.user_name}`
+      `${format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss')},${e.action},${e.table_name},${e.record_id},${e.user_name},${e.user_email}`
     ).join('\n');
     const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -388,7 +388,7 @@ export default function AuditTab() {
             <Input
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Buscar tabela, usuário, ID…"
+              placeholder="Buscar tabela, usuário, e-mail, ID…"
               className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
             />
           </div>
