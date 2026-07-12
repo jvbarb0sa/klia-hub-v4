@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronRight, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity, ArrowRight } from 'lucide-react';
+import { ChevronRight, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity, ArrowRight, ArrowUpDown, ChevronLeft } from 'lucide-react';
 import { Mail, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
@@ -304,7 +304,10 @@ export default function AuditTab() {
   const [period, setPeriod] = useState<AuditPeriod>('30');
   const [searchQuery, setSearchQuery] = useState('');
   const [emailFilter, setEmailFilter] = useState('');
-  const [visibleCount, setVisibleCount] = useState(50);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(50);
+  type SortKey = 'date_desc' | 'date_asc' | 'user_asc' | 'user_desc';
+  const [sortBy, setSortBy] = useState<SortKey>('date_desc');
   const [detailEntry, setDetailEntry] = useState<AuditLogEntry | null>(null);
 
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
@@ -341,21 +344,47 @@ export default function AuditTab() {
     });
   }, [allEntries, searchQuery, emailFilter]);
 
-  // Paginated entries
-  const entries = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
-  const hasMore = filtered.length > visibleCount;
+  // Sort
+  const sorted = useMemo(() => {
+    const arr = filtered.slice();
+    const nameOf = (e: AuditLogEntry) => (e.user_name || e.user_email || '').toLowerCase();
+    switch (sortBy) {
+      case 'date_asc':
+        arr.sort((a, b) => a.created_at.localeCompare(b.created_at)); break;
+      case 'user_asc':
+        arr.sort((a, b) => nameOf(a).localeCompare(nameOf(b)) || b.created_at.localeCompare(a.created_at)); break;
+      case 'user_desc':
+        arr.sort((a, b) => nameOf(b).localeCompare(nameOf(a)) || b.created_at.localeCompare(a.created_at)); break;
+      case 'date_desc':
+      default:
+        arr.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    }
+    return arr;
+  }, [filtered, sortBy]);
 
-  // Reset page when filters change
-  useEffect(() => { setVisibleCount(50); }, [actionFilter, tableFilter, period, searchQuery, emailFilter]);
+  // Pagination
+  const totalPages = Math.max(1, Math.ceil(sorted.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const entries = useMemo(
+    () => sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [sorted, currentPage, pageSize]
+  );
+  const rangeStart = sorted.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(currentPage * pageSize, sorted.length);
 
-  // Group by date
+  // Reset page when filters/sort change
+  useEffect(() => { setPage(1); }, [actionFilter, tableFilter, period, searchQuery, emailFilter, sortBy, pageSize]);
+
+  // Group by date only when sorting by date
+  const groupByDate = sortBy === 'date_desc' || sortBy === 'date_asc';
   const grouped = entries.reduce<Record<string, AuditLogEntry[]>>((acc, entry) => {
     const day = format(parseISO(entry.created_at), 'yyyy-MM-dd');
     (acc[day] ||= []).push(entry);
     return acc;
   }, {});
-
-  const sortedDays = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+  const sortedDays = Object.keys(grouped).sort((a, b) =>
+    sortBy === 'date_asc' ? a.localeCompare(b) : b.localeCompare(a)
+  );
 
   // CSV export
   const handleExport = () => {
