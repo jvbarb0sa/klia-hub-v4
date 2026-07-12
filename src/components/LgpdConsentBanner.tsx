@@ -4,58 +4,21 @@ import { Shield, Settings2, Check, Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
-import { 
-  ResponsiveModal, 
-  ResponsiveModalContent, 
-  ResponsiveModalHeader, 
-  ResponsiveModalTitle, 
-  ResponsiveModalDescription 
+import { getStoredConsent, storeConsent } from "@/lib/consent";
+import {
+  ResponsiveModal,
+  ResponsiveModalContent,
+  ResponsiveModalHeader,
+  ResponsiveModalTitle,
+  ResponsiveModalDescription
 } from "@/components/ui/responsive-modal";
-
-const CONSENT_KEY = "klia-lgpd-consent-v2";
-
-type LgpdConsentData = {
-  version: number;
-  timestamp: number;
-  consent: {
-    necessary: boolean;
-    analytics: boolean;
-    marketing: boolean;
-  };
-};
-
-function getStoredConsent(): LgpdConsentData | null {
-  try {
-    const raw = localStorage.getItem(CONSENT_KEY);
-    if (!raw) return null;
-    const data = JSON.parse(raw) as LgpdConsentData;
-    if (data && typeof data.version === "number") return data;
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-function storeConsent(consent: LgpdConsentData["consent"]) {
-  try {
-    const data: LgpdConsentData = {
-      version: 2,
-      timestamp: Date.now(),
-      consent,
-    };
-    localStorage.setItem(CONSENT_KEY, JSON.stringify(data));
-  } catch {
-    // silently fail
-  }
-}
 
 export function LgpdConsentBanner() {
   const [visible, setVisible] = useState(false);
   const [showPreferences, setShowPreferences] = useState(false);
-  
+
   const [prefs, setPrefs] = useState({
     analytics: false,
-    marketing: false,
   });
 
   useEffect(() => {
@@ -64,41 +27,28 @@ export function LgpdConsentBanner() {
       if (!stored) {
         setVisible(true);
       } else {
-        setPrefs({
-          analytics: stored.consent.analytics,
-          marketing: stored.consent.marketing,
-        });
+        setPrefs({ analytics: stored.consent.analytics });
       }
     }, 800);
     return () => clearTimeout(t);
   }, []);
 
   function acceptAll() {
-    storeConsent({
-      necessary: true,
-      analytics: true,
-      marketing: true,
-    });
+    storeConsent({ necessary: true, analytics: true });
+    setPrefs({ analytics: true });
     setVisible(false);
     setShowPreferences(false);
   }
 
   function acceptSelected() {
-    storeConsent({
-      necessary: true,
-      analytics: prefs.analytics,
-      marketing: prefs.marketing,
-    });
+    storeConsent({ necessary: true, analytics: prefs.analytics });
     setVisible(false);
     setShowPreferences(false);
   }
 
   function rejectAll() {
-    storeConsent({
-      necessary: true,
-      analytics: false,
-      marketing: false,
-    });
+    storeConsent({ necessary: true, analytics: false });
+    setPrefs({ analytics: false });
     setVisible(false);
     setShowPreferences(false);
   }
@@ -143,8 +93,9 @@ export function LgpdConsentBanner() {
             <div>
               <h3 className="text-base font-semibold text-foreground tracking-tight">Privacidade e Cookies</h3>
               <p className="text-[13.5px] text-muted-foreground leading-relaxed mt-1.5">
-                Utilizamos cookies e tecnologias semelhantes para melhorar a sua experiência, analisar o tráfego e personalizar conteúdo. 
-                Saiba mais em nossa{" "}
+                Usamos armazenamento essencial para manter sua sessão e preferências.
+                Com o seu consentimento, também coletamos estatísticas de uso para melhorar a plataforma.
+                Saiba mais na nossa{" "}
                 <Link to="/politica-de-privacidade" className="text-foreground font-medium underline underline-offset-4 decoration-border hover:decoration-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm">
                   Política de Privacidade
                 </Link>.
@@ -188,7 +139,8 @@ export function LgpdConsentBanner() {
               <ResponsiveModalTitle className="text-xl">Preferências de Privacidade</ResponsiveModalTitle>
             </div>
             <ResponsiveModalDescription className="text-sm">
-              Gerencie como utilizamos seus dados e cookies. Suas escolhas serão aplicadas imediatamente e mantidas por 1 ano.
+              Gerencie como utilizamos seus dados. Suas escolhas são aplicadas imediatamente
+              e podem ser alteradas a qualquer momento neste mesmo painel.
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
 
@@ -200,7 +152,8 @@ export function LgpdConsentBanner() {
                   <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Sempre Ativos</span>
                 </div>
                 <p className="text-[13px] text-muted-foreground leading-relaxed">
-                  Cookies fundamentais para o funcionamento da plataforma, como autenticação de sessão e segurança. Não podem ser desativados.
+                  Armazenamento local essencial para o funcionamento da plataforma: sessão autenticada,
+                  tema visual, cache offline e o registro destas próprias preferências. Não pode ser desativado.
                 </p>
               </div>
               <div className="pt-0.5 pointer-events-none">
@@ -208,32 +161,18 @@ export function LgpdConsentBanner() {
               </div>
             </div>
 
-            <div className="flex items-start justify-between gap-4 py-4 border-b border-border/50 group">
+            <div className="flex items-start justify-between gap-4 py-4 group">
               <div className="flex-1 space-y-1.5">
                 <h4 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">Desempenho e Analytics</h4>
                 <p className="text-[13px] text-muted-foreground leading-relaxed">
-                  Ajudam-nos a entender como você interage com a plataforma, analisando estatísticas de uso anonimizadas para melhorar nossos serviços.
+                  Estatísticas de uso que nos ajudam a entender como você interage com a plataforma
+                  e a melhorar o produto. Nada é coletado sem o seu aceite, e você pode revogar quando quiser.
                 </p>
               </div>
               <div className="pt-0.5">
-                <Switch 
-                  checked={prefs.analytics} 
-                  onCheckedChange={(c) => setPrefs(prev => ({ ...prev, analytics: c }))} 
-                />
-              </div>
-            </div>
-
-            <div className="flex items-start justify-between gap-4 py-4 group">
-              <div className="flex-1 space-y-1.5">
-                <h4 className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">Marketing e Comunicação</h4>
-                <p className="text-[13px] text-muted-foreground leading-relaxed">
-                  Utilizados para entregar campanhas direcionadas e comunicações mais relevantes baseadas em seus interesses e navegação.
-                </p>
-              </div>
-              <div className="pt-0.5">
-                <Switch 
-                  checked={prefs.marketing} 
-                  onCheckedChange={(c) => setPrefs(prev => ({ ...prev, marketing: c }))} 
+                <Switch
+                  checked={prefs.analytics}
+                  onCheckedChange={(c) => setPrefs({ analytics: c })}
                 />
               </div>
             </div>

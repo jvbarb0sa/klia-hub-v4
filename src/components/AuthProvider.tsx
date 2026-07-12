@@ -159,17 +159,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     async function fetchRolesAndProfile(attempt = 0): Promise<void> {
       try {
+        // 1) Tentativa com a coluna nova
+        let roleDataResponse = await supabase.from('user_roles').select('role, internal_access_level').eq('user_id', user!.id);
+        
+        // Se falhar (ex: coluna não existe no BD de produção ainda), tenta o fallback apenas com 'role'
+        if (roleDataResponse.error && roleDataResponse.error.code === '42703') {
+          console.warn('Fallback: internal_access_level column missing, fetching only roles.');
+          roleDataResponse = await supabase.from('user_roles').select('role').eq('user_id', user!.id);
+        }
+
         const [
-          { data: roleData, error: roleErr },
           { data: profileData },
           { data: clientLinks },
         ] = await Promise.all([
-          supabase.from('user_roles').select('role, internal_access_level').eq('user_id', user!.id),
           supabase.from('profiles').select('*').eq('id', user!.id).maybeSingle(),
           supabase.from('client_users').select('client_id').eq('user_id', user!.id),
         ]);
 
         if (cancelled) return;
+
+        const roleErr = roleDataResponse.error;
+        const roleData = roleDataResponse.data;
 
         // If the query itself errored (network/timeout), retry once
         if (roleErr && attempt < 2) {
@@ -180,9 +190,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         const roles = (roleData ?? []).map((r) => r.role as PortalRole);
         
-        // Pega o nível de acesso da role 'internal', se existir.
+        // Pega o nível de acesso da role 'internal', se existir. Se a query usou fallback, assume 'admin' para manter retrocompatibilidade com quem já acessava.
         const internalRoleRow = (roleData ?? []).find((r) => r.role === 'internal');
-        setInternalAccessLevel(internalRoleRow?.internal_access_level ?? null);
+        const fallbackLevel = internalRoleRow ? 'admin' : null;
+        setInternalAccessLevel(internalRoleRow?.internal_access_level ?? fallbackLevel);
 
         // Retry if roles came back empty (token might not be ready yet)
         if (roles.length === 0 && attempt < 2) {
