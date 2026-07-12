@@ -348,10 +348,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onFocus);
 
+    // Polling leve: fallback caso o realtime falhe/silencie nesta sessão.
+    // Só dispara quando a aba está visível, para não gastar em segundo plano.
+    const POLL_MS = 60_000;
+    const pollId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refreshAccess();
+    }, POLL_MS);
+
     return () => {
       supabase.removeChannel(channel);
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onFocus);
+      window.clearInterval(pollId);
     };
   }, [user?.id, refreshAccess]);
 
