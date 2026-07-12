@@ -1,13 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronDown, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity } from 'lucide-react';
+import { ChevronRight, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity, ArrowRight } from 'lucide-react';
 import { Mail, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useAuditLogs, type AuditAction, type AuditPeriod, type AuditLogEntry } from '@/hooks/useAuditLogs';
 import { useCountUp } from '@/hooks/useCountUp';
 import { cn } from '@/lib/utils';
@@ -112,8 +113,7 @@ function KpiCard({ value, label, interpretation, tone = 'neutral' }: {
 
 /* ── Entry Row ────────────────────────────────────────── */
 
-function EntryRow({ entry }: { entry: AuditLogEntry }) {
-  const [open, setOpen] = useState(false);
+function EntryRow({ entry, onOpen }: { entry: AuditLogEntry; onOpen: (e: AuditLogEntry) => void }) {
   const cfg = ACTION_CONFIG[entry.action];
   const tableLabel = TABLE_LABELS[entry.table_name] || entry.table_name;
   const time = format(parseISO(entry.created_at), 'HH:mm:ss');
@@ -122,7 +122,7 @@ function EntryRow({ entry }: { entry: AuditLogEntry }) {
   return (
     <div>
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => onOpen(entry)}
         className="w-full flex items-center gap-3 px-4 py-3 rounded-[6px] hover:bg-accent/30 transition-colors cursor-pointer text-left bg-transparent border-none active:scale-[0.985]"
       >
         {/* Dot */}
@@ -153,49 +153,146 @@ function EntryRow({ entry }: { entry: AuditLogEntry }) {
         <span className="text-[11px] font-mono-data text-muted-foreground/50 shrink-0">{time}</span>
 
         {/* Chevron */}
-        <ChevronDown className={cn('h-3.5 w-3.5 text-muted-foreground/40 transition-transform duration-200', open && 'rotate-180')} />
+        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40" />
       </button>
+    </div>
+  );
+}
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <div className="mx-4 mb-2 p-4 rounded-[6px] bg-muted/30 border border-border/50">
-              {entry.action === 'UPDATE' && entry.old_value && entry.new_value ? (
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">Antes</p>
-                    <pre className="text-[11px] font-mono-data text-muted-foreground whitespace-pre-wrap break-all max-h-48 overflow-auto leading-relaxed">
-                      {JSON.stringify(entry.old_value, null, 2)}
-                    </pre>
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">Depois</p>
-                    <pre className="text-[11px] font-mono-data text-foreground whitespace-pre-wrap break-all max-h-48 overflow-auto leading-relaxed">
-                      {JSON.stringify(entry.new_value, null, 2)}
-                    </pre>
+/* ── Detail Dialog ────────────────────────────────────── */
+
+function formatValue(v: unknown): string {
+  if (v === null || v === undefined || v === '') return '—';
+  return String(v);
+}
+
+function DiffRow({ label, before, after }: { label: string; before: unknown; after: unknown }) {
+  const changed = formatValue(before) !== formatValue(after);
+  return (
+    <div className="grid grid-cols-[140px_1fr] gap-3 items-start py-2 border-b border-border/40 last:border-0">
+      <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider pt-1">{label}</p>
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className={cn(
+          'inline-flex items-center rounded-[6px] px-2 py-1 text-[12px] font-mono-data border',
+          changed ? 'bg-muted/60 text-muted-foreground line-through border-border/60' : 'bg-muted/40 text-muted-foreground border-border/40'
+        )}>
+          {formatValue(before)}
+        </span>
+        <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
+        <span className={cn(
+          'inline-flex items-center rounded-[6px] px-2 py-1 text-[12px] font-mono-data border',
+          changed ? 'bg-primary/10 text-primary border-primary/40' : 'bg-muted/40 text-muted-foreground border-border/40'
+        )}>
+          {formatValue(after)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose: () => void }) {
+  const open = !!entry;
+  const cfg = entry ? ACTION_CONFIG[entry.action] : null;
+  const tableLabel = entry ? (TABLE_LABELS[entry.table_name] || entry.table_name) : '';
+  const when = entry ? format(parseISO(entry.created_at), "dd 'de' MMMM, yyyy 'às' HH:mm:ss", { locale: ptBR }) : '';
+
+  const pick = (obj: unknown, key: string): unknown => {
+    if (obj && typeof obj === 'object' && key in (obj as Record<string, unknown>)) {
+      return (obj as Record<string, unknown>)[key];
+    }
+    return undefined;
+  };
+
+  const oldRole = entry ? pick(entry.old_value, 'role') : undefined;
+  const newRole = entry ? pick(entry.new_value, 'role') : undefined;
+  const oldLevel = entry ? pick(entry.old_value, 'internal_access_level') : undefined;
+  const newLevel = entry ? pick(entry.new_value, 'internal_access_level') : undefined;
+
+  const hasRoleChange = oldRole !== undefined || newRole !== undefined;
+  const hasLevelChange = oldLevel !== undefined || newLevel !== undefined;
+  const isPermissionEvent = entry?.table_name === 'user_roles' || hasRoleChange || hasLevelChange;
+
+  return (
+    <Dialog open={open} onOpenChange={o => { if (!o) onClose(); }}>
+      <DialogContent className="max-w-2xl">
+        {entry && cfg && (
+          <>
+            <DialogHeader>
+              <div className="flex items-center gap-2 mb-1">
+                <span className={cn('inline-flex items-center gap-1 text-[11px] font-semibold rounded-[6px] px-2 py-0.5', cfg.bg, cfg.color)}>
+                  <cfg.Icon className="h-3 w-3" />
+                  {cfg.label}
+                </span>
+                <span className="text-[11px] font-mono-data text-muted-foreground">{tableLabel}</span>
+              </div>
+              <DialogTitle>Detalhes da operação</DialogTitle>
+              <DialogDescription>Registro imutável de auditoria.</DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              {/* Who / When */}
+              <div className="rounded-[6px] border border-border bg-muted/30 p-4 space-y-2">
+                <div className="grid grid-cols-[100px_1fr] gap-3 items-baseline">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Quem</p>
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">{entry.user_name}</p>
+                    {entry.user_email && (
+                      <p className="text-[11px] font-mono-data text-muted-foreground/70 truncate">{entry.user_email}</p>
+                    )}
                   </div>
                 </div>
-              ) : (
-                <div>
-                  <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">
-                    {entry.action === 'INSERT' ? 'Dados criados' : 'Dados removidos'}
+                <div className="grid grid-cols-[100px_1fr] gap-3 items-baseline">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Quando</p>
+                  <p className="text-sm text-foreground">{when}</p>
+                </div>
+                <div className="grid grid-cols-[100px_1fr] gap-3 items-baseline">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Registro</p>
+                  <p className="text-[11px] font-mono-data text-muted-foreground break-all">{entry.record_id}</p>
+                </div>
+              </div>
+
+              {/* Permission diff (role / internal_access_level) */}
+              {isPermissionEvent && (
+                <div className="rounded-[6px] border border-border bg-card p-4">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                    Alteração de permissões
                   </p>
-                  <pre className="text-[11px] font-mono-data text-foreground whitespace-pre-wrap break-all max-h-48 overflow-auto leading-relaxed">
-                    {JSON.stringify(entry.new_value || entry.old_value, null, 2)}
-                  </pre>
+                  <DiffRow label="Role" before={oldRole} after={newRole} />
+                  <DiffRow label="Nível interno" before={oldLevel} after={newLevel} />
                 </div>
               )}
+
+              {/* Full payload */}
+              <details className="rounded-[6px] border border-border bg-muted/20 p-3">
+                <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Ver payload completo
+                </summary>
+                {entry.action === 'UPDATE' && entry.old_value && entry.new_value ? (
+                  <div className="grid grid-cols-2 gap-4 mt-3">
+                    <div>
+                      <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">Antes</p>
+                      <pre className="text-[11px] font-mono-data text-muted-foreground whitespace-pre-wrap break-all max-h-64 overflow-auto leading-relaxed">
+                        {JSON.stringify(entry.old_value, null, 2)}
+                      </pre>
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">Depois</p>
+                      <pre className="text-[11px] font-mono-data text-foreground whitespace-pre-wrap break-all max-h-64 overflow-auto leading-relaxed">
+                        {JSON.stringify(entry.new_value, null, 2)}
+                      </pre>
+                    </div>
+                  </div>
+                ) : (
+                  <pre className="text-[11px] font-mono-data text-foreground whitespace-pre-wrap break-all max-h-64 overflow-auto leading-relaxed mt-3">
+                    {JSON.stringify(entry.new_value || entry.old_value, null, 2)}
+                  </pre>
+                )}
+              </details>
             </div>
-          </motion.div>
+          </>
         )}
-      </AnimatePresence>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -208,6 +305,7 @@ export default function AuditTab() {
   const [searchQuery, setSearchQuery] = useState('');
   const [emailFilter, setEmailFilter] = useState('');
   const [visibleCount, setVisibleCount] = useState(50);
+  const [detailEntry, setDetailEntry] = useState<AuditLogEntry | null>(null);
 
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
 
@@ -518,7 +616,7 @@ export default function AuditTab() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.02, duration: 0.2 }}
                     >
-                      <EntryRow entry={entry} />
+                      <EntryRow entry={entry} onOpen={setDetailEntry} />
                     </motion.div>
                   ))}
                 </div>
@@ -541,6 +639,9 @@ export default function AuditTab() {
           )}
         </div>
       </div>
+
+      {/* ═══ DETAIL DIALOG ═══ */}
+      <DetailDialog entry={detailEntry} onClose={() => setDetailEntry(null)} />
     </div>
   );
 }
