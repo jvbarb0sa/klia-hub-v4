@@ -18,6 +18,10 @@ const LEVEL_LABEL: Record<string, string> = {
   viewer: 'Somente leitura',
 };
 
+// Fallback padrão quando o backend ainda não definiu internal_access_level
+// para um usuário com papel "internal" (ou quando o valor vier null/undefined).
+const DEFAULT_INTERNAL_LEVEL = 'admin';
+
 export default function AccessLevelCard() {
   const { user, refreshAccess, accessRefreshing, accessLastRefreshAt } = useAuth();
   const [rows, setRows] = useState<RoleRow[]>([]);
@@ -63,7 +67,9 @@ export default function AccessLevelCard() {
   const effectiveLastSync = accessLastRefreshAt ?? lastSync;
 
   const internal = rows.find(r => r.role === 'internal');
-  const level = internal?.internal_access_level ?? (internal ? 'admin' : null);
+  const rawLevel = internal?.internal_access_level ?? null;
+  const level = internal ? (rawLevel ?? DEFAULT_INTERNAL_LEVEL) : null;
+  const usingFallback = !!internal && !rawLevel;
   const isGod = level === 'admin';
 
   const handleCopy = async () => {
@@ -144,10 +150,15 @@ export default function AccessLevelCard() {
         <div className="space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Nível interno</span>
           <p className={cn(
-            'text-sm font-medium font-mono-data',
+            'text-sm font-medium font-mono-data flex items-center gap-1.5',
             isGod ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'
           )}>
             {level ? (LEVEL_LABEL[level] ?? level) : '—'}
+            {usingFallback && (
+              <span className="text-[10px] font-normal uppercase tracking-wider text-muted-foreground">
+                (padrão)
+              </span>
+            )}
           </p>
         </div>
 
@@ -169,9 +180,9 @@ export default function AccessLevelCard() {
         </div>
       </div>
 
-      {internal && !internal.internal_access_level && (
+      {usingFallback && (
         <p className="text-[11px] text-muted-foreground mt-3">
-          Nível não definido — usando fallback <span className="font-mono-data">admin</span>.
+          Nível não definido — usando fallback <span className="font-mono-data">{DEFAULT_INTERNAL_LEVEL}</span>.
           Para aplicar mudanças de nível, faça logout e login novamente.
         </p>
       )}
