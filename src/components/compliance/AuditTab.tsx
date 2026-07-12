@@ -439,6 +439,10 @@ export default function AuditTab() {
     (acc[day] ||= []).push(entry);
     return acc;
   }, {});
+  // Termos passados para o realce visual. `searchTerms` cobre user_name,
+  // user_email, tableLabel e record_id; `emailTerms` reforça no user_email.
+  const searchTerms = searchQuery.trim() ? [searchQuery.trim()] : [];
+  const emailTerms = emailFilter.trim() ? [emailFilter.trim()] : [];
   const sortedDays = Object.keys(grouped).sort((a, b) =>
     sortBy === 'date_asc' ? a.localeCompare(b) : b.localeCompare(a)
   );
@@ -848,7 +852,7 @@ export default function AuditTab() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.02, duration: 0.2 }}
                     >
-                      <EntryRow entry={entry} onOpen={setDetailEntry} />
+                      <EntryRow entry={entry} onOpen={setDetailEntry} searchTerms={searchTerms} emailTerms={emailTerms} />
                     </motion.div>
                   ))}
                 </div>
@@ -866,7 +870,7 @@ export default function AuditTab() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.02, duration: 0.2 }}
                 >
-                  <EntryRow entry={entry} onOpen={setDetailEntry} />
+                  <EntryRow entry={entry} onOpen={setDetailEntry} searchTerms={searchTerms} emailTerms={emailTerms} />
                 </motion.div>
               ))}
             </div>
