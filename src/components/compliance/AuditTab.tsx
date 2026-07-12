@@ -549,6 +549,33 @@ export default function AuditTab() {
             </SelectContent>
           </Select>
 
+          {/* Sort select */}
+          <Select value={sortBy} onValueChange={v => setSortBy(v as typeof sortBy)}>
+            <SelectTrigger className="w-[180px] h-10 sm:h-8 text-xs">
+              <ArrowUpDown className="h-3 w-3 mr-1.5 text-muted-foreground" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="date_desc">Data — mais recente</SelectItem>
+              <SelectItem value="date_asc">Data — mais antiga</SelectItem>
+              <SelectItem value="user_asc">Usuário (A→Z)</SelectItem>
+              <SelectItem value="user_desc">Usuário (Z→A)</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {/* Page size */}
+          <Select value={String(pageSize)} onValueChange={v => setPageSize(Number(v))}>
+            <SelectTrigger className="w-[110px] h-10 sm:h-8 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="25">25 / página</SelectItem>
+              <SelectItem value="50">50 / página</SelectItem>
+              <SelectItem value="100">100 / página</SelectItem>
+              <SelectItem value="200">200 / página</SelectItem>
+            </SelectContent>
+          </Select>
+
           {/* Search group */}
           <div className="ml-auto flex items-center gap-2">
             {/* Email autocomplete */}
@@ -598,9 +625,9 @@ export default function AuditTab() {
             <p className="text-sm font-semibold text-foreground">Histórico de eventos</p>
           </div>
           <span className="text-[11px] text-muted-foreground font-mono-data">
-            {filtered.length > entries.length
-              ? `${entries.length} de ${filtered.length}`
-              : `${entries.length}`}
+            {sorted.length === 0
+              ? '0 registros'
+              : `${rangeStart}–${rangeEnd} de ${sorted.length}`}
           </span>
         </div>
 
@@ -624,7 +651,7 @@ export default function AuditTab() {
             </div>
           )}
 
-          {sortedDays.map(day => {
+          {groupByDate && sortedDays.map(day => {
             const dayEntries = grouped[day];
             const formatted = format(parseISO(day), "dd 'de' MMMM, yyyy", { locale: ptBR });
             return (
@@ -653,17 +680,50 @@ export default function AuditTab() {
             );
           })}
 
-          {/* Load more */}
-          {hasMore && (
-            <div className="flex justify-center py-5">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setVisibleCount(prev => prev + 50)}
-                className="text-xs"
-              >
-                Carregar mais ({filtered.length - visibleCount} restantes)
-              </Button>
+          {/* Flat list when sorting by user */}
+          {!groupByDate && entries.length > 0 && (
+            <div>
+              {entries.map((entry, i) => (
+                <motion.div
+                  key={entry.id}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.02, duration: 0.2 }}
+                >
+                  <EntryRow entry={entry} onOpen={setDetailEntry} />
+                </motion.div>
+              ))}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {sorted.length > pageSize && (
+            <div className="flex items-center justify-between gap-3 px-5 py-4 border-t border-border/50 bg-muted/20">
+              <span className="text-[11px] text-muted-foreground font-mono-data">
+                Página {currentPage} de {totalPages}
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-8"
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  disabled={currentPage <= 1}
+                >
+                  <ChevronLeft className="h-3.5 w-3.5 mr-1" />
+                  Anterior
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-8"
+                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                  disabled={currentPage >= totalPages}
+                >
+                  Próxima
+                  <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                </Button>
+              </div>
             </div>
           )}
         </div>
