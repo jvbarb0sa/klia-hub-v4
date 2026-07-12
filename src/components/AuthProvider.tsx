@@ -10,6 +10,7 @@ import { clearNotificationStore } from '@/stores/notificationStore';
 import { clearChecklistStore } from '@/stores/checklistStore';
 import { clearTeamStore } from '@/stores/teamStore';
 import { logAuth } from '@/lib/authDiagnostics';
+import { toast } from 'sonner';
 
 type PortalRole = 'client' | 'internal';
 
@@ -76,6 +77,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [rolesLoaded, setRolesLoaded] = useState(false);
   const userIdRef = useRef<string | null>(null);
   userIdRef.current = user?.id ?? null;
+  // Refs para detectar mudanças de permissões entre refreshes e disparar toast.
+  const prevRolesRef = useRef<PortalRole[] | null>(null);
+  const prevLevelRef = useRef<string | null | undefined>(undefined);
 
   const loading = !sessionReady || (!rolesLoaded && !!user);
 
@@ -149,8 +153,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const internalRow = roleData.find((r) => r.role === 'internal');
     const rawLevel = internalRow?.internal_access_level;
     const normalized = typeof rawLevel === 'string' && rawLevel.trim().length > 0 ? rawLevel.trim() : null;
-    setInternalAccessLevel(internalRow ? (normalized ?? 'admin') : null);
+    const nextLevel = internalRow ? (normalized ?? 'admin') : null;
+
+    // Detecta mudança vs. estado anterior para notificar via toast (apenas após 1ª carga).
+    const prevRoles = prevRolesRef.current;
+    const prevLevel = prevLevelRef.current;
+    const rolesChanged =
+      prevRoles !== null &&
+      (prevRoles.length !== nextRoles.length ||
+        [...prevRoles].sort().join(',') !== [...nextRoles].sort().join(','));
+    const levelChanged = prevLevel !== undefined && prevLevel !== nextLevel;
+
+    setInternalAccessLevel(nextLevel);
     setPortalRoles(nextRoles);
+
+    if (rolesChanged || levelChanged) {
+      const parts: string[] = [];
+      if (rolesChanged) parts.push(`papéis: ${nextRoles.join(', ') || 'nenhum'}`);
+      if (levelChanged) parts.push(`nível: ${nextLevel ?? '—'}`);
+      toast.success('Permissões atualizadas', {
+        description: `Sem precisar sair — ${parts.join(' · ')}.`,
+      });
+    }
+
+    prevRolesRef.current = nextRoles;
+    prevLevelRef.current = nextLevel;
     logAuth('roles_loaded', { email: user?.email, extra: { roles: nextRoles.join(',') || 'none', src: 'refresh' } });
   }, [user?.email]);
 
