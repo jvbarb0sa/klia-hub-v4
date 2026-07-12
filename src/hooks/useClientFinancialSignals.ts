@@ -16,8 +16,8 @@ export function useClientFinancialSignals(projectIds: string[]) {
       if (projectIds.length === 0) return { installments: [], payments: [] };
 
       const [installmentsResult, paymentsResult] = await Promise.all([
-        supabase.from('installments').select('*').is('deleted_at', null).in('project_id', projectIds),
-        supabase.from('payments').select('*').in('project_id', projectIds),
+        supabase.from('installments').select('*').is('deleted_at', null).in('project_id', projectIds).order('due_date', { ascending: false }).limit(500),
+        supabase.from('payments').select('*').in('project_id', projectIds).order('date', { ascending: false }).limit(500),
       ]);
 
       if (installmentsResult.error) throw installmentsResult.error;

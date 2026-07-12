@@ -19,7 +19,8 @@ export function useBoards(projectId?: string) {
       let query = supabase
         .from('project_boards')
         .select('*')
-        .order('created_at', { ascending: true });
+        .order('created_at', { ascending: true })
+        .limit(500);
         
       if (projectId && projectId !== 'mock-nexus-710') {
         query = query.eq('project_id', projectId);
@@ -54,7 +55,8 @@ export function useBoards(projectId?: string) {
 
       const { data: materialsData, error: materialsErr } = await supabase
         .from('board_materials')
-        .select('*');
+        .select('*')
+        .limit(2000); // Materials can be more than 500, but we still limit to prevent OOM
 
       if (materialsErr) throw new Error(materialsErr.message);
 
@@ -122,7 +124,8 @@ export function useInventoryLogs() {
       const { data, error } = await supabase
         .from('inventory_logs')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .limit(500);
 
       if (error) throw new Error(error.message);
       return data as InventoryLog[];

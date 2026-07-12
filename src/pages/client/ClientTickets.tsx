@@ -470,9 +470,9 @@ function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: 
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05, duration: 0.3, ease: "easeOut" }}
             whileHover={{ y: -2, scale: 1.01 }}
-            className="group rounded-[6px] border border-border/50 bg-card p-5 hover:shadow-xl hover:shadow-primary/5 hover:border-primary/20 transition-all duration-300 flex flex-col gap-3.5 relative overflow-hidden cursor-pointer"
+            className="group rounded-[6px] border border-border bg-card p-5 hover:border-primary/40 transition-colors duration-200 flex flex-col gap-3.5 relative overflow-hidden cursor-pointer"
           >
-             <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+             <div className="absolute top-0 left-0 w-1 h-full bg-primary opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
              <div className="flex justify-between items-start gap-4">
                <div className="flex items-center gap-3">
                   <div className="h-10 w-10 shrink-0 rounded-[6px] bg-secondary/60 border border-border flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors duration-300">

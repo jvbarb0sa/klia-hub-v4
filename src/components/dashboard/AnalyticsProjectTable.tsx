@@ -49,7 +49,15 @@ export function AnalyticsProjectTable({ projects, costs }: AnalyticsProjectTable
     }
   };
 
-  if (projects.length === 0) return null;
+  if (projects.length === 0) {
+    return (
+      <div className="panel overflow-hidden flex flex-col items-center justify-center py-10">
+        <Layers className="h-6 w-6 text-muted-foreground/30 mb-2" />
+        <p className="text-[13px] font-medium text-foreground">Nenhum projeto encontrado</p>
+        <p className="text-[11px] text-muted-foreground mt-1">Não há dados de orçamento disponíveis no momento.</p>
+      </div>
+    );
+  }
 
   const SortableHead = ({ label, field }: { label: string; field: SortKey }) => (
     <TableHead

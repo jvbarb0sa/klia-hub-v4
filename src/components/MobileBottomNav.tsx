@@ -51,9 +51,10 @@ export function MobileBottomNav({ portal }: MobileBottomNavProps) {
     setActivePortal,
     linkedClientIds,
     setActiveClientId,
+    internalAccessLevel
   } = useAuth();
 
-  const canSwitch = portalRoles.length > 1;
+  const canSwitch = internalAccessLevel === 'admin';
   const isInternal = portalRoles.includes('internal');
   const targetPortal = activePortal === 'internal' ? 'client' : 'internal';
   const switchLabel = targetPortal === 'client' ? 'Portal Cliente' : 'Portal Interno';
