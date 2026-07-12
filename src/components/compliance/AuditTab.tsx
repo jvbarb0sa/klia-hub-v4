@@ -48,6 +48,14 @@ const TABLE_LABELS: Record<string, string> = {
   message_reactions: 'Reações',
   message_reads: 'Leituras',
   project_photos: 'Fotos',
+  tickets: 'Chamados',
+  social_creative_assets: 'Assets Social Hub',
+  social_creative_versions: 'Versões Social Hub',
+  board_materials: 'Placa de Obra',
+  purchase_orders: 'Pedidos de Compra',
+  purchase_items: 'Itens de Compra',
+  inventory_logs: 'Estoque',
+  calendar_events: 'Agenda',
 };
 
 const ACTION_CONFIG: Record<AuditAction, { label: string; color: string; bg: string; Icon: typeof FilePlus }> = {

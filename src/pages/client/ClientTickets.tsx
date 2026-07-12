@@ -123,12 +123,32 @@ const ClientTickets = () => {
       toast({ title: 'Selecione um projeto', variant: 'destructive' });
       return;
     }
+    // Garante que o projeto pertence ao escopo acessível do usuário (evita path forjado)
+    if (!projects.some((p) => p.id === projectId)) {
+      toast({ title: 'Projeto inválido', description: 'Você não tem acesso a este projeto.', variant: 'destructive' });
+      return;
+    }
     if (!description.trim() || description.trim().length < 8) {
       toast({ title: 'Descreva o chamado', description: 'Mínimo de 8 caracteres.', variant: 'destructive' });
       return;
     }
     if (description.length > 2000) {
       toast({ title: 'Descrição muito longa', description: 'Máximo de 2000 caracteres.', variant: 'destructive' });
+      return;
+    }
+    // UUID guard: user.id e projectId devem ser UUIDs válidos para casar com a policy do storage
+    const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRe.test(user.id) || !uuidRe.test(projectId)) {
+      toast({ title: 'Identificadores inválidos', variant: 'destructive' });
+      return;
+    }
+    const ALLOWED_MIME = [
+      'image/jpeg', 'image/png', 'image/webp', 'image/heic',
+      'application/pdf',
+    ];
+    const MAX_FILES = 5;
+    if (files.length > MAX_FILES) {
+      toast({ title: 'Muitos arquivos', description: `Máximo de ${MAX_FILES} anexos por chamado.`, variant: 'destructive' });
       return;
     }
     setSubmitting(true);
@@ -139,9 +159,28 @@ const ClientTickets = () => {
         if (file.size > 10 * 1024 * 1024) {
           throw new Error(`Arquivo "${file.name}" excede 10 MB.`);
         }
-        const path = `${user.id}/${projectId}/${Date.now()}-${file.name.replace(/[^\w.-]+/g, '_')}`;
+        if (file.size === 0) {
+          throw new Error(`Arquivo "${file.name}" está vazio.`);
+        }
+        if (file.type && !ALLOWED_MIME.includes(file.type)) {
+          throw new Error(`Tipo não permitido: ${file.name} (${file.type}).`);
+        }
+        // Sanitiza o nome: remove separadores de path e caracteres perigosos
+        const safeName = file.name
+          .replace(/[\\/]+/g, '_')
+          .replace(/[^\w.-]+/g, '_')
+          .slice(-80) || 'arquivo';
+        const path = `${user.id}/${projectId}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}-${safeName}`;
+        // Sanity check final: path DEVE começar com {user.id}/{projectId}/
+        const expectedPrefix = `${user.id}/${projectId}/`;
+        if (!path.startsWith(expectedPrefix) || path.includes('..')) {
+          throw new Error('Path de upload inválido.');
+        }
         const { error: upErr } = await supabase.storage
-          .from('ticket-attachments').upload(path, file);
+          .from('ticket-attachments').upload(path, file, {
+            contentType: file.type || 'application/octet-stream',
+            upsert: false,
+          });
         if (upErr) throw upErr;
         urls.push(path);
       }

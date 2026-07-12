@@ -12,27 +12,27 @@ import PixelBlast from '@/components/visuals/PixelBlast';
  */
 export default function ChangelogBanner() {
   return (
-    <div className="relative h-40 w-full overflow-hidden bg-[#020202]">
+    <div className="relative h-24 sm:h-28 w-full overflow-hidden bg-[#020202]">
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          WebkitMaskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)',
-          maskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 40%, transparent 100%)',
+          maskImage: 'linear-gradient(to bottom, #000 40%, transparent 100%)',
         }}
       >
         <PixelBlast
           variant="square"
           pixelSize={2}
           color="#e8472a"
-          patternScale={2}
-          patternDensity={0.7}
+          patternScale={2.2}
+          patternDensity={0.5}
           enableRipples
-          rippleSpeed={0.4}
-          rippleThickness={0.12}
-          rippleIntensityScale={1.4}
+          rippleSpeed={0.35}
+          rippleThickness={0.1}
+          rippleIntensityScale={1.1}
           liquid={false}
-          speed={0.45}
-          edgeFade={0.3}
+          speed={0.35}
+          edgeFade={0.4}
           transparent
         />
       </div>
