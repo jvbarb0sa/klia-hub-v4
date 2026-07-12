@@ -23,24 +23,24 @@ export function SimulationBanner() {
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b-2 border-red-500/50 bg-[#2b0808] px-4 py-2.5 text-[12px] text-red-100 md:px-7 shadow-[0_4px_20px_rgba(220,38,38,0.25)] relative z-50">
+    <div className="flex items-center justify-between gap-3 border-b border-primary/40 bg-primary/10 dark:bg-primary/15 px-4 py-2.5 text-[12px] text-foreground md:px-7 relative z-50">
       <div className="flex min-w-0 items-center gap-2">
-        <Eye className="h-4 w-4 shrink-0 text-red-500" />
+        <Eye className="h-4 w-4 shrink-0 text-primary" />
         <span className="truncate">
-          <span className="font-bold tracking-wide text-red-500">⚠️ MODO DEUS: </span>
+          <span className="font-bold tracking-wide text-primary">⚠️ MODO DEUS: </span>
           Simulando visão de{' '}
-          <span className="font-bold text-white">
+          <span className="font-bold text-foreground">
             {client?.name ?? 'cliente'}
           </span>
           {client?.company && (
-            <span className="font-mono-data text-red-200/70"> · {client.company}</span>
+            <span className="font-mono-data text-muted-foreground"> · {client.company}</span>
           )}
         </span>
       </div>
       <button
         type="button"
         onClick={handleExit}
-        className="flex shrink-0 items-center gap-1.5 rounded-[6px] border border-red-500/40 bg-red-500/10 px-3 py-1.5 text-[11px] font-bold text-red-100 transition-all hover:bg-red-500/30 hover:border-red-400 active:scale-[0.98]"
+        className="flex shrink-0 items-center gap-1.5 rounded-[6px] border border-primary/40 bg-primary/10 px-3 py-1.5 text-[11px] font-bold text-primary transition-all hover:bg-primary/20 hover:border-primary/60 active:scale-[0.98]"
       >
         <X className="h-3.5 w-3.5" />
         Encerrar Simulação
