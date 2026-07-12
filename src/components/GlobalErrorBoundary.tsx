@@ -1,4 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from "react";
+import * as Sentry from "@sentry/react";
 import { AlertTriangle, RefreshCcw, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -23,7 +24,14 @@ export class GlobalErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    // You can also log the error to an error reporting service here (e.g. Sentry)
+    // Antes isto era só um console.error com um comentário dizendo "você também
+    // poderia logar no Sentry" — ou seja, o Sentry estava configurado e pago, mas
+    // NENHUM erro de renderização chegava nele. Agora chega.
+    Sentry.captureException(error, {
+      extra: { componentStack: errorInfo.componentStack },
+      tags: { boundary: "global" },
+      level: "fatal",
+    });
     console.error("Uncaught error:", error, errorInfo);
   }
 

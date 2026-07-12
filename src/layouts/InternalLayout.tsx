@@ -1,4 +1,5 @@
 import { Outlet, useLocation, Link, useNavigate } from 'react-router-dom';
+import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
 import { useEffect, useRef, useState } from 'react';
 import { useTheme } from 'next-themes';
 import {
@@ -495,15 +496,19 @@ export default function InternalLayout() {
           <InternalDesktopHeader />
           {isChat ? (
             <main className="flex-1 min-h-0 overflow-hidden">
-              <Outlet />
+              <RouteErrorBoundary resetKey={location.pathname}>
+                <Outlet />
+              </RouteErrorBoundary>
             </main>
           ) : (
             <main className="flex-1 flex flex-col min-h-0 overflow-hidden relative pb-20 md:pb-0">
-              <AnimatePresence mode="wait">
-                <PageTransition key={location.pathname}>
-                  <Outlet />
-                </PageTransition>
-              </AnimatePresence>
+              <RouteErrorBoundary resetKey={location.pathname}>
+                <AnimatePresence mode="wait">
+                  <PageTransition key={location.pathname}>
+                    <Outlet />
+                  </PageTransition>
+                </AnimatePresence>
+              </RouteErrorBoundary>
             </main>
           )}
         </div>

@@ -1,4 +1,5 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
+import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
 import { PageTransition } from '@/components/PageTransition';
 import { NavLink } from '@/components/NavLink';
 import { UserAvatar } from '@/components/UserAvatar';
@@ -417,11 +418,13 @@ export default function ClientLayout() {
 
           <main className="min-w-0 max-w-full flex-1 flex flex-col min-h-0 overflow-y-auto overflow-x-hidden pb-[calc(60px+env(safe-area-inset-bottom)+1.5rem)] md:pb-0">
             <PullToRefresh onRefresh={async () => window.location.reload()}>
-              <AnimatePresence mode="wait">
-                <PageTransition key={location.pathname}>
-                  <Outlet />
-                </PageTransition>
-              </AnimatePresence>
+              <RouteErrorBoundary resetKey={location.pathname}>
+                <AnimatePresence mode="wait">
+                  <PageTransition key={location.pathname}>
+                    <Outlet />
+                  </PageTransition>
+                </AnimatePresence>
+              </RouteErrorBoundary>
             </PullToRefresh>
           </main>
         </div>
