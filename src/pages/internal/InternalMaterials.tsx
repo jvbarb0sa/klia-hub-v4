@@ -18,10 +18,9 @@ import { useBoards, useReserveMaterial, useBaixaMaterial, useCreatePurchaseOrder
 import { useProjectsQuery } from "@/hooks/useSupabaseData";
 import type { BoardWithMaterials, BoardMaterial } from "@/types/inventory";
 import { MobileUploadDialog } from "@/components/MobileUploadDialog";
+import { KliaLoader } from "@/components/loading/KliaLoader";
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
-function clone<T>(x: T): T { return JSON.parse(JSON.stringify(x)); }
-
 function matCalc(m: BoardMaterial) {
   const aComprar = Math.max(0, m.necessaria - m.reservado - m.comprado - m.estoque);
   const podeReservar = Math.min(Math.max(0, m.necessaria - m.reservado), m.estoque);
@@ -362,8 +361,8 @@ export default function InternalMaterials() {
         <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0">
           <div className="border border-border rounded-lg bg-background overflow-hidden min-w-[860px]">
             {isLoading && (
-              <div className="flex flex-col items-center gap-2 py-16 text-muted-foreground">
-                <span className="loading-spinner">Carregando...</span>
+              <div className="py-10">
+                <KliaLoader fullScreen={false} text="Carregando quadros..." />
               </div>
             )}
             
