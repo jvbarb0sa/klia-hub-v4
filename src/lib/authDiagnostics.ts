@@ -18,6 +18,7 @@ export type AuthEvent =
   | 'portal_mismatch'
   | 'roles_loaded'
   | 'roles_empty'
+  | 'roles_load_failed'
   | 'signout';
 
 interface DiagEntry {
