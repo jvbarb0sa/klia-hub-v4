@@ -386,22 +386,15 @@ export default function AuditTab() {
     sortBy === 'date_asc' ? a.localeCompare(b) : b.localeCompare(a)
   );
 
-  // CSV export
-  const handleExport = () => {
-    // Escapa valores para CSV (aspas duplas, vírgulas e quebras de linha).
-    const csv = (v: unknown) => {
-      const s = v === null || v === undefined ? '' : String(v);
-      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
+  // Constrói as linhas exportáveis (mesmas colunas usadas em CSV e XLSX).
+  const buildExportRows = () => {
     const pick = (obj: Record<string, unknown> | null, key: string) =>
       obj && typeof obj === 'object' && key in obj ? (obj as any)[key] ?? '' : '';
-
     const header = [
       'Data', 'Ação', 'Tabela', 'Record ID', 'Usuário', 'E-mail',
       'Role anterior', 'Role atual',
       'Nível anterior', 'Nível atual',
-    ].join(',') + '\n';
-
+    ];
     const rows = filtered.map(e => [
       format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss'),
       e.action,
@@ -413,14 +406,63 @@ export default function AuditTab() {
       pick(e.new_value, 'role'),
       pick(e.old_value, 'internal_access_level'),
       pick(e.new_value, 'internal_access_level'),
-    ].map(csv).join(',')).join('\n');
+    ]);
+    return { header, rows };
+  };
+
+  // CSV export
+  const handleExport = () => {
+    // Escapa valores para CSV (aspas duplas, vírgulas e quebras de linha).
+    const csv = (v: unknown) => {
+      const s = v === null || v === undefined ? '' : String(v);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const { header, rows } = buildExportRows();
+    const headerLine = header.map(csv).join(',') + '\n';
+    const body = rows.map(r => r.map(csv).join(',')).join('\n');
 
     // BOM para Excel abrir com acentuação correta.
-    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF' + headerLine + body], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `audit_logs_${format(new Date(), 'yyyy-MM-dd')}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // XLSX export — mesmas colunas e ordenação do CSV.
+  const handleExportXlsx = async () => {
+    const ExcelJS = (await import('exceljs')).default;
+    const { header, rows } = buildExportRows();
+
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'KL Control';
+    wb.created = new Date();
+    const ws = wb.addWorksheet('Auditoria');
+
+    ws.addRow(header);
+    rows.forEach(r => ws.addRow(r.map(v => (v === null || v === undefined ? '' : String(v)))));
+
+    // Cabeçalho em negrito + freeze na primeira linha.
+    ws.getRow(1).font = { bold: true };
+    ws.views = [{ state: 'frozen', ySplit: 1 }];
+    // Larguras aproximadas por coluna (mesma ordem do header).
+    const widths = [20, 12, 22, 32, 24, 28, 16, 16, 18, 18];
+    widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    ws.autoFilter = {
+      from: { row: 1, column: 1 },
+      to: { row: 1, column: header.length },
+    };
+
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `audit_logs_${format(new Date(), 'yyyy-MM-dd')}.xlsx`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -460,6 +502,9 @@ export default function AuditTab() {
           <div className="flex items-center gap-3 mt-4">
             <Button variant="outline" size="sm" onClick={handleExport} disabled={filtered.length === 0}>
               <Download className="h-3.5 w-3.5 mr-1.5" />Exportar CSV
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleExportXlsx} disabled={filtered.length === 0}>
+              <Download className="h-3.5 w-3.5 mr-1.5" />Exportar XLSX
             </Button>
             <span className="text-[11px] text-muted-foreground font-mono-data">
               {filtered.length} registro{filtered.length !== 1 ? 's' : ''} encontrado{filtered.length !== 1 ? 's' : ''}
