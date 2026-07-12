@@ -190,10 +190,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
         const roles = (roleData ?? []).map((r) => r.role as PortalRole);
         
-        // Pega o nível de acesso da role 'internal', se existir. Se a query usou fallback, assume 'admin' para manter retrocompatibilidade com quem já acessava.
+        // Pega o nível de acesso da role 'internal', se existir.
+        // Regra de graça: se o usuário tem role 'internal' mas o campo
+        // internal_access_level está ausente/nulo/vazio (coluna nova ainda
+        // não populada ou fallback query sem a coluna), assume 'admin' para
+        // não bloquear acesso indevidamente. Nunca retornar null quando a
+        // role existir — isso causaria "Acesso negado" em telas que checam
+        // o nível.
         const internalRoleRow = (roleData ?? []).find((r) => r.role === 'internal');
-        const fallbackLevel = internalRoleRow ? 'admin' : null;
-        setInternalAccessLevel(internalRoleRow?.internal_access_level ?? fallbackLevel);
+        const rawLevel = (internalRoleRow as any)?.internal_access_level;
+        const normalizedLevel =
+          typeof rawLevel === 'string' && rawLevel.trim().length > 0
+            ? rawLevel.trim()
+            : null;
+        setInternalAccessLevel(internalRoleRow ? (normalizedLevel ?? 'admin') : null);
 
         // Retry if roles came back empty (token might not be ready yet)
         if (roles.length === 0 && attempt < 2) {
