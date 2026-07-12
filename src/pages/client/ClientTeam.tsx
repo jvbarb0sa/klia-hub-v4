@@ -163,9 +163,7 @@ function TeamCard({ member, stages, projects, isActive, isOnline }: {
   const activeProject = activeStage ? projects.find((p: any) => p.id === activeStage.projectId) : null;
 
   return (
-    <div className="bg-card/50 backdrop-blur-sm border border-border/60 hover:border-border hover:bg-card/80 transition-all duration-300 group relative flex flex-col rounded-[6px] p-5 overflow-hidden shadow-sm hover:shadow-md">
-      {/* Spotlight Glow Effect on Hover */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+    <div className="bg-card/50 backdrop-blur-sm border border-border/60 hover:border-border hover:bg-card/80 transition-all duration-300 group relative flex flex-col rounded-[6px] p-5 overflow-hidden">
 
       <div className="flex items-start gap-4 mb-4 relative z-10">
         <div className="relative shrink-0">

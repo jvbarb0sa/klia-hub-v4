@@ -1,4 +1,6 @@
-import PixelBlast from '@/components/visuals/PixelBlast';
+import { lazy, Suspense } from 'react';
+
+const PixelBlast = lazy(() => import('@/components/visuals/PixelBlast'));
 
 /**
  * Banner do painel de Novidades.
@@ -20,21 +22,23 @@ export default function ChangelogBanner() {
           maskImage: 'linear-gradient(to bottom, #000 55%, transparent 100%)',
         }}
       >
-        <PixelBlast
-          variant="square"
-          pixelSize={2}
-          color="#e8472a"
-          patternScale={2}
-          patternDensity={0.7}
-          enableRipples
-          rippleSpeed={0.4}
-          rippleThickness={0.12}
-          rippleIntensityScale={1.4}
-          liquid={false}
-          speed={0.45}
-          edgeFade={0.3}
-          transparent
-        />
+        <Suspense fallback={null}>
+          <PixelBlast
+            variant="square"
+            pixelSize={2}
+            color="#e8472a"
+            patternScale={2}
+            patternDensity={0.7}
+            enableRipples
+            rippleSpeed={0.4}
+            rippleThickness={0.12}
+            rippleIntensityScale={1.4}
+            liquid={false}
+            speed={0.45}
+            edgeFade={0.3}
+            transparent
+          />
+        </Suspense>
       </div>
     </div>
   );

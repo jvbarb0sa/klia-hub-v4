@@ -115,6 +115,7 @@ function SpotlightCard({ project, now }: { project: Project; now: Date }) {
       const { data, error } = await supabase
         .from('approvals')
         .select('id, title, project_id, created_at, stage_id')
+        .eq('project_id', project.id)
         .eq('status', 'pending')
         .order('created_at', { ascending: false });
       if (error) throw error;

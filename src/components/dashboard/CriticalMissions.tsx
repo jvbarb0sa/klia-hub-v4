@@ -19,7 +19,22 @@ const SEVERITY_BADGE = {
 };
 
 export function CriticalMissions({ missions }: { missions: OperationalSignal[] }) {
-  if (missions.length === 0) return null;
+  if (missions.length === 0) {
+    return (
+      <section className="space-y-4">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-foreground">Missões Críticas</h3>
+          </div>
+        </div>
+        <div className="panel p-6 flex flex-col items-center justify-center text-center">
+          <AlertCircle className="h-6 w-6 text-muted-foreground/30 mb-2" />
+          <p className="text-[13px] font-medium text-foreground">Sem missões críticas</p>
+          <p className="text-[11px] text-muted-foreground mt-1">Nenhuma ação imediata necessária no momento.</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="space-y-4">

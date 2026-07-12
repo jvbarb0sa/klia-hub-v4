@@ -36,6 +36,8 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   /** @deprecated use activePortal */
   portalRole: PortalRole | null;
+  /** Nível de acesso da equipe interna (ex: 'admin', 'engineer', 'viewer'). Nulo para clientes. */
+  internalAccessLevel: string | null;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -51,6 +53,7 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   signOut: async () => {},
   portalRole: null,
+  internalAccessLevel: null,
 });
 
 export function useAuth() {
@@ -64,6 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [activePortal, setActivePortalState] = useState<PortalRole | null>(null);
   const [activeClientId, setActiveClientIdState] = useState<string | null>(null);
   const [linkedClientIds, setLinkedClientIds] = useState<string[]>([]);
+  const [internalAccessLevel, setInternalAccessLevel] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [rolesLoaded, setRolesLoaded] = useState(false);
 
@@ -121,6 +125,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setActivePortalState(null);
           setActiveClientIdState(null);
           setLinkedClientIds([]);
+          setInternalAccessLevel(null);
           setRolesLoaded(false);
           sessionStorage.removeItem('active-portal');
           sessionStorage.removeItem('active-client-id');
@@ -159,7 +164,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           { data: profileData },
           { data: clientLinks },
         ] = await Promise.all([
-          supabase.from('user_roles').select('role').eq('user_id', user!.id),
+          supabase.from('user_roles').select('role, internal_access_level').eq('user_id', user!.id),
           supabase.from('profiles').select('*').eq('id', user!.id).maybeSingle(),
           supabase.from('client_users').select('client_id').eq('user_id', user!.id),
         ]);
@@ -174,6 +179,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
 
         const roles = (roleData ?? []).map((r) => r.role as PortalRole);
+        
+        // Pega o nível de acesso da role 'internal', se existir.
+        const internalRoleRow = (roleData ?? []).find((r) => r.role === 'internal');
+        setInternalAccessLevel(internalRoleRow?.internal_access_level ?? null);
 
         // Retry if roles came back empty (token might not be ready yet)
         if (roles.length === 0 && attempt < 2) {
@@ -277,6 +286,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       signOut,
       portalRole: activePortal,
+      internalAccessLevel,
     }}>
       {children}
     </AuthContext.Provider>

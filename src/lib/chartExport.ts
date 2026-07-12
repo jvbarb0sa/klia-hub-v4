@@ -1,9 +1,9 @@
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+
 import { toast } from 'sonner';
 
 export async function exportChartAsImage(element: HTMLElement, filename: string) {
   try {
+    const html2canvas = (await import('html2canvas')).default;
     const canvas = await html2canvas(element, {
       backgroundColor: null,
       scale: 2,
@@ -22,6 +22,13 @@ export async function exportChartAsImage(element: HTMLElement, filename: string)
 
 export async function exportChartAsPDF(element: HTMLElement, filename: string, title: string) {
   try {
+    const [html2canvasMod, jsPDFMod] = await Promise.all([
+      import('html2canvas'),
+      import('jspdf')
+    ]);
+    const html2canvas = html2canvasMod.default;
+    const jsPDF = jsPDFMod.default;
+
     const canvas = await html2canvas(element, {
       backgroundColor: '#ffffff',
       scale: 2,

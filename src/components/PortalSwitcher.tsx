@@ -9,24 +9,28 @@ import { useClientsQuery } from '@/hooks/useSupabaseData';
 
 export default function PortalSwitcher({ collapsed = false }: { collapsed?: boolean }) {
   const {
-    portalRoles,
     activePortal,
     setActivePortal,
     linkedClientIds,
     setActiveClientId,
+    internalAccessLevel,
   } = useAuth();
   const navigate = useNavigate();
   const [dialogOpen, setDialogOpen] = useState(false);
   const { data: clients = [] } = useClientsQuery();
 
-  if (portalRoles.length <= 1) return null;
+  const isAdmin = internalAccessLevel === 'admin';
+  const isClient = activePortal === 'client';
+
+  // ⚠️ Trava de Segurança P0: Só exibe o switcher se for Admin (ou se for cliente puro com vários vínculos)
+  // Admins sempre podem ver, clientes comuns só se tiverem mais de 1 empresa.
+  if (!isAdmin && linkedClientIds.length <= 1) return null;
 
   const targetPortal = activePortal === 'internal' ? 'client' : 'internal';
   const label = targetPortal === 'client' ? 'Portal Cliente' : 'Portal Interno';
 
-  const isInternal = portalRoles.includes('internal');
-  const canPickClient =
-    activePortal === 'client' && (isInternal || linkedClientIds.length > 1);
+  // Se for Admin, ele pode ver a lista inteira (ignorando vínculos)
+  const canPickClient = isClient && (isAdmin || linkedClientIds.length > 1);
 
   const readLastClientId = (): string | null => {
     try {
@@ -39,14 +43,15 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
   const isValidClientId = (id: string | null): id is string => {
     if (!id) return false;
     if (!clients.some((c) => c.id === id)) return false;
-    if (!isInternal && !linkedClientIds.includes(id)) return false;
+    // Admins podem ver qualquer cliente, não precisam de vínculo direto.
+    if (!isAdmin && !linkedClientIds.includes(id)) return false;
     return true;
   };
 
   const handleSwitch = () => {
     if (targetPortal === 'client') {
-      // Cliente real com vínculo único: pula o dialog (já tem activeClientId).
-      if (!isInternal && linkedClientIds.length === 1) {
+      // Cliente real com vínculo único: pula o dialog.
+      if (!isAdmin && linkedClientIds.length === 1) {
         flushSync(() => {
           setActiveClientId(linkedClientIds[0]);
           setActivePortal('client');
@@ -132,7 +137,7 @@ export default function PortalSwitcher({ collapsed = false }: { collapsed?: bool
       <SelectClientDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        allowedClientIds={isInternal ? undefined : linkedClientIds}
+        allowedClientIds={isAdmin ? undefined : linkedClientIds}
         onConfirm={handleConfirmClient}
       />
     </>
