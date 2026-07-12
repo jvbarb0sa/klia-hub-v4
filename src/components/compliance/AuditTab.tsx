@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronRight, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity, ArrowRight, ArrowUpDown, ChevronLeft } from 'lucide-react';
+import { ChevronRight, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity, ArrowRight, ArrowUpDown, ChevronLeft, Copy, Check } from 'lucide-react';
 import { Mail, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
@@ -220,6 +220,39 @@ function formatValue(v: unknown): string {
 
 function DiffRow({ label, before, after }: { label: string; before: unknown; after: unknown }) {
   const changed = formatValue(before) !== formatValue(after);
+  const [copied, setCopied] = useState<'before' | 'after' | null>(null);
+  const copy = async (which: 'before' | 'after', value: unknown) => {
+    const s = formatValue(value);
+    if (s === '—') return;
+    try {
+      await navigator.clipboard.writeText(s);
+      setCopied(which);
+      toast.success('Copiado para a área de transferência');
+      setTimeout(() => setCopied(c => (c === which ? null : c)), 1500);
+    } catch {
+      toast.error('Não foi possível copiar');
+    }
+  };
+  const CopyBtn = ({ which, value }: { which: 'before' | 'after'; value: unknown }) => {
+    const disabled = formatValue(value) === '—';
+    const isCopied = copied === which;
+    return (
+      <button
+        type="button"
+        onClick={() => copy(which, value)}
+        disabled={disabled}
+        aria-label={`Copiar valor ${which === 'before' ? 'anterior' : 'atual'} de ${label}`}
+        title={disabled ? 'Nada para copiar' : 'Copiar'}
+        className={cn(
+          'inline-flex items-center justify-center h-6 w-6 rounded-[6px] border border-border/60 bg-background/60',
+          'text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors',
+          'disabled:opacity-40 disabled:cursor-not-allowed shrink-0'
+        )}
+      >
+        {isCopied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+      </button>
+    );
+  };
   return (
     <div className="grid grid-cols-[140px_1fr] gap-3 items-start py-2 border-b border-border/40 last:border-0">
       <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider pt-1">{label}</p>
@@ -230,6 +263,7 @@ function DiffRow({ label, before, after }: { label: string; before: unknown; aft
         )}>
           {formatValue(before)}
         </span>
+        <CopyBtn which="before" value={before} />
         <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
         <span className={cn(
           'inline-flex items-center rounded-[6px] px-2 py-1 text-[12px] font-mono-data border',
@@ -237,6 +271,7 @@ function DiffRow({ label, before, after }: { label: string; before: unknown; aft
         )}>
           {formatValue(after)}
         </span>
+        <CopyBtn which="after" value={after} />
       </div>
     </div>
   );
