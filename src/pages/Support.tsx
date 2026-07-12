@@ -1,16 +1,17 @@
 import { useState, useMemo } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowLeft, LifeBuoy, ChevronDown, Send, CheckCircle2, Mail } from "lucide-react";
+import { ArrowLeft, LifeBuoy, ChevronDown, Send, CheckCircle2, Mail, ShieldCheck, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
+import { LEGAL } from "@/config/legal";
 
-const SUPPORT_EMAIL = "suporte@klengenharia.com.br";
+const SUPPORT_EMAIL = LEGAL.supportEmail;
 
-const FAQ: { q: string; a: string }[] = [
+const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Por que minha conta foi bloqueada ou suspensa?",
     a: "Contas podem ser suspensas pelo administrador da KL Engenharia por inatividade prolongada, desligamento, revisão de acessos ou por segurança após tentativas suspeitas de login. Somente um administrador interno pode reativar o acesso.",
@@ -21,11 +22,43 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Esqueci minha senha — preciso abrir um chamado?",
-    a: "Não. Volte para a tela de login e use 'Recuperar acesso'. O suporte só é necessário quando a conta está bloqueada/suspensa.",
+    a: (
+      <>
+        Não. Volte para a{" "}
+        <Link to="/login" className="text-primary hover:underline">tela de login</Link>{" "}
+        e use "Recuperar acesso". O suporte só é necessário quando a conta está bloqueada ou suspensa.
+      </>
+    ),
+  },
+  {
+    q: "Sou cliente e já consigo entrar. Onde abro chamados sobre a minha obra?",
+    a: (
+      <>
+        Dentro do portal do cliente há uma área de <strong>Tickets</strong> com acompanhamento em tempo
+        real — é o canal mais rápido para assuntos de projeto. Esta página aqui é voltada a problemas
+        de acesso e dúvidas gerais.
+      </>
+    ),
+  },
+  {
+    q: "Como solicito acesso, correção ou exclusão dos meus dados (LGPD)?",
+    a: (
+      <>
+        Solicitações sobre dados pessoais são atendidas pelo nosso Encarregado (DPO). Acesse a página{" "}
+        <Link to="/direitos-lgpd" className="text-primary hover:underline">Seus Direitos LGPD</Link>{" "}
+        para exercer qualquer direito do Art. 18, ou escreva para{" "}
+        <a href={`mailto:${LEGAL.dpoEmail}`} className="text-primary hover:underline">{LEGAL.dpoEmail}</a>.
+        Respondemos em até 15 dias.
+      </>
+    ),
+  },
+  {
+    q: "Encontrei um erro ou comportamento estranho na plataforma. O que faço?",
+    a: "Abra um chamado descrevendo o que aconteceu: qual tela, qual ação, a mensagem exibida e, se possível, o horário. Quanto mais contexto, mais rápido conseguimos reproduzir e corrigir.",
   },
   {
     q: "Quanto tempo demora o retorno?",
-    a: "Chamados de acesso são priorizados e respondidos em até 1 dia útil, no horário comercial (seg-sex, 8h-18h).",
+    a: "Chamados de acesso são priorizados e respondidos em até 1 dia útil, no horário comercial (seg-sex, 8h-18h). Demais assuntos são respondidos em até 2 dias úteis.",
   },
 ];
 
@@ -35,6 +68,13 @@ const schema = z.object({
   message: z.string().trim().min(10, { message: "Descreva o problema com ao menos 10 caracteres" }).max(2000),
 });
 
+const SUBJECT_SUGGESTIONS = [
+  "Acesso bloqueado",
+  "Erro na plataforma",
+  "Dúvida sobre uso",
+  "Dados pessoais (LGPD)",
+];
+
 export default function Support() {
   const [params] = useSearchParams();
   const { toast } = useToast();
@@ -42,15 +82,15 @@ export default function Support() {
   const reason = params.get("reason");
 
   const [email, setEmail] = useState(initialEmail);
-  const [subject, setSubject] = useState(reason === "suspended" ? "Acesso bloqueado - KL Control" : "");
+  const [subject, setSubject] = useState(reason === "suspended" ? `Acesso bloqueado - ${LEGAL.appName}` : "");
   const [message, setMessage] = useState("");
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   const [sent, setSent] = useState(false);
 
   const mailtoHref = useMemo(() => {
-    const subj = encodeURIComponent(subject || "Suporte KL Control");
+    const subj = encodeURIComponent(subject || `Suporte ${LEGAL.appName}`);
     const body = encodeURIComponent(
-      `E-mail da conta: ${email || "(preencha aqui)"}\n\n${message || "(descreva o problema)"}\n\n---\nEnviado pela página de Suporte do KL Control`,
+      `E-mail da conta: ${email || "(preencha aqui)"}\n\n${message || "(descreva o problema)"}\n\n---\nEnviado pela página de Suporte do ${LEGAL.appName}`,
     );
     return `mailto:${SUPPORT_EMAIL}?subject=${subj}&body=${body}`;
   }, [email, subject, message]);
@@ -95,12 +135,26 @@ export default function Support() {
             Central de Suporte
           </span>
           <h1 className="text-3xl font-bold tracking-tight text-foreground mb-3">
-            Precisa de ajuda com o seu acesso?
+            Como podemos ajudar?
           </h1>
           <p className="text-sm text-muted-foreground max-w-2xl">
-            Se sua conta está bloqueada ou suspensa, confira as perguntas frequentes e, se necessário,
-            envie um chamado. Nossa equipe interna responde em até 1 dia útil.
+            Problemas de acesso, erros na plataforma ou dúvidas gerais: confira as perguntas frequentes
+            e, se necessário, envie um chamado. Nossa equipe responde em até 1 dia útil.
           </p>
+          <div className="flex flex-wrap items-center gap-4 mt-5 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" />
+              Seg-sex, 8h-18h
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Mail className="h-3.5 w-3.5" />
+              {SUPPORT_EMAIL}
+            </span>
+            <Link to="/direitos-lgpd" className="flex items-center gap-1.5 hover:text-foreground transition-colors">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Dados pessoais? Veja seus direitos LGPD
+            </Link>
+          </div>
         </div>
 
         {/* FAQ */}
@@ -177,6 +231,18 @@ export default function Support() {
                   required
                   maxLength={120}
                 />
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {SUBJECT_SUGGESTIONS.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setSubject(s)}
+                      className="px-2.5 py-1 text-[11px] font-medium rounded-full border border-border text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="support-message">Descrição</Label>
@@ -207,6 +273,19 @@ export default function Support() {
             </form>
           )}
         </section>
+
+        {/* Footer legal */}
+        <div className="mt-14 pt-6 border-t border-border flex flex-wrap gap-4 text-xs text-muted-foreground">
+          <Link to="/politica-de-privacidade" className="hover:text-foreground transition-colors">
+            Política de Privacidade
+          </Link>
+          <Link to="/termos-de-uso" className="hover:text-foreground transition-colors">
+            Termos de Uso
+          </Link>
+          <Link to="/direitos-lgpd" className="hover:text-foreground transition-colors">
+            Seus Direitos LGPD
+          </Link>
+        </div>
       </main>
     </div>
   );

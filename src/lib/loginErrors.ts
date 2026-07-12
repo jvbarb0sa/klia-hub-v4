@@ -1,3 +1,5 @@
+import { LEGAL } from '@/config/legal';
+
 export type ErrorType = 'credentials' | 'not_found' | 'not_confirmed' | 'suspended' | 'transient' | 'generic' | null;
 
 export interface ErrorInfo {
@@ -88,13 +90,13 @@ export function matchError(err: any): ErrorInfo {
   return { title: rawMsg, sub: 'Tente novamente ou entre em contato com a equipe.', type: 'generic' };
 }
 
-export const SUPPORT_EMAIL = 'suporte@klengenharia.com.br';
+export const SUPPORT_EMAIL = LEGAL.supportEmail;
 
 /** Build the mailto: URL used by the suspended-account support button. */
 export function buildSupportMailto(email: string): string {
-  const subject = encodeURIComponent('Acesso bloqueado - KL Control');
+  const subject = encodeURIComponent(`Acesso bloqueado - ${LEGAL.appName}`);
   const body = encodeURIComponent(
-    'Olá, meu acesso ao KL Control aparece como bloqueado.\n\n' +
+    `Olá, meu acesso ao ${LEGAL.appName} aparece como bloqueado.\n\n` +
     'E-mail cadastrado: ' + (email || '(preencha aqui)') + '\n\n' +
     'Por favor, verifique o motivo e me ajude a reativar.',
   );

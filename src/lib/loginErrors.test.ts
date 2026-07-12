@@ -34,7 +34,7 @@ describe('buildSupportMailto — botão de suporte', () => {
 
   it('includes a subject about blocked access', () => {
     const href = buildSupportMailto('joao@klengenharia.com.br');
-    expect(decodeURIComponent(href)).toContain('Acesso bloqueado - KL Control');
+    expect(decodeURIComponent(href)).toContain('Acesso bloqueado - KLIA Hub');
   });
 
   it('embeds the user email in the body', () => {
