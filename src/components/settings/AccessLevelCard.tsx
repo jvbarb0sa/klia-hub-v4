@@ -19,7 +19,7 @@ const LEVEL_LABEL: Record<string, string> = {
 };
 
 export default function AccessLevelCard() {
-  const { user } = useAuth();
+  const { user, refreshAccess } = useAuth();
   const [rows, setRows] = useState<RoleRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [lastSync, setLastSync] = useState<Date | null>(null);
@@ -47,6 +47,8 @@ export default function AccessLevelCard() {
       setLastSync(new Date());
       setPulse(true);
       setTimeout(() => setPulse(false), 800);
+      // Propaga para o AuthProvider (portalRoles + internalAccessLevel).
+      await refreshAccess();
     } catch (err: any) {
       toast.error('Falha ao sincronizar acesso', { description: err.message });
     } finally {

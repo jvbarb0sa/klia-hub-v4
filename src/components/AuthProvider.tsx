@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { clear } from 'idb-keyval';
 import type { User } from '@supabase/supabase-js';
@@ -24,6 +25,8 @@ interface AuthContextType {
   user: User | null;
   profile: Profile | null;
   refreshProfile: () => Promise<void>;
+  /** Re-consulta user_roles e atualiza portalRoles + internalAccessLevel sem exigir logout. */
+  refreshAccess: () => Promise<void>;
   portalRoles: PortalRole[];
   activePortal: PortalRole | null;
   setActivePortal: (role: PortalRole) => void;
@@ -44,6 +47,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   profile: null,
   refreshProfile: async () => {},
+  refreshAccess: async () => {},
   portalRoles: [],
   activePortal: null,
   setActivePortal: () => {},
@@ -70,6 +74,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [internalAccessLevel, setInternalAccessLevel] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [rolesLoaded, setRolesLoaded] = useState(false);
+  const userIdRef = useRef<string | null>(null);
+  userIdRef.current = user?.id ?? null;
 
   const loading = !sessionReady || (!rolesLoaded && !!user);
 
@@ -113,6 +119,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .maybeSingle();
     setProfile(data as Profile | null);
   }, [user]);
+
+  /** Re-lê apenas roles/nível a partir do backend, sem reset de portal ativo. */
+  const refreshAccess = useCallback(async () => {
+    const uid = userIdRef.current;
+    if (!uid) return;
+    let res: { data: any[] | null; error: any } = await supabase
+      .from('user_roles')
+      .select('role, internal_access_level')
+      .eq('user_id', uid);
+    if (res.error && res.error.code === '42703') {
+      res = await supabase.from('user_roles').select('role').eq('user_id', uid);
+    }
+    if (res.error) return;
+
+    const roleData = res.data ?? [];
+    const nextRoles = roleData.map((r) => r.role as PortalRole);
+    const internalRow = roleData.find((r) => r.role === 'internal');
+    const rawLevel = (internalRow as any)?.internal_access_level;
+    const normalized = typeof rawLevel === 'string' && rawLevel.trim().length > 0 ? rawLevel.trim() : null;
+    setInternalAccessLevel(internalRow ? (normalized ?? 'admin') : null);
+    setPortalRoles(nextRoles);
+    logAuth('roles_loaded', { email: user?.email, extra: { roles: nextRoles.join(',') || 'none', src: 'refresh' } });
+  }, [user?.email]);
 
   // 1) Auth listener
   useEffect(() => {
@@ -275,6 +304,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => { cancelled = true; };
   }, [user?.id]);
 
+  // 3) Auto-refresh: realtime em user_roles do próprio usuário + foco de janela.
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const channel = supabase
+      .channel(`user-roles-${user.id}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'user_roles', filter: `user_id=eq.${user.id}` },
+        () => { refreshAccess(); }
+      )
+      .subscribe();
+
+    const onFocus = () => {
+      if (document.visibilityState === 'visible') refreshAccess();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onFocus);
+
+    return () => {
+      supabase.removeChannel(channel);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onFocus);
+    };
+  }, [user?.id, refreshAccess]);
+
   const signOut = async () => {
     logAuth('signout', { email: user?.email });
     try {
@@ -301,6 +356,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user,
       profile,
       refreshProfile,
+      refreshAccess,
       portalRoles,
       activePortal,
       setActivePortal,
