@@ -114,11 +114,54 @@ function KpiCard({ value, label, interpretation, tone = 'neutral' }: {
 
 /* ── Entry Row ────────────────────────────────────────── */
 
-function EntryRow({ entry, onOpen }: { entry: AuditLogEntry; onOpen: (e: AuditLogEntry) => void }) {
+/** Escapa metacaracteres para uso literal em RegExp. */
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Realça (mark) ocorrências case-insensitive de qualquer termo em `terms`. */
+function Highlight({ text, terms, className }: { text: string; terms: string[]; className?: string }) {
+  const clean = terms.map(t => t.trim()).filter(Boolean);
+  if (!text || clean.length === 0) return <>{text}</>;
+  const re = new RegExp(`(${clean.map(escapeRegExp).join('|')})`, 'gi');
+  const parts = text.split(re);
+  return (
+    <>
+      {parts.map((p, i) =>
+        re.test(p) ? (
+          <mark
+            key={i}
+            className={cn(
+              'bg-primary/20 text-foreground rounded-[3px] px-0.5 -mx-0.5',
+              className,
+            )}
+          >
+            {p}
+          </mark>
+        ) : (
+          <span key={i}>{p}</span>
+        )
+      )}
+    </>
+  );
+}
+
+function EntryRow({
+  entry,
+  onOpen,
+  searchTerms,
+  emailTerms,
+}: {
+  entry: AuditLogEntry;
+  onOpen: (e: AuditLogEntry) => void;
+  searchTerms: string[];
+  emailTerms: string[];
+}) {
   const cfg = ACTION_CONFIG[entry.action];
   const tableLabel = TABLE_LABELS[entry.table_name] || entry.table_name;
   const time = format(parseISO(entry.created_at), 'HH:mm:ss');
   const shortId = entry.record_id.length > 8 ? entry.record_id.slice(0, 8) + '…' : entry.record_id;
+  const emailAllTerms = [...emailTerms, ...searchTerms];
 
   return (
     <div>
@@ -136,17 +179,25 @@ function EntryRow({ entry, onOpen }: { entry: AuditLogEntry; onOpen: (e: AuditLo
         </span>
 
         {/* Table + record */}
-        <span className="text-sm font-medium text-foreground truncate">{tableLabel}</span>
-        <span className="text-[11px] font-mono-data text-muted-foreground/60 shrink-0">#{shortId}</span>
+        <span className="text-sm font-medium text-foreground truncate">
+          <Highlight text={tableLabel} terms={searchTerms} />
+        </span>
+        <span className="text-[11px] font-mono-data text-muted-foreground/60 shrink-0">
+          #<Highlight text={shortId} terms={searchTerms} />
+        </span>
 
         {/* Spacer */}
         <span className="flex-1" />
 
         {/* User */}
         <span className="flex flex-col items-end min-w-0 max-w-[200px]">
-          <span className="text-[11px] text-muted-foreground truncate w-full text-right">{entry.user_name}</span>
+          <span className="text-[11px] text-muted-foreground truncate w-full text-right">
+            <Highlight text={entry.user_name} terms={searchTerms} />
+          </span>
           {entry.user_email && (
-            <span className="text-[10px] font-mono-data text-muted-foreground/50 truncate w-full text-right">{entry.user_email}</span>
+            <span className="text-[10px] font-mono-data text-muted-foreground/50 truncate w-full text-right">
+              <Highlight text={entry.user_email} terms={emailAllTerms} />
+            </span>
           )}
         </span>
 
