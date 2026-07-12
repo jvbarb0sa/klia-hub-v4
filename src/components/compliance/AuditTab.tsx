@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useId } from 'react';
 import { motion } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -282,6 +282,11 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
   const cfg = entry ? ACTION_CONFIG[entry.action] : null;
   const tableLabel = entry ? (TABLE_LABELS[entry.table_name] || entry.table_name) : '';
   const when = entry ? format(parseISO(entry.created_at), "dd 'de' MMMM, yyyy 'às' HH:mm:ss", { locale: ptBR }) : '';
+  // Foco inicial explícito no botão "Fechar" — evita que o Radix
+  // aterrisse em um elemento arbitrário (ex.: <details>) e dá ao
+  // usuário de teclado uma saída óbvia. Esc já é tratado pelo Radix.
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const permissionsHeadingId = useId();
 
   const pick = (obj: unknown, key: string): unknown => {
     if (obj && typeof obj === 'object' && key in (obj as Record<string, unknown>)) {
@@ -301,7 +306,14 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
 
   return (
     <Dialog open={open} onOpenChange={o => { if (!o) onClose(); }}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent
+        className="max-w-2xl"
+        aria-label={entry ? `Detalhes de ${cfg?.label ?? ''} em ${tableLabel}` : undefined}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          closeBtnRef.current?.focus();
+        }}
+      >
         {entry && cfg && (
           <>
             <DialogHeader>
@@ -312,11 +324,13 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
                 </span>
                 <span className="text-[11px] font-mono-data text-muted-foreground">{tableLabel}</span>
               </div>
-              <DialogTitle>Detalhes da operação</DialogTitle>
-              <DialogDescription>Registro imutável de auditoria.</DialogDescription>
+              <DialogTitle>Detalhes da operação — {cfg.label} em {tableLabel}</DialogTitle>
+              <DialogDescription>
+                Registro imutável de auditoria. Pressione Esc para fechar.
+              </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4">
+            <div className="space-y-4" role="region" aria-label="Conteúdo do registro de auditoria">
               {/* Who / When */}
               <div className="rounded-[6px] border border-border bg-muted/30 p-4 space-y-2">
                 <div className="grid grid-cols-[100px_1fr] gap-3 items-baseline">
@@ -340,18 +354,27 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
 
               {/* Permission diff (role / internal_access_level) */}
               {isPermissionEvent && (
-                <div className="rounded-[6px] border border-border bg-card p-4">
-                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                <section
+                  className="rounded-[6px] border border-border bg-card p-4"
+                  aria-labelledby={permissionsHeadingId}
+                >
+                  <p
+                    id={permissionsHeadingId}
+                    className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2"
+                  >
                     Alteração de permissões
                   </p>
                   <DiffRow label="Role" before={oldRole} after={newRole} />
                   <DiffRow label="Nível interno" before={oldLevel} after={newLevel} />
-                </div>
+                </section>
               )}
 
               {/* Full payload */}
               <details className="rounded-[6px] border border-border bg-muted/20 p-3">
-                <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <summary
+                  className="cursor-pointer text-[11px] font-semibold text-muted-foreground uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[6px]"
+                  aria-label="Mostrar ou ocultar payload completo do registro"
+                >
                   Ver payload completo
                 </summary>
                 {entry.action === 'UPDATE' && entry.old_value && entry.new_value ? (
@@ -375,6 +398,18 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
                   </pre>
                 )}
               </details>
+
+              <div className="flex justify-end pt-2">
+                <Button
+                  ref={closeBtnRef}
+                  variant="outline"
+                  size="sm"
+                  onClick={onClose}
+                  aria-label="Fechar detalhes do registro de auditoria"
+                >
+                  Fechar
+                </Button>
+              </div>
             </div>
           </>
         )}
