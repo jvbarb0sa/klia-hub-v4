@@ -15,6 +15,7 @@ export interface AuditLogEntry {
   new_value: Record<string, unknown> | null;
   created_at: string;
   user_name: string;
+  user_email: string;
 }
 
 interface UseAuditLogsOptions {
@@ -47,17 +48,23 @@ export function useAuditLogs({ actionFilter, tableFilter, period }: UseAuditLogs
       const { data: logs, error } = await query;
       if (error) throw error;
 
-      // Fetch unique user ids and get profiles
+      // Fetch unique user ids and get profiles + emails (via list_managed_users RPC)
       const userIds = [...new Set((logs || []).map(l => l.user_id))];
       let profileMap: Record<string, string> = {};
+      let emailMap: Record<string, string> = {};
 
       if (userIds.length > 0) {
-        const { data: profiles } = await supabase
-          .from('profiles')
-          .select('id, full_name')
-          .in('id', userIds);
+        const [{ data: profiles }, { data: managed }] = await Promise.all([
+          supabase.from('profiles').select('id, full_name').in('id', userIds),
+          supabase.rpc('list_managed_users'),
+        ]);
         if (profiles) {
           profileMap = Object.fromEntries(profiles.map(p => [p.id, p.full_name || 'Usuário']));
+        }
+        if (managed) {
+          emailMap = Object.fromEntries(
+            (managed as Array<{ user_id: string; email: string | null }>).map(m => [m.user_id, m.email || ''])
+          );
         }
       }
 
@@ -71,6 +78,7 @@ export function useAuditLogs({ actionFilter, tableFilter, period }: UseAuditLogs
         new_value: l.new_value as Record<string, unknown> | null,
         created_at: l.created_at,
         user_name: profileMap[l.user_id] || 'Sistema',
+        user_email: emailMap[l.user_id] || '',
       }));
 
       const counts = {
