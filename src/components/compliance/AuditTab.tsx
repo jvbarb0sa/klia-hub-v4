@@ -245,11 +245,35 @@ export default function AuditTab() {
 
   // CSV export
   const handleExport = () => {
-    const header = 'Data,Ação,Tabela,Record ID,Usuário,E-mail\n';
-    const rows = filtered.map(e =>
-      `${format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss')},${e.action},${e.table_name},${e.record_id},${e.user_name},${e.user_email}`
-    ).join('\n');
-    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+    // Escapa valores para CSV (aspas duplas, vírgulas e quebras de linha).
+    const csv = (v: unknown) => {
+      const s = v === null || v === undefined ? '' : String(v);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const pick = (obj: Record<string, unknown> | null, key: string) =>
+      obj && typeof obj === 'object' && key in obj ? (obj as any)[key] ?? '' : '';
+
+    const header = [
+      'Data', 'Ação', 'Tabela', 'Record ID', 'Usuário', 'E-mail',
+      'Role anterior', 'Role atual',
+      'Nível anterior', 'Nível atual',
+    ].join(',') + '\n';
+
+    const rows = filtered.map(e => [
+      format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss'),
+      e.action,
+      e.table_name,
+      e.record_id,
+      e.user_name,
+      e.user_email,
+      pick(e.old_value, 'role'),
+      pick(e.new_value, 'role'),
+      pick(e.old_value, 'internal_access_level'),
+      pick(e.new_value, 'internal_access_level'),
+    ].map(csv).join(',')).join('\n');
+
+    // BOM para Excel abrir com acentuação correta.
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
