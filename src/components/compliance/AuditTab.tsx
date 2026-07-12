@@ -216,6 +216,7 @@ export default function AuditTab() {
       e.table_name.toLowerCase().includes(q) ||
       e.record_id.toLowerCase().includes(q) ||
       e.user_name.toLowerCase().includes(q) ||
+      (e.user_email || '').toLowerCase().includes(q) ||
       (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
       ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
     );
