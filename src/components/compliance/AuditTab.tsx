@@ -323,7 +323,16 @@ export default function AuditTab() {
     return () => clearTimeout(t);
   }, [searchInput]);
 
-  const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
+  // Filtros de e-mail e busca livre agora vão para o BACKEND — evita
+  // trazer logs que serão descartados no cliente. Debounce já é aplicado
+  // em `searchQuery`; `emailFilter` já é curto (input do usuário).
+  const { data, isLoading } = useAuditLogs({
+    actionFilter,
+    tableFilter,
+    period,
+    emailQuery: emailFilter,
+    searchQuery,
+  });
 
   const allEntries = data?.entries || [];
   const counts = data?.counts || { total: 0, inserts: 0, updates: 0, deletes: 0 };
@@ -338,24 +347,8 @@ export default function AuditTab() {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [allEntries]);
 
-  // Email + text search filters (both partial, case-insensitive)
-  const filtered = useMemo(() => {
-    const email = emailFilter.trim().toLowerCase();
-    const q = searchQuery.trim().toLowerCase();
-    if (!email && !q) return allEntries;
-    return allEntries.filter(e => {
-      if (email && !(e.user_email || '').toLowerCase().includes(email)) return false;
-      if (!q) return true;
-      return (
-      e.table_name.toLowerCase().includes(q) ||
-      e.record_id.toLowerCase().includes(q) ||
-      e.user_name.toLowerCase().includes(q) ||
-      (e.user_email || '').toLowerCase().includes(q) ||
-      (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
-      ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
-      );
-    });
-  }, [allEntries, searchQuery, emailFilter]);
+  // Filtros já são aplicados no backend; aqui só passamos adiante.
+  const filtered = allEntries;
 
   // Sort
   const sorted = useMemo(() => {
