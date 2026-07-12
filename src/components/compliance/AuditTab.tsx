@@ -303,6 +303,10 @@ export default function AuditTab() {
   const [actionFilter, setActionFilter] = useState<AuditAction | 'ALL'>('ALL');
   const [tableFilter, setTableFilter] = useState('all');
   const [period, setPeriod] = useState<AuditPeriod>('30');
+  // `searchInput` reflete o texto digitado em tempo real (UI responsiva);
+  // `searchQuery` é a versão debounced usada na filtragem para evitar
+  // recomputar `filtered/sorted` a cada tecla.
+  const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [emailFilter, setEmailFilter] = useState('');
   const [page, setPage] = useState(1);
@@ -311,6 +315,13 @@ export default function AuditTab() {
   const [sortBy, setSortBy] = useState<SortKey>('date_desc');
   const [detailEntry, setDetailEntry] = useState<AuditLogEntry | null>(null);
   const [exportingAll, setExportingAll] = useState<false | 'csv' | 'xlsx'>(false);
+
+  // Debounce de 250ms — suficiente para não bloquear digitação sem atrasar
+  // percepção do resultado. Mantém correspondência parcial (case-insensitive).
+  useEffect(() => {
+    const t = setTimeout(() => setSearchQuery(searchInput), 250);
+    return () => clearTimeout(t);
+  }, [searchInput]);
 
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
 
@@ -726,19 +737,19 @@ export default function AuditTab() {
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
               <Input
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                value={searchInput}
+                onChange={e => setSearchInput(e.target.value)}
                 placeholder="Buscar tabela, usuário, e-mail, ID…"
                 autoComplete="off"
                 className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
               />
             </div>
             {/* Reset botão — visível quando algum dos filtros de busca está preenchido */}
-            {(emailFilter || searchQuery) && (
+            {(emailFilter || searchInput) && (
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => { setEmailFilter(''); setSearchQuery(''); }}
+                onClick={() => { setEmailFilter(''); setSearchInput(''); setSearchQuery(''); }}
                 aria-label="Limpar filtros de busca"
                 title="Limpar e-mail e busca livre"
                 className="h-10 sm:h-8 text-xs"
