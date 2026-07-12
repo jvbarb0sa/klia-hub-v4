@@ -542,6 +542,14 @@ export default function AuditTab() {
   // Reset page when filters/sort change
   useEffect(() => { setPage(1); }, [actionFilter, tableFilter, period, searchQuery, emailFilter, sortBy, pageSize]);
 
+  // Sincroniza `page` com o total real após o resultado chegar do backend.
+  // Sem isso, `currentPage` era só clampado no render — `page` (e a URL)
+  // ficavam com um valor obsoleto quando o filtro reduz o total.
+  useEffect(() => {
+    if (isLoading) return;
+    if (page > totalPages) setPage(totalPages);
+  }, [isLoading, page, totalPages]);
+
   // Group by date only when sorting by date
   const groupByDate = sortBy === 'date_desc' || sortBy === 'date_asc';
   const grouped = entries.reduce<Record<string, AuditLogEntry[]>>((acc, entry) => {
