@@ -141,7 +141,12 @@ function EntryRow({ entry }: { entry: AuditLogEntry }) {
         <span className="flex-1" />
 
         {/* User */}
-        <span className="text-[11px] text-muted-foreground truncate max-w-[140px]">{entry.user_name}</span>
+        <span className="flex flex-col items-end min-w-0 max-w-[200px]">
+          <span className="text-[11px] text-muted-foreground truncate w-full text-right">{entry.user_name}</span>
+          {entry.user_email && (
+            <span className="text-[10px] font-mono-data text-muted-foreground/50 truncate w-full text-right">{entry.user_email}</span>
+          )}
+        </span>
 
         {/* Time */}
         <span className="text-[11px] font-mono-data text-muted-foreground/50 shrink-0">{time}</span>
@@ -216,6 +221,7 @@ export default function AuditTab() {
       e.table_name.toLowerCase().includes(q) ||
       e.record_id.toLowerCase().includes(q) ||
       e.user_name.toLowerCase().includes(q) ||
+      (e.user_email || '').toLowerCase().includes(q) ||
       (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
       ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
     );
@@ -239,9 +245,9 @@ export default function AuditTab() {
 
   // CSV export
   const handleExport = () => {
-    const header = 'Data,Ação,Tabela,Record ID,Usuário\n';
+    const header = 'Data,Ação,Tabela,Record ID,Usuário,E-mail\n';
     const rows = filtered.map(e =>
-      `${format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss')},${e.action},${e.table_name},${e.record_id},${e.user_name}`
+      `${format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss')},${e.action},${e.table_name},${e.record_id},${e.user_name},${e.user_email}`
     ).join('\n');
     const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -382,7 +388,7 @@ export default function AuditTab() {
             <Input
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Buscar tabela, usuário, ID…"
+              placeholder="Buscar tabela, usuário, e-mail, ID…"
               className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
             />
           </div>
