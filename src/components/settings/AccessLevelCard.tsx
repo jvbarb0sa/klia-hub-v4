@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, Shield, Check } from 'lucide-react';
+import { RefreshCw, Shield, Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
@@ -62,6 +62,23 @@ export default function AccessLevelCard() {
   const level = internal?.internal_access_level ?? (internal ? 'admin' : null);
   const isGod = level === 'admin';
 
+  const handleCopy = async () => {
+    const lines = [
+      `Usuário: ${user?.email ?? user?.id ?? '—'}`,
+      `User ID: ${user?.id ?? '—'}`,
+      `Papéis: ${rows.length ? rows.map(r => r.role).join(', ') : '—'}`,
+      `Nível interno: ${level ?? '—'}`,
+      `Sincronizado em: ${(lastSync ?? new Date()).toISOString()}`,
+    ];
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Copiado para a área de transferência');
+    } catch {
+      toast.error('Não foi possível copiar');
+    }
+  };
+
   return (
     <div className="bg-card border border-border rounded-[8px] p-5 md:p-6 shadow-sm">
       <div className="flex items-start justify-between gap-4 mb-4">
@@ -80,16 +97,27 @@ export default function AccessLevelCard() {
             </p>
           </div>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={fetchRoles}
-          disabled={loading}
-          className="shrink-0"
-        >
-          <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', loading && 'animate-spin')} />
-          Sincronizar
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleCopy}
+            disabled={rows.length === 0}
+            title="Copiar meu acesso em texto"
+          >
+            <Copy className="h-3.5 w-3.5 mr-1.5" />
+            Copiar
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchRoles}
+            disabled={loading}
+          >
+            <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', loading && 'animate-spin')} />
+            Sincronizar
+          </Button>
+        </div>
       </div>
 
       <div className={cn(
