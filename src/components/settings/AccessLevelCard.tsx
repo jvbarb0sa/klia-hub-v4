@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, Shield, Check, Copy } from 'lucide-react';
+import { RefreshCw, Shield, Check, Copy, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
@@ -28,10 +28,12 @@ export default function AccessLevelCard() {
   const [loading, setLoading] = useState(false);
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const [pulse, setPulse] = useState(false);
+  const [lastError, setLastError] = useState<string | null>(null);
 
   const fetchRoles = async () => {
     if (!user?.id) return;
     setLoading(true);
+    setLastError(null);
     try {
       let res = await supabase
         .from('user_roles')
@@ -54,7 +56,9 @@ export default function AccessLevelCard() {
       // Propaga para o AuthProvider (portalRoles + internalAccessLevel).
       await refreshAccess();
     } catch (err: any) {
-      toast.error('Falha ao sincronizar acesso', { description: err.message });
+      const message = err?.message ?? 'Erro desconhecido';
+      setLastError(message);
+      toast.error('Falha ao sincronizar acesso', { description: message });
     } finally {
       setLoading(false);
     }
@@ -123,12 +127,36 @@ export default function AccessLevelCard() {
             size="sm"
             onClick={fetchRoles}
             disabled={isRefreshing}
+            aria-busy={isRefreshing}
+            aria-live="polite"
+            className={cn(lastError && !isRefreshing && 'border-destructive/50 text-destructive hover:text-destructive')}
+            title={lastError ?? undefined}
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', isRefreshing && 'animate-spin')} />
-            {isRefreshing ? 'Sincronizando…' : 'Sincronizar'}
+            {lastError && !isRefreshing ? (
+              <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
+            ) : (
+              <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', isRefreshing && 'animate-spin')} />
+            )}
+            {isRefreshing
+              ? 'Sincronizando…'
+              : lastError
+                ? 'Tentar novamente'
+                : 'Sincronizar'}
           </Button>
         </div>
       </div>
+
+      {lastError && !isRefreshing && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-[6px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] text-destructive"
+        >
+          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+          <span className="min-w-0 break-words">
+            Não foi possível sincronizar: {lastError}
+          </span>
+        </div>
+      )}
 
       <div className={cn(
         'grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-[6px] bg-muted/30 border border-border/50 transition-colors',
