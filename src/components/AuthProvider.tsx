@@ -129,24 +129,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const uid = userIdRef.current;
     if (!uid) return;
     type RoleRow = { role: PortalRole; internal_access_level?: string | null };
-    let res: { data: RoleRow[] | null; error: { code?: string } | null } =
-      (await supabase
+    type Res = { data: RoleRow[] | null; error: { code?: string; message?: string } | null };
+
+    // Query com fallback para ambientes sem a coluna internal_access_level.
+    const queryOnce = async (): Promise<Res> => {
+      let r = (await supabase
         .from('user_roles')
         .select('role, internal_access_level')
-        .eq('user_id', uid)) as unknown as {
-        data: RoleRow[] | null;
-        error: { code?: string } | null;
-      };
-    if (res.error && res.error.code === '42703') {
-      res = (await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', uid)) as unknown as {
-        data: RoleRow[] | null;
-        error: { code?: string } | null;
-      };
+        .eq('user_id', uid)) as unknown as Res;
+      if (r.error && r.error.code === '42703') {
+        r = (await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', uid)) as unknown as Res;
+      }
+      return r;
+    };
+
+    // Retry com backoff exponencial (300ms, 900ms, 2.7s) para falhas transientes
+    // de rede ou ausência temporária de dados logo após signup/mudança de role.
+    const MAX_ATTEMPTS = 3;
+    let res: Res = { data: null, error: null };
+    let lastErr: unknown = null;
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      try {
+        res = await queryOnce();
+      } catch (e) {
+        // Ex.: falha de rede — supabase-js lança em vez de retornar error.
+        lastErr = e;
+        res = { data: null, error: { message: (e as Error)?.message } };
+      }
+      const transient = !!res.error || (res.data?.length ?? 0) === 0;
+      if (!transient) break;
+      if (attempt < MAX_ATTEMPTS - 1) {
+        await new Promise(r => setTimeout(r, 300 * Math.pow(3, attempt)));
+      }
     }
-    if (res.error) return;
+
+    if (res.error) {
+      logAuth('roles_load_failed', {
+        email: user?.email,
+        extra: { src: 'refresh', code: res.error.code ?? 'network', err: String(lastErr ?? res.error.message ?? '') },
+      });
+      // Fallback: preserva estado anterior; não zera permissões por falha transitória.
+      return;
+    }
 
     const roleData = res.data ?? [];
     const nextRoles = roleData.map((r) => r.role);
