@@ -530,9 +530,13 @@ export default function AuditTab() {
       return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const { header, rows } = buildExportRows(source);
+    // Prefixa o CSV com um bloco "# chave,valor" descrevendo os filtros ativos.
+    const summary = buildFilterSummary(rows.length, scope)
+      .map(([k, v]) => `# ${csv(k)},${csv(v)}`)
+      .join('\n') + '\n#\n';
     const headerLine = header.map(csv).join(',') + '\n';
     const body = rows.map(r => r.map(csv).join(',')).join('\n');
-    const blob = new Blob(['\uFEFF' + headerLine + body], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF' + summary + headerLine + body], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -548,6 +552,15 @@ export default function AuditTab() {
     wb.creator = 'KL Control';
     wb.created = new Date();
     const ws = wb.addWorksheet('Auditoria');
+    // Aba "Filtros" — resumo dos filtros ativos que originaram o arquivo.
+    const summary = buildFilterSummary(rows.length, scope);
+    const wsFilters = wb.addWorksheet('Filtros');
+    wsFilters.addRow(['Filtro', 'Valor']);
+    summary.forEach(([k, v]) => wsFilters.addRow([k, v]));
+    wsFilters.getRow(1).font = { bold: true };
+    wsFilters.getColumn(1).width = 24;
+    wsFilters.getColumn(2).width = 48;
+    // Aba principal
     ws.addRow(header);
     rows.forEach(r => ws.addRow(r.map(v => (v === null || v === undefined ? '' : String(v)))));
     ws.getRow(1).font = { bold: true };
