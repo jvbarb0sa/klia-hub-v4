@@ -1,0 +1,1 @@
+UPDATE public.user_roles SET internal_access_level = 'admin' WHERE role = 'internal' AND user_id = (SELECT id FROM auth.users WHERE email = 'joao@klengenharia.com.br');
