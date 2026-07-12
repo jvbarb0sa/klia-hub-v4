@@ -485,6 +485,31 @@ export default function AuditTab() {
     return { header, rows };
   };
 
+  // Resumo legível dos filtros ativos, incluído como cabeçalho no arquivo
+  // exportado (CSV e XLSX) para deixar explícito o escopo do que foi baixado.
+  const buildFilterSummary = (rowCount: number, scope: 'view' | 'all'): Array<[string, string]> => {
+    const periodLabel = period === 'all' ? 'Todos' : `Últimos ${period} dias`;
+    const actionLabel = actionFilter === 'ALL' ? 'Todas' : ACTION_CONFIG[actionFilter].label;
+    const tableLabel = tableFilter === 'all' ? 'Todas' : (TABLE_LABELS[tableFilter] || tableFilter);
+    const sortLabel = ({
+      date_desc: 'Data — mais recente',
+      date_asc: 'Data — mais antiga',
+      user_asc: 'Usuário (A→Z)',
+      user_desc: 'Usuário (Z→A)',
+    } as const)[sortBy];
+    return [
+      ['Exportado em', format(new Date(), "dd/MM/yyyy HH:mm:ss")],
+      ['Escopo', scope === 'all' ? 'Todos os registros filtrados' : 'Visualização atual'],
+      ['Período', periodLabel],
+      ['Ação', actionLabel],
+      ['Tabela', tableLabel],
+      ['Filtro de e-mail', emailFilter.trim() || '—'],
+      ['Busca livre', searchQuery.trim() || '—'],
+      ['Ordenação', sortLabel],
+      ['Total de registros', String(rowCount)],
+    ];
+  };
+
   // Sufixo de arquivo descrevendo os filtros ativos, ex: "audit_logs_2026-07-12_UPDATE_30d_user@x.csv".
   const buildExportFilename = (ext: 'csv' | 'xlsx', scope: 'view' | 'all' = 'view') => {
     const parts = [`audit_logs_${format(new Date(), 'yyyy-MM-dd')}`];
