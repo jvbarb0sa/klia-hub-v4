@@ -77,6 +77,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [rolesLoaded, setRolesLoaded] = useState(false);
   const userIdRef = useRef<string | null>(null);
   userIdRef.current = user?.id ?? null;
+  // Refs para detectar mudanças de permissões entre refreshes e disparar toast.
+  const prevRolesRef = useRef<PortalRole[] | null>(null);
+  const prevLevelRef = useRef<string | null | undefined>(undefined);
 
   const loading = !sessionReady || (!rolesLoaded && !!user);
 
