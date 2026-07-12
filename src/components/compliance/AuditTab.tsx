@@ -422,10 +422,10 @@ export default function AuditTab() {
             </SelectContent>
           </Select>
 
-          {/* Search */}
-          <div className="relative ml-auto">
+          {/* Search group */}
+          <div className="ml-auto flex items-center gap-2">
             {/* Email autocomplete */}
-            <div className="relative inline-block mr-2 align-middle">
+            <div className="relative">
               <Mail className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50 pointer-events-none" />
               <Input
                 list="audit-email-options"
@@ -449,13 +449,16 @@ export default function AuditTab() {
                 {emailOptions.map(em => <option key={em} value={em} />)}
               </datalist>
             </div>
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
-            <Input
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Buscar tabela, usuário, e-mail, ID…"
-              className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
-            />
+            {/* Free-text partial search */}
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+              <Input
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Buscar tabela, usuário, e-mail, ID…"
+                className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
+              />
+            </div>
           </div>
         </div>
       </div>
