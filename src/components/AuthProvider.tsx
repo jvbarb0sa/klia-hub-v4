@@ -160,8 +160,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function fetchRolesAndProfile(attempt = 0): Promise<void> {
       try {
         // 1) Tentativa com a coluna nova
-        let roleDataResponse = await supabase.from('user_roles').select('role, internal_access_level').eq('user_id', user!.id);
-        
+        let roleDataResponse: { data: any[] | null; error: any } = await supabase
+          .from('user_roles')
+          .select('role, internal_access_level')
+          .eq('user_id', user!.id);
+
         // Se falhar (ex: coluna não existe no BD de produção ainda), tenta o fallback apenas com 'role'
         if (roleDataResponse.error && roleDataResponse.error.code === '42703') {
           console.warn('Fallback: internal_access_level column missing, fetching only roles.');
