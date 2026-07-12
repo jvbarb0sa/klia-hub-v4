@@ -395,7 +395,9 @@ export default function AuditTab() {
       'Role anterior', 'Role atual',
       'Nível anterior', 'Nível atual',
     ];
-    const rows = filtered.map(e => [
+    // Usa `sorted` para respeitar TODOS os filtros ativos (ação, tabela,
+    // período, e-mail, busca) e também a ordenação escolhida na UI.
+    const rows = sorted.map(e => [
       format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss'),
       e.action,
       e.table_name,
@@ -408,6 +410,19 @@ export default function AuditTab() {
       pick(e.new_value, 'internal_access_level'),
     ]);
     return { header, rows };
+  };
+
+  // Sufixo de arquivo descrevendo os filtros ativos, ex: "audit_logs_2026-07-12_UPDATE_30d_user@x.csv".
+  const buildExportFilename = (ext: 'csv' | 'xlsx') => {
+    const parts = [`audit_logs_${format(new Date(), 'yyyy-MM-dd')}`];
+    if (actionFilter !== 'ALL') parts.push(actionFilter.toLowerCase());
+    if (tableFilter !== 'all') parts.push(tableFilter);
+    parts.push(period === 'all' ? 'all' : `${period}d`);
+    const email = emailFilter.trim().toLowerCase();
+    if (email) parts.push(email.replace(/[^a-z0-9.@_-]+/g, '_'));
+    const q = searchQuery.trim().toLowerCase();
+    if (q) parts.push('q-' + q.replace(/[^a-z0-9_-]+/g, '_').slice(0, 24));
+    return parts.join('_') + '.' + ext;
   };
 
   // CSV export
@@ -426,7 +441,7 @@ export default function AuditTab() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `audit_logs_${format(new Date(), 'yyyy-MM-dd')}.csv`;
+    a.download = buildExportFilename('csv');
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -462,7 +477,7 @@ export default function AuditTab() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `audit_logs_${format(new Date(), 'yyyy-MM-dd')}.xlsx`;
+    a.download = buildExportFilename('xlsx');
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -500,10 +515,10 @@ export default function AuditTab() {
           </p>
 
           <div className="flex items-center gap-3 mt-4">
-            <Button variant="outline" size="sm" onClick={handleExport} disabled={filtered.length === 0}>
+            <Button variant="outline" size="sm" onClick={handleExport} disabled={sorted.length === 0}>
               <Download className="h-3.5 w-3.5 mr-1.5" />Exportar CSV
             </Button>
-            <Button variant="outline" size="sm" onClick={handleExportXlsx} disabled={filtered.length === 0}>
+            <Button variant="outline" size="sm" onClick={handleExportXlsx} disabled={sorted.length === 0}>
               <Download className="h-3.5 w-3.5 mr-1.5" />Exportar XLSX
             </Button>
             <span className="text-[11px] text-muted-foreground font-mono-data">
