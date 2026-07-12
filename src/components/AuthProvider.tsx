@@ -186,18 +186,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     setRolesLoaded(false);
 
+    type RoleRow = { role: PortalRole; internal_access_level?: string | null };
+
     async function fetchRolesAndProfile(attempt = 0): Promise<void> {
       try {
-        // 1) Tentativa com a coluna nova
-        let roleDataResponse: { data: any[] | null; error: any } = await supabase
-          .from('user_roles')
-          .select('role, internal_access_level')
-          .eq('user_id', user!.id);
+        // 1) Tentativa com a coluna nova. Como a coluna pode não existir em
+        // alguns ambientes, o payload é normalizado para RoleRow[] onde
+        // internal_access_level é opcional/nullable.
+        let roleDataResponse: { data: RoleRow[] | null; error: { code?: string } | null } =
+          (await supabase
+            .from('user_roles')
+            .select('role, internal_access_level')
+            .eq('user_id', user!.id)) as unknown as {
+            data: RoleRow[] | null;
+            error: { code?: string } | null;
+          };
 
-        // Se falhar (ex: coluna não existe no BD de produção ainda), tenta o fallback apenas com 'role'
+        // Fallback: coluna nova ausente (código 42703) — refaz apenas com 'role'.
         if (roleDataResponse.error && roleDataResponse.error.code === '42703') {
           console.warn('Fallback: internal_access_level column missing, fetching only roles.');
-          roleDataResponse = await supabase.from('user_roles').select('role').eq('user_id', user!.id);
+          roleDataResponse = (await supabase
+            .from('user_roles')
+            .select('role')
+            .eq('user_id', user!.id)) as unknown as {
+            data: RoleRow[] | null;
+            error: { code?: string } | null;
+          };
         }
 
         const [
@@ -220,7 +234,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
 
-        const roles = (roleData ?? []).map((r) => r.role as PortalRole);
+        const roles = (roleData ?? []).map((r) => r.role);
         
         // Pega o nível de acesso da role 'internal', se existir.
         // Regra de graça: se o usuário tem role 'internal' mas o campo
@@ -230,7 +244,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // role existir — isso causaria "Acesso negado" em telas que checam
         // o nível.
         const internalRoleRow = (roleData ?? []).find((r) => r.role === 'internal');
-        const rawLevel = (internalRoleRow as any)?.internal_access_level;
+        const rawLevel = internalRoleRow?.internal_access_level;
         const normalizedLevel =
           typeof rawLevel === 'string' && rawLevel.trim().length > 0
             ? rawLevel.trim()
