@@ -705,6 +705,7 @@ export default function AuditTab() {
                 value={emailFilter}
                 onChange={e => setEmailFilter(e.target.value)}
                 placeholder="Filtrar por e-mail…"
+                autoComplete="off"
                 className="h-10 sm:h-8 w-[220px] pl-8 pr-7 text-xs"
               />
               {emailFilter && (
@@ -728,9 +729,24 @@ export default function AuditTab() {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="Buscar tabela, usuário, e-mail, ID…"
+                autoComplete="off"
                 className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
               />
             </div>
+            {/* Reset botão — visível quando algum dos filtros de busca está preenchido */}
+            {(emailFilter || searchQuery) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => { setEmailFilter(''); setSearchQuery(''); }}
+                aria-label="Limpar filtros de busca"
+                title="Limpar e-mail e busca livre"
+                className="h-10 sm:h-8 text-xs"
+              >
+                <X className="h-3.5 w-3.5 mr-1" />
+                Limpar
+              </Button>
+            )}
           </div>
         </div>
       </div>
