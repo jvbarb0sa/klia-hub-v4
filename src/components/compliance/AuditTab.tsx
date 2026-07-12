@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ChevronDown, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity } from 'lucide-react';
+import { Mail, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -205,6 +206,7 @@ export default function AuditTab() {
   const [tableFilter, setTableFilter] = useState('all');
   const [period, setPeriod] = useState<AuditPeriod>('30');
   const [searchQuery, setSearchQuery] = useState('');
+  const [emailFilter, setEmailFilter] = useState('');
   const [visibleCount, setVisibleCount] = useState(50);
 
   const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
@@ -213,26 +215,40 @@ export default function AuditTab() {
   const counts = data?.counts || { total: 0, inserts: 0, updates: 0, deletes: 0 };
   const availableTables = data?.tables || [];
 
-  // Text search filter
+  // Unique emails present in current dataset (for autocomplete)
+  const emailOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const e of allEntries) {
+      if (e.user_email) set.add(e.user_email);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [allEntries]);
+
+  // Email + text search filters (both partial, case-insensitive)
   const filtered = useMemo(() => {
-    if (!searchQuery.trim()) return allEntries;
-    const q = searchQuery.toLowerCase();
-    return allEntries.filter(e =>
+    const email = emailFilter.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
+    if (!email && !q) return allEntries;
+    return allEntries.filter(e => {
+      if (email && !(e.user_email || '').toLowerCase().includes(email)) return false;
+      if (!q) return true;
+      return (
       e.table_name.toLowerCase().includes(q) ||
       e.record_id.toLowerCase().includes(q) ||
       e.user_name.toLowerCase().includes(q) ||
       (e.user_email || '').toLowerCase().includes(q) ||
       (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
       ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
-    );
-  }, [allEntries, searchQuery]);
+      );
+    });
+  }, [allEntries, searchQuery, emailFilter]);
 
   // Paginated entries
   const entries = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
   const hasMore = filtered.length > visibleCount;
 
   // Reset page when filters change
-  useEffect(() => { setVisibleCount(50); }, [actionFilter, tableFilter, period, searchQuery]);
+  useEffect(() => { setVisibleCount(50); }, [actionFilter, tableFilter, period, searchQuery, emailFilter]);
 
   // Group by date
   const grouped = entries.reduce<Record<string, AuditLogEntry[]>>((acc, entry) => {
@@ -406,15 +422,43 @@ export default function AuditTab() {
             </SelectContent>
           </Select>
 
-          {/* Search */}
-          <div className="relative ml-auto">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
-            <Input
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Buscar tabela, usuário, e-mail, ID…"
-              className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
-            />
+          {/* Search group */}
+          <div className="ml-auto flex items-center gap-2">
+            {/* Email autocomplete */}
+            <div className="relative">
+              <Mail className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50 pointer-events-none" />
+              <Input
+                list="audit-email-options"
+                type="search"
+                value={emailFilter}
+                onChange={e => setEmailFilter(e.target.value)}
+                placeholder="Filtrar por e-mail…"
+                className="h-10 sm:h-8 w-[220px] pl-8 pr-7 text-xs"
+              />
+              {emailFilter && (
+                <button
+                  type="button"
+                  onClick={() => setEmailFilter('')}
+                  aria-label="Limpar filtro de e-mail"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-foreground transition-colors"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+              <datalist id="audit-email-options">
+                {emailOptions.map(em => <option key={em} value={em} />)}
+              </datalist>
+            </div>
+            {/* Free-text partial search */}
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+              <Input
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                placeholder="Buscar tabela, usuário, e-mail, ID…"
+                className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
+              />
+            </div>
           </div>
         </div>
       </div>
