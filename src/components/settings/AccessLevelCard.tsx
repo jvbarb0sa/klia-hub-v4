@@ -19,7 +19,7 @@ const LEVEL_LABEL: Record<string, string> = {
 };
 
 export default function AccessLevelCard() {
-  const { user, refreshAccess } = useAuth();
+  const { user, refreshAccess, accessRefreshing, accessLastRefreshAt } = useAuth();
   const [rows, setRows] = useState<RoleRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [lastSync, setLastSync] = useState<Date | null>(null);
@@ -57,6 +57,10 @@ export default function AccessLevelCard() {
   };
 
   useEffect(() => { fetchRoles(); /* eslint-disable-next-line */ }, [user?.id]);
+
+  // Fonte unificada: reflete refresh disparado por realtime/polling/foco no AuthProvider.
+  const isRefreshing = loading || accessRefreshing;
+  const effectiveLastSync = accessLastRefreshAt ?? lastSync;
 
   const internal = rows.find(r => r.role === 'internal');
   const level = internal?.internal_access_level ?? (internal ? 'admin' : null);
@@ -112,10 +116,10 @@ export default function AccessLevelCard() {
             variant="outline"
             size="sm"
             onClick={fetchRoles}
-            disabled={loading}
+            disabled={isRefreshing}
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', loading && 'animate-spin')} />
-            Sincronizar
+            <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', isRefreshing && 'animate-spin')} />
+            {isRefreshing ? 'Sincronizando…' : 'Sincronizar'}
           </Button>
         </div>
       </div>
@@ -150,10 +154,15 @@ export default function AccessLevelCard() {
         <div className="space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Última sincronização</span>
           <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
-            {lastSync ? (
+            {isRefreshing ? (
+              <>
+                <RefreshCw className="h-3.5 w-3.5 text-muted-foreground animate-spin" />
+                <span className="text-muted-foreground">Atualizando…</span>
+              </>
+            ) : effectiveLastSync ? (
               <>
                 <Check className="h-3.5 w-3.5 text-emerald-500" />
-                {lastSync.toLocaleTimeString('pt-BR')}
+                {effectiveLastSync.toLocaleTimeString('pt-BR')}
               </>
             ) : '—'}
           </p>
