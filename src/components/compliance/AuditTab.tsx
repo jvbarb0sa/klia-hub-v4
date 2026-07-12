@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuditLogs, fetchAllAuditLogs, type AuditAction, type AuditPeriod, type AuditLogEntry } from '@/hooks/useAuditLogs';
 import { toast } from 'sonner';
 import { useCountUp } from '@/hooks/useCountUp';
@@ -958,25 +959,81 @@ export default function AuditTab() {
           </span>
         </div>
 
-        <div className="divide-y divide-border/30">
+        <div className="divide-y divide-border/30" aria-busy={isLoading || undefined}>
           {isLoading && (
-            <div className="flex items-center justify-center py-20 text-muted-foreground text-sm">
-              <div className="flex flex-col items-center gap-3">
-                <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                <span className="text-xs">Carregando logs…</span>
-              </div>
+            <div className="p-2" aria-label="Carregando registros de auditoria">
+              {/* Skeleton — imita o layout de EntryRow: dot + badge + rótulo + spacer + usuário + hora */}
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 px-4 py-3">
+                  <Skeleton className="h-2 w-2 rounded-full" />
+                  <Skeleton className="h-5 w-20 rounded-[6px]" />
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-16" />
+                  <span className="flex-1" />
+                  <div className="flex flex-col items-end gap-1">
+                    <Skeleton className="h-3 w-28" />
+                    <Skeleton className="h-2.5 w-36" />
+                  </div>
+                  <Skeleton className="h-3 w-12" />
+                </div>
+              ))}
             </div>
           )}
 
-          {!isLoading && entries.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-              <div className="h-12 w-12 rounded-[6px] bg-muted flex items-center justify-center mb-4">
-                <Shield className="h-6 w-6 text-muted-foreground/40" />
+          {!isLoading && entries.length === 0 && (() => {
+            const hasFilters =
+              actionFilter !== 'ALL' ||
+              tableFilter !== 'all' ||
+              period !== '30' ||
+              !!emailFilter.trim() ||
+              !!searchQuery.trim();
+            const outOfRange = sorted.length === 0 ? false : currentPage > totalPages;
+            const resetFilters = () => {
+              setActionFilter('ALL');
+              setTableFilter('all');
+              setPeriod('30');
+              setEmailFilter('');
+              setSearchInput('');
+              setSearchQuery('');
+            };
+            return (
+              <div className="flex flex-col items-center justify-center py-20 px-6 text-center text-muted-foreground">
+                <div className="h-12 w-12 rounded-[6px] bg-muted flex items-center justify-center mb-4">
+                  <Shield className="h-6 w-6 text-muted-foreground/40" />
+                </div>
+                <p className="text-sm font-medium text-foreground">
+                  {outOfRange
+                    ? 'Nada nesta página'
+                    : hasFilters
+                      ? 'Nenhum registro para os filtros atuais'
+                      : 'Nada registrado ainda'}
+                </p>
+                <p className="text-xs mt-1 text-muted-foreground/70 max-w-sm">
+                  {outOfRange
+                    ? 'Volte para a primeira página ou ajuste os filtros.'
+                    : hasFilters
+                      ? 'Tente ampliar o período, remover o filtro por e-mail ou limpar a busca.'
+                      : 'Assim que houver atividade no sistema, os eventos aparecerão aqui.'}
+                </p>
+                {(hasFilters || outOfRange) && (
+                  <div className="flex items-center gap-2 mt-4">
+                    {outOfRange && (
+                      <Button variant="outline" size="sm" onClick={() => setPage(1)}>
+                        <ChevronLeft className="h-3.5 w-3.5 mr-1" />
+                        Voltar à página 1
+                      </Button>
+                    )}
+                    {hasFilters && (
+                      <Button variant="outline" size="sm" onClick={resetFilters}>
+                        <X className="h-3.5 w-3.5 mr-1" />
+                        Limpar filtros
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
-              <p className="text-sm font-medium">Nenhum registro encontrado</p>
-              <p className="text-xs mt-1 text-muted-foreground/60">Ajuste os filtros ou o período para ver resultados.</p>
-            </div>
-          )}
+            );
+          })()}
 
           {groupByDate && sortedDays.map(day => {
             const dayEntries = grouped[day];
