@@ -42,7 +42,7 @@ export async function fetchAllAuditLogs({
   maxRows?: number;
   onProgress?: (loaded: number) => void;
 }): Promise<AuditLogEntry[]> {
-  const all: NonNullable<Awaited<ReturnType<typeof supabase.from<'audit_logs'>>['select']>>['data'] = [] as any;
+  const all: any[] = [];
   let from = 0;
   // Loop de paginação — encerra quando o backend retorna menos que pageSize
   // ou atingimos o teto de segurança (`maxRows`).
@@ -64,14 +64,14 @@ export async function fetchAllAuditLogs({
     const { data, error } = await query;
     if (error) throw error;
     const batch = data ?? [];
-    (all as any[]).push(...batch);
-    onProgress?.((all as any[]).length);
+    all.push(...batch);
+    onProgress?.(all.length);
     if (batch.length < pageSize) break;
-    if ((all as any[]).length >= maxRows) break;
+    if (all.length >= maxRows) break;
     from += pageSize;
   }
 
-  const logs = all as any[];
+  const logs = all;
   const userIds = [...new Set(logs.map(l => l.user_id))];
   let profileMap: Record<string, string> = {};
   let emailMap: Record<string, string> = {};
