@@ -5,6 +5,7 @@ import { useAuth } from '@/components/AuthProvider';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
 import BrandEditDrawer from '@/components/profile/BrandEditDrawer';
+import AccessLevelCard from '@/components/settings/AccessLevelCard';
 import { motion } from 'framer-motion';
 
 const companyData = {
@@ -45,6 +46,8 @@ export default function AccountTab() {
       transition={{ duration: 0.2 }}
       className="space-y-6"
     >
+      <AccessLevelCard />
+
       <div className="bg-card border border-border rounded-[8px] p-5 md:p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex-1">
