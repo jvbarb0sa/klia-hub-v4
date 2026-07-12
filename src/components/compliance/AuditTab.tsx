@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useRef, useId } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -421,19 +422,36 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
 /* ── Main Component ───────────────────────────────────── */
 
 export default function AuditTab() {
-  const [actionFilter, setActionFilter] = useState<AuditAction | 'ALL'>('ALL');
-  const [tableFilter, setTableFilter] = useState('all');
-  const [period, setPeriod] = useState<AuditPeriod>('30');
-  // `searchInput` reflete o texto digitado em tempo real (UI responsiva);
-  // `searchQuery` é a versão debounced usada na filtragem para evitar
-  // recomputar `filtered/sorted` a cada tecla.
-  const [searchInput, setSearchInput] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [emailFilter, setEmailFilter] = useState('');
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(50);
+  // Persistência dos filtros/ordenação/paginação na URL — permite compartilhar
+  // links e usar voltar/avançar do navegador sem perder o contexto.
+  const [searchParams, setSearchParams] = useSearchParams();
   type SortKey = 'date_desc' | 'date_asc' | 'user_asc' | 'user_desc';
-  const [sortBy, setSortBy] = useState<SortKey>('date_desc');
+  const isSortKey = (v: string): v is SortKey =>
+    v === 'date_desc' || v === 'date_asc' || v === 'user_asc' || v === 'user_desc';
+  const isAction = (v: string): v is AuditAction | 'ALL' =>
+    v === 'ALL' || v === 'INSERT' || v === 'UPDATE' || v === 'DELETE';
+  const isPeriod = (v: string): v is AuditPeriod =>
+    v === '7' || v === '30' || v === '90' || v === 'all';
+
+  const initialAction = (searchParams.get('action') ?? '').toUpperCase();
+  const initialPeriod = searchParams.get('period') ?? '';
+  const initialSort = searchParams.get('sort') ?? '';
+  const initialPageSize = Number(searchParams.get('size') ?? '');
+  const initialPage = Number(searchParams.get('page') ?? '');
+
+  const [actionFilter, setActionFilter] = useState<AuditAction | 'ALL'>(
+    isAction(initialAction) ? initialAction : 'ALL'
+  );
+  const [tableFilter, setTableFilter] = useState(searchParams.get('table') || 'all');
+  const [period, setPeriod] = useState<AuditPeriod>(isPeriod(initialPeriod) ? initialPeriod : '30');
+  const [searchInput, setSearchInput] = useState(searchParams.get('q') ?? '');
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') ?? '');
+  const [emailFilter, setEmailFilter] = useState(searchParams.get('email') ?? '');
+  const [page, setPage] = useState(Number.isFinite(initialPage) && initialPage > 0 ? initialPage : 1);
+  const [pageSize, setPageSize] = useState<number>(
+    [25, 50, 100, 200].includes(initialPageSize) ? initialPageSize : 50
+  );
+  const [sortBy, setSortBy] = useState<SortKey>(isSortKey(initialSort) ? initialSort : 'date_desc');
   const [detailEntry, setDetailEntry] = useState<AuditLogEntry | null>(null);
   const [exportingAll, setExportingAll] = useState<false | 'csv' | 'xlsx'>(false);
 
@@ -443,6 +461,27 @@ export default function AuditTab() {
     const t = setTimeout(() => setSearchQuery(searchInput), 250);
     return () => clearTimeout(t);
   }, [searchInput]);
+
+  // Sincroniza o estado atual → URL (sem push, para não poluir histórico
+  // a cada tecla; usamos `replace` no debounced `searchQuery`).
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    const setOrDel = (k: string, v: string, def: string) => {
+      if (v && v !== def) next.set(k, v); else next.delete(k);
+    };
+    setOrDel('action', actionFilter, 'ALL');
+    setOrDel('table', tableFilter, 'all');
+    setOrDel('period', period, '30');
+    setOrDel('sort', sortBy, 'date_desc');
+    setOrDel('size', String(pageSize), '50');
+    setOrDel('page', String(page), '1');
+    setOrDel('email', emailFilter.trim(), '');
+    setOrDel('q', searchQuery.trim(), '');
+    if (next.toString() !== searchParams.toString()) {
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actionFilter, tableFilter, period, sortBy, pageSize, page, emailFilter, searchQuery]);
 
   // Filtros de e-mail e busca livre agora vão para o BACKEND — evita
   // trazer logs que serão descartados no cliente. Debounce já é aplicado
