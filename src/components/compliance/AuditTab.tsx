@@ -323,7 +323,16 @@ export default function AuditTab() {
     return () => clearTimeout(t);
   }, [searchInput]);
 
-  const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
+  // Filtros de e-mail e busca livre agora vão para o BACKEND — evita
+  // trazer logs que serão descartados no cliente. Debounce já é aplicado
+  // em `searchQuery`; `emailFilter` já é curto (input do usuário).
+  const { data, isLoading } = useAuditLogs({
+    actionFilter,
+    tableFilter,
+    period,
+    emailQuery: emailFilter,
+    searchQuery,
+  });
 
   const allEntries = data?.entries || [];
   const counts = data?.counts || { total: 0, inserts: 0, updates: 0, deletes: 0 };
@@ -338,24 +347,8 @@ export default function AuditTab() {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [allEntries]);
 
-  // Email + text search filters (both partial, case-insensitive)
-  const filtered = useMemo(() => {
-    const email = emailFilter.trim().toLowerCase();
-    const q = searchQuery.trim().toLowerCase();
-    if (!email && !q) return allEntries;
-    return allEntries.filter(e => {
-      if (email && !(e.user_email || '').toLowerCase().includes(email)) return false;
-      if (!q) return true;
-      return (
-      e.table_name.toLowerCase().includes(q) ||
-      e.record_id.toLowerCase().includes(q) ||
-      e.user_name.toLowerCase().includes(q) ||
-      (e.user_email || '').toLowerCase().includes(q) ||
-      (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
-      ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
-      );
-    });
-  }, [allEntries, searchQuery, emailFilter]);
+  // Filtros já são aplicados no backend; aqui só passamos adiante.
+  const filtered = allEntries;
 
   // Sort
   const sorted = useMemo(() => {
@@ -399,26 +392,11 @@ export default function AuditTab() {
     sortBy === 'date_asc' ? a.localeCompare(b) : b.localeCompare(a)
   );
 
-  // Aplica os filtros client-side (email + busca livre) e ordenação atual
-  // a um conjunto de entradas — usado tanto na exportação da visão atual
-  // (`sorted`) quanto na exportação completa (buscada do backend).
-  const applyClientFilters = (arr: AuditLogEntry[]) => {
-    const email = emailFilter.trim().toLowerCase();
-    const q = searchQuery.trim().toLowerCase();
-    const filteredArr = (!email && !q) ? arr : arr.filter(e => {
-      if (email && !(e.user_email || '').toLowerCase().includes(email)) return false;
-      if (!q) return true;
-      return (
-        e.table_name.toLowerCase().includes(q) ||
-        e.record_id.toLowerCase().includes(q) ||
-        e.user_name.toLowerCase().includes(q) ||
-        (e.user_email || '').toLowerCase().includes(q) ||
-        (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
-        ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
-      );
-    });
+  // Ordena um conjunto pré-filtrado (backend já aplicou filtros de e-mail
+  // e busca livre). Mantida apenas para respeitar `sortBy` na exportação.
+  const sortForExport = (arr: AuditLogEntry[]) => {
     const nameOf = (e: AuditLogEntry) => (e.user_name || e.user_email || '').toLowerCase();
-    const out = filteredArr.slice();
+    const out = arr.slice();
     switch (sortBy) {
       case 'date_asc': out.sort((a, b) => a.created_at.localeCompare(b.created_at)); break;
       case 'user_asc': out.sort((a, b) => nameOf(a).localeCompare(nameOf(b)) || b.created_at.localeCompare(a.created_at)); break;
@@ -516,9 +494,11 @@ export default function AuditTab() {
     try {
       const all = await fetchAllAuditLogs({
         actionFilter, tableFilter, period,
+        emailQuery: emailFilter,
+        searchQuery,
         onProgress: (n) => toast.loading(`Buscando registros… ${n.toLocaleString('pt-BR')}`, { id: tId }),
       });
-      const finalRows = applyClientFilters(all);
+      const finalRows = sortForExport(all);
       if (finalRows.length === 0) {
         toast.error('Nenhum registro para exportar', { id: tId });
         return;
