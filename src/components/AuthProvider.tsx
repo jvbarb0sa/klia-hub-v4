@@ -42,6 +42,10 @@ interface AuthContextType {
   portalRole: PortalRole | null;
   /** Nível de acesso da equipe interna (ex: 'admin', 'engineer', 'viewer'). Nulo para clientes. */
   internalAccessLevel: string | null;
+  /** Verdadeiro enquanto refreshAccess está em execução. */
+  accessRefreshing: boolean;
+  /** Horário da última atualização bem-sucedida das permissões. */
+  accessLastRefreshAt: Date | null;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -59,6 +63,8 @@ const AuthContext = createContext<AuthContextType>({
   signOut: async () => {},
   portalRole: null,
   internalAccessLevel: null,
+  accessRefreshing: false,
+  accessLastRefreshAt: null,
 });
 
 export function useAuth() {
@@ -75,6 +81,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [internalAccessLevel, setInternalAccessLevel] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [rolesLoaded, setRolesLoaded] = useState(false);
+  const [accessRefreshing, setAccessRefreshing] = useState(false);
+  const [accessLastRefreshAt, setAccessLastRefreshAt] = useState<Date | null>(null);
   const userIdRef = useRef<string | null>(null);
   userIdRef.current = user?.id ?? null;
   // Refs para detectar mudanças de permissões entre refreshes e disparar toast.
@@ -128,6 +136,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshAccess = useCallback(async () => {
     const uid = userIdRef.current;
     if (!uid) return;
+    setAccessRefreshing(true);
+    try {
     type RoleRow = { role: PortalRole; internal_access_level?: string | null };
     type Res = { data: RoleRow[] | null; error: { code?: string; message?: string } | null };
 
@@ -205,7 +215,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     prevRolesRef.current = nextRoles;
     prevLevelRef.current = nextLevel;
+    setAccessLastRefreshAt(new Date());
     logAuth('roles_loaded', { email: user?.email, extra: { roles: nextRoles.join(',') || 'none', src: 'refresh' } });
+    } finally {
+      setAccessRefreshing(false);
+    }
   }, [user?.email]);
 
   // 1) Auth listener
@@ -454,6 +468,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signOut,
       portalRole: activePortal,
       internalAccessLevel,
+      accessRefreshing,
+      accessLastRefreshAt,
     }}>
       {children}
     </AuthContext.Provider>
