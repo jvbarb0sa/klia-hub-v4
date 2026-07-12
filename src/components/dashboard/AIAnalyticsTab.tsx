@@ -3,7 +3,7 @@ import { differenceInCalendarDays, parseISO, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Sparkles, RefreshCw, Brain, AlertTriangle, TrendingUp,
+  RefreshCw, Brain, AlertTriangle, TrendingUp,
   ShieldAlert, Lightbulb, BarChart3, Clock,
   ArrowUpRight, ArrowDownRight, Minus, Target,
   DollarSign, CalendarDays, Activity, Zap,
@@ -101,31 +101,31 @@ function buildPortfolioPayload(projects: Project[], costs: Cost[]) {
 
 /* ─── Helpers ─── */
 const riskConfig = {
-  baixo: { label: 'Baixo', color: 'text-[hsl(var(--status-success))]', bg: 'bg-[hsl(var(--status-success))]/10', border: 'border-[hsl(var(--status-success))]/20', dot: 'bg-[hsl(var(--status-success))]' },
-  medio: { label: 'Médio', color: 'text-[hsl(var(--status-warning))]', bg: 'bg-[hsl(var(--status-warning))]/10', border: 'border-[hsl(var(--status-warning))]/20', dot: 'bg-[hsl(var(--status-warning))]' },
+  baixo: { label: 'Baixo', color: 'text-status-success', bg: 'bg-status-success/10', border: 'border-status-success/20', dot: 'bg-status-success' },
+  medio: { label: 'Médio', color: 'text-status-warning', bg: 'bg-status-warning/10', border: 'border-status-warning/20', dot: 'bg-status-warning' },
   alto: { label: 'Alto', color: 'text-destructive', bg: 'bg-destructive/10', border: 'border-destructive/20', dot: 'bg-destructive' },
 };
 
 const prioConfig = {
   alta: { label: 'Alta', color: 'text-destructive', bg: 'bg-destructive/10', borderColor: 'border-l-destructive' },
-  media: { label: 'Média', color: 'text-[hsl(var(--status-warning))]', bg: 'bg-[hsl(var(--status-warning))]/10', borderColor: 'border-l-[hsl(var(--status-warning))]' },
-  baixa: { label: 'Baixa', color: 'text-[hsl(var(--status-success))]', bg: 'bg-[hsl(var(--status-success))]/10', borderColor: 'border-l-[hsl(var(--status-success))]' },
+  media: { label: 'Média', color: 'text-status-warning', bg: 'bg-status-warning/10', borderColor: 'border-l-status-warning' },
+  baixa: { label: 'Baixa', color: 'text-status-success', bg: 'bg-status-success/10', borderColor: 'border-l-status-success' },
 };
 
 function metricColor(v: number) {
-  if (v >= 1) return 'text-[hsl(var(--status-success))]';
-  if (v >= 0.85) return 'text-[hsl(var(--status-warning))]';
+  if (v >= 1) return 'text-status-success';
+  if (v >= 0.85) return 'text-status-warning';
   return 'text-destructive';
 }
 
 function metricBg(v: number) {
-  if (v >= 1) return 'bg-[hsl(var(--status-success))]/8';
-  if (v >= 0.85) return 'bg-[hsl(var(--status-warning))]/8';
+  if (v >= 1) return 'bg-status-success/8';
+  if (v >= 0.85) return 'bg-status-warning/8';
   return 'bg-destructive/8';
 }
 
 function metricIcon(status: string) {
-  if (status === 'adiantado' || status === 'eficiente') return <ArrowUpRight className="h-3 w-3 text-[hsl(var(--status-success))]" />;
+  if (status === 'adiantado' || status === 'eficiente') return <ArrowUpRight className="h-3 w-3 text-status-success" />;
   if (status === 'no_prazo' || status === 'no_limite') return <Minus className="h-3 w-3 text-muted-foreground" />;
   return <ArrowDownRight className="h-3 w-3 text-destructive" />;
 }
@@ -156,7 +156,7 @@ function HeroKpi({ icon: Icon, label, value, delay }: { icon: any; label: string
       transition={{ delay }}
       className="flex items-center gap-3 panel px-4 py-3"
     >
-      <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-md bg-secondary flex items-center justify-center shrink-0">
+      <div className="h-8 w-8 rounded-md bg-secondary flex items-center justify-center shrink-0">
         <Icon className="h-4 w-4 text-muted-foreground/60" />
       </div>
       <div className="min-w-0">
@@ -235,22 +235,15 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
       >
 
         <div className="relative z-base">
-          <div className="flex items-start gap-4 mb-5">
-            <div className="h-11 w-11 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 ring-1 ring-primary/20">
-              <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+          <div className="mb-5">
+            <div className="flex items-center gap-2.5 mb-1">
+              <Brain className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <h3 className="text-[16px] font-semibold text-foreground tracking-tight">Diagnóstico com Inteligência Artificial</h3>
             </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2.5 mb-1">
-                <h3 className="text-[16px] font-semibold text-foreground tracking-tight">Diagnóstico com Inteligência Artificial</h3>
-                <span className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground px-2 py-0.5 rounded-[6px] border border-border bg-secondary">
-                  Powered by KLia
-                </span>
-              </div>
-              <p className="text-[12px] text-muted-foreground leading-relaxed">
-                Análise completa de {activeProjects.length} projeto{activeProjects.length !== 1 ? 's' : ''} com
-                {' '}{costs.length} registro{costs.length !== 1 ? 's' : ''} de custo - IDP, IDC, alertas de risco e recomendações priorizadas.
-              </p>
-            </div>
+            <p className="text-[12px] text-muted-foreground leading-relaxed">
+              Análise completa de {activeProjects.length} projeto{activeProjects.length !== 1 ? 's' : ''} com
+              {' '}{costs.length} registro{costs.length !== 1 ? 's' : ''} de custo — IDP, IDC, alertas de risco e recomendações priorizadas.
+            </p>
           </div>
 
           {/* Hero KPI strip */}
@@ -266,15 +259,12 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               onClick={generate}
               disabled={loading || activeProjects.length === 0}
               size="lg"
-              className="gap-2.5 shadow-md hover:shadow-lg transition-shadow text-white"
-              style={{
-                background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.85))',
-              }}
+              className="gap-2.5"
             >
               {loading ? (
                 <RefreshCw className="h-4 w-4 animate-spin" />
               ) : (
-                <Sparkles className="h-4 w-4" />
+                <Brain className="h-4 w-4" />
               )}
               {loading ? 'Analisando portfólio…' : diagnostico ? 'Regenerar Diagnóstico' : 'Gerar Diagnóstico com IA'}
             </Button>
@@ -308,7 +298,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                 transition={{ delay: 0.3 + i * 0.06 }}
                 className="panel p-4 space-y-2"
               >
-                <div className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 rounded-md bg-primary/8 flex items-center justify-center">
+                <div className="h-8 w-8 rounded-md bg-primary/8 flex items-center justify-center">
                   <feat.icon className="h-4 w-4 text-primary/70" />
                 </div>
                 <p className="text-[12px] font-semibold text-foreground">{feat.title}</p>
@@ -317,53 +307,17 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
             ))}
           </div>
 
-          {/* Ghost preview cards (blurred) */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-            className="relative"
-          >
-            <div className="absolute inset-0 z-base flex flex-col items-center justify-center">
-              <div className="panel px-6 py-4 text-center">
-                <Brain className="h-10 w-10 sm:h-8 sm:w-8 text-primary/60 mx-auto mb-2" />
-                <p className="text-[13px] font-semibold text-foreground">Clique em "Gerar Diagnóstico" para começar</p>
-                <p className="text-[11px] text-muted-foreground mt-1">A KLia vai analisar seus {activeProjects.length} projetos em detalhes</p>
-              </div>
-            </div>
-            <div className="filter blur-[2px] opacity-40 pointer-events-none select-none" aria-hidden>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="panel p-5 space-y-3">
-                    <div className="flex justify-between items-start">
-                      <div className="h-4 w-28 bg-muted rounded" />
-                      <div className="h-5 w-14 bg-[hsl(var(--status-success))]/10 rounded-full" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="rounded-md bg-[hsl(var(--status-success))]/5 p-2.5">
-                        <div className="h-3 w-8 bg-muted rounded mb-1" />
-                        <div className="h-6 w-12 bg-[hsl(var(--status-success))]/20 rounded" />
-                      </div>
-                      <div className="rounded-md bg-[hsl(var(--status-warning))]/5 p-2.5">
-                        <div className="h-3 w-8 bg-muted rounded mb-1" />
-                        <div className="h-6 w-12 bg-[hsl(var(--status-warning))]/20 rounded" />
-                      </div>
-                    </div>
-                    <div className="space-y-1.5">
-                      <div className="h-1.5 w-full bg-muted rounded-full">
-                        <div className="h-full bg-primary/20 rounded-full" style={{ width: `${40 + i * 20}%` }} />
-                      </div>
-                      <div className="h-1.5 w-full bg-muted rounded-full">
-                        <div className="h-full bg-[hsl(var(--status-warning))]/20 rounded-full" style={{ width: `${30 + i * 15}%` }} />
-                      </div>
-                    </div>
-                    <div className="h-3 w-full bg-muted/60 rounded" />
-                    <div className="h-3 w-3/4 bg-muted/40 rounded" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
+          {/* Antes havia aqui um "ghost preview": três cards FALSOS, borrados
+              (blur-[2px]), simulando um resultado que não existe — o padrão
+              "hero de startup AI" que o DS §15 veta por nome. Um estado vazio
+              honesto diz a mesma coisa sem encenar. */}
+          <div className="panel px-6 py-8 text-center">
+            <p className="text-[13px] font-semibold text-foreground">Nenhum diagnóstico gerado ainda</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              A KLia vai analisar {activeProjects.length} projeto{activeProjects.length !== 1 ? 's' : ''} e devolver
+              índices, riscos e recomendações. Leva de 15 a 30 segundos.
+            </p>
+          </div>
         </motion.div>
       )}
 
@@ -460,7 +414,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               transition={{ delay: 0.05 }}
               className="panel p-6 relative overflow-hidden"
             >
-              <div className="absolute top-0 left-0 right-0 h-[2px]" style={{ background: 'linear-gradient(90deg, hsl(var(--primary)), hsl(var(--primary) / 0.2))' }} />
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-primary" />
 
               <div className="flex flex-col md:flex-row gap-6">
                 {/* Left: text */}
@@ -498,7 +452,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                       <p className="text-[9px] text-muted-foreground/60 mt-0.5">Alertas</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[16px] font-bold font-mono-data text-[hsl(var(--status-info))] leading-none">{diagnostico.recomendacoes.length}</p>
+                      <p className="text-[16px] font-bold font-mono-data text-status-info leading-none">{diagnostico.recomendacoes.length}</p>
                       <p className="text-[9px] text-muted-foreground/60 mt-0.5">Ações</p>
                     </div>
                   </div>
@@ -678,8 +632,8 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                 transition={{ delay: 0.35 }}
               >
                 <div className="flex items-center gap-2.5 mb-4 px-1">
-                  <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md bg-[hsl(var(--status-warning))]/10 flex items-center justify-center">
-                    <Lightbulb className="h-4 w-4 text-[hsl(var(--status-warning))]" />
+                  <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md bg-status-warning/10 flex items-center justify-center">
+                    <Lightbulb className="h-4 w-4 text-status-warning" />
                   </div>
                   <div>
                     <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Recomendações Prioritárias</h3>
@@ -699,9 +653,9 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                       >
                         {/* Top accent gradient bar */}
                         <div className={`h-[3px] w-full ${
-                          rec.prioridade === 'alta' ? 'bg-gradient-to-r from-destructive via-destructive/70 to-destructive/30' :
-                          rec.prioridade === 'media' ? 'bg-gradient-to-r from-[hsl(var(--status-warning))] via-[hsl(var(--status-warning))]/70 to-[hsl(var(--status-warning))]/30' :
-                          'bg-gradient-to-r from-[hsl(var(--status-success))] via-[hsl(var(--status-success))]/70 to-[hsl(var(--status-success))]/30'
+                          rec.prioridade === 'alta' ? 'bg-destructive' :
+                          rec.prioridade === 'media' ? 'bg-status-warning' :
+                          'bg-status-success'
                         }`} />
 
                         <div className="p-5">
@@ -721,13 +675,13 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                               <div className="flex items-center gap-3">
                                 <span className={`inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-md ${prio.bg} ${prio.color} ring-1 ${
                                   rec.prioridade === 'alta' ? 'ring-destructive/20' :
-                                  rec.prioridade === 'media' ? 'ring-[hsl(var(--status-warning))]/20' :
-                                  'ring-[hsl(var(--status-success))]/20'
+                                  rec.prioridade === 'media' ? 'ring-status-warning/20' :
+                                  'ring-status-success/20'
                                 }`}>
                                   <span className={`h-1.5 w-1.5 rounded-full ${
-                                    rec.prioridade === 'alta' ? 'bg-destructive animate-pulse' :
-                                    rec.prioridade === 'media' ? 'bg-[hsl(var(--status-warning))]' :
-                                    'bg-[hsl(var(--status-success))]'
+                                    rec.prioridade === 'alta' ? 'bg-destructive' :
+                                    rec.prioridade === 'media' ? 'bg-status-warning' :
+                                    'bg-status-success'
                                   }`} />
                                   {prio.label}
                                 </span>
@@ -742,9 +696,9 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
 
                         {/* Subtle hover glow */}
                         <div className={`absolute inset-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${
-                          rec.prioridade === 'alta' ? 'bg-gradient-to-br from-destructive/[0.02] to-transparent' :
-                          rec.prioridade === 'media' ? 'bg-gradient-to-br from-[hsl(var(--status-warning))]/[0.02] to-transparent' :
-                          'bg-gradient-to-br from-[hsl(var(--status-success))]/[0.02] to-transparent'
+                          rec.prioridade === 'alta' ? '' :
+                          rec.prioridade === 'media' ? '' :
+                          ''
                         }`} />
                       </motion.div>
                     );
@@ -761,11 +715,11 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               className="rounded-xl border border-border bg-card overflow-hidden relative"
             >
               {/* Top gradient accent */}
-              <div className="h-[2px] w-full bg-gradient-to-r from-primary via-primary/50 to-primary/10" />
+              <div className="h-[2px] w-full bg-primary" />
 
               <div className="p-6">
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary/15 to-primary/5 flex items-center justify-center ring-1 ring-primary/10">
+                  <div className="h-9 w-9 rounded-[6px] border border-border bg-secondary flex items-center justify-center">
                     <TrendingUp className="h-4.5 w-4.5 text-primary" />
                   </div>
                   <div>
@@ -783,7 +737,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                         initial={{ opacity: 0, x: -6 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: 0.5 + i * 0.05 }}
-                        className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors duration-200"
+                        className="flex items-start gap-3 p-3 rounded-[6px] bg-secondary/30 hover:bg-secondary/50 transition-colors duration-200"
                       >
                         <div className="mt-0.5 shrink-0 h-5 w-5 rounded-full bg-primary/10 flex items-center justify-center">
                           <CheckCircle2 className="h-3 w-3 text-primary" />
