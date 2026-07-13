@@ -4,6 +4,19 @@ import type { Client, Project, Call, Comment, Cost, Stage, ProjectDocument, Team
 import { toast } from 'sonner';
 import { optimistic, rollback } from './helpers';
 
+function formatSupabaseError(scope: string, err: any) {
+  const parts = [
+    err?.message && `message: ${err.message}`,
+    err?.code && `code: ${err.code}`,
+    err?.status && `status: ${err.status}`,
+    err?.statusCode && `statusCode: ${err.statusCode}`,
+    err?.details && `details: ${err.details}`,
+    err?.hint && `hint: ${err.hint}`,
+  ].filter(Boolean);
+  console.error(`[${scope}]`, err, parts.join(' | '));
+  return parts.join(' • ') || 'Erro desconhecido';
+}
+
 export function useAddProject() {
   const qc = useQueryClient();
   return useMutation({
@@ -289,8 +302,8 @@ export function useAddTeamMember() {
       toast.success('Membro adicionado');
     },
     onError: (err: any) => {
-      console.error('useAddTeamMember error:', err);
-      toast.error(err?.message || 'Erro ao adicionar membro');
+      const desc = formatSupabaseError('useAddTeamMember', err);
+      toast.error('Erro ao adicionar membro', { description: desc });
     },
   });
 }
@@ -309,8 +322,8 @@ export function useUpdateTeamMember() {
       toast.success('Membro atualizado');
     },
     onError: (err: any) => {
-      console.error('useUpdateTeamMember error:', err);
-      toast.error('Erro ao atualizar membro', { description: err?.message });
+      const desc = formatSupabaseError('useUpdateTeamMember', err);
+      toast.error('Erro ao atualizar membro', { description: desc });
     },
   });
 }
@@ -349,11 +362,11 @@ export function useDeleteTeamMember() {
       toast.success('Offboarding realizado e membro removido');
     },
     onError: (err: any) => {
-      console.error('useDeleteTeamMember error:', err);
+      const desc = formatSupabaseError('useDeleteTeamMember', err);
       if (err?.message?.includes('foreign key') || err?.code === '23503') {
-        toast.error('Não é possível remover. Reatribua as obras usando a seleção de sucessor.');
+        toast.error('Não é possível remover. Reatribua as obras usando a seleção de sucessor.', { description: desc });
       } else {
-        toast.error('Erro ao remover membro', { description: err?.message });
+        toast.error('Erro ao remover membro', { description: desc });
       }
     },
   });
