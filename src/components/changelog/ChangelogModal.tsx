@@ -1,6 +1,6 @@
-import { Suspense, lazy, useEffect, useMemo } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useChangelogStore } from '@/stores/changelogStore';
-import { latestRelease } from '@/config/changelog';
+import { changelogData, latestRelease } from '@/config/changelog';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -17,14 +17,13 @@ const SECTIONS: Record<string, { title: string; dot: string; text: string }> = {
 
 const CATEGORY_ORDER: Array<keyof typeof SECTIONS> = ['novidades', 'melhorias', 'correcoes'];
 
-function scrollToSection(key: string) {
-  document
-    .getElementById(`changelog-sec-${key}`)
-    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
 export function ChangelogModal() {
   const { isOpen, hasUnread, open, setIsOpen } = useChangelogStore();
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [activeSection, setActiveSection] = useState<string>(CATEGORY_ORDER[0]);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  const release = changelogData[selectedIdx] ?? latestRelease;
 
   // Abre sozinho na primeira visita após uma nova versão ser publicada.
   useEffect(() => {
@@ -33,137 +32,299 @@ export function ChangelogModal() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Reabrir sempre volta para a release atual, não para a última navegada.
+  useEffect(() => {
+    if (isOpen) setSelectedIdx(0);
+  }, [isOpen]);
+
   const counts = useMemo(() => {
     const map: Record<string, number> = { novidades: 0, melhorias: 0, correcoes: 0 };
-    for (const s of latestRelease.changes) {
+    for (const s of release.changes) {
       if (map[s.category] !== undefined) map[s.category] += s.items.length;
     }
     return map;
-  }, []);
+  }, [release]);
 
   const total = counts.novidades + counts.melhorias + counts.correcoes;
+  const firstCategory = CATEGORY_ORDER.find((c) => counts[c] > 0) ?? CATEGORY_ORDER[0];
+
+  useEffect(() => {
+    setActiveSection(firstCategory);
+  }, [firstCategory, selectedIdx]);
+
+  // O viewport de scroll é o do Radix ScrollArea, não o próprio conteúdo.
+  const getViewport = () =>
+    (bodyRef.current?.closest('[data-radix-scroll-area-viewport]') as HTMLElement | null) ?? null;
+
+  // Scroll-spy: a tab ativa acompanha a seção visível enquanto o usuário rola.
+  useEffect(() => {
+    if (!isOpen) return;
+    const viewport = getViewport();
+    if (!viewport) return;
+
+    const onScroll = () => {
+      const sections = Array.from(
+        viewport.querySelectorAll<HTMLElement>('[data-changelog-section]'),
+      );
+      if (sections.length === 0) return;
+      const viewportTop = viewport.getBoundingClientRect().top;
+      let current = sections[0].dataset.changelogSection ?? '';
+      for (const s of sections) {
+        if (s.getBoundingClientRect().top - viewportTop <= 88) {
+          current = s.dataset.changelogSection ?? current;
+        }
+      }
+      // no fim do scroll a última seção vence, mesmo que curta demais para cruzar o topo
+      if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 8) {
+        current = sections[sections.length - 1].dataset.changelogSection ?? current;
+      }
+      setActiveSection(current);
+    };
+
+    onScroll();
+    viewport.addEventListener('scroll', onScroll, { passive: true });
+    return () => viewport.removeEventListener('scroll', onScroll);
+  }, [isOpen, selectedIdx]);
+
+  function selectRelease(idx: number) {
+    setSelectedIdx(idx);
+    requestAnimationFrame(() => getViewport()?.scrollTo({ top: 0 }));
+  }
+
+  function scrollToSection(key: string) {
+    setActiveSection(key);
+    getViewport()
+      ?.querySelector(`#changelog-sec-${key}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent
         className={cn(
-          // "Modo Batman": o modal é sempre dark, independente do tema do app —
-          // a classe `dark` re-escopa todos os tokens para a calibração escura.
-          'dark bg-background text-foreground border-white/10',
           'p-0 gap-0 overflow-hidden flex flex-col',
-          'shadow-[0_24px_80px_-16px_rgba(0,0,0,0.8)]',
-          'w-[calc(100%-24px)] sm:max-w-[680px]',
-          'max-h-[calc(100dvh-32px)] sm:max-h-[min(720px,calc(100dvh-48px))]',
-          // o botão de fechar fica sobre o banner escuro
-          '[&>button]:text-white/50 [&>button:hover]:text-white [&>button]:z-10',
+          // Segue o tema: card branco no claro, card escuro no escuro — tokens já calibrados.
+          'bg-card text-card-foreground border-border',
+          'rounded-[12px] sm:rounded-[14px]',
+          'shadow-[0_24px_80px_-16px_rgba(0,0,0,0.35)] dark:shadow-[0_24px_80px_-16px_rgba(0,0,0,0.8)]',
+          'w-[calc(100%-20px)] sm:max-w-[860px]',
+          'h-[min(760px,calc(100dvh-24px))] sm:h-[min(700px,calc(100dvh-48px))]',
+          // o botão de fechar fica sobre o campo de pixels do hero
+          '[&>button]:z-20',
         )}
       >
-        {/* Banner + identificação da versão sobrepostos, sem emenda */}
-        <div className="shrink-0 relative">
-          <Suspense fallback={<div className="h-28 sm:h-32 w-full bg-[#020202]" />}>
+        {/* ── Hero: o PixelBlast é o fundo de todo o cabeçalho ─────────────── */}
+        <div className="relative shrink-0 overflow-hidden border-b border-border">
+          <Suspense fallback={null}>
             <ChangelogBanner />
           </Suspense>
 
-          <div className="absolute bottom-0 left-0 right-0 px-6 sm:px-7 pb-3 flex items-baseline gap-2.5">
-            <span className="font-mono-data text-[11px] font-semibold px-2 py-0.5 rounded-[6px] border border-primary/40 bg-primary/10 text-primary shadow-[0_0_16px_-4px_hsl(var(--primary)/0.5)]">
-              v{latestRelease.version}
-            </span>
-            <span className="font-mono-data text-[11px] uppercase tracking-[0.14em] text-white/40">
-              {latestRelease.date}
-            </span>
-          </div>
-        </div>
+          <div className="relative px-5 sm:px-8 pt-20 sm:pt-28">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <span className="font-mono-data text-[11px] font-semibold px-2 py-0.5 rounded-[6px] border border-primary/40 bg-primary/10 text-primary shadow-[0_0_16px_-4px_hsl(var(--primary)/0.5)]">
+                v{release.version}
+              </span>
+              <span className="font-mono-data text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                {release.date}
+              </span>
+            </div>
 
-        <div className="shrink-0 px-6 sm:px-7 pt-4 pb-5 border-b border-white/[0.06]">
-          <DialogTitle className="text-[22px] sm:text-[24px] leading-tight font-semibold tracking-tight text-foreground">
-            {latestRelease.title}
-          </DialogTitle>
-          {latestRelease.description && (
-            <DialogDescription className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground max-w-[58ch]">
-              {latestRelease.description}
+            <DialogTitle className="mt-3 text-[24px] sm:text-[30px] leading-[1.15] font-semibold tracking-tight text-foreground text-balance">
+              {release.title}
+            </DialogTitle>
+            <DialogDescription
+              className={cn(
+                'mt-2 text-[14px] sm:text-[15px] leading-relaxed text-muted-foreground max-w-[62ch]',
+                !release.description && 'sr-only',
+              )}
+            >
+              {release.description ?? `Notas da versão ${release.version}`}
             </DialogDescription>
-          )}
 
-          {/* Sumário de categorias — clicável, rola até a seção */}
-          <div className="mt-4 flex items-stretch rounded-[8px] border border-white/[0.08] bg-white/[0.02] overflow-hidden">
-            {CATEGORY_ORDER.map((key, idx) => {
-              const meta = SECTIONS[key];
-              const disabled = counts[key] === 0;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => scrollToSection(key)}
-                  className={cn(
-                    'flex-1 flex items-center justify-center gap-2 px-3 py-2.5 transition-colors',
-                    idx > 0 && 'border-l border-white/[0.08]',
-                    disabled
-                      ? 'opacity-40 cursor-default'
-                      : 'hover:bg-white/[0.04] focus-visible:bg-white/[0.04] focus-visible:outline-none',
-                  )}
-                >
-                  <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full shrink-0', meta.dot)} />
-                  <span className="text-[12px] text-muted-foreground truncate">{meta.title}</span>
-                  <span className="font-mono-data text-[13px] font-semibold text-foreground tabular-nums">
-                    {counts[key]}
-                  </span>
-                </button>
-              );
-            })}
+            {/* Tabs de categoria — rolam até a seção e acompanham o scroll */}
+            <nav aria-label="Seções da versão" className="mt-5 sm:mt-6 -mx-1 flex">
+              {CATEGORY_ORDER.map((key) => {
+                const meta = SECTIONS[key];
+                const disabled = counts[key] === 0;
+                const isActive = !disabled && activeSection === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => scrollToSection(key)}
+                    className={cn(
+                      'relative flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-t-[8px] text-[12.5px] transition-colors',
+                      'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                      disabled && 'opacity-35 cursor-default',
+                      !disabled && !isActive && 'text-muted-foreground hover:text-foreground hover:bg-accent/60',
+                      isActive && 'text-foreground bg-accent/50',
+                    )}
+                  >
+                    <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full shrink-0', meta.dot)} />
+                    <span>{meta.title}</span>
+                    <span
+                      className={cn(
+                        'font-mono-data text-[12px] font-semibold tabular-nums',
+                        isActive ? 'text-foreground' : 'text-muted-foreground',
+                      )}
+                    >
+                      {counts[key]}
+                    </span>
+                    <span
+                      aria-hidden
+                      className={cn(
+                        'absolute inset-x-2 -bottom-px h-[2px] rounded-full bg-primary transition-opacity',
+                        isActive ? 'opacity-100' : 'opacity-0',
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </nav>
           </div>
         </div>
 
-        <ScrollArea className="flex-1 min-h-0">
-          <div className="px-6 sm:px-7 py-5 flex flex-col gap-7">
-            {latestRelease.changes.map((section) => {
-              const meta = SECTIONS[section.category];
-              if (!meta) return null;
-
-              return (
-                <section
-                  key={section.category}
-                  id={`changelog-sec-${section.category}`}
-                  className="scroll-mt-3"
-                >
-                  <header className="flex items-center gap-2 mb-2">
-                    <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', meta.dot)} />
-                    <h4 className={cn('text-[11px] font-semibold uppercase tracking-[0.1em]', meta.text)}>
-                      {meta.title}
-                    </h4>
-                    <span className="font-mono-data text-[11px] text-muted-foreground/60 tabular-nums">
-                      {section.items.length.toString().padStart(2, '0')}
-                    </span>
-                    <div className="flex-1 h-px bg-gradient-to-r from-white/[0.08] to-transparent ml-1" />
-                  </header>
-
-                  <ul className="flex flex-col">
-                    {section.items.map((item, idx) => (
-                      <li
-                        key={idx}
-                        className={cn(
-                          'group flex gap-3 py-2.5 px-2 -mx-2 rounded-[6px] transition-colors hover:bg-white/[0.025]',
-                          idx > 0 && 'border-t border-white/[0.05]',
+        {/* ── Corpo: histórico de versões à esquerda, notas à direita ──────── */}
+        <div className="flex flex-1 min-h-0">
+          <aside className="hidden sm:flex w-[190px] shrink-0 flex-col border-r border-border bg-muted/30">
+            <span className="px-5 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
+              Histórico
+            </span>
+            <ScrollArea className="flex-1 min-h-0">
+              <nav aria-label="Versões publicadas" className="p-2 flex flex-col gap-0.5">
+                {changelogData.map((rel, i) => {
+                  const isSel = i === selectedIdx;
+                  return (
+                    <button
+                      key={rel.version}
+                      type="button"
+                      onClick={() => selectRelease(i)}
+                      aria-current={isSel ? 'true' : undefined}
+                      className={cn(
+                        'group flex flex-col gap-0.5 rounded-[8px] px-3 py-2.5 text-left transition-colors',
+                        'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40',
+                        isSel ? 'bg-accent' : 'hover:bg-accent/50',
+                      )}
+                    >
+                      <span className="flex items-center gap-2 w-full">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            'h-1.5 w-1.5 rounded-full shrink-0 transition-colors',
+                            isSel ? 'bg-primary' : 'bg-muted-foreground/30 group-hover:bg-muted-foreground/60',
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            'font-mono-data text-[12.5px] font-semibold tabular-nums',
+                            isSel ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground',
+                          )}
+                        >
+                          v{rel.version}
+                        </span>
+                        {i === 0 && (
+                          <span className="ml-auto font-mono-data text-[9px] uppercase tracking-[0.08em] px-1.5 py-[3px] rounded-[4px] border border-primary/30 bg-primary/10 text-primary">
+                            Atual
+                          </span>
                         )}
-                      >
-                        <span className="font-mono-data text-[11px] leading-[1.6] text-muted-foreground/50 group-hover:text-primary/80 transition-colors tabular-nums pt-[2px] w-6 shrink-0">
-                          {(idx + 1).toString().padStart(2, '0')}
-                        </span>
-                        <span className="text-[14px] leading-[1.55] text-foreground/90 min-w-0">
-                          {item}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
-        </ScrollArea>
+                      </span>
+                      <span className="pl-3.5 text-[11px] leading-snug text-muted-foreground/80">
+                        {rel.date}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </ScrollArea>
+          </aside>
 
-        <div className="shrink-0 px-6 sm:px-7 py-3 border-t border-white/[0.06] bg-white/[0.015] flex items-center justify-between gap-3">
-          <span className="font-mono-data text-[11px] uppercase tracking-wide text-muted-foreground/70 tabular-nums">
-            {total} {total === 1 ? 'mudança' : 'mudanças'} nesta versão
+          <div className="flex-1 min-w-0 flex flex-col">
+            {/* Mobile: o histórico vira chips horizontais */}
+            <div className="sm:hidden shrink-0 flex items-center gap-1.5 px-4 py-2.5 overflow-x-auto border-b border-border/60">
+              {changelogData.map((rel, i) => {
+                const isSel = i === selectedIdx;
+                return (
+                  <button
+                    key={rel.version}
+                    type="button"
+                    onClick={() => selectRelease(i)}
+                    aria-current={isSel ? 'true' : undefined}
+                    className={cn(
+                      'shrink-0 flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono-data text-[11.5px] font-semibold tabular-nums transition-colors',
+                      isSel
+                        ? 'border-primary/40 bg-primary/10 text-primary'
+                        : 'border-border text-muted-foreground hover:text-foreground',
+                    )}
+                  >
+                    v{rel.version}
+                    {i === 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-primary" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            <ScrollArea className="flex-1 min-h-0">
+              {/* key re-monta o conteúdo ao trocar de versão e replay das animações */}
+              <div
+                ref={bodyRef}
+                key={release.version}
+                className="px-5 sm:px-8 py-5 sm:py-6 flex flex-col gap-8"
+              >
+                {release.changes.map((section) => {
+                  const meta = SECTIONS[section.category];
+                  if (!meta) return null;
+
+                  return (
+                    <section
+                      key={section.category}
+                      id={`changelog-sec-${section.category}`}
+                      data-changelog-section={section.category}
+                      className="scroll-mt-4"
+                    >
+                      <header className="flex items-center gap-2 mb-2">
+                        <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', meta.dot)} />
+                        <h4 className={cn('text-[11px] font-semibold uppercase tracking-[0.1em]', meta.text)}>
+                          {meta.title}
+                        </h4>
+                        <span className="font-mono-data text-[11px] text-muted-foreground/70 tabular-nums">
+                          {section.items.length.toString().padStart(2, '0')}
+                        </span>
+                        <div className="flex-1 h-px bg-gradient-to-r from-border to-transparent ml-1" />
+                      </header>
+
+                      <ul className="flex flex-col">
+                        {section.items.map((item, idx) => (
+                          <li
+                            key={idx}
+                            style={{ animationDelay: `${Math.min(idx * 45, 270)}ms` }}
+                            className={cn(
+                              'group flex gap-3 py-2.5 px-2 -mx-2 rounded-[6px] transition-colors hover:bg-accent/50',
+                              'animate-in fade-in-0 slide-in-from-bottom-1 fill-mode-both duration-300',
+                              idx > 0 && 'border-t border-border/60',
+                            )}
+                          >
+                            <span className="font-mono-data text-[11px] leading-[1.6] text-muted-foreground/60 group-hover:text-primary transition-colors tabular-nums pt-[2px] w-6 shrink-0">
+                              {(idx + 1).toString().padStart(2, '0')}
+                            </span>
+                            <span className="text-[14px] leading-[1.6] text-foreground/95 min-w-0">
+                              {item}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  );
+                })}
+              </div>
+            </ScrollArea>
+          </div>
+        </div>
+
+        {/* ── Rodapé ───────────────────────────────────────────────────────── */}
+        <div className="shrink-0 px-5 sm:px-8 py-3 border-t border-border bg-muted/40 flex items-center justify-between gap-3">
+          <span className="font-mono-data text-[11px] uppercase tracking-[0.08em] text-muted-foreground tabular-nums">
+            {total} {total === 1 ? 'mudança' : 'mudanças'} · v{release.version}
           </span>
           <Button onClick={() => setIsOpen(false)} size="sm">
             Entendi
