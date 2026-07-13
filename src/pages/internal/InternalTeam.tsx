@@ -10,6 +10,7 @@ import { TeamMemberCard } from '@/components/team/TeamMemberCard';
 import { TeamMemberRow } from '@/components/team/TeamMemberRow';
 import { TeamSpotlightDialog } from '@/components/team/TeamSpotlightDialog';
 import { TeamWorkloadChart } from '@/components/team/TeamWorkloadChart';
+import { TeamAuditLog } from '@/components/team/TeamAuditLog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -349,6 +350,8 @@ const InternalTeam = () => {
           onAction={() => setOpen(true)}
         />
       )}
+
+      <TeamAuditLog />
       </div>
 
       {/* Spotlight Drawer */}
