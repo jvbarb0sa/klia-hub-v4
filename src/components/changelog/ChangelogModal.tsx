@@ -109,40 +109,45 @@ export function ChangelogModal() {
           'shadow-[0_24px_80px_-16px_rgba(0,0,0,0.35)] dark:shadow-[0_24px_80px_-16px_rgba(0,0,0,0.8)]',
           'w-[calc(100%-20px)] sm:max-w-[860px]',
           'h-[min(760px,calc(100dvh-24px))] sm:h-[min(700px,calc(100dvh-48px))]',
-          // o botão de fechar fica sobre o campo de pixels do hero
-          '[&>button]:z-20',
+          // o botão de fechar fica sobre o banner, que é sempre preto
+          // eslint-disable-next-line no-restricted-syntax -- o X assenta no banner sempre-preto, precisa ser claro nos dois temas
+          '[&>button]:z-20 [&>button]:text-white/50 [&>button:hover]:text-white',
         )}
       >
-        {/* ── Hero: o PixelBlast é o fundo de todo o cabeçalho ─────────────── */}
-        <div className="relative shrink-0 overflow-hidden border-b border-border">
-          <Suspense fallback={null}>
+        {/* ── Banner: sempre preto, assinatura do painel — o tema começa abaixo ──
+            O escopo `dark` re-mapeia os tokens (chip, data) para a calibração
+            escura, já que o banner não segue o tema do app. */}
+        <div className="dark relative shrink-0">
+          <Suspense fallback={<div className="h-40 sm:h-48 w-full bg-background" />}>
             <ChangelogBanner />
           </Suspense>
 
-          <div className="relative px-5 sm:px-8 pt-20 sm:pt-28">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-              <span className="font-mono-data text-[11px] font-semibold px-2 py-0.5 rounded-[6px] border border-primary/40 bg-primary/10 text-primary shadow-[0_0_16px_-4px_hsl(var(--primary)/0.5)]">
-                v{release.version}
-              </span>
-              <span className="font-mono-data text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                {release.date}
-              </span>
-            </div>
+          <div className="absolute bottom-0 left-0 right-0 px-5 sm:px-8 pb-3.5 flex items-baseline gap-2.5">
+            <span className="font-mono-data text-[11px] font-semibold px-2 py-0.5 rounded-[6px] border border-primary/40 bg-primary/10 text-primary shadow-[0_0_16px_-4px_hsl(var(--primary)/0.5)]">
+              v{release.version}
+            </span>
+            <span className="font-mono-data text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              {release.date}
+            </span>
+          </div>
+        </div>
 
-            <DialogTitle className="mt-3 text-[24px] sm:text-[30px] leading-[1.15] font-semibold tracking-tight text-foreground text-balance">
-              {release.title}
-            </DialogTitle>
-            <DialogDescription
-              className={cn(
-                'mt-2 text-[14px] sm:text-[15px] leading-relaxed text-muted-foreground max-w-[62ch]',
-                !release.description && 'sr-only',
-              )}
-            >
-              {release.description ?? `Notas da versão ${release.version}`}
-            </DialogDescription>
+        {/* ── Cabeçalho: daqui para baixo tudo segue o tema ────────────────── */}
+        <div className="shrink-0 px-5 sm:px-8 pt-4 sm:pt-5 border-b border-border">
+          <DialogTitle className="text-[22px] sm:text-[26px] leading-[1.2] font-semibold tracking-tight text-foreground text-balance">
+            {release.title}
+          </DialogTitle>
+          <DialogDescription
+            className={cn(
+              'mt-1.5 text-[14px] sm:text-[15px] leading-relaxed text-muted-foreground max-w-[62ch]',
+              !release.description && 'sr-only',
+            )}
+          >
+            {release.description ?? `Notas da versão ${release.version}`}
+          </DialogDescription>
 
-            {/* Tabs de categoria — rolam até a seção e acompanham o scroll */}
-            <nav aria-label="Seções da versão" className="mt-5 sm:mt-6 -mx-1 flex">
+          {/* Tabs de categoria — rolam até a seção e acompanham o scroll */}
+          <nav aria-label="Seções da versão" className="mt-4 sm:mt-5 -mx-1 flex">
               {CATEGORY_ORDER.map((key) => {
                 const meta = SECTIONS[key];
                 const disabled = counts[key] === 0;
@@ -181,8 +186,7 @@ export function ChangelogModal() {
                   </button>
                 );
               })}
-            </nav>
-          </div>
+          </nav>
         </div>
 
         {/* ── Corpo: histórico de versões à esquerda, notas à direita ──────── */}

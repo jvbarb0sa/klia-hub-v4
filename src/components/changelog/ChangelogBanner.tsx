@@ -1,42 +1,41 @@
-import { useTheme } from 'next-themes';
 import PixelBlast from '@/components/visuals/PixelBlast';
 
 /**
- * Camada visual do hero do painel de Novidades.
+ * Banner do painel de Novidades.
  *
  * Vive em arquivo próprio, e é importado via `lazy()` pelo ChangelogModal, para que
  * `three` + `postprocessing` (~150 kB gzip) só sejam baixados quando o modal abre.
  * Um import estático aqui grudaria o three.js no chunk do portal interno, que é
  * carregado em todo acesso autenticado.
  *
- * Preenche o hero por inteiro (absolute inset-0) — a altura é do pai, que a define
- * pelo padding do conteúdo sobreposto. Os pixels desenham direto sobre o bg-card do
- * modal e a máscara os dissolve antes do título, então não existe emenda em nenhum
- * dos temas. A cor é a da marca (a mesma família do Login), um passo mais profunda
- * no claro para segurar contraste sobre o branco.
+ * O banner é SEMPRE preto (#020202), independente do tema — é a assinatura visual
+ * do painel. O corpo do modal, abaixo dele, é que segue o light/dark. Cor fixa da
+ * marca (#e8472a), a mesma do Login.
  */
 export default function ChangelogBanner() {
-  const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
-
   return (
-    <div aria-hidden className="absolute inset-0 overflow-hidden pointer-events-none">
-      {/* Glow radial no topo — dá profundidade ao campo de pixels nos dois temas */}
-      <div className="absolute inset-0 bg-[radial-gradient(110%_70%_at_50%_0%,hsl(var(--primary)/0.09),transparent_62%)]" />
+    // eslint-disable-next-line no-restricted-syntax -- o preto fixo é a assinatura do banner: não segue o tema
+    <div className="relative h-40 sm:h-48 w-full overflow-hidden bg-[#020202]">
+      {/* Glow radial no topo — dá profundidade ao campo de pixels */}
+      {/* eslint-disable-next-line no-restricted-syntax -- glow da cor da marca sobre o preto fixo do banner */}
+      <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(110%_70%_at_50%_0%,rgba(232,71,42,0.08),transparent_62%)]" />
 
+      {/* A máscara dissolve os pixels rumo à base, onde o chip de versão assenta */}
       <div
-        className="absolute inset-0"
+        className="absolute inset-0 pointer-events-none"
         style={{
-          WebkitMaskImage: 'linear-gradient(to bottom, #000 0%, #000 40%, transparent 88%)',
-          maskImage: 'linear-gradient(to bottom, #000 0%, #000 40%, transparent 88%)',
+          // eslint-disable-next-line no-restricted-syntax -- gradiente de máscara: só o canal alfa importa
+          WebkitMaskImage: 'linear-gradient(to bottom, #000 30%, transparent 100%)',
+          // eslint-disable-next-line no-restricted-syntax -- gradiente de máscara: só o canal alfa importa
+          maskImage: 'linear-gradient(to bottom, #000 30%, transparent 100%)',
         }}
       >
         <PixelBlast
           variant="square"
           pixelSize={2}
-          color={isDark ? '#e8472a' : '#cf3a1f'}
+          color="#e8472a"
           patternScale={2.2}
-          patternDensity={0.6}
+          patternDensity={0.65}
           enableRipples
           rippleSpeed={0.35}
           rippleThickness={0.1}
