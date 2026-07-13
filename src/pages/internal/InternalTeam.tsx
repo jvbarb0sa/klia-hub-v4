@@ -10,6 +10,7 @@ import { TeamMemberCard } from '@/components/team/TeamMemberCard';
 import { TeamMemberRow } from '@/components/team/TeamMemberRow';
 import { TeamSpotlightDialog } from '@/components/team/TeamSpotlightDialog';
 import { TeamWorkloadChart } from '@/components/team/TeamWorkloadChart';
+import { TeamAuditLog } from '@/components/team/TeamAuditLog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -108,6 +109,7 @@ const InternalTeam = () => {
 
   const handleDelete = () => {
     if (!deleteMember) return;
+    if (removeMember.isPending) return;
     const stagesCount = (memberStagesMap[deleteMember.id] || []).length;
     
     // Se tem etapas, precisa escolher um sucessor
@@ -115,10 +117,16 @@ const InternalTeam = () => {
     // Se não tem etapas, precisa digitar o nome para confirmar
     if (stagesCount === 0 && deleteConfirmText.trim().toLowerCase() !== deleteMember.name.trim().toLowerCase()) return;
 
-    removeMember.mutate({ id: deleteMember.id, successorId: stagesCount > 0 ? successorId : undefined });
-    setDeleteMember(null);
-    setDeleteConfirmText('');
-    setSuccessorId('');
+    removeMember.mutate(
+      { id: deleteMember.id, successorId: stagesCount > 0 ? successorId : undefined },
+      {
+        onSettled: () => {
+          setDeleteMember(null);
+          setDeleteConfirmText('');
+          setSuccessorId('');
+        },
+      }
+    );
   };
 
   // Derived data
@@ -342,6 +350,8 @@ const InternalTeam = () => {
           onAction={() => setOpen(true)}
         />
       )}
+
+      <TeamAuditLog />
       </div>
 
       {/* Spotlight Drawer */}
@@ -545,7 +555,7 @@ const InternalTeam = () => {
       <Dialog
         open={!!deleteMember}
         onOpenChange={(v) => {
-          if (!v) {
+          if (!v && !removeMember.isPending) {
             setDeleteMember(null);
             setDeleteConfirmText('');
             setSuccessorId('');
@@ -615,6 +625,7 @@ const InternalTeam = () => {
                 setDeleteConfirmText('');
                 setSuccessorId('');
               }}
+              disabled={removeMember.isPending}
               className="h-10 text-xs font-semibold px-4 rounded-[4px] border-border hover:bg-muted/40 transition-all"
             >
               Cancelar
@@ -623,13 +634,18 @@ const InternalTeam = () => {
               onClick={handleDelete}
               disabled={
                 !deleteMember ||
+                removeMember.isPending ||
                 ((memberStagesMap[deleteMember.id] || []).length > 0
                   ? !successorId
                   : deleteConfirmText.trim().toLowerCase() !== deleteMember.name.trim().toLowerCase())
               }
               className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-destructive text-destructive-foreground hover:bg-destructive/90 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              {deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0 ? 'Transferir e Remover' : 'Remover'}
+              {removeMember.isPending
+                ? 'Removendo...'
+                : deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0
+                ? 'Transferir e Remover'
+                : 'Remover'}
             </Button>
           </DialogFooter>
         </DialogContent>
