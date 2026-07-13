@@ -1,15 +1,18 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useId } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ChevronRight, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity, ArrowRight, ArrowUpDown, ChevronLeft } from 'lucide-react';
+import { ChevronRight, Database, Download, FilePlus, FileEdit, Search, Shield, Trash2, Activity, ArrowRight, ArrowUpDown, ChevronLeft, Copy, Check } from 'lucide-react';
 import { Mail, X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { useAuditLogs, type AuditAction, type AuditPeriod, type AuditLogEntry } from '@/hooks/useAuditLogs';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useAuditLogs, fetchAllAuditLogs, type AuditAction, type AuditPeriod, type AuditLogEntry } from '@/hooks/useAuditLogs';
+import { toast } from 'sonner';
 import { useCountUp } from '@/hooks/useCountUp';
 import { cn } from '@/lib/utils';
 
@@ -113,11 +116,54 @@ function KpiCard({ value, label, interpretation, tone = 'neutral' }: {
 
 /* ── Entry Row ────────────────────────────────────────── */
 
-function EntryRow({ entry, onOpen }: { entry: AuditLogEntry; onOpen: (e: AuditLogEntry) => void }) {
+/** Escapa metacaracteres para uso literal em RegExp. */
+function escapeRegExp(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Realça (mark) ocorrências case-insensitive de qualquer termo em `terms`. */
+function Highlight({ text, terms, className }: { text: string; terms: string[]; className?: string }) {
+  const clean = terms.map(t => t.trim()).filter(Boolean);
+  if (!text || clean.length === 0) return <>{text}</>;
+  const re = new RegExp(`(${clean.map(escapeRegExp).join('|')})`, 'gi');
+  const parts = text.split(re);
+  return (
+    <>
+      {parts.map((p, i) =>
+        re.test(p) ? (
+          <mark
+            key={i}
+            className={cn(
+              'bg-primary/20 text-foreground rounded-[3px] px-0.5 -mx-0.5',
+              className,
+            )}
+          >
+            {p}
+          </mark>
+        ) : (
+          <span key={i}>{p}</span>
+        )
+      )}
+    </>
+  );
+}
+
+function EntryRow({
+  entry,
+  onOpen,
+  searchTerms,
+  emailTerms,
+}: {
+  entry: AuditLogEntry;
+  onOpen: (e: AuditLogEntry) => void;
+  searchTerms: string[];
+  emailTerms: string[];
+}) {
   const cfg = ACTION_CONFIG[entry.action];
   const tableLabel = TABLE_LABELS[entry.table_name] || entry.table_name;
   const time = format(parseISO(entry.created_at), 'HH:mm:ss');
   const shortId = entry.record_id.length > 8 ? entry.record_id.slice(0, 8) + '…' : entry.record_id;
+  const emailAllTerms = [...emailTerms, ...searchTerms];
 
   return (
     <div>
@@ -135,17 +181,25 @@ function EntryRow({ entry, onOpen }: { entry: AuditLogEntry; onOpen: (e: AuditLo
         </span>
 
         {/* Table + record */}
-        <span className="text-sm font-medium text-foreground truncate">{tableLabel}</span>
-        <span className="text-[11px] font-mono-data text-muted-foreground/60 shrink-0">#{shortId}</span>
+        <span className="text-sm font-medium text-foreground truncate">
+          <Highlight text={tableLabel} terms={searchTerms} />
+        </span>
+        <span className="text-[11px] font-mono-data text-muted-foreground/60 shrink-0">
+          #<Highlight text={shortId} terms={searchTerms} />
+        </span>
 
         {/* Spacer */}
         <span className="flex-1" />
 
         {/* User */}
         <span className="flex flex-col items-end min-w-0 max-w-[200px]">
-          <span className="text-[11px] text-muted-foreground truncate w-full text-right">{entry.user_name}</span>
+          <span className="text-[11px] text-muted-foreground truncate w-full text-right">
+            <Highlight text={entry.user_name} terms={searchTerms} />
+          </span>
           {entry.user_email && (
-            <span className="text-[10px] font-mono-data text-muted-foreground/50 truncate w-full text-right">{entry.user_email}</span>
+            <span className="text-[10px] font-mono-data text-muted-foreground/50 truncate w-full text-right">
+              <Highlight text={entry.user_email} terms={emailAllTerms} />
+            </span>
           )}
         </span>
 
@@ -168,6 +222,39 @@ function formatValue(v: unknown): string {
 
 function DiffRow({ label, before, after }: { label: string; before: unknown; after: unknown }) {
   const changed = formatValue(before) !== formatValue(after);
+  const [copied, setCopied] = useState<'before' | 'after' | null>(null);
+  const copy = async (which: 'before' | 'after', value: unknown) => {
+    const s = formatValue(value);
+    if (s === '—') return;
+    try {
+      await navigator.clipboard.writeText(s);
+      setCopied(which);
+      toast.success('Copiado para a área de transferência');
+      setTimeout(() => setCopied(c => (c === which ? null : c)), 1500);
+    } catch {
+      toast.error('Não foi possível copiar');
+    }
+  };
+  const CopyBtn = ({ which, value }: { which: 'before' | 'after'; value: unknown }) => {
+    const disabled = formatValue(value) === '—';
+    const isCopied = copied === which;
+    return (
+      <button
+        type="button"
+        onClick={() => copy(which, value)}
+        disabled={disabled}
+        aria-label={`Copiar valor ${which === 'before' ? 'anterior' : 'atual'} de ${label}`}
+        title={disabled ? 'Nada para copiar' : 'Copiar'}
+        className={cn(
+          'inline-flex items-center justify-center h-6 w-6 rounded-[6px] border border-border/60 bg-background/60',
+          'text-muted-foreground hover:text-foreground hover:bg-accent/40 transition-colors',
+          'disabled:opacity-40 disabled:cursor-not-allowed shrink-0'
+        )}
+      >
+        {isCopied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+      </button>
+    );
+  };
   return (
     <div className="grid grid-cols-[140px_1fr] gap-3 items-start py-2 border-b border-border/40 last:border-0">
       <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider pt-1">{label}</p>
@@ -178,6 +265,7 @@ function DiffRow({ label, before, after }: { label: string; before: unknown; aft
         )}>
           {formatValue(before)}
         </span>
+        <CopyBtn which="before" value={before} />
         <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
         <span className={cn(
           'inline-flex items-center rounded-[6px] px-2 py-1 text-[12px] font-mono-data border',
@@ -185,6 +273,7 @@ function DiffRow({ label, before, after }: { label: string; before: unknown; aft
         )}>
           {formatValue(after)}
         </span>
+        <CopyBtn which="after" value={after} />
       </div>
     </div>
   );
@@ -195,6 +284,11 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
   const cfg = entry ? ACTION_CONFIG[entry.action] : null;
   const tableLabel = entry ? (TABLE_LABELS[entry.table_name] || entry.table_name) : '';
   const when = entry ? format(parseISO(entry.created_at), "dd 'de' MMMM, yyyy 'às' HH:mm:ss", { locale: ptBR }) : '';
+  // Foco inicial explícito no botão "Fechar" — evita que o Radix
+  // aterrisse em um elemento arbitrário (ex.: <details>) e dá ao
+  // usuário de teclado uma saída óbvia. Esc já é tratado pelo Radix.
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const permissionsHeadingId = useId();
 
   const pick = (obj: unknown, key: string): unknown => {
     if (obj && typeof obj === 'object' && key in (obj as Record<string, unknown>)) {
@@ -214,7 +308,14 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
 
   return (
     <Dialog open={open} onOpenChange={o => { if (!o) onClose(); }}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent
+        className="max-w-2xl"
+        aria-label={entry ? `Detalhes de ${cfg?.label ?? ''} em ${tableLabel}` : undefined}
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          closeBtnRef.current?.focus();
+        }}
+      >
         {entry && cfg && (
           <>
             <DialogHeader>
@@ -225,11 +326,13 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
                 </span>
                 <span className="text-[11px] font-mono-data text-muted-foreground">{tableLabel}</span>
               </div>
-              <DialogTitle>Detalhes da operação</DialogTitle>
-              <DialogDescription>Registro imutável de auditoria.</DialogDescription>
+              <DialogTitle>Detalhes da operação — {cfg.label} em {tableLabel}</DialogTitle>
+              <DialogDescription>
+                Registro imutável de auditoria. Pressione Esc para fechar.
+              </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4">
+            <div className="space-y-4" role="region" aria-label="Conteúdo do registro de auditoria">
               {/* Who / When */}
               <div className="rounded-[6px] border border-border bg-muted/30 p-4 space-y-2">
                 <div className="grid grid-cols-[100px_1fr] gap-3 items-baseline">
@@ -253,18 +356,27 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
 
               {/* Permission diff (role / internal_access_level) */}
               {isPermissionEvent && (
-                <div className="rounded-[6px] border border-border bg-card p-4">
-                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                <section
+                  className="rounded-[6px] border border-border bg-card p-4"
+                  aria-labelledby={permissionsHeadingId}
+                >
+                  <p
+                    id={permissionsHeadingId}
+                    className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2"
+                  >
                     Alteração de permissões
                   </p>
                   <DiffRow label="Role" before={oldRole} after={newRole} />
                   <DiffRow label="Nível interno" before={oldLevel} after={newLevel} />
-                </div>
+                </section>
               )}
 
               {/* Full payload */}
               <details className="rounded-[6px] border border-border bg-muted/20 p-3">
-                <summary className="cursor-pointer text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <summary
+                  className="cursor-pointer text-[11px] font-semibold text-muted-foreground uppercase tracking-wider focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[6px]"
+                  aria-label="Mostrar ou ocultar payload completo do registro"
+                >
                   Ver payload completo
                 </summary>
                 {entry.action === 'UPDATE' && entry.old_value && entry.new_value ? (
@@ -288,6 +400,18 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
                   </pre>
                 )}
               </details>
+
+              <div className="flex justify-end pt-2">
+                <Button
+                  ref={closeBtnRef}
+                  variant="outline"
+                  size="sm"
+                  onClick={onClose}
+                  aria-label="Fechar detalhes do registro de auditoria"
+                >
+                  Fechar
+                </Button>
+              </div>
             </div>
           </>
         )}
@@ -299,18 +423,77 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
 /* ── Main Component ───────────────────────────────────── */
 
 export default function AuditTab() {
-  const [actionFilter, setActionFilter] = useState<AuditAction | 'ALL'>('ALL');
-  const [tableFilter, setTableFilter] = useState('all');
-  const [period, setPeriod] = useState<AuditPeriod>('30');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [emailFilter, setEmailFilter] = useState('');
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(50);
+  // Persistência dos filtros/ordenação/paginação na URL — permite compartilhar
+  // links e usar voltar/avançar do navegador sem perder o contexto.
+  const [searchParams, setSearchParams] = useSearchParams();
   type SortKey = 'date_desc' | 'date_asc' | 'user_asc' | 'user_desc';
-  const [sortBy, setSortBy] = useState<SortKey>('date_desc');
-  const [detailEntry, setDetailEntry] = useState<AuditLogEntry | null>(null);
+  const isSortKey = (v: string): v is SortKey =>
+    v === 'date_desc' || v === 'date_asc' || v === 'user_asc' || v === 'user_desc';
+  const isAction = (v: string): v is AuditAction | 'ALL' =>
+    v === 'ALL' || v === 'INSERT' || v === 'UPDATE' || v === 'DELETE';
+  const isPeriod = (v: string): v is AuditPeriod =>
+    v === '7' || v === '30' || v === '90' || v === 'all';
 
-  const { data, isLoading } = useAuditLogs({ actionFilter, tableFilter, period });
+  const initialAction = (searchParams.get('action') ?? '').toUpperCase();
+  const initialPeriod = searchParams.get('period') ?? '';
+  const initialSort = searchParams.get('sort') ?? '';
+  const initialPageSize = Number(searchParams.get('size') ?? '');
+  const initialPage = Number(searchParams.get('page') ?? '');
+
+  const [actionFilter, setActionFilter] = useState<AuditAction | 'ALL'>(
+    isAction(initialAction) ? initialAction : 'ALL'
+  );
+  const [tableFilter, setTableFilter] = useState(searchParams.get('table') || 'all');
+  const [period, setPeriod] = useState<AuditPeriod>(isPeriod(initialPeriod) ? initialPeriod : '30');
+  const [searchInput, setSearchInput] = useState(searchParams.get('q') ?? '');
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') ?? '');
+  const [emailFilter, setEmailFilter] = useState(searchParams.get('email') ?? '');
+  const [page, setPage] = useState(Number.isFinite(initialPage) && initialPage > 0 ? initialPage : 1);
+  const [pageSize, setPageSize] = useState<number>(
+    [25, 50, 100, 200].includes(initialPageSize) ? initialPageSize : 50
+  );
+  const [sortBy, setSortBy] = useState<SortKey>(isSortKey(initialSort) ? initialSort : 'date_desc');
+  const [detailEntry, setDetailEntry] = useState<AuditLogEntry | null>(null);
+  const [exportingAll, setExportingAll] = useState<false | 'csv' | 'xlsx'>(false);
+
+  // Debounce de 250ms — suficiente para não bloquear digitação sem atrasar
+  // percepção do resultado. Mantém correspondência parcial (case-insensitive).
+  useEffect(() => {
+    const t = setTimeout(() => setSearchQuery(searchInput), 250);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
+  // Sincroniza o estado atual → URL (sem push, para não poluir histórico
+  // a cada tecla; usamos `replace` no debounced `searchQuery`).
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams);
+    const setOrDel = (k: string, v: string, def: string) => {
+      if (v && v !== def) next.set(k, v); else next.delete(k);
+    };
+    setOrDel('action', actionFilter, 'ALL');
+    setOrDel('table', tableFilter, 'all');
+    setOrDel('period', period, '30');
+    setOrDel('sort', sortBy, 'date_desc');
+    setOrDel('size', String(pageSize), '50');
+    setOrDel('page', String(page), '1');
+    setOrDel('email', emailFilter.trim(), '');
+    setOrDel('q', searchQuery.trim(), '');
+    if (next.toString() !== searchParams.toString()) {
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actionFilter, tableFilter, period, sortBy, pageSize, page, emailFilter, searchQuery]);
+
+  // Filtros de e-mail e busca livre agora vão para o BACKEND — evita
+  // trazer logs que serão descartados no cliente. Debounce já é aplicado
+  // em `searchQuery`; `emailFilter` já é curto (input do usuário).
+  const { data, isLoading } = useAuditLogs({
+    actionFilter,
+    tableFilter,
+    period,
+    emailQuery: emailFilter,
+    searchQuery,
+  });
 
   const allEntries = data?.entries || [];
   const counts = data?.counts || { total: 0, inserts: 0, updates: 0, deletes: 0 };
@@ -325,24 +508,8 @@ export default function AuditTab() {
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [allEntries]);
 
-  // Email + text search filters (both partial, case-insensitive)
-  const filtered = useMemo(() => {
-    const email = emailFilter.trim().toLowerCase();
-    const q = searchQuery.trim().toLowerCase();
-    if (!email && !q) return allEntries;
-    return allEntries.filter(e => {
-      if (email && !(e.user_email || '').toLowerCase().includes(email)) return false;
-      if (!q) return true;
-      return (
-      e.table_name.toLowerCase().includes(q) ||
-      e.record_id.toLowerCase().includes(q) ||
-      e.user_name.toLowerCase().includes(q) ||
-      (e.user_email || '').toLowerCase().includes(q) ||
-      (TABLE_LABELS[e.table_name] || '').toLowerCase().includes(q) ||
-      ACTION_CONFIG[e.action].label.toLowerCase().includes(q)
-      );
-    });
-  }, [allEntries, searchQuery, emailFilter]);
+  // Filtros já são aplicados no backend; aqui só passamos adiante.
+  const filtered = allEntries;
 
   // Sort
   const sorted = useMemo(() => {
@@ -375,6 +542,14 @@ export default function AuditTab() {
   // Reset page when filters/sort change
   useEffect(() => { setPage(1); }, [actionFilter, tableFilter, period, searchQuery, emailFilter, sortBy, pageSize]);
 
+  // Sincroniza `page` com o total real após o resultado chegar do backend.
+  // Sem isso, `currentPage` era só clampado no render — `page` (e a URL)
+  // ficavam com um valor obsoleto quando o filtro reduz o total.
+  useEffect(() => {
+    if (isLoading) return;
+    if (page > totalPages) setPage(totalPages);
+  }, [isLoading, page, totalPages]);
+
   // Group by date only when sorting by date
   const groupByDate = sortBy === 'date_desc' || sortBy === 'date_asc';
   const grouped = entries.reduce<Record<string, AuditLogEntry[]>>((acc, entry) => {
@@ -382,27 +557,38 @@ export default function AuditTab() {
     (acc[day] ||= []).push(entry);
     return acc;
   }, {});
+  // Termos passados para o realce visual. `searchTerms` cobre user_name,
+  // user_email, tableLabel e record_id; `emailTerms` reforça no user_email.
+  const searchTerms = searchQuery.trim() ? [searchQuery.trim()] : [];
+  const emailTerms = emailFilter.trim() ? [emailFilter.trim()] : [];
   const sortedDays = Object.keys(grouped).sort((a, b) =>
     sortBy === 'date_asc' ? a.localeCompare(b) : b.localeCompare(a)
   );
 
-  // CSV export
-  const handleExport = () => {
-    // Escapa valores para CSV (aspas duplas, vírgulas e quebras de linha).
-    const csv = (v: unknown) => {
-      const s = v === null || v === undefined ? '' : String(v);
-      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
+  // Ordena um conjunto pré-filtrado (backend já aplicou filtros de e-mail
+  // e busca livre). Mantida apenas para respeitar `sortBy` na exportação.
+  const sortForExport = (arr: AuditLogEntry[]) => {
+    const nameOf = (e: AuditLogEntry) => (e.user_name || e.user_email || '').toLowerCase();
+    const out = arr.slice();
+    switch (sortBy) {
+      case 'date_asc': out.sort((a, b) => a.created_at.localeCompare(b.created_at)); break;
+      case 'user_asc': out.sort((a, b) => nameOf(a).localeCompare(nameOf(b)) || b.created_at.localeCompare(a.created_at)); break;
+      case 'user_desc': out.sort((a, b) => nameOf(b).localeCompare(nameOf(a)) || b.created_at.localeCompare(a.created_at)); break;
+      default: out.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    }
+    return out;
+  };
+
+  // Constrói as linhas exportáveis (mesmas colunas usadas em CSV e XLSX).
+  const buildExportRows = (source: AuditLogEntry[] = sorted) => {
     const pick = (obj: Record<string, unknown> | null, key: string) =>
       obj && typeof obj === 'object' && key in obj ? (obj as any)[key] ?? '' : '';
-
     const header = [
       'Data', 'Ação', 'Tabela', 'Record ID', 'Usuário', 'E-mail',
       'Role anterior', 'Role atual',
       'Nível anterior', 'Nível atual',
-    ].join(',') + '\n';
-
-    const rows = filtered.map(e => [
+    ];
+    const rows = source.map(e => [
       format(parseISO(e.created_at), 'dd/MM/yyyy HH:mm:ss'),
       e.action,
       e.table_name,
@@ -413,16 +599,139 @@ export default function AuditTab() {
       pick(e.new_value, 'role'),
       pick(e.old_value, 'internal_access_level'),
       pick(e.new_value, 'internal_access_level'),
-    ].map(csv).join(',')).join('\n');
+    ]);
+    return { header, rows };
+  };
 
-    // BOM para Excel abrir com acentuação correta.
-    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+  // Resumo legível dos filtros ativos, incluído como cabeçalho no arquivo
+  // exportado (CSV e XLSX) para deixar explícito o escopo do que foi baixado.
+  const buildFilterSummary = (rowCount: number, scope: 'view' | 'all'): Array<[string, string]> => {
+    const periodLabel = period === 'all' ? 'Todos' : `Últimos ${period} dias`;
+    const actionLabel = actionFilter === 'ALL' ? 'Todas' : ACTION_CONFIG[actionFilter].label;
+    const tableLabel = tableFilter === 'all' ? 'Todas' : (TABLE_LABELS[tableFilter] || tableFilter);
+    const sortLabel = ({
+      date_desc: 'Data — mais recente',
+      date_asc: 'Data — mais antiga',
+      user_asc: 'Usuário (A→Z)',
+      user_desc: 'Usuário (Z→A)',
+    } as const)[sortBy];
+    return [
+      ['Exportado em', format(new Date(), "dd/MM/yyyy HH:mm:ss")],
+      ['Escopo', scope === 'all' ? 'Todos os registros filtrados' : 'Visualização atual'],
+      ['Período', periodLabel],
+      ['Ação', actionLabel],
+      ['Tabela', tableLabel],
+      ['Filtro de e-mail', emailFilter.trim() || '—'],
+      ['Busca livre', searchQuery.trim() || '—'],
+      ['Ordenação', sortLabel],
+      ['Total de registros', String(rowCount)],
+    ];
+  };
+
+  // Sufixo de arquivo descrevendo os filtros ativos, ex: "audit_logs_2026-07-12_UPDATE_30d_user@x.csv".
+  const buildExportFilename = (ext: 'csv' | 'xlsx', scope: 'view' | 'all' = 'view') => {
+    const parts = [`audit_logs_${format(new Date(), 'yyyy-MM-dd')}`];
+    if (scope === 'all') parts.push('full');
+    if (actionFilter !== 'ALL') parts.push(actionFilter.toLowerCase());
+    if (tableFilter !== 'all') parts.push(tableFilter);
+    parts.push(period === 'all' ? 'all' : `${period}d`);
+    const email = emailFilter.trim().toLowerCase();
+    if (email) parts.push(email.replace(/[^a-z0-9.@_-]+/g, '_'));
+    const q = searchQuery.trim().toLowerCase();
+    if (q) parts.push('q-' + q.replace(/[^a-z0-9_-]+/g, '_').slice(0, 24));
+    return parts.join('_') + '.' + ext;
+  };
+
+  const writeCsv = (source: AuditLogEntry[], scope: 'view' | 'all') => {
+    const csv = (v: unknown) => {
+      const s = v === null || v === undefined ? '' : String(v);
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const { header, rows } = buildExportRows(source);
+    // Prefixa o CSV com um bloco "# chave,valor" descrevendo os filtros ativos.
+    const summary = buildFilterSummary(rows.length, scope)
+      .map(([k, v]) => `# ${csv(k)},${csv(v)}`)
+      .join('\n') + '\n#\n';
+    const headerLine = header.map(csv).join(',') + '\n';
+    const body = rows.map(r => r.map(csv).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + summary + headerLine + body], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `audit_logs_${format(new Date(), 'yyyy-MM-dd')}.csv`;
+    a.download = buildExportFilename('csv', scope);
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const writeXlsx = async (source: AuditLogEntry[], scope: 'view' | 'all') => {
+    const ExcelJS = (await import('exceljs')).default;
+    const { header, rows } = buildExportRows(source);
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'KL Control';
+    wb.created = new Date();
+    const ws = wb.addWorksheet('Auditoria');
+    // Aba "Filtros" — resumo dos filtros ativos que originaram o arquivo.
+    const summary = buildFilterSummary(rows.length, scope);
+    const wsFilters = wb.addWorksheet('Filtros');
+    wsFilters.addRow(['Filtro', 'Valor']);
+    summary.forEach(([k, v]) => wsFilters.addRow([k, v]));
+    wsFilters.getRow(1).font = { bold: true };
+    wsFilters.getColumn(1).width = 24;
+    wsFilters.getColumn(2).width = 48;
+    // Aba principal
+    ws.addRow(header);
+    rows.forEach(r => ws.addRow(r.map(v => (v === null || v === undefined ? '' : String(v)))));
+    ws.getRow(1).font = { bold: true };
+    ws.views = [{ state: 'frozen', ySplit: 1 }];
+    const widths = [20, 12, 22, 32, 24, 28, 16, 16, 18, 18];
+    widths.forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: header.length } };
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = buildExportFilename('xlsx', scope);
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Exporta TODOS os registros filtrados (além da paginação atual) —
+  // pagina no backend em lotes de 1000 e aplica busca/email/ordenação local.
+  const handleExportAll = async (kind: 'csv' | 'xlsx') => {
+    if (exportingAll) return;
+    setExportingAll(kind);
+    const tId = toast.loading('Buscando todos os registros…');
+    try {
+      const all = await fetchAllAuditLogs({
+        actionFilter, tableFilter, period,
+        emailQuery: emailFilter,
+        searchQuery,
+        onProgress: (n) => toast.loading(`Buscando registros… ${n.toLocaleString('pt-BR')}`, { id: tId }),
+      });
+      const finalRows = sortForExport(all);
+      if (finalRows.length === 0) {
+        toast.error('Nenhum registro para exportar', { id: tId });
+        return;
+      }
+      if (kind === 'csv') writeCsv(finalRows, 'all');
+      else await writeXlsx(finalRows, 'all');
+      toast.success(`Exportados ${finalRows.length.toLocaleString('pt-BR')} registros`, { id: tId });
+    } catch (err: any) {
+      toast.error('Falha ao exportar', { id: tId, description: err?.message });
+    } finally {
+      setExportingAll(false);
+    }
+  };
+
+  // CSV export
+  const handleExport = () => {
+    writeCsv(sorted, 'view');
+  };
+
+  // XLSX export — mesmas colunas e ordenação do CSV.
+  const handleExportXlsx = async () => {
+    await writeXlsx(sorted, 'view');
   };
 
   const actionTabs: { key: AuditAction | 'ALL'; label: string }[] = [
@@ -458,8 +767,19 @@ export default function AuditTab() {
           </p>
 
           <div className="flex items-center gap-3 mt-4">
-            <Button variant="outline" size="sm" onClick={handleExport} disabled={filtered.length === 0}>
+            <Button variant="outline" size="sm" onClick={handleExport} disabled={sorted.length === 0}>
               <Download className="h-3.5 w-3.5 mr-1.5" />Exportar CSV
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleExportXlsx} disabled={sorted.length === 0}>
+              <Download className="h-3.5 w-3.5 mr-1.5" />Exportar XLSX
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => handleExportAll('csv')} disabled={!!exportingAll}>
+              <Download className="h-3.5 w-3.5 mr-1.5" />
+              {exportingAll === 'csv' ? 'Exportando…' : 'Tudo (CSV)'}
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => handleExportAll('xlsx')} disabled={!!exportingAll}>
+              <Download className="h-3.5 w-3.5 mr-1.5" />
+              {exportingAll === 'xlsx' ? 'Exportando…' : 'Tudo (XLSX)'}
             </Button>
             <span className="text-[11px] text-muted-foreground font-mono-data">
               {filtered.length} registro{filtered.length !== 1 ? 's' : ''} encontrado{filtered.length !== 1 ? 's' : ''}
@@ -587,6 +907,7 @@ export default function AuditTab() {
                 value={emailFilter}
                 onChange={e => setEmailFilter(e.target.value)}
                 placeholder="Filtrar por e-mail…"
+                autoComplete="off"
                 className="h-10 sm:h-8 w-[220px] pl-8 pr-7 text-xs"
               />
               {emailFilter && (
@@ -607,12 +928,27 @@ export default function AuditTab() {
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
               <Input
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
+                value={searchInput}
+                onChange={e => setSearchInput(e.target.value)}
                 placeholder="Buscar tabela, usuário, e-mail, ID…"
+                autoComplete="off"
                 className="h-10 sm:h-8 w-[220px] pl-8 text-xs"
               />
             </div>
+            {/* Reset botão — visível quando algum dos filtros de busca está preenchido */}
+            {(emailFilter || searchInput) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => { setEmailFilter(''); setSearchInput(''); setSearchQuery(''); }}
+                aria-label="Limpar filtros de busca"
+                title="Limpar e-mail e busca livre"
+                className="h-10 sm:h-8 text-xs"
+              >
+                <X className="h-3.5 w-3.5 mr-1" />
+                Limpar
+              </Button>
+            )}
           </div>
         </div>
       </div>
@@ -631,25 +967,81 @@ export default function AuditTab() {
           </span>
         </div>
 
-        <div className="divide-y divide-border/30">
+        <div className="divide-y divide-border/30" aria-busy={isLoading || undefined}>
           {isLoading && (
-            <div className="flex items-center justify-center py-20 text-muted-foreground text-sm">
-              <div className="flex flex-col items-center gap-3">
-                <div className="h-5 w-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                <span className="text-xs">Carregando logs…</span>
-              </div>
+            <div className="p-2" aria-label="Carregando registros de auditoria">
+              {/* Skeleton — imita o layout de EntryRow: dot + badge + rótulo + spacer + usuário + hora */}
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3 px-4 py-3">
+                  <Skeleton className="h-2 w-2 rounded-full" />
+                  <Skeleton className="h-5 w-20 rounded-[6px]" />
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-16" />
+                  <span className="flex-1" />
+                  <div className="flex flex-col items-end gap-1">
+                    <Skeleton className="h-3 w-28" />
+                    <Skeleton className="h-2.5 w-36" />
+                  </div>
+                  <Skeleton className="h-3 w-12" />
+                </div>
+              ))}
             </div>
           )}
 
-          {!isLoading && entries.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
-              <div className="h-12 w-12 rounded-[6px] bg-muted flex items-center justify-center mb-4">
-                <Shield className="h-6 w-6 text-muted-foreground/40" />
+          {!isLoading && entries.length === 0 && (() => {
+            const hasFilters =
+              actionFilter !== 'ALL' ||
+              tableFilter !== 'all' ||
+              period !== '30' ||
+              !!emailFilter.trim() ||
+              !!searchQuery.trim();
+            const outOfRange = sorted.length === 0 ? false : currentPage > totalPages;
+            const resetFilters = () => {
+              setActionFilter('ALL');
+              setTableFilter('all');
+              setPeriod('30');
+              setEmailFilter('');
+              setSearchInput('');
+              setSearchQuery('');
+            };
+            return (
+              <div className="flex flex-col items-center justify-center py-20 px-6 text-center text-muted-foreground">
+                <div className="h-12 w-12 rounded-[6px] bg-muted flex items-center justify-center mb-4">
+                  <Shield className="h-6 w-6 text-muted-foreground/40" />
+                </div>
+                <p className="text-sm font-medium text-foreground">
+                  {outOfRange
+                    ? 'Nada nesta página'
+                    : hasFilters
+                      ? 'Nenhum registro para os filtros atuais'
+                      : 'Nada registrado ainda'}
+                </p>
+                <p className="text-xs mt-1 text-muted-foreground/70 max-w-sm">
+                  {outOfRange
+                    ? 'Volte para a primeira página ou ajuste os filtros.'
+                    : hasFilters
+                      ? 'Tente ampliar o período, remover o filtro por e-mail ou limpar a busca.'
+                      : 'Assim que houver atividade no sistema, os eventos aparecerão aqui.'}
+                </p>
+                {(hasFilters || outOfRange) && (
+                  <div className="flex items-center gap-2 mt-4">
+                    {outOfRange && (
+                      <Button variant="outline" size="sm" onClick={() => setPage(1)}>
+                        <ChevronLeft className="h-3.5 w-3.5 mr-1" />
+                        Voltar à página 1
+                      </Button>
+                    )}
+                    {hasFilters && (
+                      <Button variant="outline" size="sm" onClick={resetFilters}>
+                        <X className="h-3.5 w-3.5 mr-1" />
+                        Limpar filtros
+                      </Button>
+                    )}
+                  </div>
+                )}
               </div>
-              <p className="text-sm font-medium">Nenhum registro encontrado</p>
-              <p className="text-xs mt-1 text-muted-foreground/60">Ajuste os filtros ou o período para ver resultados.</p>
-            </div>
-          )}
+            );
+          })()}
 
           {groupByDate && sortedDays.map(day => {
             const dayEntries = grouped[day];
@@ -672,7 +1064,7 @@ export default function AuditTab() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: i * 0.02, duration: 0.2 }}
                     >
-                      <EntryRow entry={entry} onOpen={setDetailEntry} />
+                      <EntryRow entry={entry} onOpen={setDetailEntry} searchTerms={searchTerms} emailTerms={emailTerms} />
                     </motion.div>
                   ))}
                 </div>
@@ -690,7 +1082,7 @@ export default function AuditTab() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.02, duration: 0.2 }}
                 >
-                  <EntryRow entry={entry} onOpen={setDetailEntry} />
+                  <EntryRow entry={entry} onOpen={setDetailEntry} searchTerms={searchTerms} emailTerms={emailTerms} />
                 </motion.div>
               ))}
             </div>

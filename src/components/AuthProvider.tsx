@@ -14,6 +14,42 @@ import { toast } from 'sonner';
 
 type PortalRole = 'client' | 'internal';
 
+/**
+ * Linha bruta retornada pelo PostgREST para `user_roles`.
+ * `internal_access_level` é opcional porque em ambientes antigos a coluna
+ * ainda não existe (fallback executa `select('role')` apenas).
+ */
+export type UserRoleRow = {
+  role: PortalRole;
+  internal_access_level?: string | null;
+};
+
+export interface AccessPayload {
+  portalRoles: PortalRole[];
+  internalAccessLevel: string | null;
+}
+
+/**
+ * Mapeia o payload cru de `user_roles` para o formato consumido pelo
+ * AuthProvider. Centralizado para garantir consistência entre o fetch
+ * inicial e o `refreshAccess` (mesma normalização, mesmo fallback).
+ *
+ * Regras:
+ * - `internal_access_level` é trimado; string vazia vira null.
+ * - Se existe a role `internal` mas sem nível definido, assume `admin`
+ *   como fallback seguro para não bloquear telas que checam nível.
+ * - Sem role `internal` ⇒ nível sempre null.
+ */
+export function mapUserRolesPayload(rows: UserRoleRow[] | null | undefined): AccessPayload {
+  const data = rows ?? [];
+  const portalRoles = data.map((r) => r.role);
+  const internalRow = data.find((r) => r.role === 'internal');
+  const raw = internalRow?.internal_access_level;
+  const normalized = typeof raw === 'string' && raw.trim().length > 0 ? raw.trim() : null;
+  const internalAccessLevel = internalRow ? (normalized ?? 'admin') : null;
+  return { portalRoles, internalAccessLevel };
+}
+
 export interface Profile {
   id: string;
   full_name: string;
@@ -42,6 +78,10 @@ interface AuthContextType {
   portalRole: PortalRole | null;
   /** Nível de acesso da equipe interna (ex: 'admin', 'engineer', 'viewer'). Nulo para clientes. */
   internalAccessLevel: string | null;
+  /** Verdadeiro enquanto refreshAccess está em execução. */
+  accessRefreshing: boolean;
+  /** Horário da última atualização bem-sucedida das permissões. */
+  accessLastRefreshAt: Date | null;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -59,6 +99,8 @@ const AuthContext = createContext<AuthContextType>({
   signOut: async () => {},
   portalRole: null,
   internalAccessLevel: null,
+  accessRefreshing: false,
+  accessLastRefreshAt: null,
 });
 
 export function useAuth() {
@@ -75,6 +117,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [internalAccessLevel, setInternalAccessLevel] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [rolesLoaded, setRolesLoaded] = useState(false);
+  const [accessRefreshing, setAccessRefreshing] = useState(false);
+  const [accessLastRefreshAt, setAccessLastRefreshAt] = useState<Date | null>(null);
   const userIdRef = useRef<string | null>(null);
   userIdRef.current = user?.id ?? null;
   // Refs para detectar mudanças de permissões entre refreshes e disparar toast.
@@ -128,32 +172,56 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshAccess = useCallback(async () => {
     const uid = userIdRef.current;
     if (!uid) return;
-    type RoleRow = { role: PortalRole; internal_access_level?: string | null };
-    let res: { data: RoleRow[] | null; error: { code?: string } | null } =
-      (await supabase
+    setAccessRefreshing(true);
+    try {
+    type Res = { data: UserRoleRow[] | null; error: { code?: string; message?: string } | null };
+
+    // Query com fallback para ambientes sem a coluna internal_access_level.
+    const queryOnce = async (): Promise<Res> => {
+      let r = (await supabase
         .from('user_roles')
         .select('role, internal_access_level')
-        .eq('user_id', uid)) as unknown as {
-        data: RoleRow[] | null;
-        error: { code?: string } | null;
-      };
-    if (res.error && res.error.code === '42703') {
-      res = (await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', uid)) as unknown as {
-        data: RoleRow[] | null;
-        error: { code?: string } | null;
-      };
-    }
-    if (res.error) return;
+        .eq('user_id', uid)) as unknown as Res;
+      if (r.error && r.error.code === '42703') {
+        r = (await supabase
+          .from('user_roles')
+          .select('role')
+          .eq('user_id', uid)) as unknown as Res;
+      }
+      return r;
+    };
 
-    const roleData = res.data ?? [];
-    const nextRoles = roleData.map((r) => r.role);
-    const internalRow = roleData.find((r) => r.role === 'internal');
-    const rawLevel = internalRow?.internal_access_level;
-    const normalized = typeof rawLevel === 'string' && rawLevel.trim().length > 0 ? rawLevel.trim() : null;
-    const nextLevel = internalRow ? (normalized ?? 'admin') : null;
+    // Retry com backoff exponencial (300ms, 900ms, 2.7s) para falhas transientes
+    // de rede ou ausência temporária de dados logo após signup/mudança de role.
+    const MAX_ATTEMPTS = 3;
+    let res: Res = { data: null, error: null };
+    let lastErr: unknown = null;
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      try {
+        res = await queryOnce();
+      } catch (e) {
+        // Ex.: falha de rede — supabase-js lança em vez de retornar error.
+        lastErr = e;
+        res = { data: null, error: { message: (e as Error)?.message } };
+      }
+      const transient = !!res.error || (res.data?.length ?? 0) === 0;
+      if (!transient) break;
+      if (attempt < MAX_ATTEMPTS - 1) {
+        await new Promise(r => setTimeout(r, 300 * Math.pow(3, attempt)));
+      }
+    }
+
+    if (res.error) {
+      logAuth('roles_load_failed', {
+        email: user?.email,
+        extra: { src: 'refresh', code: res.error.code ?? 'network', err: String(lastErr ?? res.error.message ?? '') },
+      });
+      // Fallback: preserva estado anterior; não zera permissões por falha transitória.
+      return;
+    }
+
+    const { portalRoles: nextRoles, internalAccessLevel: nextLevel } =
+      mapUserRolesPayload(res.data);
 
     // Detecta mudança vs. estado anterior para notificar via toast (apenas após 1ª carga).
     const prevRoles = prevRolesRef.current;
@@ -178,7 +246,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     prevRolesRef.current = nextRoles;
     prevLevelRef.current = nextLevel;
+    setAccessLastRefreshAt(new Date());
     logAuth('roles_loaded', { email: user?.email, extra: { roles: nextRoles.join(',') || 'none', src: 'refresh' } });
+    } finally {
+      setAccessRefreshing(false);
+    }
   }, [user?.email]);
 
   // 1) Auth listener
@@ -224,19 +296,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     setRolesLoaded(false);
 
-    type RoleRow = { role: PortalRole; internal_access_level?: string | null };
-
     async function fetchRolesAndProfile(attempt = 0): Promise<void> {
       try {
         // 1) Tentativa com a coluna nova. Como a coluna pode não existir em
-        // alguns ambientes, o payload é normalizado para RoleRow[] onde
+        // alguns ambientes, o payload é normalizado para UserRoleRow[] onde
         // internal_access_level é opcional/nullable.
-        let roleDataResponse: { data: RoleRow[] | null; error: { code?: string } | null } =
+        let roleDataResponse: { data: UserRoleRow[] | null; error: { code?: string } | null } =
           (await supabase
             .from('user_roles')
             .select('role, internal_access_level')
             .eq('user_id', user!.id)) as unknown as {
-            data: RoleRow[] | null;
+            data: UserRoleRow[] | null;
             error: { code?: string } | null;
           };
 
@@ -247,7 +317,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             .from('user_roles')
             .select('role')
             .eq('user_id', user!.id)) as unknown as {
-            data: RoleRow[] | null;
+            data: UserRoleRow[] | null;
             error: { code?: string } | null;
           };
         }
@@ -272,22 +342,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           return;
         }
 
-        const roles = (roleData ?? []).map((r) => r.role);
-        
-        // Pega o nível de acesso da role 'internal', se existir.
-        // Regra de graça: se o usuário tem role 'internal' mas o campo
-        // internal_access_level está ausente/nulo/vazio (coluna nova ainda
-        // não populada ou fallback query sem a coluna), assume 'admin' para
-        // não bloquear acesso indevidamente. Nunca retornar null quando a
-        // role existir — isso causaria "Acesso negado" em telas que checam
-        // o nível.
-        const internalRoleRow = (roleData ?? []).find((r) => r.role === 'internal');
-        const rawLevel = internalRoleRow?.internal_access_level;
-        const normalizedLevel =
-          typeof rawLevel === 'string' && rawLevel.trim().length > 0
-            ? rawLevel.trim()
-            : null;
-        setInternalAccessLevel(internalRoleRow ? (normalizedLevel ?? 'admin') : null);
+        // Mapper centralizado: mesma normalização usada em refreshAccess.
+        const { portalRoles: roles, internalAccessLevel: nextLevel } =
+          mapUserRolesPayload(roleData);
+        setInternalAccessLevel(nextLevel);
 
         // Retry if roles came back empty (token might not be ready yet)
         if (roles.length === 0 && attempt < 2) {
@@ -427,6 +485,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signOut,
       portalRole: activePortal,
       internalAccessLevel,
+      accessRefreshing,
+      accessLastRefreshAt,
     }}>
       {children}
     </AuthContext.Provider>

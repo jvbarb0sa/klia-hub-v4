@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { RefreshCw, Shield, Check, Copy } from 'lucide-react';
+import { RefreshCw, Shield, Check, Copy, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,16 +18,22 @@ const LEVEL_LABEL: Record<string, string> = {
   viewer: 'Somente leitura',
 };
 
+// Fallback padrão quando o backend ainda não definiu internal_access_level
+// para um usuário com papel "internal" (ou quando o valor vier null/undefined).
+const DEFAULT_INTERNAL_LEVEL = 'admin';
+
 export default function AccessLevelCard() {
-  const { user, refreshAccess } = useAuth();
+  const { user, refreshAccess, accessRefreshing, accessLastRefreshAt } = useAuth();
   const [rows, setRows] = useState<RoleRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [lastSync, setLastSync] = useState<Date | null>(null);
   const [pulse, setPulse] = useState(false);
+  const [lastError, setLastError] = useState<string | null>(null);
 
   const fetchRoles = async () => {
     if (!user?.id) return;
     setLoading(true);
+    setLastError(null);
     try {
       let res = await supabase
         .from('user_roles')
@@ -50,7 +56,9 @@ export default function AccessLevelCard() {
       // Propaga para o AuthProvider (portalRoles + internalAccessLevel).
       await refreshAccess();
     } catch (err: any) {
-      toast.error('Falha ao sincronizar acesso', { description: err.message });
+      const message = err?.message ?? 'Erro desconhecido';
+      setLastError(message);
+      toast.error('Falha ao sincronizar acesso', { description: message });
     } finally {
       setLoading(false);
     }
@@ -58,8 +66,14 @@ export default function AccessLevelCard() {
 
   useEffect(() => { fetchRoles(); /* eslint-disable-next-line */ }, [user?.id]);
 
+  // Fonte unificada: reflete refresh disparado por realtime/polling/foco no AuthProvider.
+  const isRefreshing = loading || accessRefreshing;
+  const effectiveLastSync = accessLastRefreshAt ?? lastSync;
+
   const internal = rows.find(r => r.role === 'internal');
-  const level = internal?.internal_access_level ?? (internal ? 'admin' : null);
+  const rawLevel = internal?.internal_access_level ?? null;
+  const level = internal ? (rawLevel ?? DEFAULT_INTERNAL_LEVEL) : null;
+  const usingFallback = !!internal && !rawLevel;
   const isGod = level === 'admin';
 
   const handleCopy = async () => {
@@ -112,13 +126,37 @@ export default function AccessLevelCard() {
             variant="outline"
             size="sm"
             onClick={fetchRoles}
-            disabled={loading}
+            disabled={isRefreshing}
+            aria-busy={isRefreshing}
+            aria-live="polite"
+            className={cn(lastError && !isRefreshing && 'border-destructive/50 text-destructive hover:text-destructive')}
+            title={lastError ?? undefined}
           >
-            <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', loading && 'animate-spin')} />
-            Sincronizar
+            {lastError && !isRefreshing ? (
+              <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
+            ) : (
+              <RefreshCw className={cn('h-3.5 w-3.5 mr-1.5', isRefreshing && 'animate-spin')} />
+            )}
+            {isRefreshing
+              ? 'Sincronizando…'
+              : lastError
+                ? 'Tentar novamente'
+                : 'Sincronizar'}
           </Button>
         </div>
       </div>
+
+      {lastError && !isRefreshing && (
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2 rounded-[6px] border border-destructive/30 bg-destructive/5 px-3 py-2 text-[12px] text-destructive"
+        >
+          <AlertTriangle className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+          <span className="min-w-0 break-words">
+            Não foi possível sincronizar: {lastError}
+          </span>
+        </div>
+      )}
 
       <div className={cn(
         'grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-[6px] bg-muted/30 border border-border/50 transition-colors',
@@ -140,29 +178,39 @@ export default function AccessLevelCard() {
         <div className="space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Nível interno</span>
           <p className={cn(
-            'text-sm font-medium font-mono-data',
+            'text-sm font-medium font-mono-data flex items-center gap-1.5',
             isGod ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'
           )}>
             {level ? (LEVEL_LABEL[level] ?? level) : '—'}
+            {usingFallback && (
+              <span className="text-[10px] font-normal uppercase tracking-wider text-muted-foreground">
+                (padrão)
+              </span>
+            )}
           </p>
         </div>
 
         <div className="space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Última sincronização</span>
           <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
-            {lastSync ? (
+            {isRefreshing ? (
+              <>
+                <RefreshCw className="h-3.5 w-3.5 text-muted-foreground animate-spin" />
+                <span className="text-muted-foreground">Atualizando…</span>
+              </>
+            ) : effectiveLastSync ? (
               <>
                 <Check className="h-3.5 w-3.5 text-emerald-500" />
-                {lastSync.toLocaleTimeString('pt-BR')}
+                {effectiveLastSync.toLocaleTimeString('pt-BR')}
               </>
             ) : '—'}
           </p>
         </div>
       </div>
 
-      {internal && !internal.internal_access_level && (
+      {usingFallback && (
         <p className="text-[11px] text-muted-foreground mt-3">
-          Nível não definido — usando fallback <span className="font-mono-data">admin</span>.
+          Nível não definido — usando fallback <span className="font-mono-data">{DEFAULT_INTERNAL_LEVEL}</span>.
           Para aplicar mudanças de nível, faça logout e login novamente.
         </p>
       )}
