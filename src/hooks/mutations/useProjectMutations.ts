@@ -308,7 +308,10 @@ export function useUpdateTeamMember() {
       qc.invalidateQueries({ queryKey: ['team_members'] });
       toast.success('Membro atualizado');
     },
-    onError: () => toast.error('Erro ao atualizar membro'),
+    onError: (err: any) => {
+      console.error('useUpdateTeamMember error:', err);
+      toast.error('Erro ao atualizar membro', { description: err?.message });
+    },
   });
 }
 
