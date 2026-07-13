@@ -39,7 +39,7 @@ playwright-report
 .temp_repos/
 tmp_suprimentos/
 taste-skill/
-scripts/
+scripts/*
 caveman/
 caveman-code/
 rtk/
@@ -47,6 +47,7 @@ adapters/
 agent/
 mem/
 !scripts/sync-suprimentos.ts
+!scripts/contrast-audit.mjs
 
 # Scripts locais de manutenção de usuários/chaves.
 # NUNCA versionar: contêm service_role key e senhas em texto puro.

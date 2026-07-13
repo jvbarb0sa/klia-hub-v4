@@ -154,7 +154,7 @@ function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empe
                 </div>
                 <div className="flex items-baseline gap-1.5">
                   <p className={cn("font-mono text-3xl leading-none font-semibold tabular-nums tracking-tight", n.accent)}>{n.val}</p>
-                  <span className="text-xs font-medium text-muted-foreground/60">un</span>
+                  <span className="text-xs font-medium text-muted-foreground">un</span>
                 </div>
                 <p className="text-[10.5px] font-medium text-muted-foreground mt-1 truncate">{n.sub}</p>
               </div>
@@ -306,7 +306,7 @@ export default function InternalEstoque() {
               <div key={i} className="px-5 border-l border-border/50 first:border-l-0 py-2 flex flex-col justify-center">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">{k.label}</p>
                 <p className={cn("font-mono text-xl font-semibold tabular-nums leading-none", k.accent)}>
-                  {k.value}<span className="text-xs font-medium text-muted-foreground/60 ml-1">{k.suffix}</span>
+                  {k.value}<span className="text-xs font-medium text-muted-foreground ml-1">{k.suffix}</span>
                 </p>
               </div>
             ))}
@@ -318,7 +318,7 @@ export default function InternalEstoque() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input type="search" placeholder="Buscar código, descrição ou fabricante..."
               value={query} onChange={e => setQuery(e.target.value)}
-              className="w-full h-10 pl-9 pr-4 text-sm font-medium border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-border transition-all" />
+              className="w-full h-10 pl-9 pr-4 text-sm font-medium border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-border transition-all" />
           </div>
           {aReceber > 0 && (
             <div className="flex items-center gap-2 px-3 h-10 rounded-lg bg-status-info/10 text-status-info border border-status-info/20">
@@ -491,7 +491,7 @@ export default function InternalEstoque() {
                                             {l.aCaminho > 0
                                               ? <div className="flex flex-col items-end">
                                                   <span className="font-mono text-[11px] font-bold text-status-info">{l.aCaminho}</span>
-                                                  {l.prazo && <span className="text-[9px] text-muted-foreground/60">{l.prazo}</span>}
+                                                  {l.prazo && <span className="text-[9px] text-muted-foreground">{l.prazo}</span>}
                                                 </div>
                                               : <span className="text-muted-foreground/30">—</span>}
                                           </div>
@@ -525,7 +525,7 @@ export default function InternalEstoque() {
           </div>
         </div>
 
-        <div className="flex items-center justify-center gap-2 mt-2 text-[11px] font-medium text-muted-foreground/70 bg-muted/10 py-2.5 px-4 rounded-xl border border-border">
+        <div className="flex items-center justify-center gap-2 mt-2 text-[11px] font-medium text-muted-foreground bg-muted/10 py-2.5 px-4 rounded-xl border border-border">
           <Zap className="h-3.5 w-3.5 text-foreground/70" />
           <p>
             <b>Receber</b> move <i className="text-foreground">A caminho → Em estoque</i>. <b>Empenhar</b> reserva o saldo livre ao quadro. <b>Consumir</b> registra a baixa na obra. Saldo físico = livre + empenhado.

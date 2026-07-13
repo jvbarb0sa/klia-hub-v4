@@ -33,7 +33,7 @@ export function SimulationBanner() {
             {client?.name ?? 'cliente'}
           </span>
           {client?.company && (
-            <span className="font-mono-data text-primary-foreground/75"> · {client.company}</span>
+            <span className="font-mono-data text-primary-foreground"> · {client.company}</span>
           )}
         </span>
       </div>

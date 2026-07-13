@@ -233,7 +233,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
       {installments.length === 0 ? (
         <div className="px-5 py-10 text-center">
           <CreditCard className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground/30 mx-auto mb-2" />
-          <p className="text-[13px] text-muted-foreground/60">Nenhuma parcela cadastrada</p>
+          <p className="text-[13px] text-muted-foreground">Nenhuma parcela cadastrada</p>
           <p className="text-[11px] text-muted-foreground/40 mt-1">Adicione as condições financeiras do contrato</p>
         </div>
       ) : (
@@ -241,14 +241,14 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
           <table className="w-full text-[12px]">
             <thead>
               <tr className="border-b border-border bg-muted/30">
-                <th className="text-left px-4 py-2.5 font-semibold text-muted-foreground/70">#</th>
-                <th className="text-left px-4 py-2.5 font-semibold text-muted-foreground/70">Descrição</th>
-                <th className="text-right px-4 py-2.5 font-semibold text-muted-foreground/70">Valor</th>
-                <th className="text-right px-4 py-2.5 font-semibold text-muted-foreground/70">Pago</th>
-                <th className="text-center px-4 py-2.5 font-semibold text-muted-foreground/70">Vencimento</th>
-                <th className="text-center px-4 py-2.5 font-semibold text-muted-foreground/70">Status</th>
-                <th className="text-center px-4 py-2.5 font-semibold text-muted-foreground/70">Regras</th>
-                <th className="text-right px-4 py-2.5 font-semibold text-muted-foreground/70">Ações</th>
+                <th className="text-left px-4 py-2.5 font-semibold text-muted-foreground">#</th>
+                <th className="text-left px-4 py-2.5 font-semibold text-muted-foreground">Descrição</th>
+                <th className="text-right px-4 py-2.5 font-semibold text-muted-foreground">Valor</th>
+                <th className="text-right px-4 py-2.5 font-semibold text-muted-foreground">Pago</th>
+                <th className="text-center px-4 py-2.5 font-semibold text-muted-foreground">Vencimento</th>
+                <th className="text-center px-4 py-2.5 font-semibold text-muted-foreground">Status</th>
+                <th className="text-center px-4 py-2.5 font-semibold text-muted-foreground">Regras</th>
+                <th className="text-right px-4 py-2.5 font-semibold text-muted-foreground">Ações</th>
               </tr>
             </thead>
             <tbody>

@@ -296,7 +296,7 @@ export default function ClientApprovalsPage() {
               </ResponsiveModalDescription>
             </ResponsiveModalHeader>
             {responding?.description && (
-              <p className="text-[13px] text-muted-foreground/80 -mt-2 mb-4 px-1">{responding.description}</p>
+              <p className="text-[13px] text-muted-foreground -mt-2 mb-4 px-1">{responding.description}</p>
             )}
             <div className="space-y-2 mb-6">
               <label className="text-[11px] font-bold text-foreground/80 uppercase tracking-wider pl-1">
@@ -408,7 +408,7 @@ function SegmentedStatus({
               />
             )}
             <span className="relative z-10">{it.label}</span>
-            <span className={cn('relative z-10 tabular-nums text-[11px]', active ? 'text-muted-foreground' : 'text-muted-foreground/70')}>
+            <span className={cn('relative z-10 tabular-nums text-[11px]', active ? 'text-muted-foreground' : 'text-muted-foreground')}>
               {it.count}
             </span>
           </button>
@@ -466,7 +466,7 @@ function ApprovalRow({
             )}
           </>
         ) : (
-          <ImageIcon className="h-5 w-5 text-muted-foreground/60" />
+          <ImageIcon className="h-5 w-5 text-muted-foreground" />
         )}
       </button>
 

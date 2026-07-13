@@ -461,7 +461,7 @@ function InternalDesktopHeader() {
         <Breadcrumbs />
       </div>
       <div className="flex items-center gap-3">
-        <Button onClick={open} variant="ghost" size="icon" className="relative w-9 h-9 rounded-full text-muted-foreground/70 hover:bg-accent hover:text-foreground transition-colors" aria-label={hasUnread ? 'Novidades não lidas' : 'Novidades'} title={hasUnread ? 'Novidades não lidas' : 'Novidades'}>
+        <Button onClick={open} variant="ghost" size="icon" className="relative w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors" aria-label={hasUnread ? 'Novidades não lidas' : 'Novidades'} title={hasUnread ? 'Novidades não lidas' : 'Novidades'}>
           <Rocket className="w-4 h-4" />
           {hasUnread && (
             <span aria-hidden className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-primary ring-2 ring-card" />

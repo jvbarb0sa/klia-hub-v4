@@ -524,7 +524,7 @@ export function NewInstallmentWizard({ open, onOpenChange, existingInstallments,
             <div className="flex items-center gap-2">
               <button
                 onClick={addRow}
-                className="flex items-center gap-1.5 text-[11px] text-primary hover:text-primary/80 font-medium transition-colors"
+                className="flex items-center gap-1.5 text-[11px] text-primary hover:text-primary font-medium transition-colors"
               >
                 <Plus className="h-3 w-3" /> Adicionar parcela
               </button>

@@ -94,7 +94,7 @@ function KpiCard({ value, label, interpretation, tone = 'neutral' }: {
     <motion.div variants={fadeUp}>
       <div className="relative overflow-hidden rounded-[6px] border border-border bg-card p-5 min-w-0 transition-all duration-200">
         <div className="flex items-start justify-between gap-3 mb-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
             {label}
           </p>
         </div>
@@ -184,7 +184,7 @@ function EntryRow({
         <span className="text-sm font-medium text-foreground truncate">
           <Highlight text={tableLabel} terms={searchTerms} />
         </span>
-        <span className="text-[11px] font-mono-data text-muted-foreground/60 shrink-0">
+        <span className="text-[11px] font-mono-data text-muted-foreground shrink-0">
           #<Highlight text={shortId} terms={searchTerms} />
         </span>
 
@@ -266,7 +266,7 @@ function DiffRow({ label, before, after }: { label: string; before: unknown; aft
           {formatValue(before)}
         </span>
         <CopyBtn which="before" value={before} />
-        <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
+        <ArrowRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         <span className={cn(
           'inline-flex items-center rounded-[6px] px-2 py-1 text-[12px] font-mono-data border',
           changed ? 'bg-primary/10 text-primary border-primary/40' : 'bg-muted/40 text-muted-foreground border-border/40'
@@ -340,7 +340,7 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-foreground truncate">{entry.user_name}</p>
                     {entry.user_email && (
-                      <p className="text-[11px] font-mono-data text-muted-foreground/70 truncate">{entry.user_email}</p>
+                      <p className="text-[11px] font-mono-data text-muted-foreground truncate">{entry.user_email}</p>
                     )}
                   </div>
                 </div>
@@ -382,13 +382,13 @@ function DetailDialog({ entry, onClose }: { entry: AuditLogEntry | null; onClose
                 {entry.action === 'UPDATE' && entry.old_value && entry.new_value ? (
                   <div className="grid grid-cols-2 gap-4 mt-3">
                     <div>
-                      <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">Antes</p>
+                      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Antes</p>
                       <pre className="text-[11px] font-mono-data text-muted-foreground whitespace-pre-wrap break-all max-h-64 overflow-auto leading-relaxed">
                         {JSON.stringify(entry.old_value, null, 2)}
                       </pre>
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold text-muted-foreground/70 uppercase tracking-wider mb-2">Depois</p>
+                      <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">Depois</p>
                       <pre className="text-[11px] font-mono-data text-foreground whitespace-pre-wrap break-all max-h-64 overflow-auto leading-relaxed">
                         {JSON.stringify(entry.new_value, null, 2)}
                       </pre>
@@ -1016,7 +1016,7 @@ export default function AuditTab() {
                       ? 'Nenhum registro para os filtros atuais'
                       : 'Nada registrado ainda'}
                 </p>
-                <p className="text-xs mt-1 text-muted-foreground/70 max-w-sm">
+                <p className="text-xs mt-1 text-muted-foreground max-w-sm">
                   {outOfRange
                     ? 'Volte para a primeira página ou ajuste os filtros.'
                     : hasFilters

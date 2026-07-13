@@ -117,7 +117,7 @@ export default function InternalPurchases() {
               placeholder="Buscar SC, fornecedor ou material..."
               value={search} 
               onChange={e => setSearch(e.target.value)}
-              className="h-full w-full border-0 bg-transparent text-xs px-2 placeholder:text-muted-foreground/75 focus:outline-none focus:ring-0 focus:ring-offset-0 shadow-none"
+              className="h-full w-full border-0 bg-transparent text-xs px-2 placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus:ring-offset-0 shadow-none"
             />
           </div>
 

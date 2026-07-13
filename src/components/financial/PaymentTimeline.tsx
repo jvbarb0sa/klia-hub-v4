@@ -17,7 +17,7 @@ export function PaymentTimeline({ payments, installments }: Props) {
     return (
       <div className="panel px-5 py-8 text-center">
         <CreditCard className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground/30 mx-auto mb-2" />
-        <p className="text-[13px] text-muted-foreground/60">Nenhum pagamento registrado</p>
+        <p className="text-[13px] text-muted-foreground">Nenhum pagamento registrado</p>
       </div>
     );
   }

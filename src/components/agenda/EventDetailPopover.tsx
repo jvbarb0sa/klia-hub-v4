@@ -115,7 +115,7 @@ export function EventDetailPopover({
                   <span className={cn('text-[10px] uppercase tracking-[0.08em] font-semibold', token.textClass)}>
                     {token.label}
                   </span>
-                  {recurring && <Repeat className="h-3 w-3 text-muted-foreground/60 shrink-0" />}
+                  {recurring && <Repeat className="h-3 w-3 text-muted-foreground shrink-0" />}
                 </div>
                 <h3
                   id="event-detail-title"
@@ -220,7 +220,7 @@ export function EventDetailPopover({
 function MetaRow({ icon: Icon, children }: { icon: React.ComponentType<{ className?: string }>; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-2.5 text-[12px]">
-      <Icon className="h-3.5 w-3.5 mt-0.5 shrink-0 text-muted-foreground/70" />
+      <Icon className="h-3.5 w-3.5 mt-0.5 shrink-0 text-muted-foreground" />
       {children}
     </div>
   );

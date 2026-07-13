@@ -276,7 +276,7 @@ function BudgetCard({ spent, budget }: { spent: number; budget: number }) {
         <p className="text-xs text-muted-foreground">Orçamento</p>
       </div>
       <p className="font-mono-data text-sm font-medium text-foreground">
-        {formatCurrency(spent)} <span className="text-muted-foreground/60 font-normal">/ {formatCurrency(budget)}</span>
+        {formatCurrency(spent)} <span className="text-muted-foreground font-normal">/ {formatCurrency(budget)}</span>
       </p>
       <div className="w-full h-[7px] rounded-full bg-muted/60 overflow-hidden">
         <div

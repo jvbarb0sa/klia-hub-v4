@@ -236,7 +236,7 @@ function MoreItem({
         strokeWidth={1.75}
       />
       <span className="flex-1 text-left truncate">{label}</span>
-      {tone !== 'destructive' && <ChevronRight className="h-4 w-4 text-muted-foreground/60 shrink-0" />}
+      {tone !== 'destructive' && <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />}
     </button>
   );
 }

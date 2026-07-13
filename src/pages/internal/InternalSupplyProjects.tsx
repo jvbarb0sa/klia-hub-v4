@@ -233,7 +233,7 @@ export default function InternalSupplyProjects() {
             placeholder="Buscar por obra, cliente, proposta..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-9 pl-9 pr-4 text-[13px] bg-background border border-border rounded-md text-foreground placeholder:text-muted-foreground/60 outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all duration-200"
+            className="w-full h-9 pl-9 pr-4 text-[13px] bg-background border border-border rounded-md text-foreground placeholder:text-muted-foreground outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all duration-200"
           />
         </div>
       </div>
@@ -256,7 +256,7 @@ export default function InternalSupplyProjects() {
             <button
               type="button"
               onClick={() => setSearch("")}
-              className="mt-1 text-[12px] font-semibold text-primary hover:text-primary/80 transition-colors"
+              className="mt-1 text-[12px] font-semibold text-primary hover:text-primary transition-colors"
             >
               Limpar busca
             </button>

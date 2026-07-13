@@ -79,7 +79,7 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
         </div>
         <div className="flex-1 min-w-0">
           <p className="truncate text-[13px] font-semibold text-foreground tracking-tight leading-tight" title={member.name}>{member.name}</p>
-          <p className="truncate text-[11px] text-muted-foreground/80 mt-0.5" title={member.role}>{member.role}</p>
+          <p className="truncate text-[11px] text-muted-foreground mt-0.5" title={member.role}>{member.role}</p>
         </div>
         <div onClick={(e) => e.stopPropagation()} className={cn(
           "shrink-0 transition-opacity",
@@ -91,7 +91,7 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
                 className="h-7 w-7 rounded-[4px] flex items-center justify-center hover:bg-muted transition-colors focus-visible:ring-1 focus-visible:ring-primary/25"
                 aria-label="Mais ações"
               >
-                <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground/80" />
+                <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-44 border border-border shadow-none rounded-[4px] bg-card">
@@ -108,17 +108,17 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
 
       {/* Resumo */}
       <div className="mb-4">
-        <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Resumo das atividades</p>
+        <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Resumo das atividades</p>
         {hasAnyActivity ? (
           <p className="text-[11.5px] font-mono-data tabular-nums text-foreground/85">
             <span className={cn("font-bold", isOverloaded ? "text-status-warning" : active > 0 ? "text-primary" : "text-muted-foreground/50")}>
               {active}
             </span>
-            <span className="text-muted-foreground/75"> ativas · </span>
+            <span className="text-muted-foreground"> ativas · </span>
             <span className={cn("font-medium", completed > 0 ? "text-foreground" : "text-muted-foreground/50")}>{completed}</span>
-            <span className="text-muted-foreground/75"> feitas · </span>
+            <span className="text-muted-foreground"> feitas · </span>
             <span className={cn("font-medium", projectCount > 0 ? "text-foreground" : "text-muted-foreground/50")}>{projectCount}</span>
-            <span className="text-muted-foreground/75"> {projectCount === 1 ? 'projeto' : 'projetos'}</span>
+            <span className="text-muted-foreground"> {projectCount === 1 ? 'projeto' : 'projetos'}</span>
           </p>
         ) : (
           <p className="text-[11px] text-muted-foreground/50 italic">Sem etapas atribuídas no momento</p>
@@ -128,7 +128,7 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
       {/* Carga de trabalho (sempre alinhada e com altura consistente para grid estável) */}
       <div className="mb-4 min-h-[52px] flex flex-col justify-end">
         <div className="flex items-center justify-between mb-1.5">
-          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">Carga de trabalho</span>
+          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">Carga de trabalho</span>
           {active > 0 && (
             <span className="text-[11px] font-mono-data font-semibold text-foreground/90">{avgProgress}%</span>
           )}
@@ -162,7 +162,7 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
 
       {/* Contato (Membro -> Cargo -> Resumo -> Carga -> Contato) */}
       <div className="mt-auto pt-3 border-t border-border/50">
-        <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1.5">Contato</p>
+        <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">Contato</p>
         {member.email && emailValid ? (
           <a
             href={`mailto:${member.email}`}
@@ -175,7 +175,7 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
           </a>
         ) : (
           <span className="flex items-center gap-1.5 text-status-warning/90 font-medium" title={member.email || 'Sem e-mail'}>
-            <AlertCircle className="h-3 w-3 shrink-0 text-status-warning/70" />
+            <AlertCircle className="h-3 w-3 shrink-0 text-status-warning" />
             <span className="truncate text-[11px]">{member.email ? 'E-mail inválido' : 'Sem e-mail'}</span>
           </span>
         )}

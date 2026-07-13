@@ -238,7 +238,7 @@ export function SignalsCenter({ full = false }: SignalsCenterProps) {
         <>
           <Separator />
           <div className="px-5 py-2.5">
-            <span className="text-[10px] text-muted-foreground/70 font-mono-data uppercase tracking-wider">
+            <span className="text-[10px] text-muted-foreground font-mono-data uppercase tracking-wider">
               Análise {formatDistanceToNow(new Date(), { addSuffix: true, locale: ptBR })}
             </span>
           </div>

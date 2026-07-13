@@ -133,7 +133,7 @@ export function AgendaListView({
                     <div
                       className={cn(
                         'text-[12px] uppercase tracking-[0.12em] font-semibold',
-                        today ? 'text-primary' : isPastDay ? 'text-muted-foreground/55' : 'text-muted-foreground',
+                        today ? 'text-primary' : isPastDay ? 'text-muted-foreground' : 'text-muted-foreground',
                       )}
                     >
                       {format(group.date, 'EEEE', { locale: ptBR })}
@@ -147,12 +147,12 @@ export function AgendaListView({
                   <div
                     className={cn(
                       'mt-1 text-[32px] font-semibold tabular-nums leading-none tracking-tight',
-                      today ? 'text-primary' : isPastDay ? 'text-muted-foreground/70' : 'text-foreground',
+                      today ? 'text-primary' : isPastDay ? 'text-muted-foreground' : 'text-foreground',
                     )}
                   >
                     {format(group.date, 'd')}
                   </div>
-                  <div className="mt-1 text-[11px] text-muted-foreground/60 capitalize">
+                  <div className="mt-1 text-[11px] text-muted-foreground capitalize">
                     {format(group.date, "MMMM yyyy", { locale: ptBR })}
                   </div>
                 </div>
@@ -220,11 +220,11 @@ export function AgendaListView({
                             <>
                               <div className={cn(
                                 'text-[13px] font-semibold tabular-nums',
-                                eventIsPast && !isHappeningNow ? 'text-muted-foreground/70' : 'text-foreground',
+                                eventIsPast && !isHappeningNow ? 'text-muted-foreground' : 'text-foreground',
                               )}>
                                 {format(ev.startsAt, 'HH:mm')}
                               </div>
-                              <div className="text-[10px] tabular-nums text-muted-foreground/70 mt-0.5">
+                              <div className="text-[10px] tabular-nums text-muted-foreground mt-0.5">
                                 {durationStr}
                               </div>
                             </>
@@ -267,7 +267,7 @@ export function AgendaListView({
                               </div>
                             );
                           })()}
-                          <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground/80 min-w-0">
+                          <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground min-w-0">
                             {typeToken.label !== cat.label && (
                               <>
                                 <span className="font-medium text-muted-foreground">{typeToken.label}</span>

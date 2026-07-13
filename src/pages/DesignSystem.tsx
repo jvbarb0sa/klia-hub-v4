@@ -433,7 +433,7 @@ const DesignSystem = () => {
                     <span className="text-xs text-muted-foreground w-20 pt-1 shrink-0">{t.label}</span>
                     <div className="flex-1">
                       <p className={cn('text-foreground', t.classes)}>{t.text}</p>
-                      <p className="font-mono-data text-[11px] text-muted-foreground/70 mt-1">{t.code}</p>
+                      <p className="font-mono-data text-[11px] text-muted-foreground mt-1">{t.code}</p>
                     </div>
                   </div>
                 ))}
@@ -442,7 +442,7 @@ const DesignSystem = () => {
                   <span className="text-xs text-muted-foreground w-20 pt-1 shrink-0">Mono Data</span>
                   <div className="flex-1">
                     <AnimatedCounter />
-                    <p className="font-mono-data text-[11px] text-muted-foreground/70 mt-1">font-mono-data tabular-nums</p>
+                    <p className="font-mono-data text-[11px] text-muted-foreground mt-1">font-mono-data tabular-nums</p>
                   </div>
                 </div>
               </div>
@@ -466,8 +466,8 @@ const DesignSystem = () => {
 
               {/* Spacing example */}
               <div className="mt-8 border border-dashed border-primary/30 rounded-md p-6 relative">
-                <span className="absolute top-1 left-2 font-mono-data text-[10px] text-primary/60">px-md (24px)</span>
-                <span className="absolute bottom-1 left-2 font-mono-data text-[10px] text-primary/60">py-md (24px)</span>
+                <span className="absolute top-1 left-2 font-mono-data text-[10px] text-primary">px-md (24px)</span>
+                <span className="absolute bottom-1 left-2 font-mono-data text-[10px] text-primary">py-md (24px)</span>
                 <div className="panel p-4">
                   <p className="text-sm text-foreground">Conteúdo do card</p>
                 </div>
@@ -483,7 +483,7 @@ const DesignSystem = () => {
                       style={{ borderRadius: r.value }}
                     />
                     <p className="font-mono-data text-[10px] text-muted-foreground mt-2">{r.label}</p>
-                    <p className="font-mono-data text-[10px] text-muted-foreground/60">{r.value}</p>
+                    <p className="font-mono-data text-[10px] text-muted-foreground">{r.value}</p>
                   </div>
                 ))}
               </div>
@@ -529,7 +529,7 @@ const DesignSystem = () => {
 
               {/* 6.1 Buttons */}
               <h3 className="text-xs uppercase tracking-wider text-muted-foreground mt-10 mb-4">Button</h3>
-              <p className="font-mono-data text-[10px] text-muted-foreground/60 mb-4">src/components/ui/button.tsx</p>
+              <p className="font-mono-data text-[10px] text-muted-foreground mb-4">src/components/ui/button.tsx</p>
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
@@ -557,7 +557,7 @@ const DesignSystem = () => {
 
               {/* 6.2 Card / .panel */}
               <h3 className="text-xs uppercase tracking-wider text-muted-foreground mt-10 mb-4">Card (.panel)</h3>
-              <p className="font-mono-data text-[10px] text-muted-foreground/60 mb-4">src/components/ui/card.tsx</p>
+              <p className="font-mono-data text-[10px] text-muted-foreground mb-4">src/components/ui/card.tsx</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="panel p-5 h-32" />
                 <Card>
@@ -577,7 +577,7 @@ const DesignSystem = () => {
 
               {/* 6.3 Input */}
               <h3 className="text-xs uppercase tracking-wider text-muted-foreground mt-10 mb-4">Input</h3>
-              <p className="font-mono-data text-[10px] text-muted-foreground/60 mb-4">src/components/ui/input.tsx</p>
+              <p className="font-mono-data text-[10px] text-muted-foreground mb-4">src/components/ui/input.tsx</p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl">
                 <div>
                   <p className="text-[10px] text-muted-foreground mb-1.5 uppercase tracking-wider">Normal</p>
@@ -595,7 +595,7 @@ const DesignSystem = () => {
 
               {/* 6.4 StatusBadge */}
               <h3 className="text-xs uppercase tracking-wider text-muted-foreground mt-10 mb-4">StatusBadge</h3>
-              <p className="font-mono-data text-[10px] text-muted-foreground/60 mb-4">src/components/StatusBadge.tsx</p>
+              <p className="font-mono-data text-[10px] text-muted-foreground mb-4">src/components/StatusBadge.tsx</p>
               <div className="flex flex-wrap gap-2">
                 {(['active', 'cooling', 'risk', 'lost', 'completed', 'paused', 'pending', 'in_progress', 'blocked', 'approved', 'paid'] as const).map(s => (
                   <StatusBadge key={s} status={s} />

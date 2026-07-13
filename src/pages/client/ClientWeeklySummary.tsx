@@ -82,7 +82,7 @@ function TimelineNode({ event, index, isLast }: { event: TimelineEvent, index: n
       {/* Content */}
       <div className={cn("flex-1 pb-6", isFuture && "opacity-50")}>
         {event.date && (
-          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60 mb-1">
+          <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-1">
             {format(event.date, "dd MMM", { locale: ptBR })}
           </p>
         )}
@@ -273,7 +273,7 @@ export default function ClientWeeklySummary() {
               </PopoverTrigger>
               <PopoverContent className="w-56 p-1" align="end">
                 <div className="space-y-0.5">
-                  <p className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">Semanas Recentes</p>
+                  <p className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Semanas Recentes</p>
                   {quickWeeks.map((w) => (
                     <button
                       key={w.offset}

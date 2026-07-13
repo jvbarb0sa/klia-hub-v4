@@ -35,7 +35,7 @@ export function ProfilePreferencesTab({
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-foreground">Resumo diário</p>
-              <p className="text-xs text-muted-foreground/70">Receba um resumo diário por email.</p>
+              <p className="text-xs text-muted-foreground">Receba um resumo diário por email.</p>
             </div>
             <Switch checked={dailySummary} onCheckedChange={setDailySummary} />
           </div>
@@ -80,7 +80,7 @@ export function ProfilePreferencesTab({
                 <item.icon className="h-4 w-4 text-muted-foreground" />
                 <div>
                   <p className="text-sm font-medium text-foreground">{item.label}</p>
-                  <p className="text-xs text-muted-foreground/70">{item.desc}</p>
+                  <p className="text-xs text-muted-foreground">{item.desc}</p>
                 </div>
               </div>
               <Switch

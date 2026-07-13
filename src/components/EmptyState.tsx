@@ -43,7 +43,7 @@ export function EmptyState({ icon: Icon, title, description, actionLabel, onActi
         initial={{ y: 5, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 0.3, duration: 0.4 }}
-        className="text-[14px] text-muted-foreground/90 max-w-[340px] leading-relaxed mb-8 relative"
+        className="text-[14px] text-muted-foreground max-w-[340px] leading-relaxed mb-8 relative"
       >
         {description}
       </motion.p>

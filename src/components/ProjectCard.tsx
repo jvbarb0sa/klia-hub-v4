@@ -97,7 +97,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <h2 className="text-[17px] font-semibold text-foreground leading-snug tracking-[-0.025em]">
               {project.name}
             </h2>
-            <p className="text-[12px] text-muted-foreground/75 mt-1">
+            <p className="text-[12px] text-muted-foreground mt-1">
               {client?.company}
             </p>
           </div>
@@ -110,7 +110,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {/* ── PROGRESS ── */}
         <div className="mb-8">
           <div className="flex items-baseline justify-between mb-2.5">
-            <span className="text-[11px] text-muted-foreground/70">
+            <span className="text-[11px] text-muted-foreground">
               {total > 0 ? `${done} de ${total} etapas concluídas` : 'Nenhuma etapa iniciada'}
             </span>
             <span className="font-mono text-[15px] font-extrabold text-foreground tabular-nums tracking-tight">
@@ -124,8 +124,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
             />
           </div>
           {currentStage && (
-            <p className="text-[10.5px] text-muted-foreground/55 mt-2">
-              Etapa atual · <span className="text-muted-foreground/70">{currentStage.name}</span>
+            <p className="text-[10.5px] text-muted-foreground mt-2">
+              Etapa atual · <span className="text-muted-foreground">{currentStage.name}</span>
             </p>
           )}
         </div>

@@ -322,7 +322,7 @@ export default function InternalDevLog() {
         <div className="max-w-4xl mx-auto p-8 pb-20 min-h-[60vh]">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center py-32 text-muted-foreground">
-              <Loader2 className="w-8 h-8 animate-spin text-primary/60 mb-4" />
+              <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
               <p className="text-sm font-medium animate-pulse">Sincronizando registros...</p>
             </div>
           ) : !logs || logs.length === 0 ? (

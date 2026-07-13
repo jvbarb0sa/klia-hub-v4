@@ -243,7 +243,7 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
                     />
                     {a.responseNote && (
                       <div className="pt-2 mt-1 border-t border-border/50">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground/60 mb-1">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground mb-1">
                           Comentário
                         </p>
                         <p className="text-[12px] text-foreground leading-snug">"{a.responseNote}"</p>
@@ -309,9 +309,9 @@ export function ClientApprovals({ projectId }: ClientApprovalsProps) {
 function ContextRow({ icon: Icon, label, value }: { icon: any; label: string; value: string }) {
   return (
     <div className="flex items-start gap-2.5">
-      <Icon className="h-3.5 w-3.5 text-muted-foreground/70 shrink-0 mt-[3px]" />
+      <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-[3px]" />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground/60">{label}</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{label}</p>
         <p className="text-[12px] text-foreground leading-snug">{value}</p>
       </div>
     </div>
@@ -321,7 +321,7 @@ function ContextRow({ icon: Icon, label, value }: { icon: any; label: string; va
 function ReceiptRow({ label, value, mono, valueClass }: { label: string; value: string; mono?: boolean; valueClass?: string }) {
   return (
     <div className="grid grid-cols-[110px_1fr] gap-3 items-baseline">
-      <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground/60">{label}</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-muted-foreground">{label}</p>
       <p className={cn('text-[12px] text-foreground leading-snug', mono && 'font-mono-data', valueClass)}>{value}</p>
     </div>
   );

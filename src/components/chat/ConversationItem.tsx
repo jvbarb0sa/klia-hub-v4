@@ -92,13 +92,13 @@ export function ConversationItem({ conversation, isActive, onClick, currentUserI
               <Pin className="h-2.5 w-2.5 text-muted-foreground/40 shrink-0 rotate-45" />
             )}
           </div>
-          <span className={`font-mono-data text-[10.5px] flex-shrink-0 tabular-nums ${hasUnread ? 'text-foreground font-medium' : 'text-muted-foreground/60'}`}>
+          <span className={`font-mono-data text-[10.5px] flex-shrink-0 tabular-nums ${hasUnread ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
             {lastTime}
           </span>
         </div>
         {lastMsg && (
           <div className="flex items-center gap-1.5 mt-px">
-            <p className={`text-[12px] truncate flex-1 leading-snug ${hasUnread ? 'text-foreground/80' : 'text-muted-foreground/65'}`}>
+            <p className={`text-[12px] truncate flex-1 leading-snug ${hasUnread ? 'text-foreground/80' : 'text-muted-foreground'}`}>
               {preview}
             </p>
             {hasMention && (

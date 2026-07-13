@@ -25,7 +25,7 @@ export function InternalActivityFeed({ updates, projects }: InternalActivityFeed
         </div>
         <Link
           to="/internal/timeline"
-          className="text-[11px] font-semibold text-muted-foreground/60 hover:text-foreground transition-colors flex items-center gap-1 group"
+          className="text-[11px] font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1 group"
         >
           Ver tudo
           <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />

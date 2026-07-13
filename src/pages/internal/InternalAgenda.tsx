@@ -689,7 +689,7 @@ function FilterSection({
         <span className="text-[10px] uppercase tracking-[0.12em] font-semibold">
           {label}
         </span>
-        <span className="ml-auto text-[10px] tabular-nums font-mono-data text-muted-foreground/70">
+        <span className="ml-auto text-[10px] tabular-nums font-mono-data text-muted-foreground">
           {total}
         </span>
       </button>

@@ -445,7 +445,7 @@ export default function InternalMaterials() {
                         <div className="grid items-center gap-4 px-5 pl-[46px] h-9 bg-muted/10 border-b border-border"
                           style={{ gridTemplateColumns: "1fr 120px 40px 40px 56px 56px 64px 90px 90px" }}>
                           {["Componente", "Fabricante", "Nec.", "Estq.", "Reserv.", "Comprar", "Prazo", "Situação", "Ações"].map((h, i) => (
-                            <span key={i} className={cn("text-[10px] font-semibold uppercase tracking-[0.05em] text-muted-foreground/70", 
+                            <span key={i} className={cn("text-[10px] font-semibold uppercase tracking-[0.05em] text-muted-foreground", 
                               (i >= 2 && i <= 6) && "text-right")}>{h}</span>
                           ))}
                         </div>
@@ -466,7 +466,7 @@ export default function InternalMaterials() {
                                 <div className="min-w-0 flex flex-col justify-center">
                                   <div className="flex items-center gap-2 mb-0.5">
                                     <p className="font-mono text-[10px] font-medium text-muted-foreground uppercase tracking-wider">{mat.codigo}</p>
-                                    <p className="text-[10px] text-muted-foreground/60 truncate">{mat.tipo}</p>
+                                    <p className="text-[10px] text-muted-foreground truncate">{mat.tipo}</p>
                                   </div>
                                   <p className="text-[13px] text-foreground font-medium leading-snug truncate">{mat.descricao}</p>
                                 </div>

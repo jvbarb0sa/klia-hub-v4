@@ -21,28 +21,28 @@ function toneStyles(tone: CommandKpi['tone']) {
         value: 'text-foreground',
         badge: 'bg-destructive/5 text-destructive border-destructive/15',
         dot: 'bg-destructive',
-        icon: 'text-destructive/80',
+        icon: 'text-destructive',
       };
     case 'attention':
       return {
         value: 'text-foreground',
         badge: 'bg-status-warning/10 text-status-warning border-status-warning/20',
         dot: 'bg-status-warning',
-        icon: 'text-status-warning/80',
+        icon: 'text-status-warning',
       };
     case 'positive':
       return {
         value: 'text-foreground',
         badge: 'bg-status-success/10 text-status-success border-status-success/20',
         dot: 'bg-status-success',
-        icon: 'text-status-success/80',
+        icon: 'text-status-success',
       };
     default:
       return {
         value: 'text-foreground',
         badge: 'bg-muted/50 text-muted-foreground border-border/50',
         dot: 'bg-muted-foreground/40',
-        icon: 'text-muted-foreground/60',
+        icon: 'text-muted-foreground',
       };
   }
 }

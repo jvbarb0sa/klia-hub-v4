@@ -150,7 +150,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                   <div className="flex-1 min-w-0">
                     <p className="text-[13px] font-medium text-foreground truncate">{doc.name}</p>
                     <div className="flex items-center gap-2 mt-0.5 text-[10px] text-muted-foreground font-mono-data tabular-nums">
-                      <span className="uppercase tracking-wider font-semibold text-muted-foreground/80">
+                      <span className="uppercase tracking-wider font-semibold text-muted-foreground">
                         {typeLabel[doc.type] || doc.type}
                       </span>
                       {versionStatus && (
@@ -161,7 +161,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                               'inline-flex items-center h-4 px-1.5 rounded-[4px] text-[9px] font-semibold uppercase tracking-wider border',
                               versionStatus === 'current'
                                 ? 'border-emerald-500/30 text-emerald-600 dark:text-emerald-400 bg-emerald-500/5'
-                                : 'border-border text-muted-foreground/70 bg-secondary/40 line-through decoration-muted-foreground/40',
+                                : 'border-border text-muted-foreground bg-secondary/40 line-through decoration-muted-foreground/40',
                             )}
                           >
                             {versionStatus === 'current' ? 'Vigente' : 'Substituído'}
@@ -227,24 +227,24 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                 <div className="bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-8 flex flex-col items-center justify-center border-b border-border/40 relative">
                   <div className="absolute inset-0 bg-grid-white/10 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] dark:bg-grid-black/10" />
                   <Icon className="w-14 h-14 text-primary drop-shadow-md mb-3 relative z-10" strokeWidth={1} />
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-primary/80 relative z-10">{typeLabel[doc.type] || doc.type}</span>
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-primary relative z-10">{typeLabel[doc.type] || doc.type}</span>
                 </div>
                 <div className="p-5 space-y-3">
                   <p className="text-[14px] font-semibold text-foreground line-clamp-2 leading-snug">{doc.name}</p>
                   <div className="flex flex-col gap-1.5 text-[12px] text-muted-foreground">
                     <div className="flex justify-between items-center">
-                      <span className="text-muted-foreground/60">Data:</span>
+                      <span className="text-muted-foreground">Data:</span>
                       <span className="font-medium">{format(new Date(doc.uploadedAt), "dd MMM yyyy")}</span>
                     </div>
                     {doc.size && (
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground/60">Tamanho:</span>
+                        <span className="text-muted-foreground">Tamanho:</span>
                         <span className="font-medium">{doc.size}</span>
                       </div>
                     )}
                     {versionStatus === 'superseded' && (
                       <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground/60">Status:</span>
+                        <span className="text-muted-foreground">Status:</span>
                         <span className="font-medium text-amber-500">Substituído</span>
                       </div>
                     )}

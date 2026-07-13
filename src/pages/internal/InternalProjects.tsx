@@ -67,7 +67,7 @@ const InternalProjects = () => {
 
   const SortableHead = ({ label, field, className = '' }: { label: string; field: SortKey; className?: string }) => (
     <th
-      className={`text-left px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/80 cursor-pointer select-none hover:text-foreground transition-colors ${className}`}
+      className={`text-left px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground cursor-pointer select-none hover:text-foreground transition-colors ${className}`}
       onClick={() => handleSort(field)}
     >
       <span className="inline-flex items-center gap-1">
@@ -121,7 +121,7 @@ const InternalProjects = () => {
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-[6px] border border-border bg-card px-2 py-1.5">
             <ProjectStatusTabs projects={projects} value={statusFilter} onChange={setStatusFilter} />
             <div className="relative sm:ml-auto w-full sm:w-[260px]">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/60" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
                 placeholder="Buscar obra ou cliente"
                 value={search}
@@ -159,7 +159,7 @@ const InternalProjects = () => {
                         <SortableHead label="Projeto" field="name" />
                         <SortableHead label="Cliente" field="client" />
                         <SortableHead label="Status" field="status" />
-                        <th className="text-left px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground/80">Etapa</th>
+                        <th className="text-left px-4 py-2 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Etapa</th>
                         <SortableHead label="Progresso" field="progress" />
                         <SortableHead label="Orçamento" field="budget" className="text-right hidden lg:table-cell" />
                         <SortableHead label="Prazo" field="deadline" className="text-right hidden lg:table-cell" />

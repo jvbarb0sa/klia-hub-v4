@@ -83,7 +83,7 @@ export function SwipeToApprove({
       
       <motion.span 
         style={{ opacity: opacityText }}
-        className="absolute inset-0 flex items-center justify-center text-[15px] font-bold text-muted-foreground/80 tracking-wide pointer-events-none select-none z-0"
+        className="absolute inset-0 flex items-center justify-center text-[15px] font-bold text-muted-foreground tracking-wide pointer-events-none select-none z-0"
       >
         {isLoading ? 'Processando...' : isApproved ? 'Aprovado!' : text}
       </motion.span>

@@ -186,7 +186,7 @@ const ClientProjectDetail = () => {
                       <span className="relative z-10 flex items-center gap-2">
                         <tab.icon className={cn(
                           "h-4 w-4 shrink-0 transition-colors",
-                          isActive ? "text-primary" : "text-muted-foreground/60"
+                          isActive ? "text-primary" : "text-muted-foreground"
                         )} />
                         <span className="text-[13px] tracking-tight">{tab.label}</span>
                         {(tab.count !== undefined || tab.badge !== undefined) && (
@@ -226,7 +226,7 @@ const ClientProjectDetail = () => {
                       members={getTeamMembers()}
                       placeholder="Escreva sua mensagem aqui. Use @ para marcar alguém da equipe..."
                       rows={2}
-                      className="min-h-[80px] w-full resize-none rounded-[6px] border border-border/50 bg-muted/30 px-4 py-3 text-[14px] placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
+                      className="min-h-[80px] w-full resize-none rounded-[6px] border border-border/50 bg-muted/30 px-4 py-3 text-[14px] placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 transition-all"
                     />
                     <div className="absolute bottom-3 right-3 flex items-center gap-2">
                       <Button size="sm" disabled={!comment.trim()} onClick={handleSendComment} className="h-8 px-4 text-[12px] font-bold rounded-full shadow-sm hover:scale-105 transition-transform active:scale-95">

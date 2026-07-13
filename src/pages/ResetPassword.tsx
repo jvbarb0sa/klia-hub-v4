@@ -63,7 +63,7 @@ const ResetPassword = () => {
       <div className="w-full max-w-sm space-y-8">
         <div className="text-center">
           <img src={logoDark} alt="KL Engenharia" className="h-10 sm:h-8 mx-auto mb-2" />
-          <h1 className="text-xs font-normal text-muted-foreground/60">Redefinir acesso</h1>
+          <h1 className="text-xs font-normal text-muted-foreground">Redefinir acesso</h1>
         </div>
 
         {success ? (

@@ -76,7 +76,7 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
           <p className="truncate text-[14px] md:text-[12.5px] font-semibold text-foreground tracking-tight leading-tight" title={member.name}>
             {member.name}
           </p>
-          <p className="truncate text-[12px] md:text-[11px] text-muted-foreground/80 mt-0.5 md:mt-0" title={member.role}>
+          <p className="truncate text-[12px] md:text-[11px] text-muted-foreground mt-0.5 md:mt-0" title={member.role}>
             {member.role}
           </p>
         </div>
@@ -106,7 +106,7 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
         <a
           href={`mailto:${member.email}`}
           onClick={(e) => e.stopPropagation()}
-          className="min-w-0 flex items-center gap-1.5 text-[12px] md:text-[11px] text-muted-foreground/85 hover:text-foreground transition-colors pl-[52px] md:pl-0"
+          className="min-w-0 flex items-center gap-1.5 text-[12px] md:text-[11px] text-muted-foreground hover:text-foreground transition-colors pl-[52px] md:pl-0"
           style={{ textDecoration: 'none' }}
         >
           <Mail className="h-3.5 w-3.5 md:h-3 md:w-3 text-muted-foreground/50 shrink-0" />
@@ -114,7 +114,7 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
         </a>
       ) : (
         <span className="min-w-0 flex items-center gap-1.5 text-[12px] md:text-[11px] text-status-warning/90 pl-[52px] md:pl-0 font-medium" title={member.email || 'Sem e-mail'}>
-          <AlertCircle className="h-3.5 w-3.5 md:h-3 md:w-3 shrink-0 text-status-warning/70" />
+          <AlertCircle className="h-3.5 w-3.5 md:h-3 md:w-3 shrink-0 text-status-warning" />
           <span className="truncate">{member.email ? 'E-mail inválido' : 'Sem e-mail'}</span>
         </span>
       )}
@@ -145,7 +145,7 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
               className="h-7 w-7 rounded-[4px] flex items-center justify-center hover:bg-muted transition-colors focus-visible:ring-1 focus-visible:ring-primary/25"
               aria-label="Mais ações"
             >
-              <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground/80" />
+              <MoreHorizontal className="h-3.5 w-3.5 text-muted-foreground" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-44 border border-border shadow-none rounded-[4px]">

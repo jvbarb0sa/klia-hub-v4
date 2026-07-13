@@ -133,7 +133,7 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
               </span>
             </div>
             <span className="hidden sm:inline text-muted-foreground/30">|</span>
-            <span className="truncate text-muted-foreground/85" title={idle.map(i => i.name).join(', ')}>
+            <span className="truncate text-muted-foreground" title={idle.map(i => i.name).join(', ')}>
               Sem etapas atribuídas: {idle.map(i => i.name).join(', ')}
             </span>
           </div>

@@ -67,7 +67,7 @@ export function StageProgress({ stages, currentStageId, className, compact }: St
             <div key={stage.id} className="flex-1 min-w-0">
               <p className={cn(
                 'text-[10px] truncate leading-tight',
-                stage.id === currentStageId ? 'text-foreground font-medium' : 'text-muted-foreground/70'
+                stage.id === currentStageId ? 'text-foreground font-medium' : 'text-muted-foreground'
               )}>
                 {stage.name}
               </p>

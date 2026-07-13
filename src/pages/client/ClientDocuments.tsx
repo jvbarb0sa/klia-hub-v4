@@ -127,12 +127,12 @@ const ClientDocuments = () => {
           {/* Toolbar: search + segmented filter */}
         <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="relative w-full sm:max-w-sm">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/70" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               placeholder="Buscar documento…"
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-8 h-11 text-[16px] md:h-10 sm:h-8 md:text-[13px] bg-card border-border placeholder:text-muted-foreground/60 rounded-[6px]"
+              className="pl-8 h-11 text-[16px] md:h-10 sm:h-8 md:text-[13px] bg-card border-border placeholder:text-muted-foreground rounded-[6px]"
             />
           </div>
           <div
@@ -154,7 +154,7 @@ const ClientDocuments = () => {
                   }`}
                 >
                   {typeLabels[t]}
-                  <span className={`tabular-nums text-[10px] ${active ? 'text-muted-foreground' : 'text-muted-foreground/60'}`}>
+                  <span className={`tabular-nums text-[10px] ${active ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
                     {typeCounts[t]}
                   </span>
                 </button>
@@ -168,7 +168,7 @@ const ClientDocuments = () => {
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[12px] py-16 text-center px-4">
               <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
-                <FileText className="h-8 w-8 text-muted-foreground/60" />
+                <FileText className="h-8 w-8 text-muted-foreground" />
               </div>
               <p className="text-[15px] font-semibold text-foreground mb-1">
                 {search || filter !== 'all' ? 'Nenhum documento encontrado' : 'Nenhum documento disponível'}

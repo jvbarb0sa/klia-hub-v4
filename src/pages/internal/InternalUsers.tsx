@@ -238,7 +238,7 @@ export default function InternalUsers() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar nome, email ou empresa"
-            className="pl-8 h-10 sm:h-8 text-[13px] rounded-[6px] bg-card border-border placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
+            className="pl-8 h-10 sm:h-8 text-[13px] rounded-[6px] bg-card border-border placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
           />
         </div>
         <Select value={companyFilter} onValueChange={setCompanyFilter}>

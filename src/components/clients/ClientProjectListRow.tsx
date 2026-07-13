@@ -99,7 +99,7 @@ export function ClientProjectListRow({ project, index }: ClientProjectListRowPro
         {/* Left: Info */}
         <div className="flex-1 min-w-0 flex items-center gap-4">
           {/* Status Icon */}
-          <div className={`hidden md:flex items-center justify-center w-8 h-8 rounded-full shrink-0 ${project.status === 'risk' ? 'bg-status-warning/10 text-status-warning' : 'bg-muted text-muted-foreground/70'}`}>
+          <div className={`hidden md:flex items-center justify-center w-8 h-8 rounded-full shrink-0 ${project.status === 'risk' ? 'bg-status-warning/10 text-status-warning' : 'bg-muted text-muted-foreground'}`}>
             <StatusIcon className="w-4 h-4" />
           </div>
           
@@ -134,7 +134,7 @@ export function ClientProjectListRow({ project, index }: ClientProjectListRowPro
               {microUpdate && (
                 <>
                   <span className="hidden md:inline text-muted-foreground/30 text-[10px]">|</span>
-                  <span className="text-[10px] text-muted-foreground/60 truncate">{microUpdate}</span>
+                  <span className="text-[10px] text-muted-foreground truncate">{microUpdate}</span>
                 </>
               )}
             </div>

@@ -257,7 +257,7 @@ const InternalCosts = () => {
               placeholder="Buscar custo ou fornecedor"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-full border-0 bg-transparent text-xs px-2 placeholder:text-muted-foreground/75 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
+              className="h-full border-0 bg-transparent text-xs px-2 placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none"
             />
           </div>
 

@@ -121,7 +121,7 @@ export function ProjectMobileCard({ project, index, onEdit, onDelete }: Props) {
               {format(new Date(project.deadline), 'dd/MM/yy')}
             </span>
             {currentStage && (
-              <span className="truncate text-muted-foreground/80 min-w-0 flex-1 text-center px-2 text-[12px]">
+              <span className="truncate text-muted-foreground min-w-0 flex-1 text-center px-2 text-[12px]">
                 {currentStage.name}
               </span>
             )}

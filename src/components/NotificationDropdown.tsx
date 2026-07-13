@@ -134,7 +134,7 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
             <div className="flex flex-col items-center justify-center py-10 px-4">
               <Bell className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground/30 mb-2" />
               <p className="text-sm text-muted-foreground text-center">Nenhuma notificação ainda</p>
-              <p className="text-xs text-muted-foreground/70 text-center mt-1">Atualizações em tempo real aparecerão aqui</p>
+              <p className="text-xs text-muted-foreground text-center mt-1">Atualizações em tempo real aparecerão aqui</p>
             </div>
           ) : (
             <div className="divide-y divide-border">
@@ -170,7 +170,7 @@ export function NotificationDropdown({ basePath }: NotificationDropdownProps) {
                         </div>
                       </div>
                       <p className="text-xs text-muted-foreground truncate">{notif.body}</p>
-                      <p className="text-[10px] text-muted-foreground/70 mt-1 font-mono-data">
+                      <p className="text-[10px] text-muted-foreground mt-1 font-mono-data">
                         {formatDistanceToNow(new Date(notif.created_at), { addSuffix: true, locale: ptBR })}
                       </p>
                     </div>

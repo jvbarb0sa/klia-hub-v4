@@ -151,7 +151,7 @@ export function DigitalPassDialog({ projectId, trigger }: DigitalPassDialogProps
 
                 {/* Tear Instruction */}
                 <div className="mt-6 w-[calc(100%+48px)] -mx-6 -mb-6 border-t border-black/5 dark:border-white/5 p-5 flex items-center justify-center bg-black/[0.02] dark:bg-white/[0.02] rounded-b-[6px]">
-                  <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground/60 flex items-center gap-2">
+                  <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground flex items-center gap-2">
                     Aguardando leitura...
                   </span>
                 </div>

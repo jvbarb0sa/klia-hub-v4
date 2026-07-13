@@ -90,10 +90,10 @@ export function TeamAuditLog() {
     <section className="mt-6 rounded-[6px] border border-border bg-card overflow-hidden">
       <header className="flex items-center gap-2 px-4 h-10 border-b border-border bg-muted/40">
         <History className="h-3.5 w-3.5 text-muted-foreground" />
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/90">
+        <h2 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
           Auditoria da equipe
         </h2>
-        <span className="ml-auto text-[10px] text-muted-foreground/70">Últimas 50 alterações</span>
+        <span className="ml-auto text-[10px] text-muted-foreground">Últimas 50 alterações</span>
       </header>
 
       {loading ? (
@@ -132,11 +132,11 @@ export function TeamAuditLog() {
                     {subject}
                   </div>
                   <div className="text-[11px] text-muted-foreground truncate">{detail}</div>
-                  <div className="text-[10px] text-muted-foreground/70 mt-0.5">
+                  <div className="text-[10px] text-muted-foreground mt-0.5">
                     por <span className="text-foreground/80">{actor}</span>
                   </div>
                 </div>
-                <time className="text-[10px] text-muted-foreground/70 whitespace-nowrap pt-0.5">
+                <time className="text-[10px] text-muted-foreground whitespace-nowrap pt-0.5">
                   {formatDistanceToNow(new Date(r.created_at), { addSuffix: true, locale: ptBR })}
                 </time>
               </li>

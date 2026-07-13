@@ -43,7 +43,7 @@ export function ProjectStatusTabs({ projects, value, onChange }: Props) {
           >
             {t.label}
             <span className={`tabular-nums text-[10.5px] font-mono-data ${
-              isActive ? 'text-background/70' : 'text-muted-foreground/60'
+              isActive ? 'text-background/70' : 'text-muted-foreground'
             }`}>
               {count}
             </span>

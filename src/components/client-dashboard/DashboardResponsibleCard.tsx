@@ -54,7 +54,7 @@ export function DashboardResponsibleCard({ project }: Props) {
             initialsClassName="t-body font-semibold"
           />
           <div className="min-w-0">
-            <p className="t-micro text-muted-foreground/80">
+            <p className="t-micro text-muted-foreground">
               Responsável pela sua obra
             </p>
             <p className="t-body-lg font-semibold text-foreground truncate">

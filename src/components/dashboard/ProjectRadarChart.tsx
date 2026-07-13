@@ -83,7 +83,7 @@ export function ProjectRadarChart({ projects, costs, selectedProjectId }: Props)
     <div className="panel p-5 space-y-3">
       <div>
         <h3 className="text-[14px] font-semibold text-foreground">Radar Comparativo</h3>
-        <p className="text-[11px] text-muted-foreground/60">IDP, IDC e eficiência - quanto maior, melhor</p>
+        <p className="text-[11px] text-muted-foreground">IDP, IDC e eficiência - quanto maior, melhor</p>
       </div>
       <div className="h-[340px]">
         <ResponsiveContainer width="100%" height="100%">

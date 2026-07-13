@@ -239,7 +239,7 @@ const ClientTickets = () => {
         <div className="flex items-center gap-4">
           <div className="text-[12px] text-muted-foreground">
             <span className="tabular-nums text-foreground">{groups.open.length}</span> em aberto
-            <span className="text-muted-foreground/60"> · </span>
+            <span className="text-muted-foreground"> · </span>
             <span className="tabular-nums text-foreground">{groups.closed.length}</span> finalizados
           </div>
           <Button size="sm" onClick={openDialog} className="h-10 sm:h-8 gap-1.5">
@@ -390,7 +390,7 @@ const ClientTickets = () => {
                 rows={4}
                 className="text-[13px]"
               />
-              <p className="text-[10px] text-muted-foreground/70 tabular-nums text-right">
+              <p className="text-[10px] text-muted-foreground tabular-nums text-right">
                 {description.length}/2000
               </p>
             </div>
@@ -446,7 +446,7 @@ function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: 
     return (
       <div className="flex flex-col items-center justify-center border border-dashed border-border bg-card/30 rounded-[6px] py-16 text-center px-4">
         <div className="h-16 w-16 bg-muted/50 rounded-full flex items-center justify-center mb-4">
-          <Inbox className="h-8 w-8 text-muted-foreground/60" />
+          <Inbox className="h-8 w-8 text-muted-foreground" />
         </div>
         <p className="text-[15px] font-semibold text-foreground mb-1">
           Nenhum chamado aberto
@@ -479,10 +479,10 @@ function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: 
                     <Icon className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors duration-300" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[11px] uppercase tracking-wider font-bold text-muted-foreground/80 group-hover:text-primary/90 transition-colors duration-300">
+                    <span className="text-[11px] uppercase tracking-wider font-bold text-muted-foreground group-hover:text-primary transition-colors duration-300">
                       {typeMeta[t.type].label}
                     </span>
-                    <span className="text-[11px] text-muted-foreground/60 truncate max-w-[150px]">{project?.name || 'Projeto'}</span>
+                    <span className="text-[11px] text-muted-foreground truncate max-w-[150px]">{project?.name || 'Projeto'}</span>
                   </div>
                </div>
                <span className={cn('shrink-0 inline-flex items-center gap-1.5 h-5 px-2 rounded-full border text-[9px] font-bold uppercase tracking-wider', status.tone)}>
@@ -509,7 +509,7 @@ function TicketList({ tickets, projects }: { tickets: Ticket[]; projects: { id: 
                     </span>
                   )}
                 </div>
-                <span className="text-[10px] text-muted-foreground/70 font-mono-data tabular-nums font-medium">
+                <span className="text-[10px] text-muted-foreground font-mono-data tabular-nums font-medium">
                   {format(new Date(t.created_at), "dd MMM · HH:mm", { locale: ptBR })}
                 </span>
              </div>

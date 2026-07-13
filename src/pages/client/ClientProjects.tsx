@@ -82,7 +82,7 @@ function KpiChip({
           {displayValue}<span className="text-[13px] font-medium text-muted-foreground ml-0.5">{suffix || ''}</span>
         </p>
         {subValue && (
-          <span className="text-[11px] text-muted-foreground/60 truncate font-medium">
+          <span className="text-[11px] text-muted-foreground truncate font-medium">
             {subValue}
           </span>
         )}

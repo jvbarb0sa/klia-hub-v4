@@ -35,7 +35,7 @@ export function ClientHealthBadge({ health, variant = 'badge', className }: Prop
       <div className="flex items-baseline justify-between gap-2 mb-2">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Health Score</span>
         {!isIdle && (
-          <span className={cn('text-[18px] font-bold tabular-nums leading-none', style.text)}>{health.score}<span className="text-[10px] text-muted-foreground/60 font-medium">/100</span></span>
+          <span className={cn('text-[18px] font-bold tabular-nums leading-none', style.text)}>{health.score}<span className="text-[10px] text-muted-foreground font-medium">/100</span></span>
         )}
       </div>
       <p className={cn('text-[11px] font-semibold mb-2.5', style.text)}>{health.label}</p>
@@ -56,7 +56,7 @@ export function ClientHealthBadge({ health, variant = 'badge', className }: Prop
                   style={{ width: `${item.value}%` }}
                 />
               </div>
-              <p className="text-[9.5px] text-muted-foreground/70 leading-tight">{item.detail}</p>
+              <p className="text-[9.5px] text-muted-foreground leading-tight">{item.detail}</p>
             </div>
           ))}
         </div>

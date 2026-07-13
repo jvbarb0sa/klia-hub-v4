@@ -88,7 +88,7 @@ export function FinancialGateway({
                 <span className="font-mono-data text-2xl font-semibold text-foreground tracking-tight">
                   {formatCurrency(totalReceived)}
                 </span>
-                <span className="text-sm text-muted-foreground/60 font-normal mb-0.5">
+                <span className="text-sm text-muted-foreground font-normal mb-0.5">
                   / {formatCurrency(totalContract)}
                 </span>
               </div>
@@ -162,7 +162,7 @@ export function FinancialGateway({
 
         {isEmpty && (
           <div className="px-5 pb-5">
-            <p className="text-xs text-muted-foreground/70">
+            <p className="text-xs text-muted-foreground">
               Cadastre parcelas para acompanhar recebimentos e bloqueios operacionais.
             </p>
           </div>

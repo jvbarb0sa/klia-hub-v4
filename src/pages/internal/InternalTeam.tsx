@@ -225,7 +225,7 @@ const InternalTeam = () => {
                     <SelectItem value="__all__" className="text-xs focus:bg-muted/50 focus:text-foreground">
                       <span className="flex items-center justify-between gap-6 w-full">
                         <span>Todos os cargos</span>
-                        <span className="text-[10px] tabular-nums text-muted-foreground/60 bg-muted/65 px-1.5 py-0.5 rounded-[3px] border border-border/20">({teamMembers.length})</span>
+                        <span className="text-[10px] tabular-nums text-muted-foreground bg-muted/65 px-1.5 py-0.5 rounded-[3px] border border-border/20">({teamMembers.length})</span>
                       </span>
                     </SelectItem>
                     {uniqueRoles.map((r) => {
@@ -234,7 +234,7 @@ const InternalTeam = () => {
                         <SelectItem key={r} value={r} className="text-xs focus:bg-muted/50 focus:text-foreground">
                           <span className="flex items-center justify-between gap-6 w-full">
                             <span className="truncate">{r}</span>
-                            <span className="text-[10px] tabular-nums text-muted-foreground/60 bg-muted/65 px-1.5 py-0.5 rounded-[3px] border border-border/20">({count})</span>
+                            <span className="text-[10px] tabular-nums text-muted-foreground bg-muted/65 px-1.5 py-0.5 rounded-[3px] border border-border/20">({count})</span>
                           </span>
                         </SelectItem>
                       );
@@ -308,7 +308,7 @@ const InternalTeam = () => {
           ) : (
             <motion.div layout key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="hidden md:flex flex-col flex-1 rounded-[6px] border border-border bg-card overflow-hidden min-h-0">
               {/* Header de colunas — desktop only */}
-              <div className="flex-shrink-0 grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-10 border-b border-border bg-muted/40 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/90">
+              <div className="flex-shrink-0 grid grid-cols-[auto_minmax(180px,1.4fr)_minmax(180px,1.2fr)_minmax(260px,1.4fr)_28px] items-center gap-3 px-3 h-10 border-b border-border bg-muted/40 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                 <span className="w-7" aria-hidden />
                 <span>Membro</span>
                 <span>Contato</span>
@@ -373,7 +373,7 @@ const InternalTeam = () => {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Nome do Integrante</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Nome do Integrante</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                 <Input 
@@ -385,7 +385,7 @@ const InternalTeam = () => {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Cargo / Função</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Cargo / Função</Label>
               <div className="relative">
                 <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                 <Input 
@@ -413,7 +413,7 @@ const InternalTeam = () => {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">E-mail Corporativo</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">E-mail Corporativo</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                 <Input 
@@ -451,7 +451,7 @@ const InternalTeam = () => {
             <Button 
               onClick={handleSubmit} 
               disabled={!name.trim() || !role.trim() || !email.trim() || !isEmailValid || addMember.isPending}
-              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground/75 disabled:border-border/50 disabled:cursor-not-allowed min-w-[100px]"
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground disabled:border-border/50 disabled:cursor-not-allowed min-w-[100px]"
             >
               {addMember.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mx-auto" /> : "Adicionar"}
             </Button>
@@ -468,7 +468,7 @@ const InternalTeam = () => {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Nome do Integrante</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Nome do Integrante</Label>
               <div className="relative">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                 <Input 
@@ -480,7 +480,7 @@ const InternalTeam = () => {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Cargo / Função</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Cargo / Função</Label>
               <div className="relative">
                 <Briefcase className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                 <Input 
@@ -508,7 +508,7 @@ const InternalTeam = () => {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">E-mail Corporativo</Label>
+              <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">E-mail Corporativo</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
                 <Input 
@@ -543,7 +543,7 @@ const InternalTeam = () => {
             <Button 
               onClick={handleEdit} 
               disabled={!editName.trim() || !editRole.trim() || !editEmail.trim() || !isEditEmailValid || updateMember.isPending}
-              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground/75 disabled:border-border/50 disabled:cursor-not-allowed min-w-[100px]"
+              className="h-10 text-xs font-semibold px-4 rounded-[4px] bg-primary hover:bg-primary/90 text-primary-foreground transition-all disabled:opacity-40 disabled:bg-muted disabled:text-muted-foreground disabled:border-border/50 disabled:cursor-not-allowed min-w-[100px]"
             >
               {updateMember.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin mx-auto" /> : "Salvar"}
             </Button>
@@ -584,7 +584,7 @@ const InternalTeam = () => {
           <div className="space-y-2 py-4">
             {deleteMember && (memberStagesMap[deleteMember.id] || []).length > 0 ? (
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Sucessor</Label>
+                <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Sucessor</Label>
                 <Select value={successorId} onValueChange={setSuccessorId}>
                   <SelectTrigger className="w-full h-10 text-[13px] bg-card border border-border rounded-[4px] px-3 focus:ring-1 focus:ring-primary/25 focus:border-primary/50 transition-all shadow-none">
                     <SelectValue placeholder="Selecione o sucessor" />
@@ -603,7 +603,7 @@ const InternalTeam = () => {
               </div>
             ) : (
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">
+                <Label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   Digite <span className="font-mono-data text-foreground font-bold">{deleteMember?.name}</span> para confirmar
                 </Label>
                 <Input

@@ -157,11 +157,11 @@ function HeroKpi({ icon: Icon, label, value, delay }: { icon: any; label: string
       className="flex items-center gap-3 panel px-4 py-3"
     >
       <div className="h-8 w-8 rounded-md bg-secondary flex items-center justify-center shrink-0">
-        <Icon className="h-4 w-4 text-muted-foreground/60" />
+        <Icon className="h-4 w-4 text-muted-foreground" />
       </div>
       <div className="min-w-0">
         <p className="text-[18px] font-bold font-mono-data text-foreground leading-none tracking-tight truncate">{value}</p>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55 mt-0.5">{label}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground mt-0.5">{label}</p>
       </div>
     </motion.div>
   );
@@ -299,10 +299,10 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                 className="panel p-4 space-y-2"
               >
                 <div className="h-8 w-8 rounded-md bg-primary/8 flex items-center justify-center">
-                  <feat.icon className="h-4 w-4 text-primary/70" />
+                  <feat.icon className="h-4 w-4 text-primary" />
                 </div>
                 <p className="text-[12px] font-semibold text-foreground">{feat.title}</p>
-                <p className="text-[11px] text-muted-foreground/60 leading-relaxed">{feat.desc}</p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">{feat.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -445,15 +445,15 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                   <div className="grid grid-cols-3 gap-2 w-full">
                     <div className="text-center">
                       <p className="text-[16px] font-bold font-mono-data text-foreground leading-none">{diagnostico.projetos.length}</p>
-                      <p className="text-[9px] text-muted-foreground/60 mt-0.5">Projetos</p>
+                      <p className="text-[9px] text-muted-foreground mt-0.5">Projetos</p>
                     </div>
                     <div className="text-center">
                       <p className="text-[16px] font-bold font-mono-data text-destructive leading-none">{diagnostico.alertasCriticos.length}</p>
-                      <p className="text-[9px] text-muted-foreground/60 mt-0.5">Alertas</p>
+                      <p className="text-[9px] text-muted-foreground mt-0.5">Alertas</p>
                     </div>
                     <div className="text-center">
                       <p className="text-[16px] font-bold font-mono-data text-status-info leading-none">{diagnostico.recomendacoes.length}</p>
-                      <p className="text-[9px] text-muted-foreground/60 mt-0.5">Ações</p>
+                      <p className="text-[9px] text-muted-foreground mt-0.5">Ações</p>
                     </div>
                   </div>
                 </div>
@@ -503,7 +503,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                       {/* IDP & IDC pills */}
                       <div className="grid grid-cols-2 gap-2 pl-2">
                         <div className={`rounded-md px-3 py-2.5 ${metricBg(proj.idp)}`}>
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55 block">IDP</span>
+                          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground block">IDP</span>
                           <div className="flex items-end gap-1 mt-0.5">
                             <span className={`text-[20px] font-bold font-mono-data leading-none tracking-tight ${metricColor(proj.idp)}`}>
                               {proj.idp.toFixed(2)}
@@ -515,7 +515,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                           </span>
                         </div>
                         <div className={`rounded-md px-3 py-2.5 ${metricBg(proj.idc)}`}>
-                          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/55 block">IDC</span>
+                          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground block">IDC</span>
                           <div className="flex items-end gap-1 mt-0.5">
                             <span className={`text-[20px] font-bold font-mono-data leading-none tracking-tight ${metricColor(proj.idc)}`}>
                               {proj.idc.toFixed(2)}
@@ -583,7 +583,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                 transition={{ delay: 0.25 }}
               >
                 <div className="flex items-center gap-2 mb-3 px-1">
-                  <ShieldAlert className="h-4 w-4 text-destructive/60" />
+                  <ShieldAlert className="h-4 w-4 text-destructive" />
                   <h3 className="text-[11px] font-semibold text-foreground uppercase tracking-wider">Alertas Críticos</h3>
                   <span className="text-[10px] font-mono-data font-semibold text-destructive bg-destructive/10 px-1.5 py-0.5 rounded">
                     {diagnostico.alertasCriticos.length}
@@ -685,7 +685,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                                   }`} />
                                   {prio.label}
                                 </span>
-                                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60 font-medium">
+                                <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-medium">
                                   <Clock className="h-3.5 w-3.5" />
                                   {rec.prazo}
                                 </span>
@@ -776,7 +776,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                   variant="ghost"
                   size="sm"
                   onClick={() => diagnostico && exportAIDiagnosticPDF(diagnostico, generatedAt)}
-                  className="text-[10px] h-10 sm:h-7 text-muted-foreground/60 hover:text-foreground gap-1.5"
+                  className="text-[10px] h-10 sm:h-7 text-muted-foreground hover:text-foreground gap-1.5"
                 >
                   <FileDown className="h-3 w-3" />
                   Exportar PDF
@@ -786,7 +786,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                   size="sm"
                   onClick={generate}
                   disabled={loading}
-                  className="text-[10px] h-10 sm:h-7 text-muted-foreground/60 hover:text-foreground gap-1.5"
+                  className="text-[10px] h-10 sm:h-7 text-muted-foreground hover:text-foreground gap-1.5"
                 >
                   <RefreshCw className="h-3 w-3" />
                   Regenerar

@@ -143,7 +143,7 @@ export function WeekView({
             >
               <span className={cn(
                 'text-[10px] uppercase tracking-[0.1em] font-semibold',
-                today ? 'text-primary' : 'text-muted-foreground/60',
+                today ? 'text-primary' : 'text-muted-foreground',
               )}>
                 {format(day, 'EEE', { locale: ptBR })}
               </span>
@@ -178,7 +178,7 @@ export function WeekView({
                 className="relative flex items-start justify-end pr-3"
                 style={{ height: HOUR_HEIGHT_PX }}
               >
-                <span className="-mt-[6px] text-[10px] tabular-nums font-semibold text-muted-foreground/70 select-none">
+                <span className="-mt-[6px] text-[10px] tabular-nums font-semibold text-muted-foreground select-none">
                   {hour.toString().padStart(2, '0')}:00
                 </span>
               </div>

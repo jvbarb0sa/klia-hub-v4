@@ -720,7 +720,7 @@ function ChatInfoPanelMock({ conversation, onClose }: { conversation: MockConver
                 <CheckSquare className="h-5 w-5 text-muted-foreground" />
               </div>
               <p className="text-[13px] font-medium text-muted-foreground">Nenhuma tarefa criada</p>
-              <p className="text-[11px] mt-1 text-muted-foreground/60">Crie tarefas a partir das mensagens</p>
+              <p className="text-[11px] mt-1 text-muted-foreground">Crie tarefas a partir das mensagens</p>
             </div>
           </div>
         )}

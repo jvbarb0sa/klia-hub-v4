@@ -44,7 +44,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           className,
         )}
       >
-        <Search className="ml-3.5 h-4 w-4 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+        <Search className="ml-3.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input
           ref={ref}
           type="search"
@@ -66,7 +66,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
               onValueChange("");
               onClear?.();
             }}
-            className="mr-2 flex h-6 w-6 items-center justify-center rounded-[6px] text-muted-foreground/60 transition-colors hover:bg-muted/40 hover:text-foreground"
+            className="mr-2 flex h-6 w-6 items-center justify-center rounded-[6px] text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
           </button>

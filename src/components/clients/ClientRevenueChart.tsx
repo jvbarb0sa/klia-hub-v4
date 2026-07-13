@@ -59,7 +59,7 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
       <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-6 h-6 rounded-md bg-secondary flex items-center justify-center">
-            <DollarSign className="h-3.5 w-3.5 text-muted-foreground/60" />
+            <DollarSign className="h-3.5 w-3.5 text-muted-foreground" />
           </div>
           <h2 className="text-[14px] font-semibold text-foreground">Orçamento por Empresa</h2>
         </div>
@@ -124,7 +124,7 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
                   <span className="text-[12.5px] font-medium text-foreground truncate">
                     {item.company}
                   </span>
-                  <span className="text-[10px] text-muted-foreground/60 shrink-0">
+                  <span className="text-[10px] text-muted-foreground shrink-0">
                     {item.projectCount} {item.projectCount === 1 ? 'projeto' : 'projetos'}
                   </span>
                 </div>
@@ -151,12 +151,12 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
                     <span className="text-[12px] font-semibold text-foreground font-mono-data">
                       {formatCurrency(item.spent)}
                     </span>
-                    <span className="text-[11px] text-muted-foreground/60">/</span>
-                    <span className="text-[12px] text-muted-foreground/80 font-mono-data">
+                    <span className="text-[11px] text-muted-foreground">/</span>
+                    <span className="text-[12px] text-muted-foreground font-mono-data">
                       {formatCurrency(item.budget)}
                     </span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground/60 mt-0.5">
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
                     Restante: {formatCurrency(item.budget - item.spent)}
                   </p>
                 </div>

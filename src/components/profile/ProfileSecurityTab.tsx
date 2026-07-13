@@ -45,7 +45,7 @@ export function ProfileSecurityTab(_props: ProfileSecurityTabProps) {
               <Lock className="h-4 w-4 text-muted-foreground" />
               <div>
                 <p className="text-sm font-medium text-foreground">Senha</p>
-                <p className="text-xs text-muted-foreground/70">Última alteração: nunca</p>
+                <p className="text-xs text-muted-foreground">Última alteração: nunca</p>
               </div>
             </div>
             <Button variant="outline" size="sm" onClick={() => setPasswordDialogOpen(true)}>Alterar senha</Button>

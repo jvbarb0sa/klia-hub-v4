@@ -100,7 +100,7 @@ export function CategoryDonutChart({ costs }: CategoryDonutChartProps) {
             </div>
           ))}
           <div className="pt-2 border-t border-border">
-            <p className="text-[10px] text-muted-foreground/60">Total: <span className="font-semibold text-foreground">{formatCurrency(total)}</span></p>
+            <p className="text-[10px] text-muted-foreground">Total: <span className="font-semibold text-foreground">{formatCurrency(total)}</span></p>
           </div>
         </div>
       </div>

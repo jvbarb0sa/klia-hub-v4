@@ -142,7 +142,7 @@ export function FinancialChart({ costs, totalBudget, projects }: FinancialChartP
             </div>
             <div className="flex items-center gap-1.5">
               <div className="w-2.5 h-[1.5px] bg-muted-foreground/30" />
-              <span className="text-[10px] text-muted-foreground/70 font-medium">Orçamento</span>
+              <span className="text-[10px] text-muted-foreground font-medium">Orçamento</span>
             </div>
           </div>
           <ChartExportButton chartRef={chartRef} filename="evolucao-financeira" title="Evolução Financeira" />

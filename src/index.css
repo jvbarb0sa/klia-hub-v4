@@ -59,20 +59,21 @@
     --text-disabled: 220 7% 46%;
 
     /* === Brand / Interactive === */
-    --primary: 14 84% 45%;
+    /* L42%: AA 4.5:1 como texto sobre --background (L45% dava 4.07) */
+    --primary: 14 84% 42%;
     --primary-foreground: 0 0% 100%;
-    --primary-hover: 14 84% 41%;
-    --primary-active: 14 84% 38%;
+    --primary-hover: 14 84% 38%;
+    --primary-active: 14 84% 35%;
     --primary-muted: 14 92% 95%;
     --primary-muted-foreground: 18 72% 28%;
-    --ring: 14 84% 45%;
+    --ring: 14 84% 42%;
     --ring-offset: 210 18% 98%;
 
     /* === Borders === */
     --border-subtle: 214 12% 92%;
     --border: 214 11% 88%;
     --border-default: 214 11% 88%;
-    --border-strong: 14 84% 45%;
+    --border-strong: 14 84% 42%;
     --input: 214 11% 84%;
     --hairline: 214 10% 90%;
 
@@ -98,7 +99,7 @@
     --status-info: 212 80% 42%;
 
     /* === Charts === */
-    --chart-1: 14 84% 45%;
+    --chart-1: 14 84% 42%;
     --chart-2: 212 80% 42%;
     --chart-3: 222 24% 32%;
     --chart-4: 198 42% 42%;
@@ -112,7 +113,7 @@
     --code-border: 214 12% 90%;
     --table-header: 210 20% 99%;
     --table-row-hover: 210 16% 96%;
-    --selection: 14 84% 45%;
+    --selection: 14 84% 42%;
 
     /* === Elevation === */
     --shadow-card: 0 0 0 1px hsla(214, 11%, 88%, 0.88), 0 1px 2px hsla(222, 22%, 12%, 0.025);
@@ -124,7 +125,8 @@
     --sidebar-background: 0 0% 1%;
     --sidebar-foreground: 214 14% 82%;
     --sidebar-primary: 14 84% 55%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    /* tinta escura: branco sobre o laranja 55% dava 3.47:1 (AA pede 4.5) */
+    --sidebar-primary-foreground: 220 15% 8%;
     --sidebar-accent: 220 38% 24%;
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 220 40% 20%;
@@ -192,7 +194,7 @@
     --rim-light: 0 0% 100%;
     --edge-dark: 0 0% 0%;
 
-    --destructive: 2 72% 56%;
+    --destructive: 2 72% 58%; /* L58%: AA 4.5 sobre card (L56% dava 4.43) */
     --destructive-foreground: 220 15% 7%;
     --destructive-muted: 2 46% 17%;
 
@@ -200,10 +202,10 @@
     --status-active: 152 46% 52%;
     --status-cooling: 38 70% 62%;
     --status-risk: 14 82% 58%;
-    --status-lost: 2 68% 54%;
+    --status-lost: 2 68% 58%;
     --status-success: 152 46% 52%;
     --status-warning: 38 84% 58%;
-    --status-error: 2 72% 56%;
+    --status-error: 2 72% 58%;
     --status-info: 212 74% 60%;
 
     --success: 152 46% 52%;

@@ -192,7 +192,7 @@ export function ChangelogModal() {
         {/* ── Corpo: histórico de versões à esquerda, notas à direita ──────── */}
         <div className="flex flex-1 min-h-0">
           <aside className="hidden sm:flex w-[190px] shrink-0 flex-col border-r border-border bg-muted/30">
-            <span className="px-5 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
+            <span className="px-5 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Histórico
             </span>
             <ScrollArea className="flex-1 min-h-0">
@@ -233,7 +233,7 @@ export function ChangelogModal() {
                           </span>
                         )}
                       </span>
-                      <span className="pl-3.5 text-[11px] leading-snug text-muted-foreground/80">
+                      <span className="pl-3.5 text-[11px] leading-snug text-muted-foreground">
                         {rel.date}
                       </span>
                     </button>
@@ -291,7 +291,7 @@ export function ChangelogModal() {
                         <h4 className={cn('text-[11px] font-semibold uppercase tracking-[0.1em]', meta.text)}>
                           {meta.title}
                         </h4>
-                        <span className="font-mono-data text-[11px] text-muted-foreground/70 tabular-nums">
+                        <span className="font-mono-data text-[11px] text-muted-foreground tabular-nums">
                           {section.items.length.toString().padStart(2, '0')}
                         </span>
                         <div className="flex-1 h-px bg-gradient-to-r from-border to-transparent ml-1" />
@@ -308,7 +308,7 @@ export function ChangelogModal() {
                               idx > 0 && 'border-t border-border/60',
                             )}
                           >
-                            <span className="font-mono-data text-[11px] leading-[1.6] text-muted-foreground/60 group-hover:text-primary transition-colors tabular-nums pt-[2px] w-6 shrink-0">
+                            <span className="font-mono-data text-[11px] leading-[1.6] text-muted-foreground group-hover:text-primary transition-colors tabular-nums pt-[2px] w-6 shrink-0">
                               {(idx + 1).toString().padStart(2, '0')}
                             </span>
                             <span className="text-[14px] leading-[1.6] text-foreground/95 min-w-0">

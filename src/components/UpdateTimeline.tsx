@@ -139,7 +139,7 @@ export function UpdateTimeline({ entries, showVisibility = false, className }: U
               {f.label}
               <span className={cn(
                 'font-mono text-[10px] tabular-nums',
-                isActive ? 'text-primary-foreground/70' : 'text-muted-foreground/60'
+                isActive ? 'text-primary-foreground' : 'text-muted-foreground'
               )}>
                 {count}
               </span>
@@ -158,7 +158,7 @@ export function UpdateTimeline({ entries, showVisibility = false, className }: U
               <div key={dateKey} className="space-y-2.5">
                 {/* Date separator */}
                 <div className="flex items-center gap-3 py-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/70 whitespace-nowrap">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
                     {dateLabel}
                   </span>
                   <div className="flex-1 h-px bg-border/60" />
@@ -249,7 +249,7 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
             {needsTruncate && (
               <button
                 onClick={onToggleExpand}
-                className="inline-flex items-center gap-0.5 ml-1 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+                className="inline-flex items-center gap-0.5 ml-1 text-xs font-medium text-primary hover:text-primary transition-colors"
               >
                 {isExpanded ? 'Ver menos' : 'Ver mais'}
                 <ChevronDown className={cn('h-3 w-3 transition-transform', isExpanded && 'rotate-180')} />
@@ -263,9 +263,9 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
             if (!consequence) return null;
             return (
               <div className="mt-1 mb-2 flex items-start gap-1.5 border-l-2 border-border pl-2.5 py-0.5">
-                <ArrowRight className="h-3 w-3 text-muted-foreground/60 mt-[3px] shrink-0" strokeWidth={2} />
+                <ArrowRight className="h-3 w-3 text-muted-foreground mt-[3px] shrink-0" strokeWidth={2} />
                 <div className="min-w-0">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">Consequência</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Consequência</span>
                   <p className="text-[12.5px] text-foreground/90 leading-snug">{consequence}</p>
                 </div>
               </div>
@@ -289,7 +289,7 @@ function TimelineCard({ entry, showVisibility, isExpanded, onToggleExpand }: Tim
           )}
 
           {/* Footer */}
-          <div className="flex items-center gap-2.5 text-xs text-muted-foreground/70">
+          <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
             <span className="font-medium text-muted-foreground">{author}</span>
             <span className="text-border">·</span>
             <span className="font-mono text-[11px] tabular-nums">

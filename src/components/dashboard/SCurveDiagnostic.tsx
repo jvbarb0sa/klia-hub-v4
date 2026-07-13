@@ -70,7 +70,7 @@ export function SCurveDiagnostic({ project, costs }: SCurveDiagnosticProps) {
 
       <div className="flex gap-6 mb-3">
         <div>
-          <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider">IDP (Prazo)</p>
+          <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">IDP (Prazo)</p>
           <p className={`text-[20px] font-semibold tabular-nums leading-tight ${
             diagnosis.idp >= 1 ? 'text-[hsl(var(--status-success))]' :
             diagnosis.idp >= 0.85 ? 'text-[hsl(var(--status-warning))]' :
@@ -80,7 +80,7 @@ export function SCurveDiagnostic({ project, costs }: SCurveDiagnosticProps) {
           </p>
         </div>
         <div>
-          <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider">IDC (Custo)</p>
+          <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">IDC (Custo)</p>
           <p className={`text-[20px] font-semibold tabular-nums leading-tight ${
             diagnosis.idc >= 1 ? 'text-[hsl(var(--status-success))]' :
             diagnosis.idc >= 0.85 ? 'text-[hsl(var(--status-warning))]' :
@@ -90,7 +90,7 @@ export function SCurveDiagnostic({ project, costs }: SCurveDiagnosticProps) {
           </p>
         </div>
         <div>
-          <p className="text-[10px] text-muted-foreground/60 font-semibold uppercase tracking-wider">Tempo Decorrido</p>
+          <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Tempo Decorrido</p>
           <p className="text-[20px] font-semibold tabular-nums leading-tight text-foreground">{diagnosis.temporalProgress}%</p>
         </div>
       </div>

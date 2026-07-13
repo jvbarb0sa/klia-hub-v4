@@ -117,7 +117,7 @@ export function ProjectMap({ projects, className = '', height = 320, onProjectCl
       >
         <MapPin className="h-5 w-5 text-muted-foreground/30 mb-2" />
         <p className="text-[12px] text-muted-foreground">Nenhuma obra com localização cadastrada</p>
-        <p className="text-[10px] text-muted-foreground/60 mt-0.5">Adicione o CEP ao criar uma obra</p>
+        <p className="text-[10px] text-muted-foreground mt-0.5">Adicione o CEP ao criar uma obra</p>
       </div>
     );
   }

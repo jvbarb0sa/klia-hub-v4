@@ -144,7 +144,7 @@ export function AttendeeSelector({ selected, onChange, className }: AttendeeSele
         )}
       </div>
 
-      <div className="flex items-center justify-between text-[10px] uppercase tracking-wide text-muted-foreground/60">
+      <div className="flex items-center justify-between text-[10px] uppercase tracking-wide text-muted-foreground">
         <span>
           {selected.length === 0
             ? 'Nenhum participante'

@@ -314,7 +314,7 @@ export default function ClientTour() {
 
           <div className="px-6 pt-6 pb-2">
             {/* Step counter */}
-            <span className="text-[11px] font-medium text-muted-foreground/70 tabular-nums">
+            <span className="text-[11px] font-medium text-muted-foreground tabular-nums">
               {step + 1} de {STEPS.length}
             </span>
 
@@ -330,7 +330,7 @@ export default function ClientTour() {
           <div className="px-6 pb-5 pt-3 flex items-center justify-between">
             <button
               onClick={dismiss}
-              className="text-[12px] text-muted-foreground/60 hover:text-muted-foreground transition-colors font-medium"
+              className="text-[12px] text-muted-foreground hover:text-muted-foreground transition-colors font-medium"
             >
               Pular tour
             </button>

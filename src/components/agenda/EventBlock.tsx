@@ -187,7 +187,7 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
             </div>
           )}
           {opSegments.length > 0 && (
-            <div className="mt-0.5 text-[10.5px] leading-tight truncate text-muted-foreground/85">
+            <div className="mt-0.5 text-[10.5px] leading-tight truncate text-muted-foreground">
               {opSegments.map((s, i) => (
                 <span key={i}>
                   {i > 0 && <span className="text-muted-foreground/40"> · </span>}
@@ -197,7 +197,7 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
             </div>
           )}
           {!compact && typeLabel !== token.label && (
-            <div className="mt-0.5 text-[9px] uppercase tracking-[0.12em] font-semibold text-muted-foreground/70 truncate">
+            <div className="mt-0.5 text-[9px] uppercase tracking-[0.12em] font-semibold text-muted-foreground truncate">
               {typeLabel}
             </div>
           )}

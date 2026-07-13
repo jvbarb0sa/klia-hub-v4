@@ -224,7 +224,7 @@ export function ProjectCostAccordion({
             </span>
             {insight && (
               <span className="hidden xl:inline-flex items-center gap-1 text-[10px] text-muted-foreground truncate min-w-0">
-                <Lightbulb className="h-2.5 w-2.5 text-primary/70 shrink-0" />
+                <Lightbulb className="h-2.5 w-2.5 text-primary shrink-0" />
                 <span className="truncate">{insight}</span>
               </span>
             )}
@@ -265,7 +265,7 @@ export function ProjectCostAccordion({
         {/* Insight on small screens (below the line) */}
         {insight && (
           <div className="xl:hidden mt-1.5 pl-8 flex items-center gap-1 text-[10px] text-muted-foreground">
-            <Lightbulb className="h-2.5 w-2.5 text-primary/70 shrink-0" />
+            <Lightbulb className="h-2.5 w-2.5 text-primary shrink-0" />
             <span className="truncate">{insight}</span>
           </div>
         )}

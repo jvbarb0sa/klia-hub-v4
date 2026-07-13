@@ -58,13 +58,13 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
 
         {/* Search */}
         <div className="relative mb-3">
-          <Search className="absolute h-3.5 w-3.5 text-muted-foreground/70 pointer-events-none" style={{ left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+          <Search className="absolute h-3.5 w-3.5 text-muted-foreground pointer-events-none" style={{ left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
           <input
             type="text"
             placeholder="Buscar conversa"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-9 outline-none focus:border-foreground/30 text-[12.5px] bg-background text-foreground placeholder:text-muted-foreground/70 transition-colors rounded-[6px] border border-border"
+            className="w-full h-9 outline-none focus:border-foreground/30 text-[12.5px] bg-background text-foreground placeholder:text-muted-foreground transition-colors rounded-[6px] border border-border"
             style={{ padding: '0 30px 0 30px' }}
           />
           {search && (
@@ -95,7 +95,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNewConve
                 {f.count && f.count > 0 ? (
                   <span
                     className={`font-mono-data tabular-nums text-[10.5px] font-semibold leading-none ${
-                      active ? 'text-background/70' : 'text-muted-foreground/60'
+                      active ? 'text-background/70' : 'text-muted-foreground'
                     }`}
                   >
                     {f.count > 99 ? '99+' : f.count}

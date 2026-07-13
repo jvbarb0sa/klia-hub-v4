@@ -276,7 +276,7 @@ function ReadReceiptIndicator({ readBy, currentUserId, profiles, totalRecipients
       : status === 'partial'
       ? 'text-status-info'
       : onBubble
-      ? 'text-primary-foreground/70'
+      ? 'text-primary-foreground'
       : 'text-muted-foreground';
 
   const label =

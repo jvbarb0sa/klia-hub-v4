@@ -71,7 +71,7 @@ const ClientTeam = () => {
           <span className="tabular-nums text-foreground">{clientTeam.length}</span> profissionais
           {onlineCount > 0 && (
             <>
-              <span className="text-muted-foreground/60"> · </span>
+              <span className="text-muted-foreground"> · </span>
               <span className="tabular-nums text-status-success">{onlineCount}</span> online
             </>
           )}

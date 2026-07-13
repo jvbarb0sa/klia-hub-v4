@@ -72,7 +72,7 @@ export function ChatInfoPanel({ conversation, onClose, currentUserId, pinnedMess
               >
                 <span>{tab.label}</span>
                 {tab.count ? (
-                  <span className="font-mono-data tabular-nums text-[10px] text-muted-foreground/70">{tab.count}</span>
+                  <span className="font-mono-data tabular-nums text-[10px] text-muted-foreground">{tab.count}</span>
                 ) : null}
               </button>
             );
@@ -399,7 +399,7 @@ function SectionHeader({ title, count }: { title: string; count?: number }) {
     <div className="flex items-center justify-between">
       <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">{title}</p>
       {count !== undefined && (
-        <span className="text-[10px] font-mono-data tabular-nums text-muted-foreground/70">{count}</span>
+        <span className="text-[10px] font-mono-data tabular-nums text-muted-foreground">{count}</span>
       )}
     </div>
   );

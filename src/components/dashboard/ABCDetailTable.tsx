@@ -77,7 +77,7 @@ export function ABCDetailTable({ costs }: ABCDetailTableProps) {
           <ListOrdered className="h-3.5 w-3.5 text-foreground/40" />
           <h3 className="text-[13px] font-semibold text-foreground">Detalhamento ABC</h3>
         </div>
-        <div className="flex items-center gap-3 text-[10px] text-muted-foreground/70 font-medium">
+        <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-medium">
           <span>Classe A: {summary.a} itens ({summary.aPercent}%)</span>
           <span>B: {summary.b} itens ({summary.bPercent}%)</span>
           <span>C: {summary.c} itens ({summary.cPercent}%)</span>

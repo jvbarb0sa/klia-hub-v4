@@ -207,7 +207,7 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
                 </div>
               )}
               {total > 0 && (
-                <p className="text-[10px] text-muted-foreground/60 mt-0.5">{done}/{total} etapas</p>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{done}/{total} etapas</p>
               )}
             </div>
           </div>
@@ -261,8 +261,8 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
         <div className="flex items-center justify-between bg-muted/30 group-hover:bg-primary/[0.03] border-t border-border/50 transition-colors duration-200" style={{ padding: '10px 24px' }}>
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider">
-              <StatusIcon className="h-2.5 w-2.5 text-muted-foreground/70" aria-hidden />
-              <span className="text-muted-foreground/60">{statusInfo.clientLabel}</span>
+              <StatusIcon className="h-2.5 w-2.5 text-muted-foreground" aria-hidden />
+              <span className="text-muted-foreground">{statusInfo.clientLabel}</span>
             </span>
             {micro && (
               <>

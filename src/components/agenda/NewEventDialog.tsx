@@ -247,7 +247,7 @@ export function NewEventDialog({
                   <div className="space-y-1.5">
                     {/* Mais usados */}
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-muted-foreground/60 shrink-0 w-[60px]">Mais usados</span>
+                      <span className="text-[10px] text-muted-foreground shrink-0 w-[60px]">Mais usados</span>
                       <div className="flex flex-wrap gap-1">
                         {(['meeting', 'site_visit', 'internal_task'] as ManualEventType[]).map((type) => {
                           const token = EVENT_TYPE_TOKENS[type];
@@ -268,7 +268,7 @@ export function NewEventDialog({
                     </div>
                     {/* Outros */}
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-muted-foreground/60 shrink-0 w-[60px]">Outros</span>
+                      <span className="text-[10px] text-muted-foreground shrink-0 w-[60px]">Outros</span>
                       <div className="flex flex-wrap gap-1">
                         {(['focus_block', 'training', 'time_off', 'other'] as ManualEventType[]).map((type) => {
                           const token = EVENT_TYPE_TOKENS[type];
@@ -451,7 +451,7 @@ function CollapsibleSection({
           <Icon className="h-3.5 w-3.5 text-muted-foreground" />
           <span className="text-[12px] font-medium text-foreground">{label}</span>
           {hint && (
-            <span className="text-[11px] text-muted-foreground/60 truncate">· {hint}</span>
+            <span className="text-[11px] text-muted-foreground truncate">· {hint}</span>
           )}
           <ChevronDown className="h-3.5 w-3.5 text-muted-foreground ml-auto transition-transform group-data-[state=open]:rotate-180" />
         </button>

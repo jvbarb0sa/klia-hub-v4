@@ -44,7 +44,7 @@ export const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
           <span
             className={cn(
               "tabular-nums text-[13px]",
-              active ? "text-background/70" : "text-muted-foreground/65",
+              active ? "text-background/70" : "text-muted-foreground",
             )}
           >
             {count}

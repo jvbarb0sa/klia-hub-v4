@@ -99,7 +99,7 @@ export function ABCCostChart({ costs }: ABCCostChartProps) {
           ].map((z) => (
             <div key={z.label} className="flex items-center gap-1">
               <div className="w-2.5 h-2.5 rounded-sm" style={{ background: z.color }} />
-              <span className="text-[10px] text-muted-foreground/70 font-medium">{z.label}</span>
+              <span className="text-[10px] text-muted-foreground font-medium">{z.label}</span>
             </div>
           ))}
         </div>

@@ -429,17 +429,17 @@ export default function InternalClients() {
           <h1 className="text-[15px] font-semibold text-foreground tracking-tight">Empresas</h1>
           <p className="text-[12px] text-muted-foreground mt-0.5 font-mono-data">
             <span className="tabular-nums text-foreground">{clients.length}</span> empresas
-            <span className="text-muted-foreground/60"> · </span>
+            <span className="text-muted-foreground"> · </span>
             <span className="tabular-nums text-foreground">{totalProjects}</span> obras
             {riskClients > 0 && (
               <>
-                <span className="text-muted-foreground/60"> · </span>
+                <span className="text-muted-foreground"> · </span>
                 <span className="tabular-nums text-foreground font-medium">{riskClients}</span> com risco
               </>
             )}
             {clientsWithoutProject > 0 && (
               <>
-                <span className="text-muted-foreground/60"> · </span>
+                <span className="text-muted-foreground"> · </span>
                 <span className="tabular-nums text-muted-foreground">{clientsWithoutProject}</span> sem obra
               </>
             )}
@@ -460,7 +460,7 @@ export default function InternalClients() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar empresa, contato ou email..."
-            className="pl-9 h-10 sm:h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground/70 focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
+            className="pl-9 h-10 sm:h-8 text-[13px] bg-card border-border placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:border-ring"
           />
         </div>
         <div className="inline-flex h-10 sm:h-8 items-center rounded-[6px] border border-border bg-card p-0.5 self-start sm:self-auto overflow-x-auto">

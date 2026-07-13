@@ -35,7 +35,7 @@ const InternalTimeline = () => {
         <SelectItem value="all">
           <span className="flex items-center justify-between gap-3 w-full">
             <span>Todas as empresas</span>
-            <span className="font-mono-data text-muted-foreground/80">{projects.length}</span>
+            <span className="font-mono-data text-muted-foreground">{projects.length}</span>
           </span>
         </SelectItem>
         {clients.map(c => {
@@ -44,7 +44,7 @@ const InternalTimeline = () => {
             <SelectItem key={c.id} value={c.id}>
               <span className="flex items-center justify-between gap-3 w-full">
                 <span className="truncate">{c.company}</span>
-                <span className="font-mono-data text-muted-foreground/80">{count}</span>
+                <span className="font-mono-data text-muted-foreground">{count}</span>
               </span>
             </SelectItem>
           );

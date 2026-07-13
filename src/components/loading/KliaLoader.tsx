@@ -54,7 +54,7 @@ export function KliaLoader({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2, duration: 0.5 }}
-              className="text-[12px] font-medium text-muted-foreground/60 tracking-wider"
+              className="text-[12px] font-medium text-muted-foreground tracking-wider"
             >
               {text}
             </motion.p>

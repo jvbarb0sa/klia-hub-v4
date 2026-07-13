@@ -130,7 +130,7 @@ export function MonthView({
               i > 0 && 'border-l border-border/30',
             )}
           >
-            <span className="text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground/60">
+            <span className="text-[10px] uppercase tracking-[0.1em] font-semibold text-muted-foreground">
               {label}
             </span>
           </div>
@@ -230,7 +230,7 @@ export function MonthView({
                   <span
                     className={cn(
                       'flex items-center justify-center h-6 w-6 rounded-full text-[12px] font-medium tabular-nums',
-                      !inMonth && 'text-foreground/45 dark:text-muted-foreground/55',
+                      !inMonth && 'text-foreground/45 dark:text-muted-foreground',
                       inMonth && !today && 'text-foreground font-semibold',
                       today && 'bg-primary text-primary-foreground font-semibold text-[11px]',
                     )}
@@ -265,7 +265,7 @@ export function MonthView({
                     <span
                       className={cn(
                         'text-[10px] tabular-nums font-semibold',
-                        isHeavy ? 'text-foreground' : 'text-muted-foreground/70',
+                        isHeavy ? 'text-foreground' : 'text-muted-foreground',
                         today && 'text-primary',
                       )}
                     >
@@ -340,7 +340,7 @@ export function MonthView({
                         </span>
                       </div>
                       {showProject && (
-                        <span className="text-[10px] truncate text-muted-foreground/85 pl-[14px] leading-none">
+                        <span className="text-[10px] truncate text-muted-foreground pl-[14px] leading-none">
                           {enr!.projectName}
                         </span>
                       )}

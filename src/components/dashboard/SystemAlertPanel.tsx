@@ -26,7 +26,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
     return (
       <div className="flex items-center gap-2.5 px-1 py-3 mb-5">
         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-        <p className="text-[12.5px] text-muted-foreground/60">
+        <p className="text-[12.5px] text-muted-foreground">
           Tudo dentro do planejado, nenhuma ação pendente
         </p>
       </div>
@@ -75,7 +75,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
           {alert.href && alert.action && (
             <Link
               to={alert.href}
-              className="text-[11px] font-semibold text-destructive hover:text-destructive/80 transition-colors shrink-0 px-2.5 py-1 rounded-md bg-destructive/10 hover:bg-destructive/15"
+              className="text-[11px] font-semibold text-destructive hover:text-destructive transition-colors shrink-0 px-2.5 py-1 rounded-md bg-destructive/10 hover:bg-destructive/15"
             >
               {alert.action}
             </Link>

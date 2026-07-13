@@ -52,7 +52,7 @@ export function DashboardActivityFeed({ items }: DashboardActivityFeedProps) {
           <div className="px-5 py-10 text-center">
             <CheckCircle2 className="h-5 w-5 mx-auto text-muted-foreground/40 mb-2" />
             <p className="text-[13px] font-semibold text-foreground/80">Nenhuma novidade</p>
-            <p className="text-[11px] text-muted-foreground/70 mt-1">Tudo conforme o planejado</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Tudo conforme o planejado</p>
           </div>
         ) : (
           <ul className="flex flex-col relative p-2 md:p-3">

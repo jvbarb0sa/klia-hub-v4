@@ -442,7 +442,7 @@ const Login = () => {
                 </div>
               </button>
 
-              <p className="text-[11px] text-muted-foreground/60 text-center pt-1">
+              <p className="text-[11px] text-muted-foreground text-center pt-1">
                 O seu login continuará sendo feito com o e-mail cadastrado.
               </p>
             </div>
@@ -590,7 +590,7 @@ const Login = () => {
                 Equipe
               </button>
             </div>
-            <p data-gsap="login-hint" className="text-[11px] text-muted-foreground/80 mt-1.5 transition-all duration-300">{portalHint}</p>
+            <p data-gsap="login-hint" className="text-[11px] text-muted-foreground mt-1.5 transition-all duration-300">{portalHint}</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 lg:space-y-5">
@@ -606,7 +606,7 @@ const Login = () => {
                   setEmailError(null);
                 }}
                 disabled={busy}
-                className={`h-12 text-[15px] rounded-[6px] border bg-[hsl(210_14%_95%)] transition-colors duration-200 disabled:opacity-50 placeholder:text-foreground/55 ${
+                className={`h-12 text-[15px] rounded-[6px] border bg-[hsl(210_14%_95%)] transition-colors duration-200 disabled:opacity-50 placeholder:text-muted-foreground ${
                   emailError
                     ? 'border-destructive bg-destructive/5'
                     : email
@@ -631,7 +631,7 @@ const Login = () => {
                     setPasswordError(null);
                   }}
                   disabled={busy}
-                  className={`h-12 text-[15px] rounded-[6px] border bg-[hsl(210_14%_95%)] transition-colors duration-200 disabled:opacity-50 placeholder:text-foreground/55 pr-11 ${
+                  className={`h-12 text-[15px] rounded-[6px] border bg-[hsl(210_14%_95%)] transition-colors duration-200 disabled:opacity-50 placeholder:text-muted-foreground pr-11 ${
                     passwordError
                       ? 'border-destructive bg-destructive/5'
                       : password
@@ -681,7 +681,7 @@ const Login = () => {
                   className="rounded-[6px] border border-destructive/30 bg-destructive/5 px-3 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-destructive/50"
                 >
                   <p className="text-[13px] text-destructive font-medium">{errorInfo.title}</p>
-                  <p className="text-[12px] text-destructive/80 mt-1 leading-snug">{errorInfo.sub}</p>
+                  <p className="text-[12px] text-destructive mt-1 leading-snug">{errorInfo.sub}</p>
                   {errorInfo.type === 'not_confirmed' && (
                     <button
                       type="button"
@@ -768,7 +768,7 @@ const Login = () => {
         </div>
 
         <div className="absolute bottom-4 sm:bottom-6 w-full px-6 sm:px-12 flex flex-col 2xl:flex-row items-center justify-between gap-4">
-          <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-[11px] sm:text-[12px] text-muted-foreground/60 font-medium pointer-events-auto">
+          <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-[11px] sm:text-[12px] text-muted-foreground font-medium pointer-events-auto">
             <Link to="/politica-de-privacidade" className="hover:text-foreground transition-colors">
               Política de Privacidade
             </Link>

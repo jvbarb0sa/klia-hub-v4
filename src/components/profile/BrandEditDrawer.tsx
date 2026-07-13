@@ -108,7 +108,7 @@ export default function BrandEditDrawer({ open, onOpenChange, currentLogoUrl, co
             <div className="space-y-1.5">
               <Label className="text-xs font-medium text-muted-foreground">Nome do Workspace</Label>
               <Input value={companyName} disabled className="opacity-50" />
-              <p className="text-[11px] text-muted-foreground/70">Alteração do nome do Workspace apenas via suporte</p>
+              <p className="text-[11px] text-muted-foreground">Alteração do nome do Workspace apenas via suporte</p>
             </div>
           </div>
 

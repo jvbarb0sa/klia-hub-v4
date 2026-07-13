@@ -86,16 +86,16 @@ export function ProjectDetailHero({
 
           <div className="flex items-center gap-4 md:gap-6 font-mono-data text-[12px] shrink-0">
             <div>
-              <span className="text-muted-foreground/70">progresso</span>{' '}
+              <span className="text-muted-foreground">progresso</span>{' '}
               <span className="text-foreground tabular-nums">{progress}%</span>
-              <span className="text-muted-foreground/60"> · {completed}/{stages.length}</span>
+              <span className="text-muted-foreground"> · {completed}/{stages.length}</span>
             </div>
             <div>
-              <span className="text-muted-foreground/70">etapa</span>{' '}
+              <span className="text-muted-foreground">etapa</span>{' '}
               <span className="text-foreground">{currentStage?.name || '—'}</span>
             </div>
             <div>
-              <span className="text-muted-foreground/70">prazo</span>{' '}
+              <span className="text-muted-foreground">prazo</span>{' '}
               <span className={cn('tabular-nums', deadlineTone)}>{deadlineLabel}</span>
             </div>
           </div>
@@ -106,17 +106,17 @@ export function ProjectDetailHero({
 
         <div className="mt-4 pt-4 border-t border-border grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-2 text-[12px]">
           <div>
-            <span className="text-muted-foreground/60">Entrega prevista</span>
+            <span className="text-muted-foreground">Entrega prevista</span>
             <p className="font-mono-data text-foreground mt-0.5">
               {format(new Date(project.deadline), "dd MMM yyyy", { locale: ptBR })}
             </p>
           </div>
           <div>
-            <span className="text-muted-foreground/60">Próxima etapa</span>
+            <span className="text-muted-foreground">Próxima etapa</span>
             <p className="text-foreground mt-0.5 truncate">{nextStage?.name || 'Concluído'}</p>
           </div>
           <div>
-            <span className="text-muted-foreground/60">Cliente</span>
+            <span className="text-muted-foreground">Cliente</span>
             <p className="text-foreground mt-0.5 truncate">{getClient(project.clientId)?.name || '—'}</p>
           </div>
         </div>

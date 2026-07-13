@@ -31,7 +31,7 @@ export function EventStateBadges({
   const iconClass = cn(
     'shrink-0',
     size === 'xs' ? 'h-2.5 w-2.5' : 'h-3 w-3',
-    'text-muted-foreground/70',
+    'text-muted-foreground',
   );
 
   const externalLabel =

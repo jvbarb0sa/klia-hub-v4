@@ -138,7 +138,7 @@ export default function ProfileEditDrawer({ open, onOpenChange, storageBucket = 
             <div className="space-y-1.5">
               <Label htmlFor="edit-email" className="text-xs font-medium text-muted-foreground">E-mail</Label>
               <Input id="edit-email" type="email" value={profileEmail} disabled className="opacity-50" />
-              <p className="text-[11px] text-muted-foreground/70">O e-mail não pode ser alterado</p>
+              <p className="text-[11px] text-muted-foreground">O e-mail não pode ser alterado</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="edit-phone" className="text-xs font-medium text-muted-foreground">Telefone</Label>
