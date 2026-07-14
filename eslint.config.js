@@ -81,4 +81,15 @@ export default tseslint.config(
     ],
     rules: { "no-restricted-syntax": "off" },
   },
+  {
+    // O.M.N.I. — superfície deliberadamente FORA do tema: é sempre preta, nos dois
+    // modos, como a sidebar. Não é produto, é sala de máquinas. Usar tokens aqui
+    // faria a Batcaverna virar branca no light mode, que é justamente o que não
+    // queremos. As cores fixas são projeto, não descuido.
+    files: [
+      "src/components/omni/**",
+      "src/pages/internal/OmniHQ.tsx",
+    ],
+    rules: { "no-restricted-syntax": "off" },
+  },
 );

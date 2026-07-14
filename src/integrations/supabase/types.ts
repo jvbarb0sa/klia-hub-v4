@@ -1414,6 +1414,42 @@ export type Database = {
           },
         ]
       }
+      system_flags: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          enabled: boolean
+          key: string
+          label: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          key: string
+          label: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          enabled?: boolean
+          key?: string
+          label?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
       silence_alerts: {
         Row: {
           client_id: string
@@ -2081,6 +2117,9 @@ export type Database = {
         Returns: boolean
       }
       has_social_hub_access: { Args: { _user_id: string }; Returns: boolean }
+      is_admin: { Args: { check_user_id: string }; Returns: boolean }
+      is_flag_enabled: { Args: { flag_key: string }; Returns: boolean }
+      log_omni_access: { Args: { context?: Json }; Returns: undefined }
       is_conversation_member: {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean

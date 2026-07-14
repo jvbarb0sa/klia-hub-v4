@@ -36,6 +36,8 @@ import { canAccessSocialHub, normalizeEmail } from '@/lib/socialHubAccess';
 import { AnimatePresence } from 'framer-motion';
 import { ChangelogModal } from '@/components/changelog/ChangelogModal';
 import { useChangelogStore } from '@/stores/changelogStore';
+import { useSystemFlags } from '@/hooks/useSystemFlags';
+import { useCheatCode, OMNI_ROUTE } from '@/lib/omni/ghostDoor';
 
 const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
@@ -43,20 +45,20 @@ const principalItems = [
 
 const operacaoItems = [
   { title: 'Projetos', url: '/internal/projects', icon: HardHat, badgeKey: 'projects' as const },
-  { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays },
+  { title: 'Agenda', url: '/internal/agenda', icon: CalendarDays, flagKey: 'module.agenda' },
   { title: 'Atualizações', url: '/internal/timeline', icon: LineChart },
   { title: 'Custos', url: '/internal/costs', icon: Calculator },
 ];
 
 const suprimentosItems = [
-  { title: 'Materiais', url: '/internal/materials', icon: PackageSearch },
-  { title: 'Compras', url: '/internal/purchases', icon: ShoppingCart },
-  { title: 'Estoque', url: '/internal/estoque', icon: Boxes },
-  { title: 'Importar proposta', url: '/internal/importar', icon: FileInput },
+  { title: 'Materiais', url: '/internal/materials', icon: PackageSearch, flagKey: 'module.materials' },
+  { title: 'Compras', url: '/internal/purchases', icon: ShoppingCart, flagKey: 'module.purchases' },
+  { title: 'Estoque', url: '/internal/estoque', icon: Boxes, flagKey: 'module.estoque' },
+  { title: 'Importar proposta', url: '/internal/importar', icon: FileInput, flagKey: 'module.importar' },
 ];
 
 const comunicacaoItems = [
-  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const },
+  { title: 'Chat', url: '/internal/chat', icon: MessageCircle, badgeKey: 'chat' as const, flagKey: 'module.chat' },
   { title: 'Equipe', url: '/internal/team', icon: Users },
   { title: 'Social Hub', url: '/internal/social-hub', icon: Megaphone, comingSoon: true },
 ];
@@ -67,8 +69,8 @@ const ferramentasItems = [
 ];
 
 const inteligenciaItems = [
-  { title: 'Análises', url: '/internal/analytics', icon: BarChart3 },
-  { title: 'Diário de Produção', url: '/internal/dev-log', icon: Terminal },
+  { title: 'Análises', url: '/internal/analytics', icon: BarChart3, flagKey: 'module.analytics' },
+  { title: 'Diário de Produção', url: '/internal/dev-log', icon: Terminal, flagKey: 'module.dev_log' },
 ];
 
 const administracaoItems = [
@@ -82,7 +84,7 @@ function shouldShowSocialHubNewTag() {
   return Date.now() <= socialHubNewTagExpiresAt;
 }
 
-type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat'; comingSoon?: boolean };
+type NavItem = { title: string; url: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>; badgeKey?: 'projects' | 'chat'; comingSoon?: boolean; flagKey?: string };
 
 function MenuBadge({ count }: { count: number; accent?: boolean }) {
   if (!count) return null;
@@ -284,11 +286,15 @@ function InternalSidebar() {
   const location = useLocation();
   const chatUnread = useChatUnreadCount();
   const { projects } = useProjectStore();
+  const { isEnabled } = useSystemFlags();
 
   const badgeCounts: Record<string, { count: number; accent?: boolean }> = {
     projects: { count: projects.length },
     chat: { count: chatUnread, accent: true },
   };
+
+  /** Kill switch desligado no O.M.N.I. → o módulo some do menu em ~1s, sem deploy. */
+  const live = (items: NavItem[]) => items.filter((i) => !i.flagKey || isEnabled(i.flagKey));
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border hidden md:flex">
@@ -301,12 +307,12 @@ function InternalSidebar() {
       <ScrollableNav>
         <SidebarContent className="pt-1 kl-sidebar-scroll">
           <NavSection label="Principal" items={principalItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
-          <NavSection label="Operação" items={operacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
-          <NavSection label="Suprimentos" items={suprimentosItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
-          <NavSection label="Comunicação" items={comunicacaoItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
-          <NavSection label="Ferramentas" items={ferramentasItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={false} />
-          <NavSection label="Inteligência" items={inteligenciaItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={false} />
-          <NavSection label="Administração" items={administracaoItems} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={false} />
+          <NavSection label="Operação" items={live(operacaoItems)} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
+          <NavSection label="Suprimentos" items={live(suprimentosItems)} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
+          <NavSection label="Comunicação" items={live(comunicacaoItems)} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={true} />
+          <NavSection label="Ferramentas" items={live(ferramentasItems)} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={false} />
+          <NavSection label="Inteligência" items={live(inteligenciaItems)} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={false} />
+          <NavSection label="Administração" items={live(administracaoItems)} collapsed={collapsed} badgeCounts={badgeCounts} defaultOpen={false} />
         </SidebarContent>
       </ScrollableNav>
 
@@ -484,7 +490,14 @@ function InternalDesktopHeader() {
 
 export default function InternalLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { internalAccessLevel } = useAuth();
   const isChat = location.pathname.startsWith('/internal/chat');
+
+  // Ghost Door: digitar K-L-I-A-G-O-D em qualquer tela interna abre o O.M.N.I.
+  // Só escutamos para admin — não por segurança (a RLS é que protege), mas para
+  // que a sequência não faça absolutamente nada no teclado de mais ninguém.
+  useCheatCode(() => navigate(OMNI_ROUTE), internalAccessLevel === 'admin');
 
   return (
     <SidebarProvider>

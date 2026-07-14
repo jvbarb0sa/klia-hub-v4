@@ -11,6 +11,8 @@ import { PWAUpdater } from "@/components/PWAUpdater";
 import { NetworkIndicator } from "@/components/NetworkIndicator";
 import { OfflineSyncManager } from "@/components/OfflineSyncManager";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { OmniGuard } from "@/components/omni/OmniGuard";
+import { MaintenanceGate } from "@/components/omni/MaintenanceGate";
 import { GlobalErrorBoundary } from "@/components/GlobalErrorBoundary";
 
 // Public / auth pages — lazy
@@ -60,6 +62,8 @@ const InternalPurchases = lazy(() => import("./pages/internal/InternalPurchases"
 const InternalEstoque = lazy(() => import("./pages/internal/InternalEstoque"));
 const InternalImportar = lazy(() => import("./pages/internal/InternalImportar"));
 const InternalSignals = lazy(() => import("./pages/internal/InternalSignals"));
+// O.M.N.I. — centro de comando. Fica em chunk próprio: quem não é admin nunca o baixa.
+const OmniHQ = lazy(() => import("./pages/internal/OmniHQ"));
 const ClientProjects = lazy(() => import("./pages/client/ClientProjects"));
 const ClientProjectDetail = lazy(() => import("./pages/client/ClientProjectDetail"));
 const ClientDocuments = lazy(() => import("./pages/client/ClientDocuments"));
@@ -94,6 +98,7 @@ const App = () => (
             <div className="flex-1 min-h-0 w-full relative">
               <BrowserRouter>
                 <AuthProvider>
+                  <MaintenanceGate>
                   <Suspense fallback={<SuspenseFallback />}>
                 <Routes>
                   <Route path="/" element={<Navigate to="/login" replace />} />
@@ -107,6 +112,17 @@ const App = () => (
                   <Route path="/install" element={<Install />} />
                   <Route path="/suporte" element={<Support />} />
                   <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
+
+                  {/* O.M.N.I. — fora do InternalLayout (tela cheia, sem sidebar) e antes
+                      de /internal para que /internal/hq não caia no layout normal.
+                      OmniGuard devolve o 404 real para quem não é admin. */}
+                  <Route path="/internal/hq" element={
+                    <ProtectedRoute expectedPortal="internal">
+                      <OmniGuard>
+                        <OmniHQ />
+                      </OmniGuard>
+                    </ProtectedRoute>
+                  } />
 
                   <Route path="/internal" element={
                     <ProtectedRoute expectedPortal="internal">
@@ -174,6 +190,7 @@ const App = () => (
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
+              </MaintenanceGate>
             </AuthProvider>
           </BrowserRouter>
             </div>
