@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/components/AuthProvider';
-import { usePresence } from '@/hooks/usePresence';
+import { useAnnouncePresence } from '@/hooks/usePresence';
 
 /**
  * Anuncia "estou aqui, nesta tela" no canal de presença.
@@ -18,7 +18,7 @@ export function PresenceBeacon() {
   const { user, activePortal } = useAuth();
   const location = useLocation();
 
-  usePresence(user?.id, { path: location.pathname, portal: activePortal });
+  useAnnouncePresence(user?.id, { path: location.pathname, portal: activePortal });
 
   return null;
 }
