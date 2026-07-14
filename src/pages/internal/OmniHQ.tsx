@@ -57,17 +57,17 @@ function Panel({
   return (
     <section
       className={cn(
-        'flex min-h-0 flex-col overflow-hidden rounded-[12px] border border-white/[0.09] bg-white/[0.03]',
+        'flex min-h-0 flex-col overflow-hidden rounded-[12px] border border-[#2E323A] bg-[#101114]',
         className,
       )}
     >
-      <header className="flex shrink-0 items-center gap-2 border-b border-white/[0.07] px-4 py-2.5">
-        <Icon className="h-3.5 w-3.5 shrink-0 text-white/60" />
-        <h2 className="font-mono-data text-[11px] font-semibold uppercase tracking-[0.14em] text-white/90">
+      <header className="flex shrink-0 items-center gap-2 border-b border-[#2E323A] px-4 py-2.5">
+        <Icon className="h-3.5 w-3.5 shrink-0 text-[#C3C7CC]" />
+        <h2 className="font-mono-data text-[11px] font-semibold uppercase tracking-[0.14em] text-[#E8EAED]">
           {title}
         </h2>
         {hint && (
-          <span className="ml-auto truncate font-mono-data text-[10px] text-white/50">
+          <span className="ml-auto truncate font-mono-data text-[10px] text-[#A1A6AD]">
             {hint}
           </span>
         )}
@@ -103,13 +103,13 @@ export default function OmniHQ() {
   const offline_db = !loading && (!!error || list.length === 0);
 
   return (
-    <div className="dark flex h-dvh flex-col overflow-hidden bg-[#050505] text-white">
+    <div className="dark flex h-dvh flex-col overflow-hidden bg-[#050505] text-[#E8EAED]">
       {/* O O.M.N.I. vive fora do InternalLayout, então anuncia a própria presença —
           senão você aparece como "em algum lugar" no seu próprio painel. */}
       <PresenceBeacon />
 
       {/* ── Cabeçalho: aqui mora a marca ─────────────────────────────────── */}
-      <header className="relative shrink-0 overflow-hidden border-b border-white/[0.09]">
+      <header className="relative shrink-0 overflow-hidden border-b border-[#2E323A]">
         {/* Assinatura KLIA: glow da marca + malha de pontos, sem three.js (leve) */}
         <div
           aria-hidden
@@ -128,34 +128,34 @@ export default function OmniHQ() {
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="font-mono-data text-[16px] font-semibold tracking-[0.2em] text-white sm:text-[18px]">
+              <h1 className="font-mono-data text-[16px] font-semibold tracking-[0.2em] text-[#E8EAED] sm:text-[18px]">
                 O.M.N.I.
               </h1>
               <span
                 aria-hidden
                 className={cn(
                   'h-1.5 w-1.5 rounded-full',
-                  armed ? 'animate-pulse bg-[#e8472a]' : 'bg-emerald-400',
+                  armed ? 'animate-pulse bg-[#e8472a]' : 'bg-[#34D399]',
                 )}
               />
             </div>
-            <p className="truncate font-mono-data text-[9.5px] uppercase tracking-[0.12em] text-white/50">
+            <p className="truncate font-mono-data text-[9.5px] uppercase tracking-[0.12em] text-[#A1A6AD]">
               Operational Matrix &amp; Nexus Intelligence · v{APP_VERSION}
             </p>
           </div>
 
           <div className="ml-auto flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <p className="font-mono-data text-[11px] text-white/90">
+              <p className="font-mono-data text-[11px] text-[#E8EAED]">
                 {profile?.full_name || user?.email}
               </p>
-              <p className="font-mono-data text-[9.5px] uppercase tracking-[0.12em] text-[#e8472a]">
+              <p className="font-mono-data text-[9.5px] uppercase tracking-[0.12em] text-[#FF7F63]">
                 Acesso total
               </p>
             </div>
             <Link
               to="/internal/dashboard"
-              className="flex shrink-0 items-center gap-1.5 rounded-[8px] border border-white/15 px-3 py-2 font-mono-data text-[11px] text-white/70 transition-colors hover:border-white/35 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#e8472a]/40"
+              className="flex shrink-0 items-center gap-1.5 rounded-[8px] border border-[#6E747C] px-3 py-2 font-mono-data text-[11px] text-[#C3C7CC] transition-colors hover:border-[#7C838B] hover:bg-[#16181C] hover:text-[#E8EAED] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#e8472a]/40"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Sair
@@ -168,7 +168,7 @@ export default function OmniHQ() {
       {armed && (
         <div className="flex shrink-0 items-center justify-center gap-2 border-b border-[#e8472a]/40 bg-[#e8472a]/15 px-4 py-1.5">
           <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#e8472a]" />
-          <span className="font-mono-data text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e8472a]">
+          <span className="font-mono-data text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FF7F63]">
             {maintenance && 'Plataforma em manutenção'}
             {maintenance && vault && ' · '}
             {vault && 'Banco congelado'}
@@ -178,16 +178,16 @@ export default function OmniHQ() {
 
       {/* O banco não respondeu: diga, não esconda. */}
       {offline_db && (
-        <div className="flex shrink-0 items-start gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 sm:px-6">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0 translate-y-[2px] text-amber-400" />
-          <p className="font-mono-data text-[10.5px] leading-relaxed text-amber-300/90">
+        <div className="flex shrink-0 items-start gap-2 border-b border-[#FBBF24]/40 bg-[#FBBF24]/10 px-4 py-2 sm:px-6">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 translate-y-[2px] text-[#FBBF24]" />
+          <p className="font-mono-data text-[10.5px] leading-relaxed text-[#FBBF24]">
             <strong className="font-semibold">Sem conexão com system_flags.</strong>{' '}
             Os controles abaixo não terão efeito. Aplique a migration
-            <code className="mx-1 rounded bg-black/40 px-1 py-0.5 text-amber-200">
+            <code className="mx-1 rounded bg-[#0A0B0D] px-1 py-0.5 text-[#FCD34D]">
               omni_command_center
             </code>
             no Supabase.
-            {error && <span className="ml-1 text-amber-300/70">({error})</span>}
+            {error && <span className="ml-1 text-[#FBBF24]">({error})</span>}
           </p>
         </div>
       )}
@@ -200,7 +200,7 @@ export default function OmniHQ() {
         )}
       >
         {loading ? (
-          <p className="py-20 text-center font-mono-data text-[11px] tracking-[0.16em] text-white/60">
+          <p className="py-20 text-center font-mono-data text-[11px] tracking-[0.16em] text-[#C3C7CC]">
             SINCRONIZANDO MATRIZ…
           </p>
         ) : (

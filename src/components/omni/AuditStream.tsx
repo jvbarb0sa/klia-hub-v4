@@ -108,17 +108,17 @@ export function AuditStream() {
           aria-hidden
           className={cn(
             'h-1.5 w-1.5 rounded-full',
-            live ? 'bg-emerald-400 animate-pulse' : 'bg-white/20',
+            live ? 'bg-[#34D399] animate-pulse' : 'bg-[#4A5058]',
           )}
         />
-        <span className="font-mono-data text-[10px] uppercase tracking-[0.16em] text-white/60">
+        <span className="font-mono-data text-[10px] uppercase tracking-[0.16em] text-[#C3C7CC]">
           {live ? 'Transmitindo ao vivo' : 'Conectando…'}
         </span>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3">
         {rows.length === 0 ? (
-          <p className="py-6 text-center font-mono-data text-[11px] text-white/50">
+          <p className="py-6 text-center font-mono-data text-[11px] text-[#A1A6AD]">
             Sem atividade registrada.
           </p>
         ) : (
@@ -130,17 +130,17 @@ export function AuditStream() {
                 <li
                   key={r.id}
                   className={cn(
-                    'flex items-baseline gap-2.5 border-b border-white/[0.04] py-1.5 font-mono-data text-[11px] last:border-0',
+                    'flex items-baseline gap-2.5 border-b border-[#2E323A] py-1.5 font-mono-data text-[11px] last:border-0',
                     isNew && 'animate-in fade-in-0 slide-in-from-top-1 duration-500',
                   )}
                 >
-                  <span className="shrink-0 tabular-nums text-white/50">
+                  <span className="shrink-0 tabular-nums text-[#A1A6AD]">
                     {timeOf(r.created_at)}
                   </span>
                   <span
                     className={cn(
                       'shrink-0 truncate max-w-[110px]',
-                      sev === 'critical' ? 'text-[#e8472a]' : 'text-white/70',
+                      sev === 'critical' ? 'text-[#FF7F63]' : 'text-[#C3C7CC]',
                     )}
                   >
                     {names[r.user_id] ?? '…'}
@@ -148,14 +148,14 @@ export function AuditStream() {
                   <span
                     className={cn(
                       'shrink-0 rounded-[3px] px-1 py-[1px] text-[10px] tracking-[0.06em]',
-                      sev === 'critical' && 'bg-[#e8472a]/15 text-[#e8472a]',
-                      sev === 'omni' && 'bg-amber-500/15 text-amber-400',
-                      sev === 'normal' && 'bg-white/[0.06] text-white/60',
+                      sev === 'critical' && 'bg-[#e8472a]/15 text-[#FF7F63]',
+                      sev === 'omni' && 'bg-[#FBBF24]/15 text-[#FBBF24]',
+                      sev === 'normal' && 'bg-[#16181C] text-[#C3C7CC]',
                     )}
                   >
                     {r.action}
                   </span>
-                  <span className="min-w-0 truncate text-white/50">{r.table_name}</span>
+                  <span className="min-w-0 truncate text-[#A1A6AD]">{r.table_name}</span>
                 </li>
               );
             })}

@@ -105,7 +105,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#e8472a]/40',
                 on
                   ? 'border-[#e8472a]/60 bg-[#e8472a]/[0.07] shadow-[0_0_30px_-8px_rgba(232,71,42,0.45)]'
-                  : 'border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]',
+                  : 'border-[#6E747C] bg-[#101114] hover:border-[#6E747C] hover:bg-[#16181C]',
               )}
             >
               {on && (
@@ -118,7 +118,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                 <Icon
                   className={cn(
                     'h-4 w-4 shrink-0 mt-0.5',
-                    on ? 'text-[#e8472a]' : 'text-white/60 group-hover:text-white/70',
+                    on ? 'text-[#FF7F63]' : 'text-[#C3C7CC] group-hover:text-[#C3C7CC]',
                   )}
                 />
                 <div className="min-w-0">
@@ -126,7 +126,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                     <span
                       className={cn(
                         'font-mono-data text-[11px] font-semibold tracking-[0.12em]',
-                        on ? 'text-[#e8472a]' : 'text-white/70',
+                        on ? 'text-[#FF7F63]' : 'text-[#C3C7CC]',
                       )}
                     >
                       {p.title}
@@ -135,11 +135,11 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                       aria-hidden
                       className={cn(
                         'h-1.5 w-1.5 rounded-full',
-                        on ? 'bg-[#e8472a] animate-pulse' : 'bg-white/20',
+                        on ? 'bg-[#e8472a] animate-pulse' : 'bg-[#4A5058]',
                       )}
                     />
                   </div>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-white/60">
+                  <p className="mt-1.5 text-[12px] leading-relaxed text-[#C3C7CC]">
                     {on ? p.armed : p.effect}
                   </p>
                 </div>
@@ -152,19 +152,19 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
       <AlertDialog open={!!pending} onOpenChange={(o) => !o && setPending(null)}>
         <AlertDialogContent className="dark border-[#e8472a]/30 bg-[#0a0a0a]">
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 font-mono-data text-[13px] tracking-[0.1em] text-[#e8472a]">
+            <AlertDialogTitle className="flex items-center gap-2 font-mono-data text-[13px] tracking-[0.1em] text-[#FF7F63]">
               <AlertTriangle className="h-4 w-4" />
               {active ? 'DESARMAR' : 'ARMAR'} — {pending?.title}
             </AlertDialogTitle>
-            <AlertDialogDescription className="space-y-3 text-[13px] leading-relaxed text-white/60">
+            <AlertDialogDescription className="space-y-3 text-[13px] leading-relaxed text-[#C3C7CC]">
               <span className="block">
                 {active
                   ? 'A plataforma volta ao normal imediatamente.'
                   : pending?.effect}
               </span>
               {!active && pending && (
-                <span className="block rounded-[6px] border border-white/10 bg-white/[0.03] p-2.5 text-[12px] text-white/60">
-                  <strong className="text-white/70">Não faz:</strong> {pending.caveat}
+                <span className="block rounded-[6px] border border-[#6E747C] bg-[#101114] p-2.5 text-[12px] text-[#C3C7CC]">
+                  <strong className="text-[#C3C7CC]">Não faz:</strong> {pending.caveat}
                 </span>
               )}
             </AlertDialogDescription>
@@ -172,7 +172,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
 
           {needsTyping && (
             <label className="block">
-              <span className="font-mono-data text-[10px] uppercase tracking-[0.14em] text-white/60">
+              <span className="font-mono-data text-[10px] uppercase tracking-[0.14em] text-[#C3C7CC]">
                 Digite ATIVAR para confirmar
               </span>
               <input
@@ -180,14 +180,14 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                 value={confirmText}
                 onChange={(e) => setConfirmText(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && canConfirm && void confirm()}
-                className="mt-1.5 w-full rounded-[6px] border border-white/15 bg-black/40 px-3 py-2 font-mono-data text-[13px] tracking-[0.1em] text-white outline-none placeholder:text-white/50 focus:border-[#e8472a]/60"
+                className="mt-1.5 w-full rounded-[6px] border border-[#6E747C] bg-[#0A0B0D] px-3 py-2 font-mono-data text-[13px] tracking-[0.1em] text-[#E8EAED] outline-none placeholder:text-[#A1A6AD] focus:border-[#e8472a]/60"
                 placeholder="ATIVAR"
               />
             </label>
           )}
 
           <AlertDialogFooter>
-            <AlertDialogCancel className="border-white/15 bg-transparent text-white/70 hover:bg-white/5 hover:text-white">
+            <AlertDialogCancel className="border-[#6E747C] bg-transparent text-[#C3C7CC] hover:bg-white/5 hover:text-[#E8EAED]">
               Cancelar
             </AlertDialogCancel>
             <AlertDialogAction
@@ -196,7 +196,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                 e.preventDefault();
                 void confirm();
               }}
-              className="bg-[#e8472a] text-white hover:bg-[#e8472a]/85 disabled:opacity-40"
+              className="bg-[#e8472a] text-[#E8EAED] hover:bg-[#e8472a]/85 disabled:opacity-40"
             >
               {busy ? 'Executando…' : active ? 'Desarmar' : 'Executar'}
             </AlertDialogAction>

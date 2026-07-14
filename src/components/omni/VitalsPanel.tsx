@@ -21,7 +21,7 @@ export function VitalsPanel() {
           ? Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[70px] animate-pulse rounded-[8px] border border-white/[0.09] bg-white/[0.03]"
+                className="h-[70px] animate-pulse rounded-[8px] border border-[#2E323A] bg-[#101114]"
               />
             ))
           : vitals.map((v) => {
@@ -34,7 +34,7 @@ export function VitalsPanel() {
                     'relative overflow-hidden rounded-[8px] border p-3 transition-colors',
                     alert
                       ? 'border-[#e8472a]/50 bg-[#e8472a]/10'
-                      : 'border-white/[0.09] bg-white/[0.03]',
+                      : 'border-[#2E323A] bg-[#101114]',
                   )}
                 >
                   {alert && (
@@ -47,7 +47,7 @@ export function VitalsPanel() {
                     <span
                       className={cn(
                         'font-mono-data text-[24px] font-semibold leading-none tabular-nums',
-                        alert ? 'text-[#e8472a]' : 'text-white',
+                        alert ? 'text-[#FF7F63]' : 'text-[#E8EAED]',
                       )}
                     >
                       {v.value}
@@ -59,7 +59,7 @@ export function VitalsPanel() {
                       />
                     )}
                   </div>
-                  <span className="mt-2 block truncate font-mono-data text-[9.5px] uppercase tracking-[0.1em] text-white/60">
+                  <span className="mt-2 block truncate font-mono-data text-[9.5px] uppercase tracking-[0.1em] text-[#C3C7CC]">
                     {v.label}
                   </span>
                 </div>
@@ -72,7 +72,7 @@ export function VitalsPanel() {
           {alerts.map((v) => (
             <li
               key={v.key}
-              className="font-mono-data text-[10.5px] leading-relaxed text-[#e8472a]"
+              className="font-mono-data text-[10.5px] leading-relaxed text-[#FF7F63]"
             >
               <strong className="font-semibold">{v.label}:</strong> {v.meaning}
             </li>
@@ -80,7 +80,7 @@ export function VitalsPanel() {
         </ul>
       )}
 
-      <p className="font-mono-data text-[9.5px] text-white/50">
+      <p className="font-mono-data text-[9.5px] text-[#A1A6AD]">
         Janela de 24h · sincroniza a cada minuto
         {lastSync && ` · ${lastSync.toLocaleTimeString('pt-BR', { hour12: false })}`}
       </p>

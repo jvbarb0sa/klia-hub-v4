@@ -25,22 +25,22 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
   if (!isProtocolActive('maintenance_mode') || isAdmin) return <>{children}</>;
 
   return (
-    <div className="dark flex min-h-screen items-center justify-center bg-[#050505] px-6 text-white">
+    <div className="dark flex min-h-screen items-center justify-center bg-[#050505] px-6 text-[#E8EAED]">
       <div className="max-w-[420px] text-center">
         <div className="mx-auto mb-6 flex h-10 w-10 items-center justify-center rounded-full border border-[#e8472a]/40 bg-[#e8472a]/10">
           <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-[#e8472a]" />
         </div>
 
-        <h1 className="font-mono-data text-[13px] font-semibold uppercase tracking-[0.18em] text-white">
+        <h1 className="font-mono-data text-[13px] font-semibold uppercase tracking-[0.18em] text-[#E8EAED]">
           Manutenção em andamento
         </h1>
 
-        <p className="mt-4 text-[14px] leading-relaxed text-white/70">
+        <p className="mt-4 text-[14px] leading-relaxed text-[#C3C7CC]">
           O KLIA HUB está passando por uma manutenção programada. Seus dados estão
           seguros e nada foi perdido — voltamos em instantes.
         </p>
 
-        <p className="mt-6 font-mono-data text-[10px] uppercase tracking-[0.14em] text-white/50">
+        <p className="mt-6 font-mono-data text-[10px] uppercase tracking-[0.14em] text-[#A1A6AD]">
           Esta página se restaura sozinha
         </p>
       </div>

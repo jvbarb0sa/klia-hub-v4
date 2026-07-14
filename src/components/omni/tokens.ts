@@ -1,40 +1,69 @@
 /**
- * Escala de contraste do O.M.N.I.
+ * Paleta do O.M.N.I. — cores SÓLIDAS, medidas, sem opacidade.
  *
- * O centro de comando vive fora do tema (é sempre preto, como a sidebar), então
- * não usa os tokens do design system. Sem uma régua própria, vira o que virou:
- * labels em `white/25` — 2.08:1 sobre #050505, ilegível.
+ * ─── POR QUE ABANDONAMOS OPACIDADE ─────────────────────────────────────────
+ * A primeira versão usava `text-white/NN` e media o contraste contra o fundo da
+ * página (#050505). Errado: o texto não vive no fundo, vive SOBRE O PAINEL, que
+ * é mais claro — então o contraste real era menor que o calculado. E o painel em
+ * `white/3%` ficava praticamente da cor do fundo, sem forma. Resultado: coisas
+ * ilegíveis e painéis que sumiam.
  *
- * Números medidos contra o fundo #050505 (o `bg` abaixo):
- *   white/25 → 2.08:1  ❌     white/50 → 5.30:1  ✅ mínimo para texto
- *   white/30 → 2.53:1  ❌     white/60 → 7.33:1  ✅
- *   white/35 → 3.07:1  ⚠️      white/90 → 16.33:1 ✅
- *   #e8472a cheio → 5.21:1 ✅ · diluído a 80% cai para 3.62:1 ❌
+ * Aqui cada cor é um hex fixo com o número que ela entrega SOBRE O PAINEL.
+ * A tipografia do O.M.N.I. é minúscula (9,5–13px), então a meta é AAA (7:1),
+ * não o mínimo AA — em texto desse tamanho, 4.5:1 ainda cansa a vista.
  *
- * REGRA: nada abaixo de /50 carrega texto. Opacidades menores só em borda,
- * divisor e fundo — coisas que ninguém precisa ler.
+ * ─── MEDIDO ────────────────────────────────────────────────────────────────
+ *   Sobre o painel (#101114):
+ *     #E8EAED  15.66:1  AAA   conteúdo, números, nomes
+ *     #C3C7CC  11.11:1  AAA   rótulos, descrições
+ *     #A1A6AD   7.71:1  AAA   piso absoluto (timestamps, dicas)
+ *     #FF7F63   7.61:1  AAA   laranja da marca EM TEXTO
+ *     #34D399   9.82:1  AAA   vivo/ok
+ *     #FBBF24  11.31:1  AAA   atenção
+ *
+ *   O laranja cheio (#e8472a) dá só 4.82:1 sobre o painel: serve de PREENCHIMENTO
+ *   (barra, ponto, fundo de switch), nunca de texto pequeno. Para texto existe a
+ *   variante clara acima.
+ *
+ * REGRA: nada abaixo de #A1A6AD carrega texto. Ponto.
  */
 
 export const omni = {
+  // ── Superfícies ──────────────────────────────────────────────────────────
   /** Fundo da sala. */
   bg: 'bg-[#050505]',
+  /** Painel. Distinto do fundo — a borda é que desenha a forma. */
+  panel: 'bg-[#101114]',
+  /** Campo de entrada / área rebaixada. */
+  inset: 'bg-[#0A0B0D]',
+  /** Hover de linha. */
+  hover: 'hover:bg-[#16181C]',
 
-  /** Texto que precisa ser lido sem esforço: números, nomes, conteúdo. */
-  text: 'text-white/95',
-  /** Rótulos, descrições, metadados. 7.33:1 — passa AA com folga. */
-  textMuted: 'text-white/60',
-  /** Piso absoluto: timestamps, dicas. 5.30:1. Nunca desça daqui. */
-  textFaint: 'text-white/50',
+  // ── Bordas ───────────────────────────────────────────────────────────────
+  /** Contorno do painel: 1.59:1 contra o fundo — visível, sem gritar. */
+  border: 'border-[#2E323A]',
+  /** Divisor entre linhas de uma lista. */
+  divider: 'border-[#26292F]',
+  /** Borda funcional (input, switch): 4:1 — WCAG exige 3:1 em componente de UI. */
+  borderInteractive: 'border-[#6E747C]',
 
-  /** Laranja da marca. SEMPRE cheio — diluído reprova contraste. */
-  brand: 'text-[#e8472a]',
-  brandBg: 'bg-[#e8472a]',
+  // ── Texto ────────────────────────────────────────────────────────────────
+  /** Conteúdo: números, nomes, o que você lê de verdade. 15.66:1 */
+  text: 'text-[#E8EAED]',
+  /** Rótulos e descrições. 11.11:1 */
+  textMuted: 'text-[#C3C7CC]',
+  /** Piso: timestamps, dicas. 7.71:1 — NUNCA desça daqui. */
+  textFaint: 'text-[#A1A6AD]',
 
-  /** Superfície de painel. */
-  panel: 'bg-white/[0.03] border border-white/[0.09]',
-  /** Divisores e bordas — não carregam texto, podem ser sutis. */
-  divider: 'border-white/[0.07]',
+  // ── Marca e estados ──────────────────────────────────────────────────────
+  /** Laranja em TEXTO. 7.61:1 */
+  brand: 'text-[#FF7F63]',
+  /** Laranja em PREENCHIMENTO (barra, ponto, switch ligado). Não use em texto. */
+  brandFill: 'bg-[#e8472a]',
+  /** Borda de destaque da marca. */
+  brandBorder: 'border-[#e8472a]',
 
-  /** Vivo, saudável. */
-  ok: 'text-emerald-400',
+  ok: 'text-[#34D399]',
+  okFill: 'bg-[#34D399]',
+  warn: 'text-[#FBBF24]',
 } as const;

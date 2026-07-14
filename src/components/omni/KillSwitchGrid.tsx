@@ -42,11 +42,11 @@ export function KillSwitchGrid({ flags, onToggle }: KillSwitchGridProps) {
   if (flags.length === 0) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-2 py-8 text-center">
-        <PowerOff className="h-5 w-5 text-white/50" />
-        <p className="font-mono-data text-[11px] leading-relaxed text-white/60">
+        <PowerOff className="h-5 w-5 text-[#A1A6AD]" />
+        <p className="font-mono-data text-[11px] leading-relaxed text-[#C3C7CC]">
           Nenhum kill switch carregado.
           <br />
-          <span className="text-white/50">
+          <span className="text-[#A1A6AD]">
             A tabela system_flags não respondeu — veja o aviso acima.
           </span>
         </p>
@@ -60,19 +60,19 @@ export function KillSwitchGrid({ flags, onToggle }: KillSwitchGridProps) {
         <span
           className={cn(
             'font-mono-data text-[9.5px] font-semibold uppercase tracking-[0.14em]',
-            danger ? 'text-[#e8472a]' : 'text-white/60',
+            danger ? 'text-[#FF7F63]' : 'text-[#C3C7CC]',
           )}
         >
           {title}
         </span>
-        <div className="h-px flex-1 bg-white/[0.09]" />
+        <div className="h-px flex-1 bg-[#2E323A]" />
       </div>
 
       <div className="flex flex-col">
         {items.map((f) => (
           <div
             key={f.key}
-            className="group flex items-center gap-3 border-b border-white/[0.06] py-2.5 last:border-0"
+            className="group flex items-center gap-3 border-b border-[#2E323A] py-2.5 last:border-0"
           >
             <button
               type="button"
@@ -87,8 +87,8 @@ export function KillSwitchGrid({ flags, onToggle }: KillSwitchGridProps) {
                 f.enabled
                   ? danger
                     ? 'bg-[#e8472a]'
-                    : 'bg-emerald-500'
-                  : 'bg-white/20',
+                    : 'bg-[#34D399]'
+                  : 'bg-[#4A5058]',
               )}
             >
               <span
@@ -104,20 +104,20 @@ export function KillSwitchGrid({ flags, onToggle }: KillSwitchGridProps) {
               <span
                 className={cn(
                   'block truncate text-[13px] transition-colors',
-                  f.enabled ? 'text-white/95' : 'text-white/50 line-through',
+                  f.enabled ? 'text-[#E8EAED]' : 'text-[#A1A6AD] line-through',
                 )}
               >
                 {f.label}
               </span>
               {f.description && (
-                <p className="truncate text-[10.5px] text-white/50">{f.description}</p>
+                <p className="truncate text-[10.5px] text-[#A1A6AD]">{f.description}</p>
               )}
             </div>
 
             <span
               className={cn(
                 'shrink-0 font-mono-data text-[9.5px] font-semibold tracking-[0.1em]',
-                f.enabled ? 'text-white/50' : 'text-[#e8472a]',
+                f.enabled ? 'text-[#A1A6AD]' : 'text-[#FF7F63]',
               )}
             >
               {f.enabled ? 'NO AR' : 'OCULTO'}

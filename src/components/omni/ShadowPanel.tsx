@@ -44,22 +44,22 @@ export function ShadowPanel() {
   return (
     <div className="flex h-full flex-col">
       <div className="relative shrink-0 px-4 pt-4 pb-3">
-        <Search className="pointer-events-none absolute left-[26px] top-1/2 mt-[6px] h-3.5 w-3.5 -translate-y-1/2 text-white/50" />
+        <Search className="pointer-events-none absolute left-[26px] top-1/2 mt-[6px] h-3.5 w-3.5 -translate-y-1/2 text-[#A1A6AD]" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Buscar cliente…"
-          className="w-full rounded-[7px] border border-white/10 bg-black/40 py-2 pl-8 pr-3 text-[12.5px] text-white outline-none placeholder:text-white/50 focus:border-white/25"
+          className="w-full rounded-[7px] border border-[#6E747C] bg-[#0A0B0D] py-2 pl-8 pr-3 text-[12.5px] text-[#E8EAED] outline-none placeholder:text-[#A1A6AD] focus:border-[#7C838B]"
         />
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4">
         {isLoading ? (
-          <p className="py-6 text-center font-mono-data text-[11px] text-white/50">
+          <p className="py-6 text-center font-mono-data text-[11px] text-[#A1A6AD]">
             Carregando clientes…
           </p>
         ) : filtered.length === 0 ? (
-          <p className="py-6 text-center font-mono-data text-[11px] text-white/50">
+          <p className="py-6 text-center font-mono-data text-[11px] text-[#A1A6AD]">
             {query ? 'Nenhum cliente encontrado.' : 'Nenhum cliente cadastrado.'}
           </p>
         ) : (
@@ -70,22 +70,24 @@ export function ShadowPanel() {
                   type="button"
                   onClick={() => enter(c.id)}
                   className={cn(
-                    'group flex w-full items-center gap-2.5 border-b border-white/[0.04] py-2.5 text-left transition-colors last:border-0',
-                    'hover:bg-white/[0.03] focus-visible:bg-white/[0.03] focus-visible:outline-none',
+                    'group flex w-full items-center gap-2.5 border-b border-[#2E323A] py-2.5 text-left transition-colors last:border-0',
+                    'hover:bg-[#101114] focus-visible:bg-[#101114] focus-visible:outline-none',
                   )}
                 >
-                  <Eye className="h-3.5 w-3.5 shrink-0 text-white/50 transition-colors group-hover:text-[#e8472a]" />
+                  <Eye className="h-3.5 w-3.5 shrink-0 text-[#A1A6AD] transition-colors group-hover:text-[#FF7F63]" />
                   <div className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] text-white/90">
+                    <span className="block truncate text-[12.5px] text-[#E8EAED]">
                       {c.name}
                     </span>
                     {c.company && (
-                      <span className="block truncate font-mono-data text-[10px] text-white/50">
+                      <span className="block truncate font-mono-data text-[10px] text-[#A1A6AD]">
                         {c.company}
                       </span>
                     )}
                   </div>
-                  <span className="shrink-0 font-mono-data text-[10px] uppercase tracking-[0.1em] text-white/0 transition-colors group-hover:text-[#e8472a]">
+                  {/* Sempre visível: um botão que só aparece no hover é uma porta
+                      sem maçaneta — e no toque não existe hover nenhum. */}
+                  <span className="shrink-0 font-mono-data text-[10px] uppercase tracking-[0.1em] text-[#A1A6AD] transition-colors group-hover:text-[#FF7F63]">
                     Entrar
                   </span>
                 </button>
@@ -95,7 +97,7 @@ export function ShadowPanel() {
         )}
       </div>
 
-      <p className="m-4 mt-3 shrink-0 rounded-[6px] border border-amber-500/25 bg-amber-500/[0.08] p-2.5 font-mono-data text-[10px] leading-relaxed text-amber-400">
+      <p className="m-4 mt-3 shrink-0 rounded-[6px] border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-2.5 font-mono-data text-[10px] leading-relaxed text-[#FBBF24]">
         Entrar na visão de um cliente fica registrado em audit_logs com seu nome e
         o horário. O cliente não é notificado, mas o rastro existe — e é isso que
         te protege numa auditoria de LGPD.
