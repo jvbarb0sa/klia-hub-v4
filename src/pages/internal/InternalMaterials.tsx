@@ -297,7 +297,7 @@ export default function InternalMaterials() {
               <input
                 type="search" placeholder="Buscar quadro, componente, código..."
                 value={search} onChange={e => setSearch(e.target.value)}
-                className="w-full h-9 pl-9 pr-3 text-[13px] border border-border/60 rounded-md bg-muted/10 text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all duration-200"
+                className="w-full h-9 pl-9 pr-3 text-[13px] border border-border/60 rounded-md bg-muted/10 text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/50 transition-all duration-200"
               />
             </div>
 
@@ -473,9 +473,9 @@ export default function InternalMaterials() {
                                 <p className="text-[12px] text-muted-foreground truncate">{mat.fabricante}</p>
                                 
                                 <p className="font-mono text-[13px] tabular-nums text-foreground text-right">{mat.necessaria}</p>
-                                <p className={cn("font-mono text-[13px] tabular-nums text-right", mat.estoque === 0 ? "text-muted-foreground/40" : "text-foreground")}>{mat.estoque || "—"}</p>
-                                <p className={cn("font-mono text-[13px] tabular-nums text-right", mat.reservado === 0 ? "text-muted-foreground/40" : "text-emerald-500 font-medium")}>{mat.reservado || "—"}</p>
-                                <p className={cn("font-mono text-[13px] tabular-nums font-semibold text-right", aComprar > 0 ? "text-rose-500" : "text-muted-foreground/40")}>
+                                <p className={cn("font-mono text-[13px] tabular-nums text-right", mat.estoque === 0 ? "text-muted-foreground" : "text-foreground")}>{mat.estoque || "—"}</p>
+                                <p className={cn("font-mono text-[13px] tabular-nums text-right", mat.reservado === 0 ? "text-muted-foreground" : "text-emerald-500 font-medium")}>{mat.reservado || "—"}</p>
+                                <p className={cn("font-mono text-[13px] tabular-nums font-semibold text-right", aComprar > 0 ? "text-rose-500" : "text-muted-foreground")}>
                                   {aComprar > 0 ? aComprar : "—"}
                                 </p>
                                 <p className="font-mono text-[11px] tabular-nums text-muted-foreground text-right whitespace-nowrap">
@@ -584,7 +584,7 @@ export default function InternalMaterials() {
             <div>
               <label className="text-[10.5px] font-medium uppercase tracking-wide text-muted-foreground block mb-1">Previsão de entrega</label>
               <input value={buyPrazo} onChange={e => setBuyPrazo(e.target.value)} placeholder="ex: 24 jun"
-                className="w-full h-9 px-2.5 border border-input rounded text-[12px] bg-card text-foreground font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary" />
+                className="w-full h-9 px-2.5 border border-input rounded text-[12px] bg-card text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:border-primary" />
             </div>
           </div>
 

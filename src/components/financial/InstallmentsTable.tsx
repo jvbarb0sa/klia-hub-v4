@@ -234,7 +234,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
         <div className="px-5 py-10 text-center">
           <CreditCard className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground/30 mx-auto mb-2" />
           <p className="text-[13px] text-muted-foreground">Nenhuma parcela cadastrada</p>
-          <p className="text-[11px] text-muted-foreground/40 mt-1">Adicione as condições financeiras do contrato</p>
+          <p className="text-[11px] text-muted-foreground mt-1">Adicione as condições financeiras do contrato</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
@@ -288,7 +288,7 @@ export function InstallmentsTable({ installments, payments, projectId, budget = 
                             <Ban className="h-3 w-3 inline mr-0.5" />Entrega
                           </span>
                         )}
-                        {!inst.blocks_production && !inst.blocks_delivery && <span className="text-muted-foreground/40">-</span>}
+                        {!inst.blocks_production && !inst.blocks_delivery && <span className="text-muted-foreground">-</span>}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right">

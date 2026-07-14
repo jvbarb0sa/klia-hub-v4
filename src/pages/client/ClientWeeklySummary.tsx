@@ -64,7 +64,7 @@ function TimelineNode({ event, index, isLast }: { event: TimelineEvent, index: n
         <div className={cn(
           "flex items-center justify-center w-6 h-6 rounded-full z-10 transition-all duration-300",
           isCurrent ? "bg-primary text-primary-foreground shadow-sm" : 
-          isPast ? "bg-muted text-muted-foreground" : "bg-transparent border border-border text-muted-foreground/40"
+          isPast ? "bg-muted text-muted-foreground" : "bg-transparent border border-border text-muted-foreground"
         )}>
           {event.type.includes('doc') ? <FileText className="w-3 h-3" /> :
            event.type.includes('stage') && isPast ? <CheckCircle2 className="w-3 h-3" /> :

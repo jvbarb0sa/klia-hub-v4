@@ -61,7 +61,7 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
             <span className="w-1.5 h-1.5 rounded-[1px] bg-muted-foreground/30 inline-block" />
             <span>Demais</span>
           </span>
-          <span className="text-muted-foreground/40">·</span>
+          <span className="text-muted-foreground">·</span>
           <span className="px-2 py-0.5 rounded-[4px] bg-muted/40 border border-border/50 font-mono-data font-semibold">
             Limite recomendado: {overloadThreshold}
           </span>
@@ -83,7 +83,7 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
                 {r.name}
               </span>
               <span className="text-[11px] font-mono-data tabular-nums text-right md:text-left">
-                <span className={cn(isOver ? "text-status-warning font-semibold" : r.active > 0 ? "text-foreground" : "text-muted-foreground/50")}>
+                <span className={cn(isOver ? "text-status-warning font-semibold" : r.active > 0 ? "text-foreground" : "text-muted-foreground")}>
                   {r.active}
                 </span>
                 <span className="text-muted-foreground"> ativa{r.active !== 1 ? 's' : ''} · </span>
@@ -132,7 +132,7 @@ export function TeamWorkloadChart({ members, stages, overloadThreshold = 4 }: Te
                 {idle.length} profissional{idle.length !== 1 ? 'is' : ''}
               </span>
             </div>
-            <span className="hidden sm:inline text-muted-foreground/30">|</span>
+            <span className="hidden sm:inline text-muted-foreground">|</span>
             <span className="truncate text-muted-foreground" title={idle.map(i => i.name).join(', ')}>
               Sem etapas atribuídas: {idle.map(i => i.name).join(', ')}
             </span>

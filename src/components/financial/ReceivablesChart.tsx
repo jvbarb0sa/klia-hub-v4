@@ -68,7 +68,7 @@ export function ReceivablesChart({ installments, payments }: Props) {
       <div className="panel px-5 py-8 text-center">
         <TrendingUp className="h-10 w-10 sm:h-10 sm:h-8 sm:w-8 text-muted-foreground/30 mx-auto mb-2" />
         <p className="text-[13px] text-muted-foreground">Sem dados para gráfico de evolução</p>
-        <p className="text-[11px] text-muted-foreground/40 mt-1">Adicione parcelas e registre pagamentos</p>
+        <p className="text-[11px] text-muted-foreground mt-1">Adicione parcelas e registre pagamentos</p>
       </div>
     );
   }

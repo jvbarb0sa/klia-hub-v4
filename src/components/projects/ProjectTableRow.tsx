@@ -37,7 +37,7 @@ export function ProjectTableRow({ project, onEdit, onDelete }: Props) {
       <td className="px-4 py-3 text-[13px] text-muted-foreground">{client?.company}</td>
       <td className="px-4 py-3"><StatusBadge status={project.status} /></td>
       <td className="px-4 py-3 text-[13px] text-muted-foreground">
-        {currentStage?.name || <span className="text-muted-foreground/50">-</span>}
+        {currentStage?.name || <span className="text-muted-foreground">-</span>}
       </td>
       <td className="px-4 py-3">
         <div className="flex items-center gap-2.5 min-w-[100px]">

@@ -161,7 +161,7 @@ function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empe
             </motion.div>
 
             {i < verbs.length && (
-              <div className="flex flex-col items-center justify-center w-14 gap-1.5 text-muted-foreground/50">
+              <div className="flex flex-col items-center justify-center w-14 gap-1.5 text-muted-foreground">
                 <span className="text-[9px] font-bold uppercase tracking-[0.15em] opacity-80">{verbs[i]}</span>
                 <div className="flex items-center justify-center p-1.5 rounded-full bg-muted/30 border border-border/40">
                   <ArrowRight className="h-4 w-4" />
@@ -409,31 +409,31 @@ export default function InternalEstoque() {
                               <div className="text-right">
                                 {c.aCaminho > 0
                                   ? <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-status-info/10 text-status-info font-mono text-[12px] font-bold min-w-[28px]">{c.aCaminho}</span>
-                                  : <span className="text-[12px] text-muted-foreground/30">—</span>}
+                                  : <span className="text-[12px] text-muted-foreground">—</span>}
                               </div>
                               
                               <div className="text-right">
                                 {c.saldoFisico > 0
                                   ? <span className="font-mono text-[13px] font-bold text-foreground">{c.saldoFisico}</span>
-                                  : <span className="text-[12px] text-muted-foreground/30">—</span>}
+                                  : <span className="text-[12px] text-muted-foreground">—</span>}
                               </div>
                               
                               <div className="text-right">
                                 {c.empenhado > 0
                                   ? <span className="font-mono text-[13px] font-medium tabular-nums text-foreground">{c.empenhado}</span>
-                                  : <span className="text-[12px] text-muted-foreground/30">—</span>}
+                                  : <span className="text-[12px] text-muted-foreground">—</span>}
                               </div>
                               
                               <div className="text-right">
                                 {c.livre > 0
                                   ? <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-muted text-foreground font-mono text-[12px] font-bold min-w-[28px]">{c.livre}</span>
-                                  : <span className="text-[12px] text-muted-foreground/30">0</span>}
+                                  : <span className="text-[12px] text-muted-foreground">0</span>}
                               </div>
                               
                               <div className="text-right">
                                 {c.consumido > 0
                                   ? <span className="font-mono text-[13px] font-medium tabular-nums text-muted-foreground">{c.consumido}</span>
-                                  : <span className="text-[12px] text-muted-foreground/30">—</span>}
+                                  : <span className="text-[12px] text-muted-foreground">—</span>}
                               </div>
 
                               <div className="flex justify-end gap-1.5 items-center" onClick={e => e.stopPropagation()}>
@@ -485,15 +485,15 @@ export default function InternalEstoque() {
                                             <span className="text-xs font-medium truncate" title={l.quadroCod}>{l.quadroCod}</span>
                                           </div>
                                           <p className="font-mono text-xs font-medium text-right text-muted-foreground">{l.necessaria}</p>
-                                          <p className={cn("font-mono text-xs font-medium text-right", l.empenhado === 0 ? "text-muted-foreground/30" : "text-foreground")}>{l.empenhado || "—"}</p>
-                                          <p className={cn("font-mono text-xs font-medium text-right", l.livre === 0 ? "text-muted-foreground/30" : "text-foreground")}>{l.livre || "—"}</p>
+                                          <p className={cn("font-mono text-xs font-medium text-right", l.empenhado === 0 ? "text-muted-foreground" : "text-foreground")}>{l.empenhado || "—"}</p>
+                                          <p className={cn("font-mono text-xs font-medium text-right", l.livre === 0 ? "text-muted-foreground" : "text-foreground")}>{l.livre || "—"}</p>
                                           <div className="text-right">
                                             {l.aCaminho > 0
                                               ? <div className="flex flex-col items-end">
                                                   <span className="font-mono text-[11px] font-bold text-status-info">{l.aCaminho}</span>
                                                   {l.prazo && <span className="text-[9px] text-muted-foreground">{l.prazo}</span>}
                                                 </div>
-                                              : <span className="text-muted-foreground/30">—</span>}
+                                              : <span className="text-muted-foreground">—</span>}
                                           </div>
                                           <div>
                                             {l.baixa

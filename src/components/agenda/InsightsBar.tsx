@@ -125,5 +125,5 @@ function Stat({
 }
 
 function Sep() {
-  return <span className="text-muted-foreground/30 select-none">·</span>;
+  return <span className="text-muted-foreground select-none">·</span>;
 }

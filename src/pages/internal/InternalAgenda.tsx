@@ -718,7 +718,7 @@ function FilterToggle({ type, checked, count, onChange }: { type: EventType; che
       <Icon
         className={cn(
           'h-3.5 w-3.5 shrink-0 transition-colors',
-          checked ? 'text-foreground/80' : 'text-muted-foreground/40'
+          checked ? 'text-foreground/80' : 'text-muted-foreground'
         )}
       />
 
@@ -733,7 +733,7 @@ function FilterToggle({ type, checked, count, onChange }: { type: EventType; che
       <span
         className={cn(
           'text-[11px] tabular-nums font-mono-data shrink-0 transition-colors',
-          count === 0 ? 'text-muted-foreground/30' : checked ? 'text-foreground/70' : 'text-muted-foreground/40'
+          count === 0 ? 'text-muted-foreground' : checked ? 'text-foreground/70' : 'text-muted-foreground'
         )}
       >
         {count === 0 ? '—' : count}

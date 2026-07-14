@@ -95,7 +95,7 @@ export function AgendaListView({
           <p className="text-[13px] text-muted-foreground">
             Nenhum evento neste período.
           </p>
-          <p className="text-[11px] text-muted-foreground/50">
+          <p className="text-[11px] text-muted-foreground">
             Clique em "Novo evento" para começar
           </p>
         </div>
@@ -260,7 +260,7 @@ export function AgendaListView({
                               <div className="flex items-center gap-1.5 mt-1 text-[12px] text-muted-foreground min-w-0">
                                 {segs.map((s, i) => (
                                   <span key={i} className="truncate">
-                                    {i > 0 && <span className="mx-1 text-muted-foreground/40">·</span>}
+                                    {i > 0 && <span className="mx-1 text-muted-foreground">·</span>}
                                     <span className={cn(i === 0 && 'font-semibold text-foreground')}>{s}</span>
                                   </span>
                                 ))}
@@ -272,7 +272,7 @@ export function AgendaListView({
                               <>
                                 <span className="font-medium text-muted-foreground">{typeToken.label}</span>
                                 {(ev.location || ev.attendees?.length || originLabel) && (
-                                  <span className="text-muted-foreground/30">·</span>
+                                  <span className="text-muted-foreground">·</span>
                                 )}
                               </>
                             )}
@@ -284,7 +284,7 @@ export function AgendaListView({
                             )}
                             {ev.attendees && ev.attendees.length > 0 && (
                               <>
-                                {ev.location && <span className="text-muted-foreground/30">·</span>}
+                                {ev.location && <span className="text-muted-foreground">·</span>}
                                 <span className="inline-flex items-center gap-1 tabular-nums">
                                   <Users className="h-2.5 w-2.5 text-muted-foreground/50" />
                                   {ev.attendees.length}
@@ -293,7 +293,7 @@ export function AgendaListView({
                             )}
                             {originLabel && (
                               <>
-                                {(ev.location || ev.attendees?.length) && <span className="text-muted-foreground/30">·</span>}
+                                {(ev.location || ev.attendees?.length) && <span className="text-muted-foreground">·</span>}
                                 <span className="truncate max-w-[240px] text-muted-foreground">
                                   {originLabel}
                                 </span>
@@ -301,7 +301,7 @@ export function AgendaListView({
                             )}
                             {ev.source === 'external' && ev.externalSource === 'google' && (
                               <>
-                                <span className="text-muted-foreground/30">·</span>
+                                <span className="text-muted-foreground">·</span>
                                 <span className="text-muted-foreground">Google</span>
                               </>
                             )}

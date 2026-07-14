@@ -210,7 +210,7 @@ const InternalTeam = () => {
                 placeholder="Buscar por nome, cargo ou e-mail"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="h-full border-0 bg-transparent text-[13px] px-2 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none text-foreground placeholder:text-muted-foreground/50 w-full"
+                className="h-full border-0 bg-transparent text-[13px] px-2 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none text-foreground placeholder:text-muted-foreground w-full"
               />
             </div>
 
@@ -380,7 +380,7 @@ const InternalTeam = () => {
                   value={name} 
                   onChange={(e) => setName(e.target.value)} 
                   placeholder="Ex: João Silva" 
-                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
                 />
               </div>
             </div>
@@ -392,7 +392,7 @@ const InternalTeam = () => {
                   value={role} 
                   onChange={(e) => setRole(e.target.value)} 
                   placeholder="Ex: Arquiteto Senior" 
-                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
                 />
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -425,7 +425,7 @@ const InternalTeam = () => {
                   }} 
                   placeholder="email@empresa.com.br" 
                   className={cn(
-                    "pl-9 h-10 text-[13px] rounded-[4px] border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
+                    "pl-9 h-10 text-[13px] rounded-[4px] border bg-card placeholder:text-muted-foreground focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
                     isEmailValid || !email
                       ? "border-border focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50" 
                       : "border-destructive/50 focus-visible:ring-1 focus-visible:ring-destructive/25 focus-visible:border-destructive/60 bg-destructive/5 text-destructive"
@@ -475,7 +475,7 @@ const InternalTeam = () => {
                   value={editName} 
                   onChange={(e) => setEditName(e.target.value)} 
                   placeholder="Ex: João Silva" 
-                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
                 />
               </div>
             </div>
@@ -487,7 +487,7 @@ const InternalTeam = () => {
                   value={editRole} 
                   onChange={(e) => setEditRole(e.target.value)} 
                   placeholder="Ex: Engenheiro Civil" 
-                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+                  className="pl-9 h-10 text-[13px] rounded-[4px] border border-border bg-card placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
                 />
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -517,7 +517,7 @@ const InternalTeam = () => {
                   onChange={(e) => setEditEmail(e.target.value)} 
                   placeholder="email@empresa.com.br" 
                   className={cn(
-                    "pl-9 h-10 text-[13px] rounded-[4px] border bg-card placeholder:text-muted-foreground/35 focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
+                    "pl-9 h-10 text-[13px] rounded-[4px] border bg-card placeholder:text-muted-foreground focus-visible:ring-offset-0 focus-visible:outline-none transition-all",
                     isEditEmailValid || !editEmail
                       ? "border-border focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50" 
                       : "border-destructive/50 focus-visible:ring-1 focus-visible:ring-destructive/25 focus-visible:border-destructive/60 bg-destructive/5 text-destructive"
@@ -611,7 +611,7 @@ const InternalTeam = () => {
                   onChange={(e) => setDeleteConfirmText(e.target.value)}
                   placeholder={deleteMember?.name}
                   autoComplete="off"
-                  className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground/35 focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
+                  className="h-10 text-[13px] rounded-[4px] border border-border bg-card px-3 placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary/25 focus-visible:border-primary/50 focus-visible:ring-offset-0 focus-visible:outline-none transition-all"
                 />
               </div>
             )}

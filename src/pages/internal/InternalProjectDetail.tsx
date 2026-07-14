@@ -491,7 +491,7 @@ function StageRow({ stage, allStages }: { stage: import('@/types').Stage; allSta
             <div className="flex items-center gap-2 pt-1">
               <Plus className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <input
-                className="text-xs bg-transparent border-none outline-none placeholder:text-muted-foreground/50 text-foreground flex-1"
+                className="text-xs bg-transparent border-none outline-none placeholder:text-muted-foreground text-foreground flex-1"
                 placeholder="Novo item... (Enter para adicionar)"
                 value={newItemLabel}
                 onChange={(e) => setNewItemLabel(e.target.value)}

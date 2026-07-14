@@ -206,7 +206,7 @@ export function GanttChart({ projects: chartProjects, basePath, title, subtitle,
                         </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground font-mono-data mt-0.5">
-                        {format(projectStart, 'dd/MM/yyyy', { locale: ptBR })} <span className="text-foreground/40">→</span> {format(projectEnd, 'dd/MM/yyyy', { locale: ptBR })}
+                        {format(projectStart, 'dd/MM/yyyy', { locale: ptBR })} <span className="text-muted-foreground">→</span> {format(projectEnd, 'dd/MM/yyyy', { locale: ptBR })}
                       </p>
                     </div>
                   </div>

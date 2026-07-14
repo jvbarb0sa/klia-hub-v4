@@ -402,7 +402,7 @@ export default function InternalClients() {
             <span className="uppercase tracking-wider text-[10px]">Top</span>
             {top.map((m, idx) => (
               <span key={m.clientId} className="inline-flex items-center gap-1 min-w-0">
-                {idx > 0 && <span className="text-muted-foreground/40">·</span>}
+                {idx > 0 && <span className="text-muted-foreground">·</span>}
                 <span className="text-foreground font-medium truncate max-w-[140px]">{m.company}</span>
                 <span className="tabular-nums">{formatCurrency(m.received)}</span>
               </span>

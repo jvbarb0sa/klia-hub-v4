@@ -62,7 +62,7 @@ export function SmartKpiCard({
     >
       <div className="flex items-center gap-2 mb-2">
         {icon && (
-          <span className="text-muted-foreground/50 [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>
+          <span className="text-muted-foreground [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>
         )}
         <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">
           {label}

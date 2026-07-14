@@ -111,17 +111,17 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
         <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mb-1">Resumo das atividades</p>
         {hasAnyActivity ? (
           <p className="text-[11.5px] font-mono-data tabular-nums text-foreground/85">
-            <span className={cn("font-bold", isOverloaded ? "text-status-warning" : active > 0 ? "text-primary" : "text-muted-foreground/50")}>
+            <span className={cn("font-bold", isOverloaded ? "text-status-warning" : active > 0 ? "text-primary" : "text-muted-foreground")}>
               {active}
             </span>
             <span className="text-muted-foreground"> ativas · </span>
-            <span className={cn("font-medium", completed > 0 ? "text-foreground" : "text-muted-foreground/50")}>{completed}</span>
+            <span className={cn("font-medium", completed > 0 ? "text-foreground" : "text-muted-foreground")}>{completed}</span>
             <span className="text-muted-foreground"> feitas · </span>
-            <span className={cn("font-medium", projectCount > 0 ? "text-foreground" : "text-muted-foreground/50")}>{projectCount}</span>
+            <span className={cn("font-medium", projectCount > 0 ? "text-foreground" : "text-muted-foreground")}>{projectCount}</span>
             <span className="text-muted-foreground"> {projectCount === 1 ? 'projeto' : 'projetos'}</span>
           </p>
         ) : (
-          <p className="text-[11px] text-muted-foreground/50 italic">Sem etapas atribuídas no momento</p>
+          <p className="text-[11px] text-muted-foreground italic">Sem etapas atribuídas no momento</p>
         )}
       </div>
 
@@ -152,7 +152,7 @@ export function TeamMemberCard({ member, stages, projectNames, isOnline, index, 
             </div>
           ) : (
             <div className="flex select-none">
-              <span className="text-[10px] font-mono-data font-semibold text-muted-foreground/40 bg-muted/20 border border-border/20 px-1.5 py-0.5 rounded-[4px] tracking-wide uppercase">
+              <span className="text-[10px] font-mono-data font-semibold text-muted-foreground bg-muted/20 border border-border/20 px-1.5 py-0.5 rounded-[4px] tracking-wide uppercase">
                 Ocioso
               </span>
             </div>

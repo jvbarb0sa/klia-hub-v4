@@ -132,7 +132,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 
         {/* ── SITUAÇÃO ── */}
         <div className="mb-8">
-          <span className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground/50 mb-2 block leading-none">
+          <span className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-muted-foreground mb-2 block leading-none">
             Situação atual
           </span>
           <div className={`rounded-lg border px-4 py-3 ${insightStyle[insight.tone]}`}>
@@ -146,25 +146,25 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {/* ── INFO GRID ── */}
         <div className="grid grid-cols-2 gap-x-8 gap-y-5 mb-8">
           <div>
-            <span className="text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground/50 block leading-none">Início</span>
+            <span className="text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground block leading-none">Início</span>
             <p className="font-mono text-[13px] text-foreground font-semibold mt-1.5 tabular-nums leading-none">
               {format(new Date(project.startDate), "dd MMM yyyy", { locale: ptBR })}
             </p>
           </div>
           <div>
-            <span className="text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground/50 block leading-none">Entrega prevista</span>
+            <span className="text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground block leading-none">Entrega prevista</span>
             <p className="font-mono text-[13px] text-foreground font-semibold mt-1.5 tabular-nums leading-none">
               {format(deadline, "dd MMM yyyy", { locale: ptBR })}
             </p>
           </div>
           {project.address && (
             <div>
-              <span className="text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground/50 block leading-none">Local</span>
+              <span className="text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground block leading-none">Local</span>
               <p className="text-[13px] text-foreground font-semibold mt-1.5 truncate leading-none">{project.address}</p>
             </div>
           )}
           <div>
-            <span className="text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground/50 block leading-none">Prazo restante</span>
+            <span className="text-[9.5px] font-medium uppercase tracking-[0.1em] text-muted-foreground block leading-none">Prazo restante</span>
             <p className={`font-mono text-[13px] font-semibold mt-1.5 tabular-nums leading-none ${deadlineToneClass(deadlineInfo.tone)}`}>
               {deadlineInfo.clientLabel}
             </p>
@@ -174,13 +174,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {/* ── TIMELINE ── */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2.5">
-            <span className="text-[9.5px] font-medium text-muted-foreground/45 font-mono tabular-nums">
+            <span className="text-[9.5px] font-medium text-muted-foreground font-mono tabular-nums">
               {format(new Date(project.startDate), "MMM yy", { locale: ptBR })}
             </span>
-            <span className="text-[9.5px] font-semibold text-foreground/45 uppercase tracking-[0.08em]">
+            <span className="text-[9.5px] font-semibold text-muted-foreground uppercase tracking-[0.08em]">
               Hoje
             </span>
-            <span className="text-[9.5px] font-medium text-muted-foreground/45 font-mono tabular-nums">
+            <span className="text-[9.5px] font-medium text-muted-foreground font-mono tabular-nums">
               {format(deadline, "MMM yy", { locale: ptBR })}
             </span>
           </div>
@@ -199,7 +199,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         {/* ── FOOTER ── */}
         <div className="flex items-center justify-between pt-5 border-t border-border/50">
           {micro ? (
-            <span className="text-[10.5px] text-muted-foreground/50">{micro}</span>
+            <span className="text-[10.5px] text-muted-foreground">{micro}</span>
           ) : <span />}
           <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-primary-foreground bg-primary px-4 py-2 rounded-lg shadow-sm transition-all duration-200 group-hover:shadow-md group-hover:gap-2.5">
             Acompanhar obra

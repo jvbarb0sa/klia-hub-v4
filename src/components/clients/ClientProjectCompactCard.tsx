@@ -266,8 +266,8 @@ export function ClientProjectCompactCard({ project, index }: ClientProjectCompac
             </span>
             {micro && (
               <>
-                <span className="text-muted-foreground/20">·</span>
-                <span className="text-[10px] text-muted-foreground/50 truncate">{micro}</span>
+                <span className="text-muted-foreground">·</span>
+                <span className="text-[10px] text-muted-foreground truncate">{micro}</span>
               </>
             )}
           </div>

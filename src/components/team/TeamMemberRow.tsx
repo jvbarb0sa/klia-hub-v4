@@ -128,7 +128,7 @@ export function TeamMemberRow({ member, stages, isOnline, onEdit, onDelete, onSp
         </div>
       ) : (
         <div className="flex justify-start md:justify-end pl-[52px] md:pl-0 select-none">
-          <span className="text-[10px] font-mono-data font-medium text-muted-foreground/50 uppercase tracking-wider bg-muted/40 border border-border/40 px-1.5 py-0.5 rounded-[4px]">
+          <span className="text-[10px] font-mono-data font-medium text-muted-foreground uppercase tracking-wider bg-muted/40 border border-border/40 px-1.5 py-0.5 rounded-[4px]">
             Sem etapas ativas
           </span>
         </div>
@@ -167,7 +167,7 @@ function MetricBadge({ value, label, tone }: { value: number; label: string; ton
     primary: 'border-primary/20 bg-primary/5 text-primary',
     warning: 'border-status-warning/30 bg-status-warning/5 text-status-warning',
     neutral: 'border-border bg-muted/30 text-foreground/80',
-    muted: 'border-border/40 bg-transparent text-muted-foreground/40',
+    muted: 'border-border/40 bg-transparent text-muted-foreground',
   }[tone];
   return (
     <span className={cn(

@@ -525,7 +525,7 @@ export function ImportInstallmentsWizard({ open, onOpenChange, existingInstallme
                             <div className="flex items-center justify-center gap-1">
                               {r.blocks_production && <Badge variant="outline" className="text-[9px] px-1 py-0">Prod</Badge>}
                               {r.blocks_delivery && <Badge variant="outline" className="text-[9px] px-1 py-0">Entrega</Badge>}
-                              {!r.blocks_production && !r.blocks_delivery && <span className="text-muted-foreground/40">-</span>}
+                              {!r.blocks_production && !r.blocks_delivery && <span className="text-muted-foreground">-</span>}
                             </div>
                           </td>
                           <td className="px-2 py-2">

@@ -66,7 +66,7 @@ const InternalProjectFinancial = () => {
         <Link to={`/internal/projects/${id}`} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1">
           <ArrowLeft className="h-4 w-4" /> {project.name}
         </Link>
-        <span className="text-[11px] text-muted-foreground/50">•</span>
+        <span className="text-[11px] text-muted-foreground">•</span>
         <span className="text-[11px] text-muted-foreground">{client?.company || 'Cliente'}</span>
       </div>
       </div>

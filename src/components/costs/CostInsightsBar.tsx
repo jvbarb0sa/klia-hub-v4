@@ -131,5 +131,5 @@ function Stat({ label, value, mono }: { label: string; value: string; mono?: boo
 }
 
 function Sep() {
-  return <span className="text-muted-foreground/30 select-none">·</span>;
+  return <span className="text-muted-foreground select-none">·</span>;
 }

@@ -269,7 +269,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               {loading ? 'Analisando portfólio…' : diagnostico ? 'Regenerar Diagnóstico' : 'Gerar Diagnóstico com IA'}
             </Button>
             {!diagnostico && !loading && (
-              <span className="text-[11px] text-muted-foreground/50 hidden md:block">~ 15-30 segundos de análise</span>
+              <span className="text-[11px] text-muted-foreground hidden md:block">~ 15-30 segundos de análise</span>
             )}
           </div>
         </div>
@@ -469,7 +469,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               <div className="flex items-center gap-2 mb-3 px-1">
                 <BarChart3 className="h-4 w-4 text-foreground/40" />
                 <h3 className="text-[11px] font-semibold text-foreground uppercase tracking-wider">Diagnóstico por Projeto</h3>
-                <span className="text-[10px] font-mono-data text-muted-foreground/50">{diagnostico.projetos.length} projeto{diagnostico.projetos.length !== 1 ? 's' : ''}</span>
+                <span className="text-[10px] font-mono-data text-muted-foreground">{diagnostico.projetos.length} projeto{diagnostico.projetos.length !== 1 ? 's' : ''}</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {diagnostico.projetos.map((proj, i) => {
@@ -510,7 +510,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                             </span>
                             {metricIcon(proj.idpStatus)}
                           </div>
-                          <span className="text-[9px] text-muted-foreground/50 mt-0.5 block">
+                          <span className="text-[9px] text-muted-foreground mt-0.5 block">
                             {proj.idpStatus === 'adiantado' ? 'Adiantado' : proj.idpStatus === 'no_prazo' ? 'No prazo' : 'Atrasado'}
                           </span>
                         </div>
@@ -522,7 +522,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                             </span>
                             {metricIcon(proj.idcStatus)}
                           </div>
-                          <span className="text-[9px] text-muted-foreground/50 mt-0.5 block">
+                          <span className="text-[9px] text-muted-foreground mt-0.5 block">
                             {proj.idcStatus === 'eficiente' ? 'Eficiente' : proj.idcStatus === 'no_limite' ? 'No limite' : 'Ineficiente'}
                           </span>
                         </div>
@@ -637,7 +637,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                   </div>
                   <div>
                     <h3 className="text-[12px] font-semibold text-foreground uppercase tracking-wider">Recomendações Prioritárias</h3>
-                    <p className="text-[10px] text-muted-foreground/50">{diagnostico.recomendacoes.length} ações identificadas pela IA</p>
+                    <p className="text-[10px] text-muted-foreground">{diagnostico.recomendacoes.length} ações identificadas pela IA</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -724,7 +724,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
                   </div>
                   <div>
                     <h3 className="text-[13px] font-semibold text-foreground tracking-tight">Tendências do Portfólio</h3>
-                    <p className="text-[10px] text-muted-foreground/50">Análise preditiva baseada nos dados atuais</p>
+                    <p className="text-[10px] text-muted-foreground">Análise preditiva baseada nos dados atuais</p>
                   </div>
                 </div>
 
@@ -757,7 +757,7 @@ export function AIAnalyticsTab({ projects, costs, selectedProjectId }: Props) {
               transition={{ delay: 0.55 }}
               className="flex items-center justify-between px-1 pt-1"
             >
-              <div className="flex items-center gap-3 text-[10px] text-muted-foreground/50">
+              <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
                 {generatedAt && (
                   <span className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />

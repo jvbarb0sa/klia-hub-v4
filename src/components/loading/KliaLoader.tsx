@@ -47,7 +47,7 @@ export function KliaLoader({
           </div>
           
           {/* Minimalist Apple-like Spinner */}
-          <Loader2 className="h-[22px] w-[22px] animate-spin text-muted-foreground/40 mb-3" strokeWidth={2} />
+          <Loader2 className="h-[22px] w-[22px] animate-spin text-muted-foreground mb-3" strokeWidth={2} />
 
           {text && (
             <motion.p

@@ -46,7 +46,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
             <p className="text-[13px] font-semibold text-foreground truncate">
               {nextAction.label}
             </p>
-            <p className="text-[11px] text-muted-foreground/50 mt-0.5 truncate">
+            <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
               {nextAction.description}
             </p>
           </div>
@@ -68,7 +68,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
             <p className="text-[12.5px] font-semibold text-foreground/80 truncate">
               {alert.message}
             </p>
-            <p className="text-[10.5px] text-muted-foreground/45 mt-0.5 truncate">
+            <p className="text-[10.5px] text-muted-foreground mt-0.5 truncate">
               {alert.context}
             </p>
           </div>
@@ -87,7 +87,7 @@ export function SystemAlertPanel({ alerts, nextAction }: SystemAlertPanelProps) 
       {alerts.length === 0 && nextAction && (
         <div className="flex items-center gap-3.5 px-5 py-3">
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-          <p className="text-[11.5px] text-muted-foreground/50">
+          <p className="text-[11.5px] text-muted-foreground">
             Nenhum alerta ativo
           </p>
         </div>

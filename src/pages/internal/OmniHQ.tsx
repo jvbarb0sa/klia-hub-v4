@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Eye, Radio, ShieldAlert, ToggleLeft, Users } from 'lucide-react';
+import { Activity, ArrowLeft, Eye, Radio, ShieldAlert, ToggleLeft, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
 import { useSystemFlags } from '@/hooks/useSystemFlags';
@@ -9,6 +9,7 @@ import { KillSwitchGrid } from '@/components/omni/KillSwitchGrid';
 import { AuditStream } from '@/components/omni/AuditStream';
 import { PresenceMonitor } from '@/components/omni/PresenceMonitor';
 import { ShadowPanel } from '@/components/omni/ShadowPanel';
+import { VitalsPanel } from '@/components/omni/VitalsPanel';
 import { APP_VERSION } from '@/config/changelog';
 import { cn } from '@/lib/utils';
 
@@ -144,6 +145,16 @@ export default function OmniHQ() {
           </p>
         ) : (
           <div className="grid gap-4 lg:grid-cols-3">
+            {/* Vitais primeiro: é o que se olha ao entrar na sala. */}
+            <Panel
+              icon={Activity}
+              title="Vitais"
+              hint="últimas 24 horas"
+              className="lg:col-span-3"
+            >
+              <VitalsPanel />
+            </Panel>
+
             {/* Coluna esquerda: comandos */}
             <div className="flex flex-col gap-4 lg:col-span-2">
               <Panel

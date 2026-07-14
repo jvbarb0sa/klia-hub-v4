@@ -645,7 +645,7 @@ const Login = () => {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                   aria-pressed={showPassword}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-muted-foreground transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -779,8 +779,8 @@ const Login = () => {
               Seus Direitos LGPD
             </Link>
           </div>
-          <p className="text-[11px] text-muted-foreground/40 select-none pointer-events-none">
-            Desenvolvido por <a href="https://www.instagram.com/fcs_studio/" target="_blank" rel="noopener noreferrer" className="font-medium text-muted-foreground/50 hover:text-foreground transition-colors pointer-events-auto">FCS-STUDIO</a>
+          <p className="text-[11px] text-muted-foreground select-none pointer-events-none">
+            Desenvolvido por <a href="https://www.instagram.com/fcs_studio/" target="_blank" rel="noopener noreferrer" className="font-medium text-muted-foreground hover:text-foreground transition-colors pointer-events-auto">FCS-STUDIO</a>
           </p>
         </div>
       </div>

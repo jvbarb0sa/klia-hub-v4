@@ -53,7 +53,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           placeholder={placeholder}
           className={cn(
             "flex-1 bg-transparent px-2.5 text-[14px] font-normal text-foreground outline-none",
-            "placeholder:text-muted-foreground/45",
+            "placeholder:text-muted-foreground",
             "[&::-webkit-search-cancel-button]:appearance-none",
           )}
           {...props}

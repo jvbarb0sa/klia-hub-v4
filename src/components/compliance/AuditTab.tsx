@@ -197,14 +197,14 @@ function EntryRow({
             <Highlight text={entry.user_name} terms={searchTerms} />
           </span>
           {entry.user_email && (
-            <span className="text-[10px] font-mono-data text-muted-foreground/50 truncate w-full text-right">
+            <span className="text-[10px] font-mono-data text-muted-foreground truncate w-full text-right">
               <Highlight text={entry.user_email} terms={emailAllTerms} />
             </span>
           )}
         </span>
 
         {/* Time */}
-        <span className="text-[11px] font-mono-data text-muted-foreground/50 shrink-0">{time}</span>
+        <span className="text-[11px] font-mono-data text-muted-foreground shrink-0">{time}</span>
 
         {/* Chevron */}
         <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40" />
@@ -915,7 +915,7 @@ export default function AuditTab() {
                   type="button"
                   onClick={() => setEmailFilter('')}
                   aria-label="Limpar filtro de e-mail"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground/50 hover:text-foreground transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>

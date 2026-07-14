@@ -204,12 +204,12 @@ export function SelectClientGate() {
             <Kbd>↑</Kbd>
             <Kbd>↓</Kbd>
             <span>navegar</span>
-            <span className="px-0.5 text-muted-foreground/40">·</span>
+            <span className="px-0.5 text-muted-foreground">·</span>
             <Kbd>↵</Kbd>
             <span>abrir</span>
             {isInternal && (
               <>
-                <span className="px-0.5 text-muted-foreground/40">·</span>
+                <span className="px-0.5 text-muted-foreground">·</span>
                 <Kbd>esc</Kbd>
               </>
             )}

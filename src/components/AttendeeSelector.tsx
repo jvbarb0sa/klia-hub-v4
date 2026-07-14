@@ -165,7 +165,7 @@ export function AttendeeSelector({ selected, onChange, className }: AttendeeSele
         <div className="space-y-3 pr-1">
           {showRecents && (
             <div className="space-y-1">
-              <p className="text-[10px] uppercase tracking-wide text-muted-foreground/50 px-1">
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground px-1">
                 Recentes
               </p>
               <div className="space-y-0.5">
@@ -182,9 +182,9 @@ export function AttendeeSelector({ selected, onChange, className }: AttendeeSele
 
           {grouped.map(([role, list]) => (
             <div key={role} className="space-y-1">
-              <p className="text-[10px] uppercase tracking-wide text-muted-foreground/50 px-1 flex items-center justify-between">
+              <p className="text-[10px] uppercase tracking-wide text-muted-foreground px-1 flex items-center justify-between">
                 <span>{role}</span>
-                <span className="text-muted-foreground/40">{list.length}</span>
+                <span className="text-muted-foreground">{list.length}</span>
               </p>
               <div className="space-y-0.5">
                 {list.map((m) => (

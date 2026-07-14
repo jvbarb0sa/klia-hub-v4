@@ -438,7 +438,7 @@ export function EditInstallmentDialog({
                                   <FileText className="h-2.5 w-2.5" /> Comprovante
                                 </button>
                               ) : (
-                                <span className="text-[9px] text-muted-foreground/50 flex items-center gap-0.5">
+                                <span className="text-[9px] text-muted-foreground flex items-center gap-0.5">
                                   <ShieldAlert className="h-2.5 w-2.5" /> Sem comprovante
                                 </span>
                               )}

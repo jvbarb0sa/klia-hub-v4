@@ -133,7 +133,7 @@ export function ClientProjectListRow({ project, index }: ClientProjectListRowPro
               
               {microUpdate && (
                 <>
-                  <span className="hidden md:inline text-muted-foreground/30 text-[10px]">|</span>
+                  <span className="hidden md:inline text-muted-foreground text-[10px]">|</span>
                   <span className="text-[10px] text-muted-foreground truncate">{microUpdate}</span>
                 </>
               )}

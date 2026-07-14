@@ -155,7 +155,7 @@ export function QuickCreatePopover({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Adicionar título"
-              className="h-10 sm:h-8 text-[13px] border-transparent bg-secondary/50 focus-visible:bg-card placeholder:text-muted-foreground/50"
+              className="h-10 sm:h-8 text-[13px] border-transparent bg-secondary/50 focus-visible:bg-card placeholder:text-muted-foreground"
               aria-label="Título do evento"
             />
 

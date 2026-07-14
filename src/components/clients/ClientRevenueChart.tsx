@@ -68,7 +68,7 @@ export function ClientRevenueChart({ clients, projects }: ClientRevenueChartProp
           {/* Total + badge */}
           <div className="hidden sm:flex items-center gap-3">
             <div className="flex flex-col items-end">
-              <span className="text-[10px] text-muted-foreground/50">Total</span>
+              <span className="text-[10px] text-muted-foreground">Total</span>
               <span className="text-[13px] font-semibold text-foreground font-mono-data">{formatCurrency(totalBudget)}</span>
             </div>
             <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${

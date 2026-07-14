@@ -190,7 +190,7 @@ export const EventBlock = forwardRef<HTMLButtonElement, EventBlockProps>(
             <div className="mt-0.5 text-[10.5px] leading-tight truncate text-muted-foreground">
               {opSegments.map((s, i) => (
                 <span key={i}>
-                  {i > 0 && <span className="text-muted-foreground/40"> · </span>}
+                  {i > 0 && <span className="text-muted-foreground"> · </span>}
                   <span className={cn(i === 0 && 'font-semibold text-foreground/80')}>{s}</span>
                 </span>
               ))}

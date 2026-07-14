@@ -385,7 +385,7 @@ export function ChatInput({ onSend, onSendFile, onSendAudio, disabled, replyingT
             style={{ minHeight: '36px', maxHeight: '140px' }}
           />
           {showCounter && (
-            <span className={`absolute right-4 bottom-2 text-[11px] ${charCount >= 980 ? 'text-destructive' : 'text-muted-foreground/40'}`}>
+            <span className={`absolute right-4 bottom-2 text-[11px] ${charCount >= 980 ? 'text-destructive' : 'text-muted-foreground'}`}>
               {charCount}/{MAX_CHARS}
             </span>
           )}

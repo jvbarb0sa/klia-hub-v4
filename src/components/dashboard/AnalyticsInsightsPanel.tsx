@@ -190,7 +190,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{m.label}</span>
-              <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md bg-secondary flex items-center justify-center text-muted-foreground/40">
+              <div className="h-10 w-10 sm:h-10 sm:h-7 sm:w-7 rounded-md bg-secondary flex items-center justify-center text-muted-foreground">
                 {m.icon}
               </div>
             </div>
@@ -204,7 +204,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
                 <TrendingDown className="h-3 w-3 text-destructive mb-0.5" />
               )}
             </div>
-            <p className="text-[10px] text-muted-foreground/50 mt-1.5">{m.sublabel}</p>
+            <p className="text-[10px] text-muted-foreground mt-1.5">{m.sublabel}</p>
           </motion.div>
         ))}
 
@@ -236,7 +236,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
               style={{ width: `${riskScore}%` }}
             />
           </div>
-          <p className="text-[10px] text-muted-foreground/50 mt-1.5">
+          <p className="text-[10px] text-muted-foreground mt-1.5">
             {highRisk} alto · {mediumRisk} médio
           </p>
         </motion.div>
@@ -331,7 +331,7 @@ export function AnalyticsInsightsPanel({ projects, costs, selectedProjectId }: P
                           {d.projectedCompletion.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}
                         </span>
                       ) : (
-                        <span className="text-muted-foreground/40">-</span>
+                        <span className="text-muted-foreground">-</span>
                       )}
                     </td>
                     <td className="px-4 py-2.5">

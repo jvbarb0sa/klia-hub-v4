@@ -230,7 +230,7 @@ export function MonthView({
                   <span
                     className={cn(
                       'flex items-center justify-center h-6 w-6 rounded-full text-[12px] font-medium tabular-nums',
-                      !inMonth && 'text-foreground/45 dark:text-muted-foreground',
+                      !inMonth && 'text-muted-foreground dark:text-muted-foreground',
                       inMonth && !today && 'text-foreground font-semibold',
                       today && 'bg-primary text-primary-foreground font-semibold text-[11px]',
                     )}

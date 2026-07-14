@@ -155,7 +155,7 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                       </span>
                       {versionStatus && (
                         <>
-                          <span className="text-muted-foreground/40">·</span>
+                          <span className="text-muted-foreground">·</span>
                           <span
                             className={cn(
                               'inline-flex items-center h-4 px-1.5 rounded-[4px] text-[9px] font-semibold uppercase tracking-wider border',
@@ -168,8 +168,8 @@ export function DocumentList({ documents, className, canDelete = true }: Documen
                           </span>
                         </>
                       )}
-                      {doc.size && <><span className="text-muted-foreground/40">·</span><span>{doc.size}</span></>}
-                      <span className="text-muted-foreground/40">·</span>
+                      {doc.size && <><span className="text-muted-foreground">·</span><span>{doc.size}</span></>}
+                      <span className="text-muted-foreground">·</span>
                       <span>{format(new Date(doc.uploadedAt), 'dd/MM/yyyy')}</span>
                     </div>
                   </div>
