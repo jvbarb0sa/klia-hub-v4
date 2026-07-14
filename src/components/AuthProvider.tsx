@@ -144,12 +144,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const setActiveClientId = (clientId: string | null) => {
-    if (activeClientId !== clientId) {
+    const previous = activeClientId;
+
+    if (previous !== clientId) {
       clearProjectStore();
       clearNotificationStore();
       clearTeamStore();
       queryClient.clear();
+
+      // Um interno abrindo a visão de um cliente lê contratos, faturas e documentos
+      // dele. Isso precisa deixar rastro — o titular tem direito de saber quem
+      // acessou seus dados. A função carimba auth.uid() no servidor.
+      // Falha de rede aqui não pode travar a navegação: registramos e seguimos.
+      if (previous) {
+        void supabase
+          .rpc('log_simulation_access', { target_client_id: previous, event: 'exit' })
+          .then(({ error }) => {
+            if (error) console.warn('[audit] falha ao registrar saída da simulação', error);
+          });
+      }
+      if (clientId) {
+        void supabase
+          .rpc('log_simulation_access', { target_client_id: clientId, event: 'enter' })
+          .then(({ error }) => {
+            if (error) console.warn('[audit] falha ao registrar entrada na simulação', error);
+          });
+      }
     }
+
     setActiveClientIdState(clientId);
     if (clientId) {
       sessionStorage.setItem('active-client-id', clientId);

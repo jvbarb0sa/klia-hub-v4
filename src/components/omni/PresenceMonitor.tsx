@@ -1,19 +1,53 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { usePresence } from '@/hooks/usePresence';
+import { usePresenceDetails } from '@/hooks/usePresence';
 import { useAuth } from '@/components/AuthProvider';
 import { cn } from '@/lib/utils';
 
 /**
- * Quem está respirando dentro da plataforma agora.
+ * Quem está respirando dentro da plataforma agora — e em que tela.
  *
- * Reaproveita o canal `global-presence` que o app já mantém (o mesmo que
- * alimenta o contador do dashboard) e resolve os nomes/portais de quem aparece.
- *
- * Limite honesto: o canal atual só publica `user_id` e `online_at`. Saber a PÁGINA
- * exata que cada um está vendo exige o app inteiro publicar isso na presença —
- * é uma mudança de instrumentação, não de tela. Fica para a Fase 2.
+ * A rota vem do PresenceBeacon montado nos dois layouts. Mostramos o NOME da
+ * tela, não a URL crua: "Custos do projeto" diz mais que /internal/projects/:id.
  */
+
+/** Traduz rota → nome humano. Segmentos de id viram '·' para não vazar dado. */
+function describePath(path?: string): string {
+  if (!path) return 'em algum lugar';
+
+  const named: Array<[RegExp, string]> = [
+    [/^\/internal\/hq/, 'O.M.N.I.'],
+    [/^\/internal\/dashboard/, 'Dashboard'],
+    [/^\/internal\/projects\/[^/]+\/financial/, 'Financeiro de uma obra'],
+    [/^\/internal\/projects\/[^/]+/, 'Detalhe de uma obra'],
+    [/^\/internal\/projects/, 'Projetos'],
+    [/^\/internal\/costs/, 'Custos'],
+    [/^\/internal\/materials/, 'Materiais'],
+    [/^\/internal\/purchases/, 'Compras'],
+    [/^\/internal\/estoque/, 'Estoque'],
+    [/^\/internal\/chat/, 'Chat'],
+    [/^\/internal\/team/, 'Equipe'],
+    [/^\/internal\/clients/, 'Empresas'],
+    [/^\/internal\/users/, 'Usuários'],
+    [/^\/internal\/analytics/, 'Análises'],
+    [/^\/internal\/agenda/, 'Agenda'],
+    [/^\/internal\/timeline/, 'Atualizações'],
+    [/^\/internal\/settings/, 'Configurações'],
+    [/^\/internal\/profile/, 'Perfil'],
+    [/^\/client\/dashboard/, 'Painel do cliente'],
+    [/^\/client\/projects\/[^/]+/, 'Obra dele'],
+    [/^\/client\/projects/, 'Obras dele'],
+    [/^\/client\/documents/, 'Documentos'],
+    [/^\/client\/approvals/, 'Aprovações'],
+    [/^\/client\/tickets/, 'Chamados'],
+    [/^\/client\/timeline/, 'Linha do tempo'],
+    [/^\/client\/weekly-summary/, 'Resumo semanal'],
+    [/^\/login/, 'Tela de login'],
+  ];
+
+  for (const [re, label] of named) if (re.test(path)) return label;
+  return path.replace(/\/[0-9a-f-]{8,}/gi, '/·');
+}
 
 interface Person {
   id: string;
@@ -23,10 +57,11 @@ interface Person {
 
 export function PresenceMonitor() {
   const { user } = useAuth();
-  const onlineIds = usePresence(user?.id);
+  const presences = usePresenceDetails(user?.id);
   const [people, setPeople] = useState<Record<string, Person>>({});
 
-  const ids = [...onlineIds];
+  const ids = useMemo(() => Object.keys(presences), [presences]);
+  const idsKey = ids.join(',');
 
   useEffect(() => {
     const missing = ids.filter((id) => !(id in people));
@@ -65,7 +100,7 @@ export function PresenceMonitor() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ids.join(',')]);
+  }, [idsKey]);
 
   const list = ids.map((id) => people[id]).filter(Boolean) as Person[];
   const internos = list.filter((p) => p.portal === 'interno').length;
@@ -92,33 +127,44 @@ export function PresenceMonitor() {
           </p>
         ) : (
           <ul className="flex flex-col">
-            {list.map((p) => (
-              <li
-                key={p.id}
-                className="flex items-center gap-2.5 border-b border-white/[0.04] py-2 last:border-0"
-              >
-                <span
-                  aria-hidden
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"
-                />
-                <span className="min-w-0 flex-1 truncate text-[12.5px] text-white/80">
-                  {p.name}
-                  {p.id === user?.id && (
-                    <span className="ml-1.5 font-mono-data text-[10px] text-white/30">você</span>
-                  )}
-                </span>
-                <span
-                  className={cn(
-                    'shrink-0 rounded-[3px] px-1.5 py-[2px] font-mono-data text-[9px] uppercase tracking-[0.1em]',
-                    p.portal === 'interno'
-                      ? 'bg-white/[0.06] text-white/50'
-                      : 'bg-[#e8472a]/12 text-[#e8472a]/90',
-                  )}
+            {list.map((p) => {
+              const where = describePath(presences[p.id]?.path);
+              const isClient = p.portal === 'cliente';
+              return (
+                <li
+                  key={p.id}
+                  className="flex items-center gap-2.5 border-b border-white/[0.04] py-2 last:border-0"
                 >
-                  {p.portal}
-                </span>
-              </li>
-            ))}
+                  <span
+                    aria-hidden
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] text-white/80">
+                      {p.name}
+                      {p.id === user?.id && (
+                        <span className="ml-1.5 font-mono-data text-[10px] text-white/30">
+                          você
+                        </span>
+                      )}
+                    </span>
+                    <span className="block truncate font-mono-data text-[10px] text-white/30">
+                      {where}
+                    </span>
+                  </div>
+                  <span
+                    className={cn(
+                      'shrink-0 rounded-[3px] px-1.5 py-[2px] font-mono-data text-[9px] uppercase tracking-[0.1em]',
+                      isClient
+                        ? 'bg-[#e8472a]/12 text-[#e8472a]/90'
+                        : 'bg-white/[0.06] text-white/50',
+                    )}
+                  >
+                    {p.portal}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

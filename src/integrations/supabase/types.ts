@@ -2120,6 +2120,10 @@ export type Database = {
       is_admin: { Args: { check_user_id: string }; Returns: boolean }
       is_flag_enabled: { Args: { flag_key: string }; Returns: boolean }
       log_omni_access: { Args: { context?: Json }; Returns: undefined }
+      log_simulation_access: {
+        Args: { target_client_id: string; event?: string }
+        Returns: undefined
+      }
       is_conversation_member: {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean

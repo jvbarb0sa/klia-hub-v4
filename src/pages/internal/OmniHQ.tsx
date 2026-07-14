@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Radio, ShieldAlert, ToggleLeft, Users } from 'lucide-react';
+import { ArrowLeft, Eye, Radio, ShieldAlert, ToggleLeft, Users } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
 import { useSystemFlags } from '@/hooks/useSystemFlags';
@@ -8,6 +8,7 @@ import { DefconPanel } from '@/components/omni/DefconPanel';
 import { KillSwitchGrid } from '@/components/omni/KillSwitchGrid';
 import { AuditStream } from '@/components/omni/AuditStream';
 import { PresenceMonitor } from '@/components/omni/PresenceMonitor';
+import { ShadowPanel } from '@/components/omni/ShadowPanel';
 import { APP_VERSION } from '@/config/changelog';
 import { cn } from '@/lib/utils';
 
@@ -159,6 +160,15 @@ export default function OmniHQ() {
                 hint={offline > 0 ? `${offline} módulo(s) oculto(s)` : 'tudo no ar'}
               >
                 <KillSwitchGrid flags={killSwitches} onToggle={setFlag} />
+              </Panel>
+
+              <Panel
+                icon={Eye}
+                title="Shadow Mode"
+                hint="ver o portal como o cliente vê"
+                className="min-h-[320px]"
+              >
+                <ShadowPanel />
               </Panel>
             </div>
 

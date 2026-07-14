@@ -24,6 +24,7 @@ import { useProjectStore } from '@/stores/projectStore';
 import { usePendingApprovalsCount } from '@/hooks/usePendingApprovalsCount';
 import { SelectClientGate } from '@/components/client/SelectClientGate';
 import { SimulationBanner } from '@/components/client/SimulationBanner';
+import { PresenceBeacon } from '@/components/PresenceBeacon';
 import {
   Sidebar,
   SidebarContent,
@@ -369,6 +370,7 @@ export default function ClientLayout() {
   return (
     <SidebarProvider>
       <div className="flex h-screen w-full bg-background">
+        <PresenceBeacon />
         <ClientSidebar />
 
         <div className="flex min-w-0 max-w-full flex-1 flex-col overflow-hidden">

@@ -38,6 +38,7 @@ import { ChangelogModal } from '@/components/changelog/ChangelogModal';
 import { useChangelogStore } from '@/stores/changelogStore';
 import { useSystemFlags } from '@/hooks/useSystemFlags';
 import { useCheatCode, OMNI_ROUTE } from '@/lib/omni/ghostDoor';
+import { PresenceBeacon } from '@/components/PresenceBeacon';
 
 const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
@@ -503,6 +504,7 @@ export default function InternalLayout() {
     <SidebarProvider>
       <TooltipProvider delayDuration={0}>
         <div className="h-full flex w-full overflow-hidden">
+        <PresenceBeacon />
         <InternalSidebar />
         <div className="flex-1 flex flex-col min-w-0">
           <InternalMobileHeader />
