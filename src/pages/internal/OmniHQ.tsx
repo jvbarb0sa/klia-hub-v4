@@ -1,6 +1,15 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowLeft, Eye, Radio, ShieldAlert, ToggleLeft, Users } from 'lucide-react';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowLeft,
+  Eye,
+  Radio,
+  ShieldAlert,
+  ToggleLeft,
+  Users,
+} from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/components/AuthProvider';
 import { useSystemFlags } from '@/hooks/useSystemFlags';
@@ -10,17 +19,23 @@ import { AuditStream } from '@/components/omni/AuditStream';
 import { PresenceMonitor } from '@/components/omni/PresenceMonitor';
 import { ShadowPanel } from '@/components/omni/ShadowPanel';
 import { VitalsPanel } from '@/components/omni/VitalsPanel';
+import { PresenceBeacon } from '@/components/PresenceBeacon';
 import { APP_VERSION } from '@/config/changelog';
+import logoWhite from '@/assets/logo-klia-white.svg';
 import { cn } from '@/lib/utils';
 
 /**
  * O.M.N.I. — Operational Matrix & Nexus Intelligence.
  *
- * A Batcaverna. Sempre escura, independente do tema do app: este lugar não é
- * parte do produto, é a sala de máquinas.
+ * A Batcaverna: sempre escura, fora do tema do app. Não é produto, é sala de
+ * máquinas — mas é sala de máquinas DA KLIA, então carrega a marca.
  *
- * O que protege esta tela não é a rota secreta — é o Postgres. Ver `OmniGuard`
- * e a migration `omni_command_center`.
+ * LAYOUT: a tela é travada em `h-dvh` e NUNCA rola. A página inteira rolando
+ * (como estava) é errado num painel de comando: você perde o DEFCON de vista
+ * justamente quando desce para ler a auditoria. Aqui, cada painel rola dentro
+ * de si mesmo e o comando fica sempre à mão.
+ *
+ * CONTRASTE: ver `tokens.ts`. Nada abaixo de white/50 carrega texto.
  */
 
 function Panel({
@@ -29,64 +44,131 @@ function Panel({
   hint,
   children,
   className,
+  bodyClassName,
 }: {
   icon: typeof Radio;
   title: string;
   hint?: string;
   children: ReactNode;
   className?: string;
+  /** o corpo é quem rola — nunca a página */
+  bodyClassName?: string;
 }) {
   return (
     <section
       className={cn(
-        'flex flex-col rounded-[12px] border border-white/[0.08] bg-white/[0.015] p-4 sm:p-5',
+        'flex min-h-0 flex-col overflow-hidden rounded-[12px] border border-white/[0.09] bg-white/[0.03]',
         className,
       )}
     >
-      <header className="mb-4 flex items-baseline gap-2">
-        <Icon className="h-3.5 w-3.5 shrink-0 translate-y-[2px] text-white/35" />
-        <h2 className="font-mono-data text-[11px] font-semibold uppercase tracking-[0.16em] text-white/70">
+      <header className="flex shrink-0 items-center gap-2 border-b border-white/[0.07] px-4 py-2.5">
+        <Icon className="h-3.5 w-3.5 shrink-0 text-white/60" />
+        <h2 className="font-mono-data text-[11px] font-semibold uppercase tracking-[0.14em] text-white/90">
           {title}
         </h2>
         {hint && (
-          <span className="ml-auto truncate font-mono-data text-[10px] text-white/25">{hint}</span>
+          <span className="ml-auto truncate font-mono-data text-[10px] text-white/50">
+            {hint}
+          </span>
         )}
       </header>
-      <div className="min-h-0 flex-1">{children}</div>
+      <div className={cn('min-h-0 flex-1 overflow-y-auto p-4', bodyClassName)}>{children}</div>
     </section>
   );
 }
 
 export default function OmniHQ() {
   const { user, profile } = useAuth();
-  const { flags, list, loading, isProtocolActive, setFlag } = useSystemFlags();
+  const { flags, list, loading, error, isProtocolActive, setFlag } = useSystemFlags();
   const [booted, setBooted] = useState(false);
 
   const maintenance = isProtocolActive('maintenance_mode');
   const vault = isProtocolActive('read_only_vault');
-  const alert = maintenance || vault;
+  const armed = maintenance || vault;
 
-  // Entrar aqui deixa rastro. Um admin não pode derrubar a plataforma e negar depois.
   useEffect(() => {
     void supabase.rpc('log_omni_access', {
       context: { path: window.location.pathname, version: APP_VERSION },
     });
-    const t = setTimeout(() => setBooted(true), 60);
+    const t = setTimeout(() => setBooted(true), 50);
     return () => clearTimeout(t);
   }, []);
 
   const killSwitches = list.filter((f) => f.category === 'kill_switch');
   const offline = killSwitches.filter((f) => !f.enabled).length;
 
+  // O banco não respondeu (migration não aplicada, RLS, rede). Um centro de
+  // comando que falha em silêncio é pior que nenhum: você só descobre no
+  // incidente, quando aperta o botão e nada acontece.
+  const offline_db = !loading && (!!error || list.length === 0);
+
   return (
-    // `dark` re-escopa os tokens: componentes do design system (dialogs, toasts)
-    // vêm com a calibração escura mesmo que o app esteja no tema claro.
-    <div className="dark min-h-screen bg-[#050505] text-white">
-      {/* Faixa de alerta: se algum protocolo está armado, isso precisa gritar. */}
-      {alert && (
-        <div className="sticky top-0 z-50 flex items-center justify-center gap-2 border-b border-[#e8472a]/30 bg-[#e8472a]/10 px-4 py-1.5 backdrop-blur">
+    <div className="dark flex h-dvh flex-col overflow-hidden bg-[#050505] text-white">
+      {/* O O.M.N.I. vive fora do InternalLayout, então anuncia a própria presença —
+          senão você aparece como "em algum lugar" no seu próprio painel. */}
+      <PresenceBeacon />
+
+      {/* ── Cabeçalho: aqui mora a marca ─────────────────────────────────── */}
+      <header className="relative shrink-0 overflow-hidden border-b border-white/[0.09]">
+        {/* Assinatura KLIA: glow da marca + malha de pontos, sem three.js (leve) */}
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(120%_140%_at_18%_0%,rgba(232,71,42,0.16),transparent_58%)]"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(255,255,255,0.09)_1px,transparent_1px)] [background-size:14px_14px]"
+        />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-[#e8472a] via-[#e8472a]/25 to-transparent" />
+
+        <div className="relative flex flex-wrap items-center gap-4 px-4 py-3.5 sm:px-6">
+          <img src={logoWhite} alt="KLIA Hub" className="h-5 shrink-0" />
+
+          <div aria-hidden className="h-7 w-px bg-white/15" />
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="font-mono-data text-[16px] font-semibold tracking-[0.2em] text-white sm:text-[18px]">
+                O.M.N.I.
+              </h1>
+              <span
+                aria-hidden
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full',
+                  armed ? 'animate-pulse bg-[#e8472a]' : 'bg-emerald-400',
+                )}
+              />
+            </div>
+            <p className="truncate font-mono-data text-[9.5px] uppercase tracking-[0.12em] text-white/50">
+              Operational Matrix &amp; Nexus Intelligence · v{APP_VERSION}
+            </p>
+          </div>
+
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="font-mono-data text-[11px] text-white/90">
+                {profile?.full_name || user?.email}
+              </p>
+              <p className="font-mono-data text-[9.5px] uppercase tracking-[0.12em] text-[#e8472a]">
+                Acesso total
+              </p>
+            </div>
+            <Link
+              to="/internal/dashboard"
+              className="flex shrink-0 items-center gap-1.5 rounded-[8px] border border-white/15 px-3 py-2 font-mono-data text-[11px] text-white/70 transition-colors hover:border-white/35 hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#e8472a]/40"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Sair
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* ── Faixa de alerta: protocolo armado precisa gritar ──────────────── */}
+      {armed && (
+        <div className="flex shrink-0 items-center justify-center gap-2 border-b border-[#e8472a]/40 bg-[#e8472a]/15 px-4 py-1.5">
           <span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#e8472a]" />
-          <span className="font-mono-data text-[10px] uppercase tracking-[0.16em] text-[#e8472a]">
+          <span className="font-mono-data text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e8472a]">
             {maintenance && 'Plataforma em manutenção'}
             {maintenance && vault && ' · '}
             {vault && 'Banco congelado'}
@@ -94,120 +176,103 @@ export default function OmniHQ() {
         </div>
       )}
 
-      <div
+      {/* O banco não respondeu: diga, não esconda. */}
+      {offline_db && (
+        <div className="flex shrink-0 items-start gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 sm:px-6">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 translate-y-[2px] text-amber-400" />
+          <p className="font-mono-data text-[10.5px] leading-relaxed text-amber-300/90">
+            <strong className="font-semibold">Sem conexão com system_flags.</strong>{' '}
+            Os controles abaixo não terão efeito. Aplique a migration
+            <code className="mx-1 rounded bg-black/40 px-1 py-0.5 text-amber-200">
+              omni_command_center
+            </code>
+            no Supabase.
+            {error && <span className="ml-1 text-amber-300/70">({error})</span>}
+          </p>
+        </div>
+      )}
+
+      {/* ── Corpo: NUNCA rola. Cada painel rola dentro de si. ─────────────── */}
+      <main
         className={cn(
-          'mx-auto max-w-[1400px] px-4 py-6 sm:px-8 sm:py-8 transition-opacity duration-500',
+          'flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-3 transition-opacity duration-500 sm:gap-4 sm:p-4',
           booted ? 'opacity-100' : 'opacity-0',
         )}
       >
-        {/* ── Cabeçalho ────────────────────────────────────────────────────── */}
-        <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="font-mono-data text-[22px] font-semibold tracking-[0.22em] text-white sm:text-[26px]">
-                O.M.N.I.
-              </h1>
-              <span
-                aria-hidden
-                className={cn(
-                  'h-1.5 w-1.5 rounded-full',
-                  alert ? 'bg-[#e8472a] animate-pulse' : 'bg-emerald-400',
-                )}
-              />
-            </div>
-            <p className="mt-1 font-mono-data text-[10px] uppercase tracking-[0.14em] text-white/30">
-              Operational Matrix &amp; Nexus Intelligence · v{APP_VERSION}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <p className="font-mono-data text-[11px] text-white/60">
-                {profile?.full_name || user?.email}
-              </p>
-              <p className="font-mono-data text-[10px] uppercase tracking-[0.12em] text-[#e8472a]/80">
-                Acesso total
-              </p>
-            </div>
-            <Link
-              to="/internal/dashboard"
-              className="flex items-center gap-1.5 rounded-[8px] border border-white/10 px-3 py-2 font-mono-data text-[11px] text-white/50 transition-colors hover:border-white/25 hover:text-white"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Sair
-            </Link>
-          </div>
-        </header>
-
         {loading ? (
-          <p className="py-20 text-center font-mono-data text-[11px] tracking-[0.16em] text-white/30">
+          <p className="py-20 text-center font-mono-data text-[11px] tracking-[0.16em] text-white/60">
             SINCRONIZANDO MATRIZ…
           </p>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-3">
-            {/* Vitais primeiro: é o que se olha ao entrar na sala. */}
+          <>
+            {/* Vitais: faixa fina no topo, sempre visível */}
             <Panel
               icon={Activity}
               title="Vitais"
               hint="últimas 24 horas"
-              className="lg:col-span-3"
+              className="shrink-0"
+              bodyClassName="overflow-visible p-3 sm:p-4"
             >
               <VitalsPanel />
             </Panel>
 
-            {/* Coluna esquerda: comandos */}
-            <div className="flex flex-col gap-4 lg:col-span-2">
-              <Panel
-                icon={ShieldAlert}
-                title="DEFCON"
-                hint="afeta a plataforma inteira"
-              >
-                <DefconPanel flags={flags} onToggle={setFlag} />
-              </Panel>
+            {/* Três colunas, cada uma com scroll independente */}
+            <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto lg:grid-cols-12 lg:gap-4 lg:overflow-hidden">
+              {/* Comando */}
+              <div className="flex min-h-0 flex-col gap-3 lg:col-span-4 lg:gap-4">
+                <Panel
+                  icon={ShieldAlert}
+                  title="DEFCON"
+                  hint="afeta todos"
+                  className="shrink-0"
+                >
+                  <DefconPanel flags={flags} onToggle={setFlag} />
+                </Panel>
 
-              <Panel
-                icon={ToggleLeft}
-                title="Kill Switches"
-                hint={offline > 0 ? `${offline} módulo(s) oculto(s)` : 'tudo no ar'}
-              >
-                <KillSwitchGrid flags={killSwitches} onToggle={setFlag} />
-              </Panel>
+                <Panel
+                  icon={ToggleLeft}
+                  title="Kill Switches"
+                  hint={offline > 0 ? `${offline} oculto(s)` : 'tudo no ar'}
+                  className="min-h-[260px] lg:min-h-0 lg:flex-1"
+                >
+                  <KillSwitchGrid flags={killSwitches} onToggle={setFlag} />
+                </Panel>
+              </div>
 
+              {/* Shadow Mode */}
               <Panel
                 icon={Eye}
                 title="Shadow Mode"
-                hint="ver o portal como o cliente vê"
-                className="min-h-[320px]"
+                hint="ver como o cliente vê"
+                className="min-h-[320px] lg:col-span-4 lg:min-h-0"
+                bodyClassName="p-0 overflow-hidden"
               >
                 <ShadowPanel />
               </Panel>
-            </div>
 
-            {/* Coluna direita: observação */}
-            <div className="flex flex-col gap-4">
-              <Panel icon={Users} title="Presença" className="min-h-[240px]">
-                <PresenceMonitor />
-              </Panel>
+              {/* Observação */}
+              <div className="flex min-h-0 flex-col gap-3 lg:col-span-4 lg:gap-4">
+                <Panel
+                  icon={Users}
+                  title="Presença"
+                  className="min-h-[200px] lg:min-h-0 lg:flex-[2]"
+                >
+                  <PresenceMonitor />
+                </Panel>
 
-              <Panel
-                icon={Radio}
-                title="Trilha de auditoria"
-                className="min-h-[380px] lg:flex-1"
-              >
-                <AuditStream />
-              </Panel>
+                <Panel
+                  icon={Radio}
+                  title="Trilha de auditoria"
+                  className="min-h-[280px] lg:min-h-0 lg:flex-[3]"
+                  bodyClassName="p-0 overflow-hidden"
+                >
+                  <AuditStream />
+                </Panel>
+              </div>
             </div>
-          </div>
+          </>
         )}
-
-        <footer className="mt-6 border-t border-white/[0.06] pt-4">
-          <p className="font-mono-data text-[10px] leading-relaxed text-white/20">
-            Toda ação aqui é registrada em audit_logs com seu ID. Os controles são
-            validados no banco: a RLS recusa qualquer escrita de quem não é admin —
-            esta tela não tem poder próprio, ela só pede.
-          </p>
-        </footer>
-      </div>
+      </main>
     </div>
   );
 }

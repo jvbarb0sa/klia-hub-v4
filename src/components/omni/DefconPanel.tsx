@@ -118,7 +118,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                 <Icon
                   className={cn(
                     'h-4 w-4 shrink-0 mt-0.5',
-                    on ? 'text-[#e8472a]' : 'text-white/40 group-hover:text-white/70',
+                    on ? 'text-[#e8472a]' : 'text-white/60 group-hover:text-white/70',
                   )}
                 />
                 <div className="min-w-0">
@@ -139,7 +139,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                       )}
                     />
                   </div>
-                  <p className="mt-1.5 text-[12px] leading-relaxed text-white/45">
+                  <p className="mt-1.5 text-[12px] leading-relaxed text-white/60">
                     {on ? p.armed : p.effect}
                   </p>
                 </div>
@@ -163,7 +163,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                   : pending?.effect}
               </span>
               {!active && pending && (
-                <span className="block rounded-[6px] border border-white/10 bg-white/[0.03] p-2.5 text-[12px] text-white/45">
+                <span className="block rounded-[6px] border border-white/10 bg-white/[0.03] p-2.5 text-[12px] text-white/60">
                   <strong className="text-white/70">Não faz:</strong> {pending.caveat}
                 </span>
               )}
@@ -172,7 +172,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
 
           {needsTyping && (
             <label className="block">
-              <span className="font-mono-data text-[10px] uppercase tracking-[0.14em] text-white/40">
+              <span className="font-mono-data text-[10px] uppercase tracking-[0.14em] text-white/60">
                 Digite ATIVAR para confirmar
               </span>
               <input
@@ -180,7 +180,7 @@ export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
                 value={confirmText}
                 onChange={(e) => setConfirmText(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && canConfirm && void confirm()}
-                className="mt-1.5 w-full rounded-[6px] border border-white/15 bg-black/40 px-3 py-2 font-mono-data text-[13px] tracking-[0.1em] text-white outline-none placeholder:text-white/20 focus:border-[#e8472a]/60"
+                className="mt-1.5 w-full rounded-[6px] border border-white/15 bg-black/40 px-3 py-2 font-mono-data text-[13px] tracking-[0.1em] text-white outline-none placeholder:text-white/50 focus:border-[#e8472a]/60"
                 placeholder="ATIVAR"
               />
             </label>

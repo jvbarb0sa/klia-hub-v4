@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PowerOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import type { SystemFlag } from '@/hooks/useSystemFlags';
@@ -7,10 +8,10 @@ import type { SystemFlag } from '@/hooks/useSystemFlags';
  * Kill switches — cada linha é um módulo do app.
  *
  * Ligado = módulo no ar. Desligar some com ele para todo mundo em ~1s, sem
- * deploy: a navegação esconde o item e a rota devolve uma tela de indisponível.
+ * deploy: a navegação esconde o item na hora.
  *
  * Os `client.*` são os mais perigosos e os mais úteis: `client.financials`
- * desligado oculta valores de TODOS os portais de cliente na hora — a saída de
+ * desligado oculta valores de TODOS os portais de cliente — a saída de
  * emergência para uma proposta que subiu com preço errado.
  */
 
@@ -37,24 +38,41 @@ export function KillSwitchGrid({ flags, onToggle }: KillSwitchGridProps) {
     }
   }
 
+  // Painel vazio e mudo era o pior estado possível: parecia funcionando.
+  if (flags.length === 0) {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-2 py-8 text-center">
+        <PowerOff className="h-5 w-5 text-white/50" />
+        <p className="font-mono-data text-[11px] leading-relaxed text-white/60">
+          Nenhum kill switch carregado.
+          <br />
+          <span className="text-white/50">
+            A tabela system_flags não respondeu — veja o aviso acima.
+          </span>
+        </p>
+      </div>
+    );
+  }
+
   const renderGroup = (title: string, items: SystemFlag[], danger = false) => (
     <div>
       <div className="mb-2 flex items-center gap-2">
         <span
           className={cn(
-            'font-mono-data text-[10px] font-semibold uppercase tracking-[0.16em]',
-            danger ? 'text-[#e8472a]/80' : 'text-white/35',
+            'font-mono-data text-[9.5px] font-semibold uppercase tracking-[0.14em]',
+            danger ? 'text-[#e8472a]' : 'text-white/60',
           )}
         >
           {title}
         </span>
-        <div className="h-px flex-1 bg-white/[0.07]" />
+        <div className="h-px flex-1 bg-white/[0.09]" />
       </div>
+
       <div className="flex flex-col">
         {items.map((f) => (
           <div
             key={f.key}
-            className="group flex items-center gap-3 border-b border-white/[0.05] py-2.5 last:border-0"
+            className="group flex items-center gap-3 border-b border-white/[0.06] py-2.5 last:border-0"
           >
             <button
               type="button"
@@ -64,10 +82,13 @@ export function KillSwitchGrid({ flags, onToggle }: KillSwitchGridProps) {
               disabled={busy === f.key}
               onClick={() => void toggle(f)}
               className={cn(
-                'relative h-[18px] w-8 shrink-0 rounded-full transition-colors',
+                'relative h-[18px] w-8 shrink-0 rounded-full transition-colors disabled:opacity-50',
                 'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#e8472a]/40',
-                'disabled:opacity-50',
-                f.enabled ? (danger ? 'bg-[#e8472a]' : 'bg-emerald-500/80') : 'bg-white/12',
+                f.enabled
+                  ? danger
+                    ? 'bg-[#e8472a]'
+                    : 'bg-emerald-500'
+                  : 'bg-white/20',
               )}
             >
               <span
@@ -82,23 +103,21 @@ export function KillSwitchGrid({ flags, onToggle }: KillSwitchGridProps) {
             <div className="min-w-0 flex-1">
               <span
                 className={cn(
-                  'text-[13px] transition-colors',
-                  f.enabled ? 'text-white/85' : 'text-white/35 line-through',
+                  'block truncate text-[13px] transition-colors',
+                  f.enabled ? 'text-white/95' : 'text-white/50 line-through',
                 )}
               >
                 {f.label}
               </span>
               {f.description && (
-                <p className="mt-0.5 truncate text-[11px] text-white/30 group-hover:text-white/45">
-                  {f.description}
-                </p>
+                <p className="truncate text-[10.5px] text-white/50">{f.description}</p>
               )}
             </div>
 
             <span
               className={cn(
-                'font-mono-data text-[10px] tracking-[0.1em] shrink-0',
-                f.enabled ? 'text-white/30' : 'text-[#e8472a]/70',
+                'shrink-0 font-mono-data text-[9.5px] font-semibold tracking-[0.1em]',
+                f.enabled ? 'text-white/50' : 'text-[#e8472a]',
               )}
             >
               {f.enabled ? 'NO AR' : 'OCULTO'}

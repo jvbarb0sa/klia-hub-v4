@@ -103,7 +103,7 @@ export function AuditStream() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="mb-2 flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2 px-4 pt-3 pb-2">
         <span
           aria-hidden
           className={cn(
@@ -111,14 +111,14 @@ export function AuditStream() {
             live ? 'bg-emerald-400 animate-pulse' : 'bg-white/20',
           )}
         />
-        <span className="font-mono-data text-[10px] uppercase tracking-[0.16em] text-white/35">
+        <span className="font-mono-data text-[10px] uppercase tracking-[0.16em] text-white/60">
           {live ? 'Transmitindo ao vivo' : 'Conectando…'}
         </span>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3">
         {rows.length === 0 ? (
-          <p className="py-6 text-center font-mono-data text-[11px] text-white/25">
+          <p className="py-6 text-center font-mono-data text-[11px] text-white/50">
             Sem atividade registrada.
           </p>
         ) : (
@@ -134,7 +134,7 @@ export function AuditStream() {
                     isNew && 'animate-in fade-in-0 slide-in-from-top-1 duration-500',
                   )}
                 >
-                  <span className="shrink-0 tabular-nums text-white/25">
+                  <span className="shrink-0 tabular-nums text-white/50">
                     {timeOf(r.created_at)}
                   </span>
                   <span
@@ -150,12 +150,12 @@ export function AuditStream() {
                       'shrink-0 rounded-[3px] px-1 py-[1px] text-[10px] tracking-[0.06em]',
                       sev === 'critical' && 'bg-[#e8472a]/15 text-[#e8472a]',
                       sev === 'omni' && 'bg-amber-500/15 text-amber-400',
-                      sev === 'normal' && 'bg-white/[0.06] text-white/45',
+                      sev === 'normal' && 'bg-white/[0.06] text-white/60',
                     )}
                   >
                     {r.action}
                   </span>
-                  <span className="min-w-0 truncate text-white/25">{r.table_name}</span>
+                  <span className="min-w-0 truncate text-white/50">{r.table_name}</span>
                 </li>
               );
             })}

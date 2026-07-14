@@ -4,20 +4,24 @@ import { cn } from '@/lib/utils';
 /**
  * Vitais — quatro números que exigem ação, e nada além disso.
  *
- * Um número em alerta acende vermelho e explica o que significa. O resto fica
- * quieto: se tudo está calmo, o painel deve parecer calmo.
+ * Um número em alerta acende e explica o que significa. O resto fica quieto:
+ * se está tudo calmo, o painel deve parecer calmo.
+ *
+ * Contraste: ver tokens.ts. Os rótulos estavam em white/35 (3.07:1) — legíveis
+ * só para quem já sabia o que estava escrito. Agora white/60 (7.33:1).
  */
 export function VitalsPanel() {
   const { vitals, loading, lastSync } = useSystemVitals();
+  const alerts = vitals.filter((v) => v.value > v.alertAbove);
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="flex flex-col gap-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {loading
           ? Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[74px] animate-pulse rounded-[8px] border border-white/[0.06] bg-white/[0.02]"
+                className="h-[70px] animate-pulse rounded-[8px] border border-white/[0.09] bg-white/[0.03]"
               />
             ))
           : vitals.map((v) => {
@@ -27,17 +31,23 @@ export function VitalsPanel() {
                   key={v.key}
                   title={v.meaning}
                   className={cn(
-                    'rounded-[8px] border p-3 transition-colors',
+                    'relative overflow-hidden rounded-[8px] border p-3 transition-colors',
                     alert
-                      ? 'border-[#e8472a]/40 bg-[#e8472a]/[0.06]'
-                      : 'border-white/[0.06] bg-white/[0.02]',
+                      ? 'border-[#e8472a]/50 bg-[#e8472a]/10'
+                      : 'border-white/[0.09] bg-white/[0.03]',
                   )}
                 >
+                  {alert && (
+                    <span
+                      aria-hidden
+                      className="absolute inset-y-0 left-0 w-[2px] bg-[#e8472a]"
+                    />
+                  )}
                   <div className="flex items-baseline gap-1.5">
                     <span
                       className={cn(
-                        'font-mono-data text-[22px] font-semibold leading-none tabular-nums',
-                        alert ? 'text-[#e8472a]' : 'text-white/85',
+                        'font-mono-data text-[24px] font-semibold leading-none tabular-nums',
+                        alert ? 'text-[#e8472a]' : 'text-white',
                       )}
                     >
                       {v.value}
@@ -49,7 +59,7 @@ export function VitalsPanel() {
                       />
                     )}
                   </div>
-                  <span className="mt-1.5 block truncate font-mono-data text-[10px] uppercase tracking-[0.1em] text-white/35">
+                  <span className="mt-2 block truncate font-mono-data text-[9.5px] uppercase tracking-[0.1em] text-white/60">
                     {v.label}
                   </span>
                 </div>
@@ -57,23 +67,20 @@ export function VitalsPanel() {
             })}
       </div>
 
-      {/* Só o que estiver em alerta ganha explicação. Silêncio quando está tudo bem. */}
-      {vitals.some((v) => v.value > v.alertAbove) && (
-        <ul className="mt-3 flex flex-col gap-1">
-          {vitals
-            .filter((v) => v.value > v.alertAbove)
-            .map((v) => (
-              <li
-                key={v.key}
-                className="font-mono-data text-[10px] leading-relaxed text-[#e8472a]/70"
-              >
-                {v.label}: {v.meaning}
-              </li>
-            ))}
+      {alerts.length > 0 && (
+        <ul className="flex flex-col gap-1">
+          {alerts.map((v) => (
+            <li
+              key={v.key}
+              className="font-mono-data text-[10.5px] leading-relaxed text-[#e8472a]"
+            >
+              <strong className="font-semibold">{v.label}:</strong> {v.meaning}
+            </li>
+          ))}
         </ul>
       )}
 
-      <p className="mt-auto pt-3 font-mono-data text-[10px] text-white/20">
+      <p className="font-mono-data text-[9.5px] text-white/50">
         Janela de 24h · sincroniza a cada minuto
         {lastSync && ` · ${lastSync.toLocaleTimeString('pt-BR', { hour12: false })}`}
       </p>

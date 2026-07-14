@@ -35,12 +35,12 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
           Manutenção em andamento
         </h1>
 
-        <p className="mt-4 text-[14px] leading-relaxed text-white/50">
+        <p className="mt-4 text-[14px] leading-relaxed text-white/70">
           O KLIA HUB está passando por uma manutenção programada. Seus dados estão
           seguros e nada foi perdido — voltamos em instantes.
         </p>
 
-        <p className="mt-6 font-mono-data text-[10px] uppercase tracking-[0.14em] text-white/25">
+        <p className="mt-6 font-mono-data text-[10px] uppercase tracking-[0.14em] text-white/50">
           Esta página se restaura sozinha
         </p>
       </div>

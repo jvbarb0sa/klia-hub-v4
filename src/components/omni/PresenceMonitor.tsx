@@ -112,17 +112,17 @@ export function PresenceMonitor() {
         <span className="font-mono-data text-[28px] font-semibold leading-none tabular-nums text-white">
           {ids.length}
         </span>
-        <span className="font-mono-data text-[10px] uppercase tracking-[0.16em] text-white/35">
+        <span className="font-mono-data text-[10px] uppercase tracking-[0.16em] text-white/60">
           online agora
         </span>
-        <span className="ml-auto font-mono-data text-[10px] tabular-nums text-white/30">
+        <span className="ml-auto font-mono-data text-[10px] tabular-nums text-white/50">
           {internos} equipe · {clientes} cliente
         </span>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
         {list.length === 0 ? (
-          <p className="py-6 text-center font-mono-data text-[11px] text-white/25">
+          <p className="py-6 text-center font-mono-data text-[11px] text-white/50">
             Ninguém online.
           </p>
         ) : (
@@ -140,15 +140,15 @@ export function PresenceMonitor() {
                     className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"
                   />
                   <div className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] text-white/80">
+                    <span className="block truncate text-[12.5px] text-white/90">
                       {p.name}
                       {p.id === user?.id && (
-                        <span className="ml-1.5 font-mono-data text-[10px] text-white/30">
+                        <span className="ml-1.5 font-mono-data text-[10px] text-white/50">
                           você
                         </span>
                       )}
                     </span>
-                    <span className="block truncate font-mono-data text-[10px] text-white/30">
+                    <span className="block truncate font-mono-data text-[10px] text-white/50">
                       {where}
                     </span>
                   </div>
@@ -156,7 +156,7 @@ export function PresenceMonitor() {
                     className={cn(
                       'shrink-0 rounded-[3px] px-1.5 py-[2px] font-mono-data text-[9px] uppercase tracking-[0.1em]',
                       isClient
-                        ? 'bg-[#e8472a]/12 text-[#e8472a]/90'
+                        ? 'bg-[#e8472a]/12 text-[#e8472a]'
                         : 'bg-white/[0.06] text-white/50',
                     )}
                   >
