@@ -5,6 +5,7 @@ import ProfileEditDrawer from '@/components/profile/ProfileEditDrawer';
 import { ProfileAccountTab } from '@/components/profile/ProfileAccountTab';
 import { ProfilePreferencesTab } from '@/components/profile/ProfilePreferencesTab';
 import { ProfileSecurityTab } from '@/components/profile/ProfileSecurityTab';
+import { SettingsLegalLinks } from '@/components/settings/SettingsLegalLinks';
 import { LoadingState } from '@/components/loading/LoadingState';
 import { Settings, Shield, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -122,7 +123,7 @@ export default function ClientProfile() {
                 const active = activeTab === tab.key;
                 return (
                   <div key={tab.key}>
-                    {idx === 0 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 px-3 mb-2">Pessoal</p>}
+                    {idx === 0 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground px-3 mb-2">Pessoal</p>}
                     
                     <button
                       onClick={() => setActiveTab(tab.key)}
@@ -132,13 +133,17 @@ export default function ClientProfile() {
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                       }`}
                     >
-                      <tab.icon className={`h-4 w-4 ${active ? 'text-primary' : 'text-muted-foreground/70'}`} />
+                      <tab.icon className={`h-4 w-4 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
                       {tab.label}
                     </button>
                   </div>
                 );
               })}
             </nav>
+
+            <div className="hidden md:block">
+              <SettingsLegalLinks />
+            </div>
           </div>
         </div>
 

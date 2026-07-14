@@ -10,6 +10,7 @@ import TeamTab from '@/components/settings/TeamTab';
 import ApiTab from '@/components/settings/ApiTab';
 import AuditTab from '@/components/compliance/AuditTab';
 import IntegrationsTab from '@/components/settings/IntegrationsTab';
+import { SettingsLegalLinks } from '@/components/settings/SettingsLegalLinks';
 
 type TabKey = 'account' | 'preferences' | 'security' | 'team' | 'compliance' | 'api' | 'integrations';
 
@@ -78,9 +79,9 @@ export default function InternalProfile() {
               // Grouping headers
               return (
                 <div key={tab.key}>
-                  {idx === 0 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 px-3 mb-2">Pessoal</p>}
-                  {idx === 3 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 px-3 mb-2 mt-6">Workspace</p>}
-                  {idx === 5 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 px-3 mb-2 mt-6">Avançado</p>}
+                  {idx === 0 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground px-3 mb-2">Pessoal</p>}
+                  {idx === 3 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground px-3 mb-2 mt-6">Workspace</p>}
+                  {idx === 5 && <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground px-3 mb-2 mt-6">Avançado</p>}
                   
                   <button
                     onClick={() => setActiveTab(tab.key)}
@@ -90,13 +91,17 @@ export default function InternalProfile() {
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     }`}
                   >
-                    <tab.icon className={`h-4 w-4 ${active ? 'text-primary' : 'text-muted-foreground/70'}`} />
+                    <tab.icon className={`h-4 w-4 ${active ? 'text-primary' : 'text-muted-foreground'}`} />
                     {tab.label}
                   </button>
                 </div>
               );
             })}
           </nav>
+
+          <div className="hidden md:block">
+            <SettingsLegalLinks />
+          </div>
         </div>
       </div>
 
