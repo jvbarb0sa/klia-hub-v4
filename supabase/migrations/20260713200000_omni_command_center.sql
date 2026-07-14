@@ -8,6 +8,36 @@
 -- e o token de um engenheiro não consegue ligar/desligar nada.
 -- ============================================================================
 
+-- ── 0. Dependência: is_admin() ──────────────────────────────────────────────
+-- Esta migration inteira depende de `is_admin()`. Uma migration anterior deveria
+-- tê-la criado, mas a verificação contra o banco de produção mostrou que ela NÃO
+-- está lá (PGRST202, e ela não aparece nos tipos gerados) — provavelmente porque
+-- aquela migration existe duplicada no repo (`...roles.sql` e `...roles 2.sql`,
+-- cópia de conflito de sincronização de nuvem) e nunca rodou limpa.
+--
+-- Em vez de assumir, garantimos aqui. `CREATE OR REPLACE` é inofensivo se ela já
+-- existir com a mesma assinatura, e salva a migration de quebrar no meio se não.
+CREATE OR REPLACE FUNCTION public.is_admin(check_user_id uuid)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = check_user_id
+      AND role = 'internal'
+      AND internal_access_level = 'admin'
+  );
+$$;
+
+COMMENT ON FUNCTION public.is_admin(uuid) IS
+  'True se o usuário é da equipe interna com nível admin. Base de todo o controle de acesso do O.M.N.I.';
+
+REVOKE ALL ON FUNCTION public.is_admin(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.is_admin(uuid) TO authenticated;
+
 -- ── 1. Tabela de flags do sistema ───────────────────────────────────────────
 -- Kill switches, maintenance mode e read-only vault vivem aqui. Mudar uma linha
 -- desta tabela reconfigura o app inteiro em ~1s, sem deploy.

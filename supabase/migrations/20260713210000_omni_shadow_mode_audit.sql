@@ -29,7 +29,14 @@ BEGIN
 
   -- Só faz sentido para a equipe interna: cliente vendo o próprio portal não é
   -- simulação, é uso normal, e poluiria a trilha.
-  IF NOT public.has_role(auth.uid(), 'internal'::public.app_role) THEN
+  --
+  -- Consulta direta em vez de `has_role(...)`: aquela função exige o enum
+  -- `public.app_role`, e uma migration que depende de tipo alheio quebra inteira
+  -- se o tipo não estiver lá. Aqui não há do que depender.
+  IF NOT EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = auth.uid() AND role::text = 'internal'
+  ) THEN
     RETURN;
   END IF;
 
