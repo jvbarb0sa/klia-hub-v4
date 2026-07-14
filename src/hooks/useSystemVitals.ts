@@ -32,14 +32,19 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function useSystemVitals(pollMs = 60_000) {
   const [vitals, setVitals] = useState<Vital[]>([]);
+  /** 24 baldes de 1h com a contagem real de ações. O ritmo do negócio. */
+  const [pulse, setPulse] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [lastSync, setLastSync] = useState<Date | null>(null);
 
   const load = useCallback(async () => {
-    const since = new Date(Date.now() - DAY_MS).toISOString();
+    const now = Date.now();
+    const since = new Date(now - DAY_MS).toISOString();
 
     // `head: true` + count: só o número volta, sem trafegar as linhas.
-    const [failures, deletes, activity, silent] = await Promise.all([
+    // A última query traz os timestamps porque o PULSO precisa deles — é o único
+    // caso em que vale pagar o tráfego.
+    const [failures, deletes, activity, silent, stamps] = await Promise.all([
       supabase
         .from('login_failure_log')
         .select('id', { count: 'exact', head: true })
@@ -57,7 +62,24 @@ export function useSystemVitals(pollMs = 60_000) {
         .from('silence_alerts')
         .select('id', { count: 'exact', head: true })
         .gte('sent_at', since),
+      supabase
+        .from('audit_logs')
+        .select('created_at')
+        .gte('created_at', since)
+        .order('created_at', { ascending: false })
+        .limit(2000),
     ]);
+
+    // Pulso: 24 baldes de 1h, do mais antigo ao agora. Contagem REAL de eventos —
+    // não é tendência inventada a partir de um número só (erro que este produto
+    // já cometeu uma vez, no painel do cliente, e corrigiu).
+    const buckets = new Array(24).fill(0) as number[];
+    for (const row of (stamps.data ?? []) as { created_at: string }[]) {
+      const age = now - new Date(row.created_at).getTime();
+      const idx = 23 - Math.floor(age / (60 * 60 * 1000));
+      if (idx >= 0 && idx < 24) buckets[idx] += 1;
+    }
+    setPulse(buckets);
 
     setVitals([
       {
@@ -99,5 +121,5 @@ export function useSystemVitals(pollMs = 60_000) {
     return () => clearInterval(id);
   }, [load, pollMs]);
 
-  return { vitals, loading, lastSync, reload: load };
+  return { vitals, pulse, loading, lastSync, reload: load };
 }

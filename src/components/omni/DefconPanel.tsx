@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertTriangle, Lock, Power } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -58,12 +58,32 @@ const PROTOCOLS: Protocol[] = [
 interface DefconPanelProps {
   flags: Record<string, SystemFlag>;
   onToggle: (key: string, enabled: boolean) => Promise<void>;
+  /** a palheta ⌘K pede para abrir este protocolo — ela nunca arma sozinha */
+  focusKey?: 'maintenance_mode' | 'read_only_vault' | null;
+  onFocusHandled?: () => void;
 }
 
-export function DefconPanel({ flags, onToggle }: DefconPanelProps) {
+export function DefconPanel({
+  flags,
+  onToggle,
+  focusKey,
+  onFocusHandled,
+}: DefconPanelProps) {
   const [pending, setPending] = useState<Protocol | null>(null);
   const [confirmText, setConfirmText] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // A palheta leva você até aqui, mas a confirmação digitada continua obrigatória:
+  // congelar a plataforma não pode estar a um Enter de quem digitou rápido demais.
+  useEffect(() => {
+    if (!focusKey) return;
+    const p = PROTOCOLS.find((x) => x.key === focusKey);
+    if (p) {
+      setPending(p);
+      setConfirmText('');
+    }
+    onFocusHandled?.();
+  }, [focusKey, onFocusHandled]);
 
   const active = pending ? (flags[pending.key]?.enabled ?? false) : false;
   // Desarmar é seguro (volta ao normal) → sem digitação. Armar exige.

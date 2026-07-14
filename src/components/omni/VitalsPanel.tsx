@@ -10,8 +10,47 @@ import { cn } from '@/lib/utils';
  * Contraste: ver tokens.ts. Os rótulos estavam em white/35 (3.07:1) — legíveis
  * só para quem já sabia o que estava escrito. Agora white/60 (7.33:1).
  */
+/**
+ * Pulso: 24h de atividade real, hora a hora. Cada barra é a contagem verdadeira
+ * de ações naquele intervalo — nada de curva inventada a partir de um número só.
+ * Serve para uma leitura instantânea: o sistema está respirando ou parou?
+ */
+function Pulse({ buckets }: { buckets: number[] }) {
+  if (buckets.length === 0) return null;
+  const max = Math.max(...buckets, 1);
+  const total = buckets.reduce((a, b) => a + b, 0);
+  const nowIdx = buckets.length - 1;
+
+  return (
+    <div className="flex items-end gap-3">
+      <div
+        className="flex h-8 flex-1 items-end gap-[2px]"
+        role="img"
+        aria-label={`Atividade por hora nas últimas 24 horas: ${total} ações no total.`}
+      >
+        {buckets.map((n, i) => (
+          <div
+            key={i}
+            title={`${n} ${n === 1 ? 'ação' : 'ações'} · ${23 - i}h atrás`}
+            className={cn(
+              'min-h-[2px] flex-1 rounded-[1px] transition-colors',
+              n === 0 && 'bg-[#2E323A]',
+              n > 0 && i === nowIdx && 'bg-[#FF7F63]',
+              n > 0 && i !== nowIdx && 'bg-[#4A5058] hover:bg-[#6E747C]',
+            )}
+            style={{ height: n === 0 ? 2 : `${Math.max(8, (n / max) * 100)}%` }}
+          />
+        ))}
+      </div>
+      <span className="shrink-0 font-mono-data text-[9.5px] uppercase tracking-[0.1em] text-[#A1A6AD]">
+        pulso 24h
+      </span>
+    </div>
+  );
+}
+
 export function VitalsPanel() {
-  const { vitals, loading, lastSync } = useSystemVitals();
+  const { vitals, pulse, loading, lastSync } = useSystemVitals();
   const alerts = vitals.filter((v) => v.value > v.alertAbove);
 
   return (
@@ -66,6 +105,8 @@ export function VitalsPanel() {
               );
             })}
       </div>
+
+      {!loading && <Pulse buckets={pulse} />}
 
       {alerts.length > 0 && (
         <ul className="flex flex-col gap-1">

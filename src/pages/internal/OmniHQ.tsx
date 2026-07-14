@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
   AlertTriangle,
   ArrowLeft,
+  Command,
   Eye,
   Radio,
   ShieldAlert,
@@ -20,6 +21,10 @@ import { PresenceMonitor } from '@/components/omni/PresenceMonitor';
 import { ShadowPanel } from '@/components/omni/ShadowPanel';
 import { VitalsPanel } from '@/components/omni/VitalsPanel';
 import { PresenceBeacon } from '@/components/PresenceBeacon';
+import {
+  OmniCommandPalette,
+  useCommandPaletteHotkey,
+} from '@/components/omni/OmniCommandPalette';
 import { APP_VERSION } from '@/config/changelog';
 import logoWhite from '@/assets/logo-klia-white.svg';
 import { cn } from '@/lib/utils';
@@ -79,12 +84,20 @@ function Panel({
 
 export default function OmniHQ() {
   const { user, profile } = useAuth();
+  const navigate = useNavigate();
   const { flags, list, loading, error, isProtocolActive, setFlag } = useSystemFlags();
   const [booted, setBooted] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  /** protocolo que a palheta pediu para focar — o painel abre a confirmação */
+  const [focusProtocol, setFocusProtocol] = useState<
+    'maintenance_mode' | 'read_only_vault' | null
+  >(null);
 
   const maintenance = isProtocolActive('maintenance_mode');
   const vault = isProtocolActive('read_only_vault');
   const armed = maintenance || vault;
+
+  useCommandPaletteHotkey(useCallback(() => setPaletteOpen(true), []));
 
   useEffect(() => {
     void supabase.rpc('log_omni_access', {
@@ -93,6 +106,20 @@ export default function OmniHQ() {
     const t = setTimeout(() => setBooted(true), 50);
     return () => clearTimeout(t);
   }, []);
+
+  // Esc sai da sala — desde que não haja nada aberto por cima (a palheta e os
+  // diálogos consomem o Esc antes, que é o comportamento correto).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || paletteOpen) return;
+      const el = e.target as HTMLElement | null;
+      if (el && ['INPUT', 'TEXTAREA'].includes(el.tagName)) return;
+      if (document.querySelector('[role="dialog"],[role="alertdialog"]')) return;
+      navigate('/internal/dashboard');
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [navigate, paletteOpen]);
 
   const killSwitches = list.filter((f) => f.category === 'kill_switch');
   const offline = killSwitches.filter((f) => !f.enabled).length;
@@ -107,6 +134,14 @@ export default function OmniHQ() {
       {/* O O.M.N.I. vive fora do InternalLayout, então anuncia a própria presença —
           senão você aparece como "em algum lugar" no seu próprio painel. */}
       <PresenceBeacon />
+
+      <OmniCommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        flags={list}
+        onToggle={setFlag}
+        onFocusProtocol={setFocusProtocol}
+      />
 
       {/* ── Cabeçalho: aqui mora a marca ─────────────────────────────────── */}
       <header className="relative shrink-0 overflow-hidden border-b border-[#2E323A]">
@@ -144,7 +179,20 @@ export default function OmniHQ() {
             </p>
           </div>
 
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2.5">
+            {/* O comando é o produto: a palheta precisa se anunciar. */}
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="hidden shrink-0 items-center gap-2 rounded-[8px] border border-[#6E747C] bg-[#0A0B0D] px-3 py-2 font-mono-data text-[11px] text-[#A1A6AD] transition-colors hover:border-[#7C838B] hover:text-[#E8EAED] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#e8472a]/40 md:flex"
+            >
+              <Command className="h-3.5 w-3.5" />
+              Comandar
+              <kbd className="rounded-[4px] border border-[#6E747C] bg-[#16181C] px-1.5 py-[1px] text-[9.5px] text-[#C3C7CC]">
+                ⌘K
+              </kbd>
+            </button>
+
             <div className="hidden text-right sm:block">
               <p className="font-mono-data text-[11px] text-[#E8EAED]">
                 {profile?.full_name || user?.email}
@@ -153,6 +201,7 @@ export default function OmniHQ() {
                 Acesso total
               </p>
             </div>
+
             <Link
               to="/internal/dashboard"
               className="flex shrink-0 items-center gap-1.5 rounded-[8px] border border-[#6E747C] px-3 py-2 font-mono-data text-[11px] text-[#C3C7CC] transition-colors hover:border-[#7C838B] hover:bg-[#16181C] hover:text-[#E8EAED] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#e8472a]/40"
@@ -226,7 +275,12 @@ export default function OmniHQ() {
                   hint="afeta todos"
                   className="shrink-0"
                 >
-                  <DefconPanel flags={flags} onToggle={setFlag} />
+                  <DefconPanel
+                    flags={flags}
+                    onToggle={setFlag}
+                    focusKey={focusProtocol}
+                    onFocusHandled={() => setFocusProtocol(null)}
+                  />
                 </Panel>
 
                 <Panel
