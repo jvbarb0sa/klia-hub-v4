@@ -174,7 +174,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  INSERT INTO public.audit_logs (user_id, action, table_name, record_id, old_value, new_value)
+  INSERT INTO public.audit_logs (user_id, action, table_name, record_id, old_data, new_data)
   VALUES (
     COALESCE(auth.uid(), '00000000-0000-0000-0000-000000000000'::uuid),
     CASE
@@ -211,7 +211,7 @@ BEGIN
     RAISE EXCEPTION 'Acesso negado.' USING ERRCODE = 'insufficient_privilege';
   END IF;
 
-  INSERT INTO public.audit_logs (user_id, action, table_name, record_id, new_value)
+  INSERT INTO public.audit_logs (user_id, action, table_name, record_id, new_data)
   VALUES (auth.uid(), 'omni.access', 'system_flags', 'omni_hq', context);
 END;
 $$;
@@ -319,7 +319,7 @@ BEGIN
     RETURN;
   END IF;
 
-  INSERT INTO public.audit_logs (user_id, action, table_name, record_id, new_value)
+  INSERT INTO public.audit_logs (user_id, action, table_name, record_id, new_data)
   VALUES (
     auth.uid(),
     CASE WHEN event = 'enter' THEN 'simulation.enter' ELSE 'simulation.exit' END,
