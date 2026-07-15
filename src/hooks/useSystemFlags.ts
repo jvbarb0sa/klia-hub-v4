@@ -56,7 +56,7 @@ function emit(next: Partial<Snapshot>) {
 }
 
 async function fetchFlags() {
-  const { data, error } = await supabase
+  const { data, error } = await (supabase as any)
     .from('system_flags')
     .select('key, enabled, category, label, description, updated_at, updated_by')
     .order('key');
@@ -69,7 +69,7 @@ async function fetchFlags() {
   }
 
   const map: FlagMap = {};
-  for (const row of (data ?? []) as SystemFlag[]) map[row.key] = row;
+  for (const row of ((data ?? []) as unknown as SystemFlag[])) map[row.key] = row;
   emit({ flags: map, loading: false, error: null });
 }
 
@@ -139,7 +139,7 @@ export function useSystemFlags() {
 
   /** Escrita: o banco recusa se quem chamou não for admin. */
   const setFlag = useCallback(async (key: string, enabled: boolean) => {
-    const { error: err } = await supabase
+    const { error: err } = await (supabase as any)
       .from('system_flags')
       .update({ enabled })
       .eq('key', key);

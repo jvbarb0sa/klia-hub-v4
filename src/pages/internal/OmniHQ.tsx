@@ -100,7 +100,7 @@ export default function OmniHQ() {
   useCommandPaletteHotkey(useCallback(() => setPaletteOpen(true), []));
 
   useEffect(() => {
-    void supabase.rpc('log_omni_access', {
+    void (supabase.rpc as any)('log_omni_access', {
       context: { path: window.location.pathname, version: APP_VERSION },
     });
     const t = setTimeout(() => setBooted(true), 50);

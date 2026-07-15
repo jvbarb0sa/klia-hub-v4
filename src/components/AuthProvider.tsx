@@ -157,15 +157,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // acessou seus dados. A função carimba auth.uid() no servidor.
       // Falha de rede aqui não pode travar a navegação: registramos e seguimos.
       if (previous) {
-        void supabase
-          .rpc('log_simulation_access', { target_client_id: previous, event: 'exit' })
+        void (supabase.rpc as any)('log_simulation_access', { target_client_id: previous, event: 'exit' })
           .then(({ error }) => {
             if (error) console.warn('[audit] falha ao registrar saída da simulação', error);
           });
       }
       if (clientId) {
-        void supabase
-          .rpc('log_simulation_access', { target_client_id: clientId, event: 'enter' })
+        void (supabase.rpc as any)('log_simulation_access', { target_client_id: clientId, event: 'enter' })
           .then(({ error }) => {
             if (error) console.warn('[audit] falha ao registrar entrada na simulação', error);
           });
