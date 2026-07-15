@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.prevent_privileged_profile_self_update() FROM PUBLIC, anon, authenticated;
