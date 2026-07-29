@@ -12,7 +12,7 @@ export const queryClient = new QueryClient({
         if (error instanceof Error && error.message.includes("40")) return false;
         return failureCount < 3;
       },
-      refetchOnWindowFocus: true,
+      refetchOnWindowFocus: false, // Evita rajadas de ~300ms por request ao alternar abas
       refetchOnReconnect: "always",
     },
     mutations: {

@@ -85,6 +85,7 @@ function mapStage(s: DbStage, checklist: ChecklistItem[]): Stage {
 export function useClientsQuery() {
   return useQuery({
     queryKey: ['clients'],
+    staleTime: 1000 * 60 * 10,
     queryFn: async (): Promise<Client[]> => {
       const { data, error } = await supabase.from('clients').select('id, name, company, cnpj, email, phone, logo_url').is('deleted_at', null);
       if (error) throw error;
@@ -104,6 +105,7 @@ export function useClientsQuery() {
 export function useTeamMembersQuery() {
   return useQuery({
     queryKey: ['team_members'],
+    staleTime: 1000 * 60 * 10,
     queryFn: async (): Promise<TeamMember[]> => {
       const { data, error } = await supabase.from('team_members').select('id, name, role, email, avatar').is('deleted_at', null);
       if (error) throw error;
