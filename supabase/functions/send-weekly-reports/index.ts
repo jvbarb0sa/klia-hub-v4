@@ -242,7 +242,7 @@ Deno.serve(async (req) => {
                 'Content-Type': 'application/json',
               },
               body: JSON.stringify({
-                from: Deno.env.get('RESEND_FROM') ?? 'KL Control <relatorios@klcontrol.com.br>',
+                from: Deno.env.get('RESEND_FROM') ?? 'KLIA HUB <noreply@kliahub.com.br>',
                 to: [email],
                 subject: `📊 Relatório Semanal: ${project.name}`,
                 html: emailHtml,

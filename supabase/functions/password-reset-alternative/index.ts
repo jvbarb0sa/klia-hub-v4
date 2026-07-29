@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
     const appUrl = Deno.env.get("APP_URL") ?? "https://app.kliahub.com.br";
     // Remetente configurável: aponte para um domínio VERIFICADO no Resend.
     // O default é mantido, mas o certo é setar RESEND_FROM no ambiente da função.
-    const from = Deno.env.get("RESEND_FROM") ?? "KLIA HUB <notificacoes@klcontrol.com.br>";
+    const from = Deno.env.get("RESEND_FROM") ?? "KLIA HUB <noreply@kliahub.com.br>";
 
     // Falha de configuração: sem isto, nenhum e-mail sai. Loga alto e para.
     if (!resendKey) {

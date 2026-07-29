@@ -48,6 +48,12 @@ agent/
 mem/
 !scripts/sync-suprimentos.ts
 !scripts/contrast-audit.mjs
+!scripts/db-backup.sh
+
+# Dumps gerados por scripts/db-backup.sh.
+# NUNCA versionar: contêm os dados de produção em texto puro.
+/backups/
+*.sql.gz
 
 # Scripts locais de manutenção de usuários/chaves.
 # NUNCA versionar: contêm service_role key e senhas em texto puro.
