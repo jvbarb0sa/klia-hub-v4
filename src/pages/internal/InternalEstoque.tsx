@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Truck, Package, Boxes, CheckCheck, ArrowRight,
-  ChevronRight, Search, Download, Zap, Box
+  ChevronRight, Search, Download, Zap, Box, Loader2
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -178,7 +178,7 @@ function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empe
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 export default function InternalEstoque() {
-  const { data: quadros = [] } = useBoards();
+  const { data: quadros = [], isLoading } = useBoards();
   const reserveMaterial = useReserveMaterial();
   const baixaMaterial = useBaixaMaterial();
   const navigate = useNavigate();
@@ -389,12 +389,17 @@ export default function InternalEstoque() {
                 <div className="text-right pr-2">Ações</div>
               </div>
 
-              {rows.length === 0 && (
+              {isLoading ? (
+                <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
+                  <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                  <p className="text-sm font-medium">Carregando livro-razão de materiais...</p>
+                </div>
+              ) : rows.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
                   <Package className="h-10 w-10 text-border mb-3" />
                   <p className="text-sm font-medium">Nenhum material encontrado no ledger.</p>
                 </div>
-              )}
+              ) : null}
 
               <div className="pb-4">
                 {grupos.map(([tipo, list]) => (
@@ -416,12 +421,21 @@ export default function InternalEstoque() {
                           <div key={c.codigo} className="border-b border-border last:border-b-0 group/row">
                             {/* Main row */}
                             <div className={cn(
-                                "grid items-center gap-3 px-4 min-w-[960px] transition-colors hover:bg-muted/30 cursor-pointer relative",
+                                "grid items-center gap-3 px-4 min-w-[960px] transition-colors hover:bg-muted/30 cursor-pointer relative focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40",
                                 isCompact ? "py-1.5" : "py-3.5",
                                 isOpen && "bg-muted/30"
                               )}
                               style={{ gridTemplateColumns: GRID_COLS }}
+                              role="button"
+                              tabIndex={0}
+                              aria-expanded={isOpen}
                               onClick={() => toggle(c.codigo)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  toggle(c.codigo);
+                                }
+                              }}
                             >
                               <div className="flex justify-center">
                                 <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition-transform", isOpen && "rotate-90")} />
