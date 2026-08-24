@@ -92,7 +92,31 @@ export function useRespondApproval() {
       }).eq('id', data.approvalId);
       if (error) throw error;
     },
-    onSuccess: (_d, vars) => {
+    onMutate: async (newResponse) => {
+      await qc.cancelQueries({ queryKey: ['approvals', newResponse.projectId] });
+      const previousApprovals = qc.getQueryData<Approval[]>(['approvals', newResponse.projectId]);
+      if (previousApprovals) {
+        qc.setQueryData<Approval[]>(['approvals', newResponse.projectId], (old) =>
+          (old || []).map((a) =>
+            a.id === newResponse.approvalId
+              ? { ...a, status: newResponse.status, responseNote: newResponse.responseNote || null }
+              : a
+          )
+        );
+      }
+      toast.success(
+        newResponse.status === 'approved' ? 'Aprovação concedida' : 'Solicitação recusada',
+        { description: 'Atualização otimista efetuada com sucesso.' }
+      );
+      return { previousApprovals };
+    },
+    onError: (err, newResponse, context) => {
+      if (context?.previousApprovals) {
+        qc.setQueryData(['approvals', newResponse.projectId], context.previousApprovals);
+      }
+      toast.error('Falha na resposta. Alteração revertida automaticamente.');
+    },
+    onSettled: (_d, _e, vars) => {
       qc.invalidateQueries({ queryKey: ['approvals', vars.projectId] });
     },
   });

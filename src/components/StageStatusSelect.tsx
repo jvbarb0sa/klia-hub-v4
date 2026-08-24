@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useUpdateStageStatus } from '@/hooks/mutations';
+import { toast } from 'sonner';
 import type { StageStatus } from '@/types';
 
 const statusLabels: Record<StageStatus, string> = {
@@ -21,15 +22,36 @@ export function StageStatusSelect({ stageId, currentStatus, className }: StageSt
   const [pendingStatus, setPendingStatus] = useState<StageStatus | null>(null);
   const updateStatus = useUpdateStageStatus();
 
+  function applyStatusUpdate(newStatus: StageStatus, previousStatus: StageStatus) {
+    updateStatus.mutate({ stageId, status: newStatus });
+    toast.info(`Status alterado para ${statusLabels[newStatus]}`, {
+      action: {
+        label: 'Desfazer',
+        onClick: () => {
+          updateStatus.mutate({ stageId, status: previousStatus });
+          toast.success(`Alteração desfeita. Status mantido como ${statusLabels[previousStatus]}.`);
+        },
+      },
+    });
+  }
+
   function handleSelect(value: string) {
     const newStatus = value as StageStatus;
     if (newStatus === currentStatus) return;
-    setPendingStatus(newStatus);
+
+    // Ações de bloqueio exigem confirmação explícita do impacto na operação
+    if (newStatus === 'blocked') {
+      setPendingStatus(newStatus);
+      return;
+    }
+
+    // Demais alterações de status aplicam otimista com ação Desfazer (Undo)
+    applyStatusUpdate(newStatus, currentStatus);
   }
 
-  function handleConfirm() {
+  function handleConfirmBlocked() {
     if (!pendingStatus) return;
-    updateStatus.mutate({ stageId, status: pendingStatus });
+    applyStatusUpdate(pendingStatus, currentStatus);
     setPendingStatus(null);
   }
 
@@ -50,15 +72,16 @@ export function StageStatusSelect({ stageId, currentStatus, className }: StageSt
       <AlertDialog open={!!pendingStatus} onOpenChange={(open) => !open && setPendingStatus(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar alteração de status</AlertDialogTitle>
+            <AlertDialogTitle>Confirmar Bloqueio de Etapa</AlertDialogTitle>
             <AlertDialogDescription>
-              Deseja alterar o status de <strong>{statusLabels[currentStatus]}</strong> para{' '}
-              <strong>{pendingStatus ? statusLabels[pendingStatus] : ''}</strong>?
+              Marcar esta etapa como <strong>BLOQUEADA</strong> notificará a equipe de engenharia e sinalizará interrupção no cronograma operacional da obra.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirm}>Confirmar</AlertDialogAction>
+            <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={handleConfirmBlocked}>
+              Confirmar Bloqueio
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
