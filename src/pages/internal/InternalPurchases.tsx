@@ -11,14 +11,14 @@ import { motion, AnimatePresence } from "framer-motion";
 function StatusBadge({ status }: { status: string }) {
   if (status === "entregue") {
     return (
-      <div className="flex items-center gap-1.5 px-2 py-1 rounded-md border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+      <div className="flex items-center gap-1.5 px-2 py-1 rounded-md border border-status-success/20 bg-status-success/10 text-status-success">
         <CheckCircle2 className="w-3.5 h-3.5" />
         <span className="text-[11px] font-bold uppercase tracking-wider">Entregue</span>
       </div>
     );
   }
   return (
-    <div className="flex items-center gap-1.5 px-2 py-1 rounded-md border border-sky-500/30 bg-sky-500/15 text-sky-700 dark:text-sky-400">
+    <div className="flex items-center gap-1.5 px-2 py-1 rounded-md border border-status-info/20 bg-status-info/10 text-status-info">
       <Clock className="w-3.5 h-3.5" />
       <span className="text-[11px] font-bold uppercase tracking-wider">Pendente</span>
     </div>
@@ -215,9 +215,18 @@ export default function InternalPurchases() {
                   )}
                 >
                   <div 
-                    className="w-full grid gap-3 items-center px-4 py-3.5 text-left cursor-pointer bg-card hover:bg-muted/50 transition-colors"
+                    className="w-full grid gap-3 items-center px-4 py-3.5 text-left cursor-pointer bg-card hover:bg-muted/50 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
                     style={{ gridTemplateColumns: "32px 140px 1fr 140px 100px 100px 110px" }}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isExpanded}
                     onClick={() => toggle(order.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggle(order.id);
+                      }
+                    }}
                   >
                     <div className="flex justify-center">
                       <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-90 text-primary")} />
