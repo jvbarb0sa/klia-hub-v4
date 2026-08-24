@@ -29,6 +29,9 @@ import {
   Upload,
   UserPlus,
   Zap,
+  FileSpreadsheet,
+  PackagePlus,
+  Receipt,
 } from 'lucide-react';
 
 interface CommandPaletteProps {
@@ -58,6 +61,9 @@ const clientPages = [
 ];
 
 const internalActions = [
+  { title: 'Importar Proposta .XLSX', icon: FileSpreadsheet, action: 'import-xlsx', keywords: 'planilha excel proposta insumos cotação' },
+  { title: 'Cadastrar Insumo (Almoxarifado)', icon: PackagePlus, action: 'new-material', keywords: 'estoque material insumo componente' },
+  { title: 'Lançar Pagamento / Custo', icon: Receipt, action: 'new-cost', keywords: 'financeiro despesa pagar nota fiscal' },
   { title: 'Criar novo projeto', icon: Plus, action: 'new-project', keywords: 'adicionar obra' },
   { title: 'Cadastrar empresa', icon: UserPlus, action: 'new-client', keywords: 'adicionar cliente' },
   { title: 'Enviar documento', icon: Upload, action: 'upload-doc', keywords: 'arquivo upload' },
@@ -95,6 +101,17 @@ export function CommandPalette({ basePath }: CommandPaletteProps) {
     (action: string) => {
       setOpen(false);
       switch (action) {
+        case 'import-xlsx':
+          navigate(`${basePath}/importar`);
+          break;
+        case 'new-material':
+          navigate(`${basePath}/estoque`);
+          setTimeout(() => document.dispatchEvent(new CustomEvent('cmd:new-material')), 200);
+          break;
+        case 'new-cost':
+          navigate(`${basePath}/costs`);
+          setTimeout(() => document.dispatchEvent(new CustomEvent('cmd:new-cost')), 200);
+          break;
         case 'new-project':
           navigate(`${basePath}/projects`);
           setTimeout(() => document.dispatchEvent(new CustomEvent('cmd:new-project')), 200);
@@ -119,7 +136,7 @@ export function CommandPalette({ basePath }: CommandPaletteProps) {
         onClick={() => setOpen(true)}
         aria-label="Abrir busca global"
         title="Buscar (⌘K)"
-        className="flex items-center gap-2 h-[34px] px-3 text-[13px] rounded-lg border transition-all duration-150 max-w-[240px] w-full bg-white/[0.06] border-white/10 text-white/55 hover:text-white hover:border-white/20 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background outline-none md:bg-accent md:border-border md:text-muted-foreground md:hover:text-foreground md:hover:border-foreground/20"
+        className="flex items-center gap-2 h-[34px] px-3 text-[13px] rounded-lg border transition-all duration-150 max-w-[240px] w-full bg-accent border-border text-muted-foreground hover:text-foreground hover:border-border focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background outline-none"
       >
         <span className="flex-1 text-left truncate">Buscar...</span>
         <kbd className="hidden md:inline-flex items-center gap-0.5 rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
