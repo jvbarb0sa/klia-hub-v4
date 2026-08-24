@@ -25,6 +25,15 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
+function formatDateSafe(dateStr?: string | null): string {
+  if (!dateStr) return "—";
+  try {
+    return format(parseISO(dateStr), "dd/MM/yy");
+  } catch {
+    return "—";
+  }
+}
+
 export default function InternalPurchases() {
   const { data: ordersData, isLoading } = usePurchases();
   const orders = ordersData || [];
@@ -61,8 +70,8 @@ export default function InternalPurchases() {
     if (search) {
       const q = search.toLowerCase();
       list = list.filter(o => 
-        o.fornecedor.toLowerCase().includes(q) || 
-        o.id.toLowerCase().includes(q) ||
+        (o.fornecedor || "").toLowerCase().includes(q) || 
+        (o.id || "").toLowerCase().includes(q) ||
         o.purchase_items?.some((i: any) => (i.material_code || "").toLowerCase().includes(q) || (i.descricao || "").toLowerCase().includes(q))
       );
     }
@@ -234,7 +243,7 @@ export default function InternalPurchases() {
                     </div>
 
                     <div className="flex flex-col items-center">
-                      <p className="font-mono text-[12px] font-medium text-foreground">{format(parseISO(order.created_at), "dd/MM/yy")}</p>
+                      <p className="font-mono text-[12px] font-medium text-foreground">{formatDateSafe(order.created_at)}</p>
                     </div>
 
                     <div className="flex flex-col items-center">
