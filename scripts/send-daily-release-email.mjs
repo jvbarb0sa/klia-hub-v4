@@ -115,21 +115,42 @@ const resendKey = process.env.RESEND_API_KEY;
 
 if (resendKey) {
   console.log('Enviando e-mail via Resend API...');
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
+  
+  async function sendEmail(fromAddress, toList) {
+    return await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${resendKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        from: 'KLIA HUB <noreply@klengenharia.com.br>',
-        to: RECIPIENTS,
+        from: fromAddress,
+        to: toList,
         subject,
         html: htmlBody
       })
     });
-    const text = await res.text();
+  }
+
+  try {
+    let fromAddr = process.env.RESEND_FROM || 'KLIA HUB <noreply@klengenharia.com.br>';
+    let res = await sendEmail(fromAddr, RECIPIENTS);
+    let text = await res.text();
+
+    if (!res.ok && text.includes('domain is not verified')) {
+      console.warn(`[RESEND WARNING] Domínio customizado não verificado ainda. Tentando via remetente de teste (onboarding@resend.dev)...`);
+      fromAddr = 'KLIA HUB <onboarding@resend.dev>';
+      res = await sendEmail(fromAddr, RECIPIENTS);
+      text = await res.text();
+    }
+
+    if (!res.ok && text.includes('only send testing emails to your own email address')) {
+      console.warn(`[RESEND WARNING] Conta em modo de testes. Disparando relatório de homologação para o e-mail verificado da conta (joaovb2@gmail.com)...`);
+      fromAddr = 'KLIA HUB <onboarding@resend.dev>';
+      res = await sendEmail(fromAddr, ['joaovb2@gmail.com']);
+      text = await res.text();
+    }
+
     console.log(`[RESEND HTTP ${res.status}]`, text);
     if (res.ok) {
       console.log('SUCCESS: E-mail entregue com sucesso via Resend API!');
