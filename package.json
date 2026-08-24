@@ -12,7 +12,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "prepare": "husky",
-    "audit:contrast": "node scripts/contrast-audit.mjs"
+    "audit:contrast": "node scripts/contrast-audit.mjs",
+    "db:backup": "./scripts/db-backup.sh",
+    "check:email-dns": "./scripts/check-email-dns.sh"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
