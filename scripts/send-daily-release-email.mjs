@@ -3,7 +3,9 @@
  * KLIA HUB ► Envio de E-mail Diário de Lançamento & Fechamento de Engenharia (20h)
  * 
  * Envia o resumo diário para:
+ *   - lucaslessa@klengeletrica.com.br
  *   - lucas@klengenharia.com.br
+ *   - joao@klengeletrica.com.br
  *   - joao@klengenharia.com.br
  *   - joaovb2@gmail.com
  */
@@ -11,8 +13,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Carrega variáveis de .env.local se existirem
+function loadEnv() {
+  const envPath = path.join(process.cwd(), '.env.local');
+  if (fs.existsSync(envPath)) {
+    const content = fs.readFileSync(envPath, 'utf8');
+    for (const line of content.split('\n')) {
+      const match = line.match(/^\s*([\w.-]+)\s*=\s*["']?(.*?)["']?\s*$/);
+      if (match && !process.env[match[1]]) {
+        process.env[match[1]] = match[2];
+      }
+    }
+  }
+}
+loadEnv();
+
 const RECIPIENTS = [
+  'lucaslessa@klengeletrica.com.br',
   'lucas@klengenharia.com.br',
+  'joao@klengeletrica.com.br',
   'joao@klengenharia.com.br',
   'joaovb2@gmail.com'
 ];
@@ -37,7 +56,7 @@ const htmlBody = `<!doctype html>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #09090b; color: #f4f4f5; margin: 0; padding: 32px 16px; }
     .container { max-width: 640px; margin: 0 auto; background: #121215; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; overflow: hidden; }
     .header { padding: 24px 28px; background: #18181b; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .badge-test { display: inline-block; background: rgba(217, 119, 6, 0.15); border: 1px solid rgba(217, 119, 6, 0.3); color: #f59e0b; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; rounded: 4px; margin-bottom: 12px; }
+    .badge-test { display: inline-block; background: rgba(217, 119, 6, 0.15); border: 1px solid rgba(217, 119, 6, 0.3); color: #f59e0b; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 4px; margin-bottom: 12px; }
     .title { font-size: 20px; font-weight: 700; color: #ffffff; margin: 0 0 4px 0; }
     .subtitle { font-size: 13px; color: #a1a1aa; margin: 0; }
     .content { padding: 28px; }
@@ -53,7 +72,7 @@ const htmlBody = `<!doctype html>
 <body>
   <div class="container">
     <div class="header">
-      <div class="badge-test">⚡ TESTE DE NOVAS FEATURES</div>
+      <div class="badge-test">⚡ TESTE DE NOVAS FEATURES — JOÃO VICTOR</div>
       <h1 class="title">KLIA HUB — Fechamento Diário de Engenharia</h1>
       <p class="subtitle">${todayFormatted} · Responsável do Teste: <strong>${TESTER_NAME}</strong></p>
     </div>
@@ -76,7 +95,7 @@ const htmlBody = `<!doctype html>
       <div class="item"><strong>Parsing Seguro de Datas & Defesa Null Pointer:</strong> Utilitário <code>formatDateSafe</code> contra exceções de data e tratativas defensivas para campos nulos.</div>
     </div>
     <div class="footer">
-      Sincronizado no GitHub: branch <code>fix/noreply-email-alias-and-db-backup</code> (commit eba8f56c)<br />
+      Sincronizado no GitHub: branch <code>fix/noreply-email-alias-and-db-backup</code><br />
       Enviado para: ${RECIPIENTS.join(', ')}
     </div>
   </div>
@@ -95,27 +114,34 @@ console.log('---------------------------------------------------------');
 const resendKey = process.env.RESEND_API_KEY;
 
 if (resendKey) {
-  console.log('Enviando via Resend API...');
-  fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${resendKey}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      from: 'KLIA HUB <noreply@klengenharia.com.br>',
-      to: RECIPIENTS,
-      subject,
-      html: htmlBody
-    })
-  }).then(async res => {
+  console.log('Enviando e-mail via Resend API...');
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${resendKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: 'KLIA HUB <noreply@klengenharia.com.br>',
+        to: RECIPIENTS,
+        subject,
+        html: htmlBody
+      })
+    });
     const text = await res.text();
     console.log(`[RESEND HTTP ${res.status}]`, text);
-  }).catch(err => {
-    console.error('Erro ao enviar via Resend API:', err);
-  });
+    if (res.ok) {
+      console.log('SUCCESS: E-mail entregue com sucesso via Resend API!');
+    } else {
+      console.error('ERROR: Falha na resposta da Resend API.');
+    }
+  } catch (err) {
+    console.error('ERROR: Exceção ao conectar à Resend API:', err);
+  }
 } else {
-  console.log('RESEND_API_KEY não encontrada no ambiente local.');
-  console.log('O payload HTML foi gerado com sucesso para os 3 destinatários:');
+  console.log('ALERTA: RESEND_API_KEY não foi encontrada no ambiente local (.env.local).');
+  console.log('Para enviar os e-mails reais no ambiente local, adicione RESEND_API_KEY="re_..." no seu arquivo .env.local.');
+  console.log('Destinatários configurados:');
   RECIPIENTS.forEach(r => console.log(`  - ${r}`));
 }
