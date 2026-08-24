@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Truck, Package, Boxes, CheckCheck, ArrowRight,
@@ -187,6 +187,10 @@ export default function InternalEstoque() {
   const [isCompact, setIsCompact] = useState(false);
   const [openRows, setOpenRows] = useState<Set<string>>(() => new Set());
   const { toast } = useToast();
+
+  useEffect(() => {
+    setOpenRows(new Set());
+  }, [query]);
 
   const ledger = useMemo(() =>
     buildLedger(quadros as any).sort((a, b) => a.tipo.localeCompare(b.tipo) || a.codigo.localeCompare(b.codigo)),
@@ -407,7 +411,7 @@ export default function InternalEstoque() {
                         const st = ledgerStatus(c);
                         const isOpen = openRows.has(c.codigo);
                         const podeEmpenhar = Math.min(c.livre, Math.max(0, c.necessaria - c.empenhado));
-                        const cob = c.necessaria ? Math.min(1, c.empenhado / c.necessaria) : 1;
+                        const cob = c.necessaria > 0 ? Math.max(0, Math.min(1, c.empenhado / c.necessaria)) : 0;
                         return (
                           <div key={c.codigo} className="border-b border-border last:border-b-0 group/row">
                             {/* Main row */}
