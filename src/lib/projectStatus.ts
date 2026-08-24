@@ -18,18 +18,18 @@ export interface StatusInfo {
 }
 
 const TOKEN_BY_TONE: Record<StatusTone, string> = {
-  success: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20',
-  warning: 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20',
-  risk: 'bg-red-50 text-red-600 border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20',
-  neutral: 'bg-slate-50 text-slate-500 border-slate-200 dark:bg-slate-500/10 dark:text-slate-400 dark:border-slate-500/20',
-  info: 'bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-500/10 dark:text-blue-400 dark:border-blue-500/20',
+  success: 'bg-status-success/10 text-status-success border-status-success/20',
+  warning: 'bg-status-warning/10 text-status-warning border-status-warning/20',
+  risk: 'bg-status-risk/10 text-status-risk border-status-risk/20',
+  neutral: 'bg-muted/30 text-muted-foreground border-border/40',
+  info: 'bg-status-info/10 text-status-info border-status-info/20',
 };
 
 const PROJECT_STATUS: Record<ProjectStatus, Omit<StatusInfo, 'tokenClass' | 'key'>> = {
   active: {
     label: 'Em andamento',
     clientLabel: 'Em andamento',
-    tone: 'success',
+    tone: 'info',
     hint: 'Projeto em execução ativa',
   },
   cooling: {
@@ -42,12 +42,12 @@ const PROJECT_STATUS: Record<ProjectStatus, Omit<StatusInfo, 'tokenClass' | 'key
     label: 'Atenção necessária',
     clientLabel: 'Atenção necessária',
     tone: 'risk',
-    hint: 'Projeto com risco identificado',
+    hint: 'Projeto com risco identificado que requer intervenção imediata',
   },
   lost: {
     label: 'Cancelado',
     clientLabel: 'Encerrado',
-    tone: 'risk',
+    tone: 'neutral',
     hint: 'Projeto cancelado',
   },
   completed: {
