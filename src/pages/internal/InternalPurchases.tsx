@@ -7,6 +7,16 @@ import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 function StatusBadge({ status }: { status: string }) {
   if (status === "entregue") {
@@ -44,6 +54,12 @@ export default function InternalPurchases() {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"todos" | "pendente" | "entregue">("todos");
+  const [confirmingOrder, setConfirmingOrder] = useState<{
+    id: string;
+    fornecedor: string;
+    totalUnidades: number;
+    items: any[];
+  } | null>(null);
 
   const toggle = (id: string) => {
     setExpanded(prev => {
@@ -285,7 +301,12 @@ export default function InternalPurchases() {
                             {isPendente && (
                               <Button 
                                 size="sm" 
-                                onClick={() => handleReceive(order.id, order.purchase_items)} 
+                                onClick={() => setConfirmingOrder({
+                                  id: order.id,
+                                  fornecedor: order.fornecedor,
+                                  totalUnidades: order.total_unidades,
+                                  items: order.purchase_items,
+                                })} 
                                 className="bg-foreground text-background hover:bg-foreground/90 gap-2"
                               >
                                 <Truck className="h-3.5 w-3.5" />
@@ -341,6 +362,31 @@ export default function InternalPurchases() {
           </AnimatePresence>
         </div>
       </div>
+
+      <AlertDialog open={!!confirmingOrder} onOpenChange={(open) => !open && setConfirmingOrder(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar Recebimento de Materiais</AlertDialogTitle>
+            <AlertDialogDescription>
+              Deseja dar entrada no estoque físico para a solicitação de compra do fornecedor <strong>{confirmingOrder?.fornecedor}</strong> com total de <strong>{confirmingOrder?.totalUnidades} unidades</strong>? Esta ação atualizará o livro-razão de materiais da obra.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-foreground text-background hover:bg-foreground/90"
+              onClick={() => {
+                if (confirmingOrder) {
+                  handleReceive(confirmingOrder.id, confirmingOrder.items);
+                  setConfirmingOrder(null);
+                }
+              }}
+            >
+              Confirmar Entrada
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
