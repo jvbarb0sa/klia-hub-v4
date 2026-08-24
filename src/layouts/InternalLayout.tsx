@@ -39,6 +39,7 @@ import { useChangelogStore } from '@/stores/changelogStore';
 import { useSystemFlags } from '@/hooks/useSystemFlags';
 import { useCheatCode, OMNI_ROUTE } from '@/lib/omni/ghostDoor';
 import { PresenceBeacon } from '@/components/PresenceBeacon';
+import { useGlobalShortcuts } from '@/hooks/useGlobalShortcuts';
 
 const principalItems = [
   { title: 'Dashboard', url: '/internal/dashboard', icon: LayoutGrid },
@@ -495,9 +496,9 @@ export default function InternalLayout() {
   const { internalAccessLevel } = useAuth();
   const isChat = location.pathname.startsWith('/internal/chat');
 
+  useGlobalShortcuts();
+
   // Ghost Door: digitar K-L-I-A-G-O-D em qualquer tela interna abre o O.M.N.I.
-  // Só escutamos para admin — não por segurança (a RLS é que protege), mas para
-  // que a sequência não faça absolutamente nada no teclado de mais ninguém.
   useCheatCode(() => navigate(OMNI_ROUTE), internalAccessLevel === 'admin');
 
   return (
