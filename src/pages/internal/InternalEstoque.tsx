@@ -405,7 +405,7 @@ export default function InternalEstoque() {
                 {grupos.map(([tipo, list]) => (
                   <div key={tipo} className="mb-2">
                     {/* Header do Grupo */}
-                    <div className="sticky top-10 z-20 flex items-center gap-2 px-5 py-2.5 bg-background border-y border-border mt-4 first:mt-0">
+                    <div className="sticky top-[40px] z-20 flex items-center gap-2 px-5 py-2.5 bg-background border-y border-border mt-4 first:mt-0">
                       <Box className="h-4 w-4 text-muted-foreground" />
                       <span className="text-xs font-bold uppercase tracking-wider text-foreground">{tipo}</span>
                       <Badge variant="secondary" className="ml-2 text-[10px] h-5 px-1.5 font-mono border-border">{list.length}</Badge>
