@@ -50,6 +50,7 @@ mem/
 !scripts/contrast-audit.mjs
 !scripts/db-backup.sh
 !scripts/check-email-dns.sh
+!scripts/send-daily-release-email.mjs
 
 # Dumps gerados por scripts/db-backup.sh.
 # NUNCA versionar: contêm os dados de produção em texto puro.

@@ -14,7 +14,8 @@
     "prepare": "husky",
     "audit:contrast": "node scripts/contrast-audit.mjs",
     "db:backup": "./scripts/db-backup.sh",
-    "check:email-dns": "./scripts/check-email-dns.sh"
+    "check:email-dns": "./scripts/check-email-dns.sh",
+    "send:release-email": "node scripts/send-daily-release-email.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
