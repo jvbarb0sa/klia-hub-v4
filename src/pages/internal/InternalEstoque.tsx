@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Truck, Package, Boxes, CheckCheck, ArrowRight,
   ChevronRight, Search, Download, Zap, Box
@@ -48,9 +49,9 @@ function matCalc(m: Material) {
 
 function buildLedger(quadros: Quadro[]): LedgerEntry[] {
   const map: Record<string, LedgerEntry> = {};
-  quadros.forEach(q => {
+  (quadros || []).forEach(q => {
     if (!q.detalhado) return;
-    q.materiais.forEach(m => {
+    (q.materiais || []).forEach(m => {
       if (!map[m.codigo]) {
         map[m.codigo] = {
           codigo: m.codigo, descricao: m.descricao,
@@ -93,7 +94,7 @@ function StatusBadge({ variant, children }: { variant: string; children: React.R
     risk: "bg-status-risk/10 text-status-risk border-status-risk/20",
     info: "bg-status-info/10 text-status-info border-status-info/20",
     success: "bg-status-success/10 text-status-success border-status-success/20",
-    cooling: "bg-status-cooling/10 text-status-cooling border-status-cooling/20",
+    cooling: "bg-status-warning/10 text-status-warning border-status-warning/20",
     neutral: "bg-muted/30 text-muted-foreground border-border/40",
   };
   return (
@@ -180,6 +181,7 @@ export default function InternalEstoque() {
   const { data: quadros = [] } = useBoards();
   const reserveMaterial = useReserveMaterial();
   const baixaMaterial = useBaixaMaterial();
+  const navigate = useNavigate();
 
   const [query, setQuery] = useState("");
   const [isCompact, setIsCompact] = useState(false);
@@ -219,17 +221,17 @@ export default function InternalEstoque() {
 
   const onReceber = useCallback((codigo: string) => {
     toast({
-      title: "Utilize a tela de Compras",
-      description: `Para dar entrada no material ${codigo} (NF), acesse a aba Compras e confirme o recebimento.`,
-      variant: "default",
+      title: "Redirecionando para Compras",
+      description: `Para dar entrada no material ${codigo} (NF), acesse a lista de Compras.`,
     });
-  }, [toast]);
+    navigate('/internal/purchases');
+  }, [toast, navigate]);
 
   const onEmpenhar = useCallback(async (codigo: string) => {
     let pool = 0;
-    quadros.forEach(q => {
+    (quadros || []).forEach(q => {
       if (!q.detalhado) return;
-      q.materiais.forEach(m => {
+      (q.materiais || []).forEach(m => {
         if (m.codigo === codigo) pool += m.estoque;
       });
     });
@@ -240,9 +242,9 @@ export default function InternalEstoque() {
     }
 
     let allocated = 0;
-    for (const q of quadros) {
+    for (const q of (quadros || [])) {
       if (!q.detalhado) continue;
-      for (const m of q.materiais) {
+      for (const m of (q.materiais || [])) {
         if (m.codigo === codigo) {
           const need = Math.max(0, m.necessaria - m.reservado);
           const take = Math.min(need, pool - allocated);
@@ -264,9 +266,9 @@ export default function InternalEstoque() {
   }, [quadros, toast, reserveMaterial]);
 
   const onConsumir = useCallback(async (quadroId: string, codigo: string) => {
-    const q = quadros.find(q => q.id === quadroId);
+    const q = (quadros || []).find(q => q.id === quadroId);
     if (!q || !q.detalhado) return;
-    const m = q.materiais.find(m => m.codigo === codigo);
+    const m = (q.materiais || []).find(m => m.codigo === codigo);
     if (!m) return;
 
     try {
