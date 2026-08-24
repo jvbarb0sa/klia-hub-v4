@@ -508,11 +508,11 @@ export default function InternalEstoque() {
                                     <span>Status</span>
                                   </div>
                                   <div className="py-1 pb-2">
-                                    {c.linhas.map((l, i) => {
+                                    {c.linhas.map((l) => {
                                       const falta = Math.max(0, l.necessaria - l.empenhado);
                                       const podeConsumir = !l.baixa && l.empenhado >= l.necessaria;
                                       return (
-                                        <div key={l.quadroId + i}
+                                        <div key={`${l.quadroId}-${c.codigo}`}
                                           className="grid items-center gap-3 px-4 pl-14 py-2 hover:bg-muted/40 transition-colors"
                                           style={{ gridTemplateColumns: "1fr 90px 90px 90px 90px 120px" }}>
                                           <div className="flex items-center gap-2 min-w-0">
