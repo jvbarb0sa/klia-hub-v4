@@ -182,6 +182,7 @@ export default function InternalEstoque() {
   const baixaMaterial = useBaixaMaterial();
 
   const [query, setQuery] = useState("");
+  const [isCompact, setIsCompact] = useState(false);
   const [openRows, setOpenRows] = useState<Set<string>>(() => new Set());
   const { toast } = useToast();
 
@@ -313,19 +314,31 @@ export default function InternalEstoque() {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 mt-5">
-          <div className="relative w-80">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <input type="search" placeholder="Buscar código, descrição ou fabricante..."
-              value={query} onChange={e => setQuery(e.target.value)}
-              className="w-full h-10 pl-9 pr-4 text-sm font-medium border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-border transition-all" />
-          </div>
-          {aReceber > 0 && (
-            <div className="flex items-center gap-2 px-3 h-10 rounded-lg bg-status-info/10 text-status-info border border-status-info/20">
-              <Truck className="h-4 w-4" />
-              <span className="text-[12.5px] font-semibold">{aReceber} {aReceber === 1 ? "código" : "códigos"} a receber</span>
+        <div className="flex items-center justify-between gap-3 mt-5">
+          <div className="flex items-center gap-3">
+            <div className="relative w-80">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input type="search" placeholder="Buscar código, descrição ou fabricante..."
+                value={query} onChange={e => setQuery(e.target.value)}
+                className="w-full h-10 pl-9 pr-4 text-sm font-medium border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-border transition-all" />
             </div>
-          )}
+            {aReceber > 0 && (
+              <div className="flex items-center gap-2 px-3 h-10 rounded-lg bg-status-info/10 text-status-info border border-status-info/20">
+                <Truck className="h-4 w-4" />
+                <span className="text-[12.5px] font-semibold">{aReceber} {aReceber === 1 ? "código" : "códigos"} a receber</span>
+              </div>
+            )}
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsCompact(c => !c)}
+            className="h-10 px-3 text-xs font-mono border-border gap-2"
+          >
+            <Boxes className="h-3.5 w-3.5 text-muted-foreground" />
+            <span>Densidade: {isCompact ? "Compacto (32px)" : "Padrão"}</span>
+          </Button>
         </div>
       </div>
 
@@ -378,7 +391,8 @@ export default function InternalEstoque() {
                           <div key={c.codigo} className="border-b border-border last:border-b-0 group/row">
                             {/* Main row */}
                             <div className={cn(
-                                "grid items-center gap-3 px-4 py-3.5 min-w-[960px] transition-colors hover:bg-muted/30 cursor-pointer relative",
+                                "grid items-center gap-3 px-4 min-w-[960px] transition-colors hover:bg-muted/30 cursor-pointer relative",
+                                isCompact ? "py-1.5" : "py-3.5",
                                 isOpen && "bg-muted/30"
                               )}
                               style={{ gridTemplateColumns: GRID_COLS }}
