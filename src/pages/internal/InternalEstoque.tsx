@@ -108,7 +108,7 @@ function StatusBadge({ variant, children }: { variant: string; children: React.R
 function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empenhado: number; consumido: number } }) {
   const nodes = [
     { icon: Truck,      label: "A caminho",  sub: "comprado, aguardando", val: tot.aCaminho,    accent: "text-status-info", theme: "info" as const },
-    { icon: Package,    label: "Em estoque", sub: "saldo físico na obra", val: tot.saldoFisico, accent: "text-status-cooling", theme: "cooling" as const },
+    { icon: Package,    label: "Em estoque", sub: "saldo físico na obra", val: tot.saldoFisico, accent: "text-status-warning", theme: "warning" as const },
     { icon: Boxes,      label: "Empenhado",  sub: "reservado a um quadro", val: tot.empenhado,  accent: "text-status-success", theme: "success" as const },
     { icon: CheckCheck, label: "Consumido",  sub: "baixado na produção",  val: tot.consumido,   accent: "text-muted-foreground", theme: "muted" as const },
   ];
@@ -116,14 +116,14 @@ function Lifecycle({ tot }: { tot: { aCaminho: number; saldoFisico: number; empe
   
   const STYLES = {
     info: "border-status-info/20 bg-status-info/5",
-    cooling: "border-status-cooling/20 bg-status-cooling/5",
+    warning: "border-status-warning/20 bg-status-warning/5",
     success: "border-status-success/20 bg-status-success/5",
     muted: "border-muted/20 bg-muted/5",
   };
 
   const GLOWS = {
     info: "bg-status-info/20",
-    cooling: "bg-status-cooling/20",
+    warning: "bg-status-warning/20",
     success: "bg-status-success/20",
     muted: "bg-muted/20",
   };
@@ -241,27 +241,46 @@ export default function InternalEstoque() {
       return;
     }
 
-    let allocated = 0;
+    let allocatedPool = 0;
+    const tasks: Array<{
+      materialId: string;
+      quantidade: number;
+      boardId: string;
+      codigo: string;
+      descricao: string;
+    }> = [];
+
     for (const q of (quadros || [])) {
       if (!q.detalhado) continue;
       for (const m of (q.materiais || [])) {
         if (m.codigo === codigo) {
           const need = Math.max(0, m.necessaria - m.reservado);
-          const take = Math.min(need, pool - allocated);
+          const take = Math.min(need, pool - allocatedPool);
           if (take > 0) {
-            try {
-              await reserveMaterial.mutateAsync({ materialId: m.id, quantidade: take, boardId: q.id, codigo: m.codigo, descricao: m.descricao });
-              allocated += take;
-            } catch (err) {
-              console.error(err);
-            }
+            tasks.push({
+              materialId: m.id,
+              quantidade: take,
+              boardId: q.id,
+              codigo: m.codigo,
+              descricao: m.descricao,
+            });
+            allocatedPool += take;
           }
         }
       }
     }
-    
-    if (allocated > 0) {
-      toast({ description: `${allocated} un empenhadas · ${codigo}` });
+
+    if (tasks.length === 0) return;
+
+    const results = await Promise.allSettled(
+      tasks.map(task => reserveMaterial.mutateAsync(task))
+    );
+
+    const successfulAllocations = results.filter(r => r.status === 'fulfilled').length;
+    if (successfulAllocations > 0) {
+      toast({ description: `${allocatedPool} un empenhadas · ${codigo}` });
+    } else {
+      toast({ description: `Falha ao empenhar material ${codigo}`, variant: "destructive" });
     }
   }, [quadros, toast, reserveMaterial]);
 
